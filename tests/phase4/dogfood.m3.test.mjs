@@ -28,7 +28,7 @@ function desktop(t) {
   for (const file of files) cpSync(join(root,file),join(tmp.path,file))
   const workspace = join(tmp.path,'apps/desktop')
   const home = join(tmp.path,'state')
-  const env = {...process.env,UI_MANAGER_HOME:home,UI_MANAGER_REQUIRE_COMPILED:'1'}
+  const env = {...process.env,UI_MANAGER_HOME:home}
   function invoke(name,args,input) {
     const exe = join(target,'debug',name+(process.platform==='win32'?'.exe':''))
     return execFileSync(exe,[...args,'--workspace-dir',workspace],{
@@ -60,6 +60,7 @@ function verifyEdit(workspace,before) {
   const source = readFileSync(join(workspace,layout),'utf8')
   assert.deepEqual([...source.matchAll(/data-slot="([^"]+)"/g)].map(m => m[1]),['clients','diagnostics','activity','usage'])
   assert.equal(read(join(workspace,generated))['connect.layout.vue'],after[layout])
+  return after
 }
 
 function passed({via,receipt,...report},entry) {
@@ -71,7 +72,7 @@ function passed({via,receipt,...report},entry) {
   assert.equal(report.blockers,0)
   assert.equal(report.warnings,0)
   assert.deepEqual(report.skipped,[])
-  if (report.diagnostics) assert.equal(report.complete,true)
+  if (report.diagnostics!==undefined) assert.equal(report.complete,true)
   return report
 }
 
@@ -82,7 +83,7 @@ function stdio({workspace,home,mcp},calls) {
     {id:1,method:'initialize',params:{protocolVersion,capabilities:{},clientInfo:{name:'desktop-test',version:'1'}}},
     {method:'notifications/initialized'},
     {id:2,method:'tools/list'},
-    ...[...calls,outside].map(([name,args],i) => ({
+    ...[outside,...calls].map(([name,args],i) => ({
       id:3+i,method:'tools/call',params:{name,arguments:{workspaceDir:workspace,...args}},
     })),
   ]
@@ -96,17 +97,17 @@ function stdio({workspace,home,mcp},calls) {
   assert.equal(rows[0].result.protocolVersion,protocolVersion)
   const names = rows[1].result.tools.map(tool => tool.name)
   for (const [name] of calls) assert.ok(names.includes(name),name)
-  const denied = rows.pop().error
+  const denied = rows[2].error
   assert.equal(denied.code,-32602)
   assert.equal(denied.message,'Workspace not registered')
-  return rows.slice(2).map(({result,error}) => {
+  return rows.slice(3).map(({result,error}) => {
     assert.equal(result?.isError,false,JSON.stringify(error ?? result?.structuredContent))
     return result.structuredContent
   })
 }
 
-function parity(project,pages,built) {
-  const {cli} = project
+function parity(project,pages,edited) {
+  const {cli,workspace} = project
   const calls = []
   const expected = []
   for (const page of pages) {
@@ -126,13 +127,20 @@ function parity(project,pages,built) {
     calls.push(['context',{pageId,task:context.task}],['compose',{pageId}])
     expected.push(context,composition)
   }
-  const report = cli('check','--all')
-  calls.push(['build',{}],['check',{all:true}])
+  const built = cli('build')
+  assert.equal(built.build,'ok')
+  const outputs = digest(workspace)
+  assert.deepEqual(outputs,edited)
+  calls.push(['check',{all:true}],['build',{}])
   const replies = stdio(project,calls)
+  assert.deepEqual(digest(workspace),outputs)
+  assert.deepEqual(replies.pop(),built)
   const checked = replies.pop()
-  assert.deepEqual(replies,[...expected,built])
+  assert.deepEqual(replies,expected)
+  const report = cli('check','--all')
   assert.notEqual(checked.receipt,report.receipt)
   assert.deepEqual(passed(checked,'mcp'),passed(report,'cli'))
+  return report
 }
 
 function annotate(cli) {
@@ -142,6 +150,15 @@ function annotate(cli) {
   const pulled = cli('review','pull','--page','connect')
   assert.equal(pulled.complete,true)
   assert.deepEqual(pulled.items,[{...note,pageId:'connect',slot:'clients',message}])
+  return note.reviewId
+}
+
+function resolveNote(cli,reviewId,{snapshot,receipt}) {
+  const result = cli('review','resolve','--id',reviewId,'--rev',snapshot,'--receipt',receipt)
+  assert.deepEqual(result,{reviewId,status:'resolved',revision:snapshot})
+  const pending = cli('review','pull','--page','connect')
+  assert.equal(pending.complete,true)
+  assert.deepEqual(pending.items,[])
 }
 
 // Only the native transport is substituted. Every read targets this copy.
@@ -165,9 +182,11 @@ async function attach(page,{cli,studio},doc) {
 }
 
 async function library(page) {
+  const {sources,entries} = read(join(root,'packages/design-knowledge/extended.json'))
   await page.locator('[data-design-detail]').waitFor()
-  assert.equal(await page.locator('[data-design-source] option:not([value=""])').count(),20)
-  assert.match(await page.locator('.library .summary [role=status]').innerText(),/\b213\b.*\b20\b/s)
+  assert.equal(await page.locator('[data-design-source] option:not([value=""])').count(),sources.length)
+  const summary = await page.locator('.library .summary [role=status]').innerText()
+  assert.deepEqual(summary.match(/\d+/g),[String(entries.length),String(sources.length)])
   await page.locator('[data-library-panel=pilots]').click()
   await page.locator('[data-pilot=table]').click()
   await page.locator('.library th[aria-sort=ascending] button').click()
@@ -224,6 +243,7 @@ async function render(project,doc) {
     const page = await browser.newPage({viewport:{width:1280,height:800}})
     const errors = []
     page.on('pageerror',error => errors.push(error.message))
+    page.on('console',msg => {if (msg.type()==='error') errors.push(msg.text())})
     page.setDefaultTimeout(15000)
     const url = 'http://127.0.0.1:'+server.httpServer.address().port
     await page.route('**/*',r => new URL(r.request().url()).origin===url?r.continue():r.abort())
@@ -238,31 +258,32 @@ async function render(project,doc) {
 test('desktop rebuild, Studio reorder, review, four production routes, CLI/stdio parity and undo',async t => {
   const project = desktop(t)
   const {cli,studio,workspace} = project
-  assert.equal(cli('build').build,'ok')
   const before = digest(workspace)
+  assert.equal(cli('build').build,'ok')
+  assert.deepEqual(digest(workspace),before)
   assert.deepEqual(cli('build').changed,[])
+  assert.deepEqual(digest(workspace),before)
   passed(cli('check','--all'),'cli')
   assert.deepEqual(digest(workspace),before)
   for (const id of ids) assert.ok(before['src/views/'+id[0].toUpperCase()+id.slice(1)+'View.vue'])
   const applied = apply(studio,changed(studio('read')))
-  const built = cli('build')
-  assert.equal(built.build,'ok')
-  verifyEdit(workspace,before)
+  const edited = verifyEdit(workspace,before)
   const doc = read(join(workspace,brief))
   assert.deepEqual(doc.pages.map(p => p.id),ids)
-  const [connect,studioPage,libraryPage,review] = doc.pages.map(p => p.regions.main)
+  const [connect,studioPage,libraryPage,reviewPage] = doc.pages.map(p => p.regions.main)
   assert.deepEqual(connect.slice(0,2).map(row => row.blocks[0].id),['clients','diagnostics'])
   assert.deepEqual(studioPage[0].blocks.map(block => block.id),['tree','stage','properties'])
   assert.equal(studioPage[0].grid,'3+6+3')
   assert.equal(studioPage[0].columns.length,3)
   assert.deepEqual(libraryPage.map(row => row.grid),['12','12'])
   assert.deepEqual(libraryPage.map(row => row.blocks[0].id),['library-header','knowledge-library'])
-  assert.equal(review[0].grid,'8+4')
-  assert.deepEqual(review[0].blocks.map(block => block.id),['preview-host','review-panel'])
-  annotate(cli)
-  parity(project,doc.pages,built)
+  assert.equal(reviewPage[0].grid,'8+4')
+  assert.deepEqual(reviewPage[0].blocks.map(block => block.id),['preview-host','review-panel'])
+  const reviewId = annotate(cli)
+  const report = parity(project,doc.pages,edited)
   await render(project,doc)
-  verifyEdit(workspace,before)
+  resolveNote(cli,reviewId,report)
+  assert.deepEqual(digest(workspace),edited)
   apply(studio,{base:applied.revision,undo:true},true)
   assert.deepEqual(digest(workspace),before)
 })

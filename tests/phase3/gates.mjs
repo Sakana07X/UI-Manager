@@ -69,7 +69,8 @@ function candidate(){
   assertExactInputs(payload,expected)
   assert.equal(expanded,manifest.expandedBytes)
   verifyArtifacts(base,manifest)
-  console.log({core,knowledge,...rendererSizes(),expanded,ids:ids.size,similar:[...shapes.values()].filter(v=>v.length>1),
+  const sizes = rendererSizes()
+  console.log({core,knowledge,...sizes,expanded,ids:ids.size,similar:[...shapes.values()].filter(v=>v.length>1),
     artifacts:manifest.artifacts.map(a=>[a.kind,a.bytes])})
 }
 function verifyArtifacts(base,manifest){
