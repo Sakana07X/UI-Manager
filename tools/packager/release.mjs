@@ -44,10 +44,11 @@ export function files(base,pattern){
 }
 export function run(exe,args,cwd=root,extra={},failure=false){
   const env={...process.env}
+  const cache=Object.entries(env).find(([key])=>key.toLowerCase()==='npm_config_cache')?.[1]
   for(const key of Object.keys(env))if(/^npm_config_/i.test(key))delete env[key]
-  if(process.env.npm_config_cache)env.npm_config_cache=resolve(process.env.npm_config_cache)
+  if(cache)env.npm_config_cache=resolve(cache)
   for(const key of ['NODE_PATH','NODE_OPTIONS','UI_MANAGER_REGISTRY','UI_MANAGER_ASSET_VERSION','UI_MANAGER_HOME',
-    'UIM_LOCAL_TEST_PUBLIC','npm_config_workspace','npm_config_prefix','npm_config_local_prefix'])delete env[key]
+    'UIM_LOCAL_TEST_PUBLIC'])delete env[key]
   const result=spawnSync(exe,args,{cwd,env:{...env,...extra},encoding:'utf8',timeout:240000,windowsHide:true,maxBuffer:4_000_000})
   if(result.error)throw result.error
   if((result.status===0)===failure){
@@ -59,7 +60,8 @@ export function run(exe,args,cwd=root,extra={},failure=false){
 }
 export function npm(args,cwd=root,env={}){
   const cli=join(dirname(process.execPath),'node_modules/npm/bin/npm-cli.js')
-  return run(process.execPath,[cli,'--offline','--no-audit','--no-fund','--ignore-scripts','--workspaces=false',...args],cwd,env)
+  return run(process.execPath,[cli,'--offline','--no-update-notifier','--no-audit','--no-fund','--ignore-scripts',
+    '--workspaces=false',...args],cwd,env)
 }
 export function tree(){
   const base=confined(root,join(root,'registry/core/shared'))

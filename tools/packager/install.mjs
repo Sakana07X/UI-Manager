@@ -77,7 +77,7 @@ export function install(dir,full,native=false){
     else assert.deepEqual(raw(join(base,file)),source)
   }
   writeFileSync(confined(output,pkgFile),JSON.stringify(pkg,null,2)+'\n')
-  write(join(dir,'package-lock.json'),JSON.stringify(consumerLock(pkg,integrities),null,2)+'\n')
+  write(confined(output,join(dir,'package-lock.json')),JSON.stringify(consumerLock(pkg,integrities),null,2)+'\n')
   npm(['ci','--include=dev','--no-bin-links','--install-links=true'],dir,{NODE_ENV:'development'})
   verifyTree(dir)
   const compiler=installed(dir,'@ui-manager/target-vue3')
