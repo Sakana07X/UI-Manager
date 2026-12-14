@@ -111,6 +111,8 @@ const jobs={
     npm('test','-w','@ui-manager/components')
     npm('build:desktop')
     node('node_modules/vue-tsc/bin/vue-tsc.js','--noEmit','-p','apps/desktop/tsconfig.json')
+    // The motion contract drives the real CLI, so this gate builds it instead of assuming an earlier one did.
+    cargo('build','-p','ui-manager-cli')
     node('--test','tests/phase3/motion.test.mjs')
   },
   'gate-size-and-dedup'(){

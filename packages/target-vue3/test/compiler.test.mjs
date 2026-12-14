@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+import {copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
   rmSync, statSync, symlinkSync, writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {dirname, join, resolve} from 'node:path'
@@ -325,6 +325,8 @@ test('a linked page directory is never accepted even with a valid manifest',t=>{
   const original='<template><p>Unrelated</p></template>'
   write(root,'unrelated/index.vue',original)
   symlinkSync(join(root,'unrelated'),join(root,'app/pages'),process.platform==='win32'?'junction':'dir')
+  // A host that materializes the link as a plain directory cannot exercise the guard at all.
+  assert.ok(lstatSync(join(root,'app/pages')).isSymbolicLink(),'fixture needs a real directory link')
   project.pages[0].view='app/pages/index.vue'
   save(root,project)
   assert.throws(()=>build(root),/Linked path/)

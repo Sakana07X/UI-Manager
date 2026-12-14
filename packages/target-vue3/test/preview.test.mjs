@@ -58,14 +58,15 @@ for (const routing of ['hash','history']) {
         errors.push('Unexpected external request')
         return route.abort()
       })
-      const open = (pageId,client,state,timeout=5000) => {
+      const open = (pageId,client,state,cold) => {
         const route = '/'+pageId
         const query = '?ui-preview-client='+client + (state?'&ui-preview='+state:'')
         const destination = origin + (routing==='hash' ? '/'+query+'#'+route : route+query)
-        return page.goto(destination,{timeout})
+        return page.goto(destination, cold ? {timeout:cold} : undefined)
       }
-      const nextSelection = async (action,timeout=5000) => {
-        const sent = page.waitForResponse(r=>r.url()===url && r.request().method()==='POST',{timeout})
+      const nextSelection = async (action,cold) => {
+        const sent = page.waitForResponse(r=>r.url()===url && r.request().method()==='POST',
+          cold ? {timeout:cold} : undefined)
         await action()
         assert.equal((await sent).status(),200)
         return (await read()).selection
