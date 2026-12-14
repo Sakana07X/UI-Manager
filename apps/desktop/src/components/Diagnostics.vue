@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,onMounted,ref,watch} from 'vue'
+import {computed,onMounted,onScopeDispose,ref,watch} from 'vue'
 import {UiCard} from '@ui-manager/components'
 import {checkKeys} from '../expert'
 import {bound,diagnostics,project} from '../host'
@@ -17,13 +17,19 @@ const expanded = ref(false)
 const completed = ref('')
 const missing=computed(()=>results.value.layout===false && diagnostics.value?.layoutDetail?.reason==='manifest-missing')
 const passed=computed(()=>checkKeys.filter(key=>results.value[key]===true).length)
+let request=0
+let disposed=false
+onScopeDispose(()=>{disposed=true})
 
 function toggle(){
   list.value?.dismiss()
   expanded.value=!expanded.value
 }
 async function inspect(afterWrite=false) {
-  if(busy.value || initial.value?.action)return
+  if(disposed || busy.value || initial.value?.action || !project.value?.ready || project.value.readOnly)return
+  const {id,revision}=project.value
+  const run=++request
+  const current=()=>!disposed && run===request && project.value?.id===id && project.value.revision===revision
   initial.value?.reset(afterWrite)
   list.value?.dismiss()
   busy.value = true
@@ -33,22 +39,26 @@ async function inspect(afterWrite=false) {
   try {
     diagnostics.value = undefined
     const report = await bound<Report>('workspace_doctor')
+    if(!current())return
     if (report.kind !== 'doctor' || !report.checks) throw new Error()
     results.value = report.checks
     diagnostics.value = report
     if (passed.value<checkKeys.length) expanded.value = true
     completed.value = new Date().toLocaleTimeString('zh-CN', {hour12:false})
   } catch {
-    failed.value = true
+    if(current())failed.value = true
   } finally {
     busy.value = false
+    // A change the watcher hasn't processed yet will start its own check.
+    if(!disposed && run!==request)void inspect()
   }
 }
 onMounted(()=>inspect())
-watch(() => project.value?.revision,()=>{
+watch([()=>project.value?.id,()=>project.value?.revision],()=>{
   if (initial.value?.action==='confirm')return // Recheck once when the native call finishes, even if revision is unchanged.
   initial.value?.discardPreview()
-  void inspect()
+  if(busy.value)request++ // Invalidate even if the project switches back before the reply.
+  else void inspect()
 })
 </script>
 
