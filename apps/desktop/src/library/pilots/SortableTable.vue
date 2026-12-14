@@ -40,7 +40,7 @@ const sorted = computed(() => rows.toSorted((a,b) => {
       <tr v-for="row in sorted" :key="row.id">
         <th scope="row">{{ row.name }}</th><td>{{ row.screens }}</td><td>{{ row.progress }}%</td>
       </tr>
-      <tr v-if="!sorted.length"><td colspan="3" role="status">{{ t('没有匹配的页面','No matching pages') }}</td></tr>
+      <tr v-if="!sorted.length"><td colspan="3"><span role="status">{{ t('没有匹配的页面','No matching pages') }}</span></td></tr>
     </tbody>
   </table>
 </template>
