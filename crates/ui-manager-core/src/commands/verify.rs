@@ -77,7 +77,7 @@ fn icon_names(s: &Store, b: &Value) -> Result<Vec<String>> {
     }
     Ok(icons)
 }
-fn shared_styles(root: &Path) -> Result<String> {
+fn shared_styles(root: &Path, allowed: &[String]) -> Result<String> {
     let imports = regex::Regex::new(r#"(?m)^\s*import\s*['"]\./([\w./-]+\.css)['"]"#).unwrap();
     let mut paths = std::collections::BTreeSet::new();
     for entry in ["src/main.ts", "src/main.js", "src/App.vue"] {
@@ -88,6 +88,11 @@ fn shared_styles(root: &Path) -> Result<String> {
         let body = fs::read_to_string(source)?;
         for capture in imports.captures_iter(&body) {
             paths.insert(format!("src/{}", &capture[1]));
+        }
+    }
+    for path in allowed {
+        if under(root, path)?.is_file() {
+            paths.insert(path.clone());
         }
     }
     let mut css = String::new();
@@ -103,7 +108,8 @@ fn inspect(s: &Store, b: &Value, request: &mut Value, only: Option<&str>) -> Res
     collect(&s.root, "src", &mut files)?;
     workspace::outside_views(&s.root, b, &mut files)?;
     files.sort();
-    let css = shared_styles(&s.root)?;
+    let allowed = rules::shared_paths(b).map_err(invalid)?;
+    let css = shared_styles(&s.root, &allowed)?;
     let mut diagnostics = vec![];
     for path in files
         .iter()
@@ -117,7 +123,7 @@ fn inspect(s: &Store, b: &Value, request: &mut Value, only: Option<&str>) -> Res
             continue;
         }
         let body = fs::read_to_string(under(&s.root, path)?)?;
-        let findings = rules::scan_with_css(path, &body, &icons, &css);
+        let findings = rules::scan_with_options(path, &body, &icons, &css, &allowed);
         diagnostics.extend(findings.into_iter().map(|d| json!(d)));
     }
     request["general"] = true.into();
@@ -180,10 +186,11 @@ fn summary(s: &Store, b: &Value, a: &Value, r: Value) -> Result<Value> {
     if !rows.is_empty() || a.get("cursor").is_some() {
         let page = paginate(a, &rows, &json!([s.id, r["scope"], r["snapshot"]]), 8)?;
         out["diagnostics"] = page["items"].clone();
-        for key in ["complete", "remaining", "cursor"] {
-            if let Some(v) = page.get(key) {
-                out[key] = v.clone()
-            }
+        for key in ["complete", "remaining", "cursor"]
+            .into_iter()
+            .filter(|key| page.get(*key).is_some())
+        {
+            out[key] = page[key].clone();
         }
     }
     Ok(out)
@@ -247,4 +254,30 @@ pub fn hook(s: &Store, b: &Value, a: &Value) -> Result<Value> {
         }
     }
     complete(hooks::run_hook(&s.state, &req)?)
+}
+
+#[test]
+fn declared_styles_supply_motion_fallbacks() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    fs::create_dir_all(root.join("src/shell")).unwrap();
+    fs::write(
+        root.join("src/shell/chrome.css"),
+        "@media (prefers-reduced-motion: reduce){.a{transform:none}}",
+    )
+    .unwrap();
+    let paths =
+        rules::shared_paths(&json!({"sharedStyles":["src/shell/chrome.css","src/missing.less"]}))
+            .unwrap();
+    let css = shared_styles(root, &paths).unwrap();
+    assert!(
+        rules::scan_with_css(
+            "src/App.vue",
+            "<style scoped>.a{transform:scale(2)}</style>",
+            &[],
+            &css
+        )
+        .is_empty()
+    );
+    assert!(shared_styles(root, &[]).unwrap().is_empty());
 }

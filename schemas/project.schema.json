@@ -220,9 +220,23 @@
       "required": [
         "defaults"
       ]
+    },
+    "sharedStyles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^src/(?![uU][iI]-[gG][eE][nN]/)(?!.*\\.\\.)(?:[^/\\\\:\\u0000-\\u001f\\u007f-\\u009f]+(?<![. ])/)*[^/\\\\:\\u0000-\\u001f\\u007f-\\u009f]+\\.(?:css|scss|less)(?![\\s\\S])"
+      }
     }
   },
-  "if": {"properties":{"target":{"const":"vue3"}}},
+  "if": {
+    "properties": {
+      "target": {
+        "const": "vue3"
+      }
+    }
+  },
   "then": {
     "properties": {
       "pages": {
@@ -231,7 +245,9 @@
             "view": {
               "pattern": "^(?:src/(?!ui-gen/)(?!.*\\.\\.)(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*|(?:app/)?(?:[Aa]pp|pages/(?:[A-Za-z0-9_-]+/){0,4}[A-Za-z0-9_-]+))\\.vue$"
             },
-            "bindingPending": {"type":"boolean"}
+            "bindingPending": {
+              "type": "boolean"
+            }
           }
         }
       }
@@ -322,16 +338,37 @@
       "type": "object",
       "properties": {
         "grid": {
-          "type": "string",
-          "pattern": "^(?:[1-9]|1[0-2])(?:\\+(?:[1-9]|1[0-2]))*$"
+          "enum": [
+            "12",
+            "6+6",
+            "8+4",
+            "4+8",
+            "3+9",
+            "4+4+4",
+            "3+6+3"
+          ]
         },
         "tabletGrid": {
-          "type": "string",
-          "pattern": "^(?:[1-9]|1[0-2])(?:\\+(?:[1-9]|1[0-2]))*$"
+          "enum": [
+            "12",
+            "6+6",
+            "8+4",
+            "4+8",
+            "3+9",
+            "4+4+4",
+            "3+6+3"
+          ]
         },
         "mobileGrid": {
-          "type": "string",
-          "pattern": "^(?:[1-9]|1[0-2])(?:\\+(?:[1-9]|1[0-2]))*$"
+          "enum": [
+            "12",
+            "6+6",
+            "8+4",
+            "4+8",
+            "3+9",
+            "4+4+4",
+            "3+6+3"
+          ]
         },
         "blocks": {
           "type": "array",
@@ -339,12 +376,78 @@
             "$ref": "#/$defs/block"
           },
           "minItems": 1
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?(?:px|rem)|(?:[1-9][0-9]*)?fr|minmax\\((?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem)),(?:1fr|[0-9]+(?:\\.[0-9]+)?(?:px|rem))\\))(?![\\s\\S])"
+          }
         }
       },
       "required": [
         "grid",
         "blocks"
-      ]
+      ],
+      "if": {
+        "required": [
+          "columns"
+        ]
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "columns": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "blocks": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "columns": {
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "blocks": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          {
+            "properties": {
+              "columns": {
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "blocks": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          {
+            "properties": {
+              "columns": {
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "blocks": {
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          }
+        ]
+      }
     },
     "page": {
       "type": "object",

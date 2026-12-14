@@ -1,6 +1,7 @@
-import { rowSpans, type Page, type Project, type Row } from './model.js'
+import { checkColumns, slug, rowSpans, type Page, type Project, type Row } from './model.js'
 
 function renderRow(row: Row) {
+  checkColumns(row)
   const mobile = rowSpans(row, 375)
   const tablet = rowSpans(row, 768)
   const blocks = row.blocks.map(({id, span, icon}, i) => {
@@ -10,10 +11,23 @@ function renderRow(row: Row) {
     return '      <div class="ui-block" data-slot="' + id + '" style="' + style + '"' +
       ' :class="slotClass?.[\'' + id + '\']">' + leading + '<slot name="' + id + '" /></div>'
   })
-  return ['    <div class="ui-row">', ...blocks, '    </div>'].join('\n')
+  const start = row.columns
+    ? '    <div class="ui-row ui-row--tracks" style="--ui-cols:' + row.columns.join(' ') + '">'
+    : '    <div class="ui-row">'
+  return [start, ...blocks, '    </div>'].join('\n')
 }
+function marked(page:Page) {
+  return Object.keys(page.regions).some(name => name !== 'main')
+}
+
 export function pageLayout(page: Page) {
-  const regions = Object.values(page.regions).flat().map(renderRow)
+  const wrap = marked(page)
+  const regions = Object.entries(page.regions).flatMap(([name,rows]) => {
+    slug(name)
+    const body = rows.map(renderRow)
+    if (!wrap) return body
+    return ['    <section class="ui-region" data-region="' + name + '">', ...body, '    </section>']
+  })
   const overlays = page.overlays.map(({id}) =>
     '    <div data-overlay="' + id + '" data-mobile="bottom-sheet"><slot name="' + id + '" /></div>')
   return [
@@ -72,7 +86,7 @@ export function shellLayout(project: Project) {
     '  </div>', '</template>',
   ].join('\n')
 }
-export const layoutCSS = [
+const baseCSS = [
   '.ui-shell { min-block-size: 100vh; min-block-size: 100dvh; view-transition-name: ui-shell; }',
   '.ui-page, .ui-row { display:grid; gap:var(--ui-gap); min-inline-size:0; }',
   '.ui-row { grid-template-columns:repeat(12,minmax(0,1fr)); }',
@@ -84,3 +98,12 @@ export const layoutCSS = [
   '  max-block-size:90dvh; padding-block-end:max(1.5rem, env(safe-area-inset-bottom));',
   '  border-radius:1.25rem 1.25rem 0 0; } }',
 ].join('\n')
+
+export function layoutCSS(pages:Page[]) {
+  const css = [baseCSS]
+  if (pages.some(marked)) css.push('.ui-region { display:grid; gap:var(--ui-gap); min-inline-size:0; }')
+  if (pages.some(p => Object.values(p.regions).flat().some(row => row.columns))) {
+    css.push('@media (min-width:1024px) { .ui-row--tracks { grid-template-columns:var(--ui-cols); } .ui-row--tracks > .ui-block { grid-column:auto; } }')
+  }
+  return css.join('\n')
+}

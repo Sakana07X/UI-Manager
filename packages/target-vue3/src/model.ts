@@ -4,7 +4,7 @@ import { inside } from './files.js'
 
 type Action = { target: string; params?: Record<string, string> }
 export type Block = { id: string; component: string; span: number; icon?: string; interactions?: Action[] }
-export type Row = { grid: string; tabletGrid?: string; mobileGrid?: string; blocks: Block[] }
+export type Row = { grid: string; columns?: string[]; tabletGrid?: string; mobileGrid?: string; blocks: Block[] }
 export type Page = {
   id: string; title: string; view: string; route: string; parentPageId?: string
   bindingPending?: boolean
@@ -15,6 +15,7 @@ export type Project = {
   schemaVersion: number
   target: string
   pages: Page[]
+  sharedStyles?: string[]
   palette: {preset: string}
   typographyScale: string
   density: string
@@ -39,17 +40,19 @@ function unique(values: string[], label: string) {
   if (new Set(values).size !== values.length) throw new Error('Duplicate ' + label)
 }
 function widths(grid: string) {
-  if (!/^(12|6\+6|8\+4|4\+4\+4)$/.test(grid)) throw new Error('Invalid grid ' + grid)
+  if (!['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'].includes(grid)) throw new Error('Invalid grid ' + grid)
   return grid.split('+').map(Number)
 }
 export function rowSpans(row: Pick<Row, 'grid'|'tabletGrid'|'mobileGrid'>, viewport: number) {
   const desktop = widths(row.grid)
+  const middle = ['4+4+4','3+6+3','6+6'].includes(row.grid) ? '6+6' : '12'
+  const tablet = widths(row.tabletGrid === undefined ? middle : row.tabletGrid)
+  const mobile = widths(row.mobileGrid === undefined ? '12' : row.mobileGrid)
   if (viewport >= 1024) return desktop
-  const middle = row.grid === '4+4+4' || row.grid === '6+6' ? '6+6' : '12'
-  const pattern = widths(viewport < 640 ? row.mobileGrid ?? '12' : row.tabletGrid ?? middle)
+  const pattern = viewport < 640 ? mobile : tablet
   return desktop.map((_, i) => {
     const col = i % pattern.length
-    if (desktop.length - i === 1 && col === 0) return 12
+    if (i === desktop.length - 1) return 12 - pattern.slice(0,col).reduce((sum,n) => sum+n,0)
     return pattern[col]!
   })
 }
@@ -83,21 +86,22 @@ export function adoptionManifest(root: string) {
   if (!stat?.isFile() || stat.size > 1024 * 1024) throw new Error('Expected local Vue package.json')
   const raw = readFileSync(path)
   const manifest = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))
-  let supported = false
-  let nuxt = false
-  for (const deps of [manifest?.dependencies,manifest?.devDependencies]) {
-    if (!deps) continue
-    for (const key of ['vue','nuxt']) {
-      if (!Object.hasOwn(deps,key)) continue
-      const version = deps[key]
-      if (typeof version !== 'string' || !/^[~^]?[34](?:\.(?:[0-9]+|x|\*)){0,2}(?:-[a-zA-Z0-9.-]+)?$/.test(version)
-        || (key === 'vue' && !/^[~^]?3/.test(version))) throw new Error('Unsupported Vue or Nuxt declaration')
-      supported = true
-      if (key === 'nuxt') nuxt = true
-    }
-  }
+  const keys = [manifest?.dependencies,manifest?.devDependencies].flatMap(supportedKeys)
+  const supported = keys.length > 0
+  const nuxt = keys.includes('nuxt')
   if (!supported) throw new Error('Declare Vue 3 or Nuxt 3/4 before importing a page')
   return {path,raw,nuxt}
+}
+
+function supportedKeys(deps:Record<string,unknown> | undefined) {
+  if (!deps) return []
+  return ['vue','nuxt'].filter(key => {
+    if (!Object.hasOwn(deps,key)) return false
+    const version = deps[key]
+    if (typeof version !== 'string' || !/^[~^]?[34](?:\.(?:[0-9]+|x|\*)){0,2}(?:-[a-zA-Z0-9.-]+)?$/.test(version)
+      || (key === 'vue' && !/^[~^]?3/.test(version))) throw new Error('Unsupported Vue or Nuxt declaration')
+    return true
+  })
 }
 
 function checkPage(root: string, page: Page, project: Project) {
@@ -125,8 +129,16 @@ function checkPage(root: string, page: Page, project: Project) {
     rows.forEach(row => checkRow(page, project, row))
   }
 }
+const track = /^(?:\d+(?:\.\d+)?(?:px|rem)|(?:[1-9]\d*)?fr|minmax\((?:0|\d+(?:\.\d+)?(?:px|rem)),(?:1fr|\d+(?:\.\d+)?(?:px|rem))\))$/
+export function checkColumns({columns,blocks}:Row) {
+  if (columns === undefined) return
+  if (!Array.isArray(columns) || columns.length < 1 || columns.length > 4 || columns.length !== blocks.length
+    || columns.some(value => typeof value !== 'string' || !track.test(value))) throw new Error('Invalid row columns')
+}
+
 function checkRow(page: Page, project: Project, row: Row) {
-  const pattern = widths(row.grid)
+  checkColumns(row)
+  const pattern = rowSpans(row,1024)
   if (pattern.length !== row.blocks.length || pattern.some((n,i) => row.blocks[i]?.span !== n)) {
     throw new Error(page.id + ': inconsistent grid spans')
   }
@@ -140,16 +152,20 @@ function checkRow(page: Page, project: Project, row: Row) {
     if (kind === 'overlay' && page.overlays.some(o => o.id === id)) continue
     const target = project.pages.find(p => p.id === id)
     if (kind !== 'route' || !target) throw new Error('Unknown target: ' + action.target)
-    const params = target.route.matchAll(/:(\w+)/g)
-    for (const [, name] of params) {
-      if (!action.params?.[name!]) throw new Error('Missing route parameter: ' + name)
-    }
+    const missing = Array.from(target.route.matchAll(/:(\w+)/g), match => match[1]!).find(name => !action.params?.[name])
+    if (missing) throw new Error('Missing route parameter: ' + missing)
   }
 }
 export function validate(root: string, data: unknown) {
   const project = data as Project
   if (project?.schemaVersion !== 1 || project.target !== 'vue3' || !Array.isArray(project.pages)
     || !project.pages.length) throw new Error('Unsupported project version, target or pages')
+  if (project.sharedStyles !== undefined) {
+    const path = /^src\/(?![uU][iI]-[gG][eE][nN]\/)(?!.*\.\.)(?:[^/\\:\x00-\x1f\x7f-\x9f]+(?<![. ])\/)*[^/\\:\x00-\x1f\x7f-\x9f]+\.(?:css|scss|less)$/
+    if (!Array.isArray(project.sharedStyles) || project.sharedStyles.some(p => typeof p !== 'string' || !path.test(p)))
+      throw new Error('Invalid sharedStyles path')
+    unique(project.sharedStyles,'sharedStyles path')
+  }
   unique(project.pages.map(p => p.id), 'page ID')
   unique(project.pages.map(p => p.route.replace(/:\w+/g, ':').toLowerCase()), 'route')
   if (project.pages.some(p => !vueView(p.view) || (p.bindingPending !== undefined && typeof p.bindingPending !== 'boolean'))) throw new Error('Invalid view path')

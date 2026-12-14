@@ -25,13 +25,12 @@ function prepare(root: string, options: Options, strict: boolean) {
   const project = validate(root, JSON.parse(raw))
   const assets = source(root, options.registry)
   const {names, hashes, pending, findings, props} = scan(root, project, strict)
-  for (const page of project.pages) for (const row of Object.values(page.regions).flat()) {
-    for (const block of row.blocks) if (block.icon) names.add(block.icon)
-  }
+  const rows = project.pages.flatMap(page => Object.values(page.regions).flat())
+  for (const block of rows.flatMap(row => row.blocks)) if (block.icon) names.add(block.icon)
   const pages = project.pages.map(p => [p.id + '.layout.vue',pageLayout(p)])
   const data: Record<string,string> = {
     'app-shell.layout.vue':shellLayout(project), ...Object.fromEntries(pages),
-    'tokens.css':tokens(project,assets.json), 'layout.css':layoutCSS,
+    'tokens.css':tokens(project,assets.json), 'layout.css':layoutCSS(project.pages),
     ...transitions(project,assets.json), ...icons(project,names,assets),
   }
   const files = Object.fromEntries(Object.entries(data).map(([name, body]) => {

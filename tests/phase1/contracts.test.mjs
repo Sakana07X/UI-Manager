@@ -125,3 +125,19 @@ test('indexed npm evidence is bound to the exact data and local license bytes', 
     assert.equal(evidence.author, entry.author)
   }
 })
+
+test('project schema restricts shared entries and desktop tracks', () => {
+  const schema = load('schemas/project.schema.json')
+  const shared = schema.properties.sharedStyles
+  assert.equal(shared.uniqueItems,true)
+  const path = new RegExp(shared.items.pattern)
+  for (const valid of ['src/shell/chrome.css','src/nested/header.scss','src/a.less']) assert.match(valid,path)
+  for (const bad of ['../a.css','src/../a.css','src/ui-gen/a.css','src/UI-GEN/a.css','src/a.css\n',
+    '/src/a.css','src\\a.css','src//a.css','src/./a.css','src/a.ts','C:/a.css']) assert.doesNotMatch(bad,path)
+  const {columns,grid} = schema.$defs.row.properties
+  assert.deepEqual([columns.minItems,columns.maxItems],[1,4])
+  const track = new RegExp(columns.items.pattern)
+  for (const value of ['240px','1fr','fr','20.5rem','minmax(0,1fr)','minmax(8px,12rem)']) assert.match(value,track)
+  for (const value of ['1fr;','url(x)','1fr\n','0fr','-1px','1fr{}','minmax(0,2fr)']) assert.doesNotMatch(value,track)
+  assert.deepEqual(grid.enum,['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'])
+})

@@ -33,11 +33,11 @@ pub(super) fn private_icons(root: &Path, b: &Value) -> Result<Files> {
 }
 
 pub(super) fn selected(b: &Value, assets: &[Value], custom: &Files) -> Result<Value> {
-    let mut ids = vec![required(&b["icons"], "pack")?];
+    let mut ids = vec![("icon", required(&b["icons"], "pack")?)];
     let preset = required(&b["palette"], "preset")?;
     let engine = crate::tokens::runtime().map_err(invalid)?;
-    if preset != "runtime-neutral" && engine["colors"]["presets"].get(preset).is_none() {
-        ids.push(preset);
+    if !crate::palettes::is_builtin(preset).map_err(invalid)? {
+        ids.push(("palette", preset));
     }
     let mut inputs = vec![
         json!({"path":"runtime/engine.json","version":engine["version"],"sha256":sha(crate::tokens::ENGINE)}),
@@ -48,12 +48,9 @@ pub(super) fn selected(b: &Value, assets: &[Value], custom: &Files) -> Result<Va
             .ok_or_else(|| invalid("Invalid private icon"))?;
         inputs.push(json!({"path":format!("overrides/icons/{id}.svg"),"version":"0.0.0-local","sha256":sha(data)}));
     }
-    for id in ids {
-        let data = assets
-            .iter()
-            .find(|v| v["id"] == id)
-            .ok_or_else(|| invalid(format!("Missing asset {id}")))?;
-        inputs.push(json!({"path":format!("{}/{id}",required(data,"kind")?), "version":data["version"],"sha256":sha(data.to_string())}));
+    for (kind, id) in ids {
+        let data = crate::registry::find(assets, kind, id).map_err(invalid)?;
+        inputs.push(json!({"path":format!("{kind}/{id}"), "version":data["version"],"sha256":sha(data.to_string())}));
     }
     Ok(
         json!({"schemaVersion":1,"target":{"id":"@ui-manager/target-html","version":"0.1.0"},"assets":inputs}),
@@ -83,6 +80,20 @@ mod tests {
         project["palette"]["preset"] = "workbench-slate".into();
         assert_eq!(selected(&project, &assets, &Files::new()).unwrap(), lock);
         project["palette"]["preset"] = "unknown".into();
+        assert!(selected(&project, &assets, &Files::new()).is_err());
+    }
+
+    #[test]
+    fn custom_lock_tracks_the_palette_even_with_matching_icon_id() {
+        let mut project = crate::registry::orders();
+        let mut assets = crate::registry::fixture();
+        let palette = json!({"id":"lucide","kind":"palette","version":"1"});
+        project["palette"]["preset"] = "lucide".into();
+        assets.push(palette.clone());
+        let lock = selected(&project, &assets, &Files::new()).unwrap();
+        assert_eq!(lock["assets"][2]["path"], "palette/lucide");
+        assert_eq!(lock["assets"][2]["sha256"], sha(palette.to_string()));
+        assets.push(palette);
         assert!(selected(&project, &assets, &Files::new()).is_err());
     }
 }

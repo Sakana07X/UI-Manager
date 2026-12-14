@@ -39,14 +39,7 @@ fn each_blocker_has_a_minimal_counterexample() {
             r#"<UiIcon :name="ready ? 'lucide:plus' : 'custom:missing'"/>"#,
         ),
     ] {
-        let result = inspect("src/views/Orders.vue", code);
-        assert_eq!(result.len(), 1, "{code}: {result:?}");
-        assert_eq!(
-            (result[0].rule, result[0].severity),
-            (rule, "blocker"),
-            "{code}"
-        );
-        assert!(!result[0].fix.is_empty());
+        check_blocker(rule, code);
     }
 }
 
@@ -105,4 +98,86 @@ fn review_notes_and_source_locations_are_distinct() {
         inspect("src/index.html", "<span onclick=\"go()\">Go</span>")[0].rule,
         "UI004"
     );
+}
+
+#[test]
+fn shared_entries_only_exempt_the_exact_sheet_from_ui002() {
+    let allowed: [String; 3] = [
+        "src/shell/chrome.css".into(),
+        "src/x.scss".into(),
+        "src/y.less".into(),
+    ];
+    for path in &allowed {
+        let source = ".a{color:#abc;transform:scale(2);z-index:71}";
+        assert!(
+            scan_with_options(path, source, &[], "", &[])
+                .iter()
+                .any(|d| d.rule == "UI002")
+        );
+        let found = scan_with_options(path, source, &[], "", &allowed);
+        assert_eq!(
+            found.iter().map(|d| d.rule).collect::<Vec<_>>(),
+            ["UI001", "UI003", "UI005"]
+        );
+    }
+    for path in [
+        "src/chrome.css",
+        "src/shell/other.css",
+        "src/shell/chrome.css.css",
+    ] {
+        assert_eq!(
+            scan_with_options(path, ".a{}", &[], "", &allowed)[0].rule,
+            "UI002"
+        );
+    }
+}
+
+fn check_blocker(rule: &str, code: &str) {
+    let result = inspect("src/views/Orders.vue", code);
+    assert_eq!(result.len(), 1, "{code}: {result:?}");
+    assert_eq!(
+        (result[0].rule, result[0].severity),
+        (rule, "blocker"),
+        "{code}"
+    );
+    assert!(!result[0].fix.is_empty());
+}
+
+#[test]
+fn invalid_shared_paths() {
+    use serde_json::json;
+    assert!(shared_paths(&json!({})).unwrap().is_empty());
+    assert!(
+        shared_paths(&json!({"sharedStyles":[]}))
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        shared_paths(&json!({"sharedStyles":["src/base.less","src/shell/chrome.scss"]})).unwrap(),
+        ["src/base.less", "src/shell/chrome.scss"]
+    );
+    for bad in [
+        json!(null),
+        json!("src/a.css"),
+        json!([false]),
+        json!(["src/a.css", "src/a.css"]),
+    ] {
+        assert!(shared_paths(&json!({"sharedStyles":bad})).is_err());
+    }
+    for bad in [
+        "src/../x.css",
+        "/src/a.css",
+        "src\\a.css",
+        "src/ui-gen/x.less",
+        "src/UI-GEN/x.css",
+        "src/x.ts",
+        "src//a.scss",
+        "src/./a.css",
+        "src/a.css\n",
+    ] {
+        assert!(
+            shared_paths(&json!({"sharedStyles":[bad]})).is_err(),
+            "{bad}"
+        );
+    }
 }

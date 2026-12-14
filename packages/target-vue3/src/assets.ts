@@ -43,11 +43,11 @@ export function source(root: string, registry: string = defaultRegistry) {
 }
 
 type Colors = Record<string, string>
-type Palette = {modes: {light: Colors; dark: Colors}}
+type Palette = {achromatic?:boolean; modes: {light: Colors; dark: Colors}}
 type ColorSpec = {slots:string[]; presets?:Record<string,Palette>}
 type Scale = {bodyPx: number; lineHeight: number; auxiliaryPx: number; heading: string}
 type Typography = {fonts:{sans:string;mono:string}; scales:Record<string,Scale>; density:Record<string,number>}
-type Springs = {scales:Record<string,{variable:string;durationMs:number}>}
+type Springs = {levels:Record<string,object>; scales:Record<string,{variable:string;durationMs:number}>}
 
 function neutral(role:string) {
   if (role==='text-inverse') return 'HighlightText'
@@ -64,7 +64,9 @@ function luminance(hex: string) {
   return .2126 * channel(1) + .7152 * channel(3) + .0722 * channel(5)
 }
 
-function validateContrast(entries: Colors) {
+function validateContrast(entries: Colors, achromatic?:boolean) {
+  if (achromatic === true && Object.values(entries).some(hex => !/^#(..)\1\1$/i.test(hex)))
+    throw new Error('Non-neutral palette')
   const pair = (fg:string, bg:string, minimum:number) => {
     const a = luminance(entries[fg]!) + .05
     const b = luminance(entries[bg]!) + .05
@@ -88,6 +90,17 @@ function colors(entries: Colors, slots:string[], system:boolean) {
     return '  --ui-' + k + ': ' + hex + ';'
   }).join('\n')
 }
+function springs({scales,levels}:Springs, level:string) {
+  if (typeof level !== 'string' || !Object.hasOwn(levels,level) || !levels[level]
+    || typeof levels[level] !== 'object' || Array.isArray(levels[level])) throw new Error('Unknown motion level')
+  return ['sm','md','lg'].map(size => {
+    const spring = scales[size]
+    if (!spring || spring.variable !== '--ui-spring-' + size || !Number.isSafeInteger(spring.durationMs)
+      || spring.durationMs < 0) throw new Error('Invalid spring')
+    return '  ' + spring.variable + ': ' + (level === 'none' ? 0 : Math.min(450,spring.durationMs)) + 'ms;'
+  })
+}
+
 export function tokens(project: Project, json: ReadAsset) {
   const engine=json<{colors:ColorSpec;typography:Typography;motion:Springs}>('runtime/engine.json')
   const {slots,presets} = engine.colors
@@ -95,31 +108,27 @@ export function tokens(project: Project, json: ReadAsset) {
   const system = id === 'runtime-neutral'
   const preset = presets && Object.hasOwn(presets,id) ? presets[id] : undefined
   const fallback = Object.fromEntries(slots.map(key=>[key,neutral(key)]))
-  const modes = system ? {light:fallback,dark:fallback} : (preset ?? json<Palette>('palettes/'+id+'.palette.json')).modes
+  const palette = system ? undefined : preset ?? json<Palette>('palettes/'+id+'.palette.json')
+  const modes = palette ? palette.modes : {light:fallback,dark:fallback}
   const mode = (entries:Colors) => {
     const declarations = colors(entries,slots,system)
-    if (preset) validateContrast(entries)
+    if (palette) validateContrast(entries,palette.achromatic)
     return declarations
   }
   const type=engine.typography
-  const {scales}=engine.motion
   const t = type.scales[project.typographyScale]
   const density = type.density[project.density]
   if (!t || !density) throw new Error('Unknown typography scale or density')
   const metrics = [type.fonts.sans, type.fonts.mono, t.heading]
   if (metrics.some(s => /[;{}<>]|url\s*\(/i.test(s))) throw new Error('Invalid font value')
-  const springs = Object.values(scales).map(v => {
-    if (!/^--ui-spring-(sm|md|lg)$/.test(v.variable) || !Number.isFinite(v.durationMs)) throw new Error('Invalid spring')
-    return '  ' + v.variable + ': ' + v.durationMs + 'ms;'
-  })
   return [
-    ':root {', mode(modes.light), ...springs,
+    ':root {', mode(modes.light), ...springs(engine.motion,project.motionLevel),
     '  --ui-font: ' + type.fonts.sans + ';', '  --ui-mono: ' + type.fonts.mono + ';',
     '  --ui-body: ' + t.bodyPx / 16 + 'rem;', '  --ui-leading: ' + Number(t.lineHeight) + ';',
     '  --ui-heading: ' + t.heading + ';', '  --ui-caption: ' + t.auxiliaryPx / 16 + 'rem;',
     '  --ui-gap: ' + density + 'rem;', '  color-scheme: light;', '}',
     ':root[data-theme="dark"] {', mode(modes.dark), '  color-scheme: dark;', '}',
-    ...(preset ? ['@media (forced-colors: active) {', ':root, :root[data-theme="dark"] {',
+    ...(!system ? ['@media (forced-colors: active) {', ':root, :root[data-theme="dark"] {',
       colors(fallback,slots,true), '}', '}'] : []),
   ].join('\n')
 }

@@ -18,6 +18,18 @@ def check(schema, doc, name, valid=True):
     if not valid and failure is None:
         raise ValueError(f"{name}: invalid example was accepted")
 
+def check_layout(schema):
+    doc = load(SCHEMAS / "fixtures/project.valid.json")
+    row = doc["pages"][0]["regions"]["main"][0]
+    row["columns"] = ["minmax(0,1fr)"]
+    doc["sharedStyles"] = ["src/shell/chrome.css", "src/footer.less"]
+    check(schema, doc, "shared styles and tracks")
+    for paths in [None, ["src/a.css", "src/a.css"], ["src/ui-gen/a.css"], ["src/../a.css"]]:
+        check(schema, {**doc, "sharedStyles": paths}, "invalid shared styles", False)
+    for columns in [None, [], ["1fr", "2fr"], ["1fr;"], ["1fr\n"], [1]]:
+        row["columns"] = columns
+        check(schema, doc, "invalid tracks", False)
+
 def main():
     schemas = {}
     for kind in ("asset", "config", "source", "project"):
@@ -27,6 +39,7 @@ def main():
         for sample in ("valid", "invalid"):
             fixture = SCHEMAS / "fixtures" / f"{kind}.{sample}.json"
             check(schema, load(fixture), fixture.name, sample == "valid")
+    check_layout(schemas["project"])
     internal = os.getenv("UI_MANAGER_PUBLIC_CHECK") != "1" and any((ROOT / n).exists() for n in ("sources.yaml", "sync-lock.json"))
     if internal:
         check(schemas["source"], load(ROOT / "sources.yaml"), "sources.yaml")

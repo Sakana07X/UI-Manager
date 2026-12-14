@@ -1,0 +1,107 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+import {readFileSync} from 'node:fs'
+import {build, check, pageLayout, rowSpans, validate} from '../dist/index.js'
+import {tokens} from '../dist/assets.js'
+import {copy, fixture, read, save, settings} from './compiler.support.mjs'
+
+const desktop = join(fixture,'../../../apps/desktop')
+const body = root => read(root,'src/ui-gen/tokens.css').split('\n').slice(1).join('\n')
+const runtime = () => JSON.parse(readFileSync(new URL('../../../registry/core/shared/runtime/engine.json',import.meta.url)))
+test('system and built-in output matches the Rust CSS fixtures without palette reads', () => {
+  for (const root of [fixture,desktop]) {
+    const project = settings(root)
+    const css = tokens(project,file => {
+      assert.equal(file,'runtime/engine.json')
+      return runtime()
+    }) + '\n'
+    assert.equal(css,body(root))
+    assert.equal(css.includes('@media (forced-colors: active)'),root === desktop)
+  }
+})
+
+test('custom colors and nonzero springs match the Rust CSS fixtures', () => {
+  const project = settings(desktop)
+  project.palette.preset = 'local'
+  const engine = runtime()
+  const custom = structuredClone(engine.colors.presets['workbench-slate'])
+  const load = path => {
+    if (path === 'runtime/engine.json') return engine
+    assert.equal(path,'palettes/local.palette.json')
+    return custom
+  }
+  let active = body(desktop)
+  for (const [size,ms] of Object.entries({sm:80,md:160,lg:240})) {
+    engine.motion.scales[size].durationMs = ms
+    active = active.replace('--ui-spring-'+size+': 0ms','--ui-spring-'+size+': '+ms+'ms')
+  }
+  for (const [level,expected] of [['none',body(desktop)],['subtle',active]]) {
+    project.motionLevel = level
+    const css = tokens(project,load) + '\n'
+    assert.match(css,/@media \(forced-colors: active\)/)
+    assert.equal(css,expected)
+  }
+  custom.achromatic = true
+  assert.throws(() => tokens(project,load),/neutral/)
+  custom.achromatic = false
+  custom.modes.dark['text-primary'] = custom.modes.dark['bg-canvas']
+  assert.throws(() => tokens(project,load),/contrast/)
+  for (const motionLevel of ['unknown','constructor',null])
+    assert.throws(() => tokens({...project,motionLevel},load),/motion level/)
+})
+
+test('responsive grids pack incomplete rows and reject all unsupported widths', () => {
+  for (const [grid,tablet] of [['3+6+3',[6,6,12]],['3+9',[12,12]],['4+8',[12,12]]]) {
+    assert.deepEqual(rowSpans({grid},1024),grid.split('+').map(Number))
+    assert.deepEqual(rowSpans({grid},1023),tablet)
+    assert.deepEqual(rowSpans({grid},639),tablet.map(() => 12))
+  }
+  assert.deepEqual(rowSpans({grid:'4+8',tabletGrid:'3+6+3'},768),[3,9])
+  for (const grid of ['1+11','0+12','6+5','2+10','12+','06+6',null]) {
+    assert.throws(() => rowSpans({grid},1280))
+    assert.throws(() => rowSpans({grid:'12',tabletGrid:grid},1280))
+  }
+})
+
+test('fixed and fluid desktop tracks retain responsive spans and region order', t => {
+  const root = copy(t)
+  const project = settings(root)
+  const page = project.pages[0]
+  const [header,row,aside] = page.regions.main
+  assert.doesNotMatch(pageLayout(page),/ui-region|ui-row--tracks/)
+  page.regions = {content:[row]}
+  assert.match(pageLayout(page),/<section class="ui-region" data-region="content">/)
+  page.regions = {header:[header],main:[row],aside:[aside]}
+  row.grid = '3+6+3'
+  row.blocks.forEach((b,i) => b.span = [3,6,3][i])
+  row.columns = ['240px','1fr','300px']
+  save(root,project)
+  build(root)
+  const layout = read(root,'src/ui-gen/orders-list.layout.vue')
+  assert.deepEqual([...layout.matchAll(/data-region="([^"]+)"/g)].map(m => m[1]),['header','main','aside'])
+  assert.deepEqual([...layout.matchAll(/<slot name="([^"]+)"/g)].map(m => m[1]),
+    ['toolbar','orders-count','revenue','pending','order-table','create-order'])
+  assert.ok(layout.includes('<div class="ui-row ui-row--tracks" style="--ui-cols:240px 1fr 300px">'))
+  assert.ok(layout.includes('--desk:3;--tablet:12;--phone:12'))
+  const css = read(root,'src/ui-gen/layout.css')
+  assert.ok(css.includes('.ui-region { display:grid; gap:var(--ui-gap); min-inline-size:0; }'))
+  assert.ok(css.includes('@media (min-width:1024px) { .ui-row--tracks { grid-template-columns:var(--ui-cols); } .ui-row--tracks > .ui-block { grid-column:auto; } }'))
+  assert.deepEqual(build(root).changed,[])
+  assert.deepEqual(check(root).pending,[])
+})
+
+test('column syntax and shared paths are checked before emission', () => {
+  const project = settings(fixture)
+  const page = project.pages[0]
+  const row = page.regions.main[1]
+  row.columns = ['12.5rem','minmax(0,1fr)','minmax(12px,24rem)']
+  validate(fixture,project)
+  for (const sharedStyles of [null,['src/../a.css'],['src/ui-gen/a.css'],['src/a.css','src/a.css']])
+    assert.throws(() => validate(fixture,{...project,sharedStyles}),/sharedStyles/)
+  for (const columns of [[],null,'1fr',['2fr'],...[1,'0fr','url(x)','1fr;','1fr\n','1fr{}','minmax(0,2fr)','1fr"'].map(v => [v,'2fr','3fr'])]) {
+    row.columns = columns
+    assert.throws(() => validate(fixture,project),/columns/)
+    assert.throws(() => pageLayout(page),/columns/)
+  }
+})

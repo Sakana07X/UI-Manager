@@ -31,11 +31,19 @@ pub(crate) fn array(value: &Value) -> Result<&[Value], String> {
         .ok_or_else(|| "expected array".into())
 }
 pub fn find<'a>(assets: &'a [Value], kind: &str, id: &str) -> Result<&'a Value, String> {
-    if kind == "palette"
-        && let Some(preset) = crate::tokens::runtime()?["colors"]["presets"].get(id)
-    {
-        return Ok(preset);
+    if kind == "palette" {
+        return crate::palettes::resolve(id, assets)?
+            .value()
+            .ok_or_else(|| "System colors have no palette asset".into());
     }
+    unique_asset(assets, kind, id)
+}
+
+pub(crate) fn unique_asset<'a>(
+    assets: &'a [Value],
+    kind: &str,
+    id: &str,
+) -> Result<&'a Value, String> {
     let mut hits = assets.iter().filter(|a| a["kind"] == kind && a["id"] == id);
     let asset = hits.next().ok_or_else(|| format!("missing {kind}: {id}"))?;
     if hits.next().is_some() {

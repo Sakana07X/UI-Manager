@@ -28,6 +28,12 @@ fn parse(grid: &str) -> Result<Vec<u8>, GridError> {
     if sum != 12 {
         return Err(GridError::InvalidTotal);
     }
+    if !matches!(
+        grid,
+        "12" | "6+6" | "8+4" | "4+8" | "3+9" | "4+4+4" | "3+6+3"
+    ) {
+        return Err(GridError::InvalidSpan);
+    }
     Ok(result)
 }
 
@@ -45,7 +51,7 @@ pub fn row_spans(
         return Err(GridError::MismatchedBlocks);
     }
     let middle = match desktop {
-        "4+4+4" | "6+6" => "6+6",
+        "4+4+4" | "3+6+3" | "6+6" => "6+6",
         _ => "12",
     };
     let tablet = parse(tablet.unwrap_or(middle))?;
@@ -86,6 +92,9 @@ mod tests {
         assert_eq!(pair("6+6", &[6, 6], None), [6, 6]);
         assert_eq!(pair("6+6", &[6, 6], Some("12")), [12, 12]);
         assert_eq!(pair("8+4", &[8, 4], None), [12, 12]);
+        assert_eq!(pair("3+6+3", &[3, 6, 3], None), [6, 6, 12]);
+        assert_eq!(pair("4+8", &[4, 8], None), [12, 12]);
+        assert_eq!(pair("3+9", &[3, 9], None), [12, 12]);
         assert_eq!(pair("12", &[12], None), [12]);
         let mobile = row_spans("4+4+4", &[4, 4, 4], None, Some("6+6"), 375);
         assert_eq!(mobile.unwrap(), [6, 6, 12]);
@@ -93,7 +102,7 @@ mod tests {
 
     #[test]
     fn invalid_rows_fail_before_rendering() {
-        for bad in ["0+12", "12+", "13", "4+4", "8+6", "06+6", "1.5", ""] {
+        for bad in ["1+11", "0+12", "12+", "13", "4+4", "8+6", "06+6", "1.5", ""] {
             assert!(parse(bad).is_err(), "{bad:?}");
         }
         let mismatch = row_spans("8+4", &[4, 8], None, None, 375);
@@ -171,6 +180,7 @@ pub mod compose;
 pub mod history;
 pub mod hooks;
 pub mod overrides;
+pub mod palettes;
 pub mod projects;
 pub mod registry;
 pub mod rules;

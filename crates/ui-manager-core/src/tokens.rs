@@ -1,7 +1,7 @@
 //! A deterministic CSS target shared by standalone HTML previews and builds.
 use crate::{
     color::validate_mode,
-    registry::{find, slug, text},
+    registry::{slug, text},
 };
 use serde_json::Value;
 use std::fmt::Write;
@@ -125,12 +125,12 @@ fn colors(css: &mut String, keys: &[&str], mode: Option<&Value>) -> Result<(), S
 }
 
 pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
+    render(project, assets, runtime()?)
+}
+
+fn render(project: &Value, assets: &[Value], engine: &Value) -> Result<String, String> {
     let id = text(&project["palette"]["preset"])?;
-    let palette = match id {
-        "runtime-neutral" => None,
-        _ => Some(find(assets, "palette", id)?),
-    };
-    let engine = runtime()?;
+    let palette = crate::palettes::resolve(id, assets)?.value();
     let spec = &engine["colors"];
     let mut keys = crate::registry::array(&spec["slots"])?
         .iter()
@@ -149,7 +149,7 @@ pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
         }
         writeln!(css, "  color-scheme: {mode};\n}}").unwrap();
     }
-    if spec["presets"].get(id).is_some() {
+    if palette.is_some() {
         css.push_str("@media (forced-colors: active) {\n:root, :root[data-theme=\"dark\"] {\n");
         colors(&mut css, &keys, None)?;
         css.push_str("}\n}\n");
@@ -166,8 +166,8 @@ mod tests {
         let project = crate::registry::orders();
         let expected = include_str!("../../../packages/target-vue3/example/src/ui-gen/tokens.css");
         assert_eq!(
-            css(&project, &assets).unwrap().trim(),
-            expected.split_once('\n').unwrap().1.trim()
+            css(&project, &assets).unwrap(),
+            expected.split_once('\n').unwrap().1
         );
         let engine: Value = serde_json::from_str(ENGINE).unwrap();
         for size in ["sm", "md", "lg"] {
@@ -207,5 +207,41 @@ mod tests {
             invalid["border-default"] = entries["bg-canvas"].clone();
             assert!(validate_mode(&invalid, spec, false).is_err());
         }
+    }
+
+    #[test]
+    fn custom_and_motion_match_vue_bytes() {
+        use serde_json::json;
+        let mut project: Value =
+            serde_json::from_str(include_str!("../../../apps/desktop/.ui-manager.json")).unwrap();
+        let expected = include_str!("../../../apps/desktop/src/ui-gen/tokens.css")
+            .split_once('\n')
+            .unwrap()
+            .1;
+        let mut engine = runtime().unwrap().clone();
+        let mut custom = engine["colors"]["presets"]["workbench-slate"].clone();
+        custom["id"] = json!("local");
+        custom["kind"] = json!("palette");
+        project["palette"]["preset"] = json!("local");
+        let mut active = expected.to_owned();
+        for (key, duration) in [("sm", 80), ("md", 160), ("lg", 240)] {
+            engine["motion"]["scales"][key]["durationMs"] = json!(duration);
+            active = active.replace(
+                &format!("--ui-spring-{key}: 0ms"),
+                &format!("--ui-spring-{key}: {duration}ms"),
+            );
+        }
+        for (level, want) in [("none", expected), ("subtle", active.as_str())] {
+            project["motionLevel"] = json!(level);
+            assert_eq!(
+                render(&project, std::slice::from_ref(&custom), &engine).unwrap(),
+                want
+            );
+        }
+        custom["achromatic"] = json!(true);
+        assert!(css(&project, &[custom.clone()]).is_err());
+        custom["achromatic"] = json!(false);
+        custom["modes"]["dark"]["text-primary"] = custom["modes"]["dark"]["bg-canvas"].clone();
+        assert!(css(&project, &[custom]).is_err());
     }
 }

@@ -81,6 +81,16 @@ pub fn scan_with_css(
     icons: &[String],
     shared_css: &str,
 ) -> Vec<Diagnostic> {
+    scan_with_options(path, source, icons, shared_css, &[])
+}
+
+pub fn scan_with_options(
+    path: &str,
+    source: &str,
+    icons: &[String],
+    shared_css: &str,
+    allowed: &[String],
+) -> Vec<Diagnostic> {
     let mut ctx = Context {
         path,
         source,
@@ -96,37 +106,10 @@ pub fn scan_with_css(
     let shared = mask(shared_css, re!(r"(?s)/\*.*?\*/"));
     match ext.as_str() {
         "vue" | "html" | "htm" => {
-            let html = mask(&cleaned, re!(r"(?is)<script\b[^>]*>.*?</script\s*>"));
-            for c in re!(r"(?is)<style\b([^>]*)>(.*?)</style\s*>").captures_iter(&html) {
-                let body = c.get(2).unwrap();
-                let scoped = re!(r"(?i)(?:^|\s)(?:scoped|module)(?:\s|=|$)").is_match(&c[1]);
-                if ext == "vue"
-                    && !scoped
-                    && (!body.as_str().trim().is_empty() || c[1].contains("src="))
-                {
-                    styles::leak(&mut ctx, c.get(0).unwrap().start());
-                }
-                styles::sheet(&mut ctx, body.start(), body.as_str(), &shared);
-            }
-            let markup = mask(&html, re!(r"(?is)<style\b[^>]*>.*?</style\s*>"));
-            markup::check(&mut ctx, &markup, &shared);
-            for c in re!(r"(?is)<script\b[^>]*>(.*?)</script\s*>").captures_iter(&cleaned) {
-                let script = c.get(1).unwrap();
-                styles::script(&mut ctx, script.start(), script.as_str());
-            }
+            scan_markup(&mut ctx, &cleaned, &shared, ext == "vue");
         }
         "css" | "scss" | "less" => {
-            let name = path.rsplit('/').next().unwrap_or_default();
-            if !cleaned.trim().is_empty()
-                && !path.starts_with("src/styles/")
-                && !name.contains(".module.")
-                && !matches!(
-                    name,
-                    "app.css" | "global.css" | "main.css" | "tokens.css" | "index.css"
-                )
-            {
-                styles::leak(&mut ctx, 0);
-            }
+            check_entry(&mut ctx, &cleaned, allowed);
             styles::sheet(&mut ctx, 0, &cleaned, &shared);
         }
         "ts" | "js" | "tsx" | "jsx" => styles::script(&mut ctx, 0, &cleaned),
@@ -134,4 +117,63 @@ pub fn scan_with_css(
     }
     ctx.findings.sort_by_key(|d| (d.line, d.column, d.rule));
     ctx.findings
+}
+
+fn scan_markup(ctx: &mut Context<'_>, cleaned: &str, shared: &str, vue: bool) {
+    let html = mask(cleaned, re!(r"(?is)<script\b[^>]*>.*?</script\s*>"));
+    for c in re!(r"(?is)<style\b([^>]*)>(.*?)</style\s*>").captures_iter(&html) {
+        let body = c.get(2).unwrap();
+        let scoped = re!(r"(?i)(?:^|\s)(?:scoped|module)(?:\s|=|$)").is_match(&c[1]);
+        if vue && !scoped && (!body.as_str().trim().is_empty() || c[1].contains("src=")) {
+            styles::leak(ctx, c.get(0).unwrap().start());
+        }
+        styles::sheet(ctx, body.start(), body.as_str(), shared);
+    }
+    let markup = mask(&html, re!(r"(?is)<style\b[^>]*>.*?</style\s*>"));
+    markup::check(ctx, &markup, shared);
+    for c in re!(r"(?is)<script\b[^>]*>(.*?)</script\s*>").captures_iter(cleaned) {
+        let script = c.get(1).unwrap();
+        styles::script(ctx, script.start(), script.as_str());
+    }
+}
+
+fn check_entry(ctx: &mut Context<'_>, cleaned: &str, allowed: &[String]) {
+    let path = ctx.path;
+    let name = path.rsplit('/').next().unwrap_or_default();
+    if !cleaned.trim().is_empty()
+        && !allowed.iter().any(|entry| entry == path)
+        && !path.starts_with("src/styles/")
+        && !name.contains(".module.")
+        && !matches!(
+            name,
+            "app.css" | "global.css" | "main.css" | "tokens.css" | "index.css"
+        )
+    {
+        styles::leak(ctx, 0);
+    }
+}
+
+pub(crate) fn shared_paths(b: &serde_json::Value) -> Result<Vec<String>, String> {
+    let Some(entries) = b.get("sharedStyles") else {
+        return Ok(vec![]);
+    };
+    let paths: Vec<String> =
+        serde_json::from_value(entries.clone()).map_err(|_| "Expected sharedStyles paths")?;
+    let mut seen = std::collections::BTreeSet::new();
+    for path in &paths {
+        if !path.starts_with("src/")
+            || path.to_ascii_lowercase().starts_with("src/ui-gen/")
+            || path.contains("..")
+            || path.contains([':', '\\'])
+            || path.chars().any(char::is_control)
+            || path
+                .split('/')
+                .any(|p| p.is_empty() || p.ends_with(['.', ' ']))
+            || !matches!(path.rsplit_once('.'), Some((stem, "css" | "scss" | "less")) if !stem.ends_with('/'))
+            || !seen.insert(path)
+        {
+            return Err("Invalid or duplicate sharedStyles path".into());
+        }
+    }
+    Ok(paths)
 }
