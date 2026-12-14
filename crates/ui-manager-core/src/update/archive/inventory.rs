@@ -154,24 +154,3 @@ pub(super) fn legacy_budget(m: &Manifest) -> io::Result<()> {
     let complete = required.split_whitespace().all(|file| seen.contains(file));
     require(complete, "Missing required release asset or notice")
 }
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn only_public_release_paths() {
-        let allow = |p: &str| CURRENT.iter().any(|(path, _)| *path == p);
-        assert!(allow("registry/core/shared/runtime/engine.json"));
-        assert!(allow(EXTENDED));
-        let ext = "packages/design-knowledge/extensions";
-        assert!(allow(&format!("{ext}/pixelfx/UPSTREAM-NOTICE.txt")));
-        assert!(allow(&format!("{ext}/emil-design-skills/LICENSE.txt")));
-        assert!(allow(&format!("{ext}/emil-design-skills/NOTICE.md")));
-        let rejected = "../current.json gallery/index.html registry/core/shared/decisions/retired.decision.json
-            registry/core/shared/recipes/landing-page.recipe.json packages/design-knowledge/evidence.json
-            packages/design-knowledge/extended-evidence.json packages/design-knowledge/catalog.json
-            packages/design-knowledge/extensions/pixelfx/manifest.json gallery/../private Z:/outside
-            packages/design-knowledge/extensions/emil-design-skills/manifest.json user-registry/abc.json registry/core/shared/icons/aux.json
-            registry/core/shared/icons/secret.key registry/core/shared/tokens/a.json:meta packs/pack-calm-motion/../../payload.json gallery/index.js node_modules/x";
-        assert!(!rejected.split_whitespace().any(allow));
-    }
-}

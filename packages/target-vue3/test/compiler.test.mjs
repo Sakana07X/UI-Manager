@@ -169,13 +169,22 @@ test('custom symbol, duplicate names, malformed SVG and unknown icon diagnostics
   assert.ok(existsSync(join(root,layout)))
 })
 
-const gridLiteral = quote => new RegExp(`${quote}(?:1[0-2]|[1-9])(?:\\+(?:1[0-2]|[1-9]))*${quote}`,'g')
-const gridValues = (body,quote) => [...body.matchAll(gridLiteral(quote))].map(([match]) => match.slice(1,-1))
-const declaredGrids = (file,name,quote) => {
+const stripComments = body => body.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'')
+const arrayValues = body => {
+  const trimmed = stripComments(body).trim().replace(/,$/,'').trim()
+  if (!trimmed) return []
+  return trimmed.split(',').map(item => {
+    const match = item.trim().match(/^(['"])([^'"]*)\1$/)
+    assert.ok(match,`unparseable grid array item: ${item.trim()}`)
+    return match[2]
+  })
+}
+const declaredGrids = (file,name) => {
   const declaration = readFileSync(file,'utf8').match(new RegExp(`${name}\\s*(?::[^=]*)?=\\s*\\[([^\\]]*)\\]`))
   assert.ok(declaration,`no ${name} declaration in ${file}`)
-  return gridValues(declaration[1],quote)
+  return arrayValues(declaration[1])
 }
+const gridValues = source => [...source.matchAll(/(['"])((?:\d+\+)*\d+)\1/g)].map(([, ,value]) => value)
 test('grid whitelist matches the published schema and the core crate', () => {
   const here = import.meta.dirname
   const schema = readFileSync(join(here,'../../../schemas/project.schema.json'),'utf8')
@@ -183,14 +192,14 @@ test('grid whitelist matches the published schema and the core crate', () => {
   const published = row.grid.enum
   for (const key of ['tabletGrid','mobileGrid']) assert.deepEqual(row[key].enum,published)
   const model = join(here,'../src/model.ts')
-  assert.deepEqual(declaredGrids(model,'grids',"'"),published)
+  assert.deepEqual(declaredGrids(model,'grids'),published)
   const core = join(here,'../../../crates/ui-manager-core/src/lib.rs')
-  assert.deepEqual(declaredGrids(core,'SUPPORTED_GRIDS','"'),published)
-  const stray = gridValues(readFileSync(model,'utf8'),"'").filter(grid => !published.includes(grid))
+  assert.deepEqual(declaredGrids(core,'SUPPORTED_GRIDS'),published)
+  const stray = gridValues(readFileSync(model,'utf8')).filter(grid => !published.includes(grid))
   assert.deepEqual(stray,[],'model.ts lists no grid outside the schema')
   const desktop = join(here,'../../../apps/desktop/src/workbench/model.ts')
-  assert.deepEqual(declaredGrids(desktop,'grids',"'"),published)
-  const desktopStray = gridValues(readFileSync(desktop,'utf8'),"'").filter(grid => !published.includes(grid))
+  assert.deepEqual(declaredGrids(desktop,'grids'),published)
+  const desktopStray = gridValues(readFileSync(desktop,'utf8')).filter(grid => !published.includes(grid))
   assert.deepEqual(desktopStray,[],'desktop model.ts lists no grid outside the schema')
   for (const grid of published) assert.deepEqual(rowSpans({grid},1024),grid.split('+').map(Number))
 })
