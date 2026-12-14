@@ -82,11 +82,10 @@ async function pull(more=false,background=false) {
     expandedQueue.value=more
     disconnected.value=false
   } catch {
-    if(request===session){
-      validation.value=undefined
-      disconnected.value=true
-      if(!background)failure.value=true
-    }
+    if(request!==session)return
+    validation.value=undefined
+    disconnected.value=true
+    if(!background)failure.value=true
   } finally { if(request===session && !background)busy.value=false }
 }
 // A missing item is never interpreted as a resolution. Review status is provided by the project.
@@ -118,13 +117,15 @@ async function add(){
   cancelled.value=false
   failure.value=false
   saved.value=false
+  function clearSubmittedDraft(){
+    const notes=pending.get(submittedKey)
+    if(notes?.get(section)!==text)return
+    notes.delete(section)
+    if(!notes.size)pending.delete(submittedKey)
+  }
   try{
     await addNote(selected,section,text.trim())
-    const notes=pending.get(submittedKey)
-    if(notes?.get(section)===text){
-      notes.delete(section)
-      if(!notes.size)pending.delete(submittedKey)
-    }
+    clearSubmittedDraft()
     if(pending!==noteDrafts.value || submittedKey!==pageKey.value)return
     saved.value=true
     await Promise.all([pull(),readContext()])
@@ -247,10 +248,9 @@ async function refresh() {
 .review-head h1,.queue h2,.review-head p{margin:0}
 .review-area,.queue{min-inline-size:0;display:grid;align-content:start;gap:.875rem}
 .queue{border-inline-start:1px solid var(--rule);padding-inline-start:1.25rem}
-.review-area select,.queue select,.queue textarea{padding:.4rem .6rem;border-radius:var(--ui-control-radius);border:1px solid var(--ui-border-subtle);background:var(--ui-bg-surface);max-inline-size:100%}
+.review-area select,.queue select,.queue textarea{padding:.4rem .6rem;border-radius:var(--ui-control-radius);border:1px solid var(--ui-border-default);background:var(--ui-bg-surface);max-inline-size:100%}
 .queue textarea{resize:vertical}
 @media (max-width:63.99rem){
-  [data-page=review] .ui-block{grid-column:1/-1}
   .queue{border-inline-start:0;padding-inline-start:0;padding-block-start:1rem;border-block-start:1px solid var(--rule)}
 }
 .queue,.queue form,.queue label,.queue li{display:grid;gap:.75rem}

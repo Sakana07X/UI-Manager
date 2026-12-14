@@ -131,7 +131,9 @@ async function refresh() {await readStatus();await readContext()}
       <h2 id="pages-title">{{ t('项目页面','Project pages') }} <small>{{ project?.pages.length }}</small></h2>
       <div class="page-actions">
         <BindingBatch v-if="project?.ready && project.target==='vue3' && !project.readOnly" @choose="jump"/>
-        <UiButton variant="quiet" :disabled="contextBusy" @click="refresh"><ToolIcon name="refresh" />{{ t('刷新上下文','Refresh context') }}</UiButton>
+        <UiButton variant="quiet" :disabled="contextBusy" :aria-label="t('刷新上下文','Refresh context')" @click="refresh">
+          <ToolIcon name="refresh" /><span class="refresh-label">{{ t('刷新上下文','Refresh context') }}</span>
+        </UiButton>
       </div>
     </header>
     <details v-if="batch" class="binding-batch" data-binding-batch>
@@ -207,6 +209,7 @@ async function refresh() {await readStatus();await readContext()}
 .lab > .bar {flex-wrap:wrap;gap:.5rem}
 .page-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;min-inline-size:0}
 .page-actions > button {max-inline-size:100%;white-space:normal}
+@media (max-width: 40rem) { .refresh-label { display: none } }
 .binding-batch { min-inline-size:0; padding:.15rem .75rem; background:var(--ui-bg-subtle); border-radius:var(--ui-control-radius) }
 .binding-batch :is(p,span) { font-size:.8125rem; line-height:1.6; color:var(--ui-text-secondary); margin:0 0 .6rem }
 .binding-batch span { margin-inline:.5rem }

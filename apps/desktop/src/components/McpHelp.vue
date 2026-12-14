@@ -214,8 +214,8 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
 </template>
 
 <style scoped>
-.copy-sample { min-inline-size:0; padding:clamp(.75rem,2vw,1.25rem); border:1px solid var(--rule);
-  border-radius:.75rem; font-size:.875rem; overflow-wrap:anywhere; margin-block-end:1rem }
+.copy-sample { min-inline-size:0; padding:clamp(.875rem,2vw,1.5rem); border:1px solid var(--rule); background:var(--paper);
+  border-radius:var(--panel-radius); font-size:var(--ui-body); overflow-wrap:anywhere; margin-block-end:1rem }
 .copy-sample h2 { min-inline-size:0; font-size:1rem }
 .copy-sample h3 { font-size:.9375rem }
 .copy-sample p { max-inline-size:80ch; margin-block:.5rem }
@@ -223,7 +223,27 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
 .copy-sample [data-handoff="binding"] code {display:block;user-select:all}
 .copy-sample pre,.copy-sample [data-handoff="binding"] code { font:.8125rem/1.55 var(--ui-mono); white-space:pre-wrap; overflow-wrap:anywhere;
   max-block-size:18rem; overflow:auto; margin-block:.625rem; padding:.75rem; background:var(--wash); border-radius:var(--ui-control-radius) }
-.local-state { display:flex; gap:.5rem 2rem; flex-wrap:wrap; margin-block:.75rem; padding-block:.625rem; border-block:1px solid var(--rule) }
+.copy-sample > .bar span {
+  padding: .25rem .625rem;
+  border-radius: var(--ui-control-radius);
+  background: var(--ui-warning-subtle);
+  color: var(--ui-warning);
+}
+.copy-sample > section { border-block-start: 1px solid var(--rule); padding-block-start: 1rem }
+.local-state {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin-block: var(--ui-gap);
+}
+.local-state > div {
+  padding: .75rem;
+  border-radius: var(--ui-control-radius);
+  background: var(--ui-bg-canvas);
+}
+.local-state dd { margin-block-start: .25rem }
+.copy-sample pre { user-select: all }
+.copy-sample .actions { margin-block: .75rem }
 .authorization { display:flex; flex-wrap:wrap; gap:.625rem; margin-block:.875rem; align-items:center }
 .authorization small { flex:1 1 18rem }
 .copy-sample :deep(fieldset) { min-inline-size:0 }

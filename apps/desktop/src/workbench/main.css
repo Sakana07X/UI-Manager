@@ -4,7 +4,7 @@
 .studio h3 { font-size:.94rem; margin-block:.75rem .3rem }
 .studio :where(input,select,button) { max-inline-size:100%; min-inline-size:0; min-block-size:2.25rem; font:inherit }
 .studio :where(input:not([type="range"],[type="checkbox"]),select) {
-  border:1px solid var(--ui-border-subtle); background:var(--ui-bg-surface); color:var(--ui-text-primary);
+  border:1px solid var(--ui-border-default); background:var(--ui-bg-surface); color:var(--ui-text-primary);
   border-radius:.5rem; padding:.45rem .65rem
 }
 .studio input[type="checkbox"] { min-block-size:auto; accent-color:var(--ui-brand) }
@@ -15,8 +15,7 @@
 .studio [role="status"]:not(.uic-sr) { margin-block:.25rem .65rem; min-block-size:1lh }
 .studio-panel {
   display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; margin-block-end:.85rem;
-  padding:0;
-  background:var(--ui-bg-surface); color:var(--ui-text-primary); min-inline-size:0
+  color:var(--ui-text-primary); min-inline-size:0
 }
 .studio-line { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; min-inline-size:0 }
 .studio-line > * { min-inline-size:0 }
@@ -47,7 +46,24 @@
 .studio-dialog ul { list-style:none; padding:0 }
 .studio-dialog pre { padding:.65rem; white-space:pre-wrap; background:var(--ui-bg-canvas); font-family:var(--ui-mono); font-size:.85rem }
 @container (max-width: 44rem) {
-  .studio .ui-row > .ui-block { grid-column:span 12 }
   .studio-properties { border-inline-start:none; padding-inline-start:0; padding-block-start:1rem; border-block-start:1px solid var(--rule) }
   .studio-line > select { flex:1 1 8rem }
+}
+:where(.studio button:not(.uic)) {
+  padding:.4rem .75rem; border:1px solid var(--rule);
+  border-radius:var(--ui-control-radius); background:var(--paper)
+}
+.studio button:not(.uic,[aria-current=page]):enabled:hover { background:var(--accent-wash); color:var(--ui-brand) }
+.studio-next { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; font-size:var(--small); color:var(--ui-text-secondary) }
+.studio-next a { color:var(--ui-brand); text-underline-offset:.2em }
+.studio-dialog:modal, .studio-dialog::backdrop { overscroll-behavior:contain }
+.studio-dialog::backdrop { overflow:hidden }
+.studio-dialog li { padding-block:.75rem; border-block-start:1px solid var(--rule) }
+.studio-dialog :is(p,li) { overflow-wrap:anywhere }
+.review-compare { display:grid; gap:.5rem; margin-block:.5rem }
+.review-compare p { display:grid; gap:.375rem; margin:0; padding:.65rem; background:var(--wash) }
+.review-compare p:last-child { background:var(--accent-wash); border-inline-start:3px solid var(--ui-brand) }
+.review-compare small { font-size:var(--ui-caption); color:var(--ui-text-secondary) }
+@media (max-width:40rem) {
+  .studio-next span, .studio .studio-line > code { display:none }
 }

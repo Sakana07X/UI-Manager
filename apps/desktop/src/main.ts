@@ -8,7 +8,6 @@ import './ui-gen/layout.css'
 import './ui-gen/transitions.css'
 import '@ui-manager/components/style.css'
 import './main.css'
-import './global.css'
 
 const router = createRouter({
   history: createWebHashHistory(),

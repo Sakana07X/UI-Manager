@@ -86,11 +86,16 @@
             ]
           },
           {
-            "grid": "12",
+            "grid": "8+4",
             "blocks": [
               {
                 "id": "activity",
-                "span": 12,
+                "span": 8,
+                "component": "ui-card"
+              },
+              {
+                "id": "usage",
+                "span": 4,
                 "component": "ui-card"
               }
             ]

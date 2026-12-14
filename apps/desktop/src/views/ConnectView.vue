@@ -2,12 +2,13 @@
 import { computed, onDeactivated, ref, watch } from 'vue'
 import McpHelp from '../components/McpHelp.vue'
 import { useRoute } from 'vue-router'
-import { UiButton } from '@ui-manager/components'
+import { UiButton, UiCard } from '@ui-manager/components'
 import ToolIcon from '../components/ToolIcon.vue'
 import ConnectLayout from '../ui-gen/connect.layout.vue'
 import ProjectPages from '../components/ClientLab.vue'
 import Diagnostics from '../components/Diagnostics.vue'
 import ActivityPanel from '../components/ActivityPanel.vue'
+import TaskUsage from '../components/TaskUsage.vue'
 import ExpertDetails from '../components/ExpertDetails.vue'
 import { expert, t } from '../preferences'
 import { chooseProject, choosing, dirty, native, project, projectError, validInitialFiles } from '../host'
@@ -52,7 +53,21 @@ onDeactivated(() => {agentOpen.value = false})
     </p>
     <div v-if="!project" class="project-starter">
       <div>
-        <div class="starter-symbol"><ToolIcon name="folder" size="1.875rem" /></div>
+        <svg class="starter-symbol" viewBox="0 0 240 126" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <g stroke-linejoin="round" stroke-linecap="round">
+            <path d="M27 56h32m122 0h32M120 7v112" stroke-dasharray="3 5" opacity=".38" />
+            <rect x="70" y="26" width="116" height="76" rx="7" fill="var(--accent-wash)" />
+            <rect x="54" y="15" width="116" height="76" rx="7" fill="var(--paper)" />
+            <path d="M54 32h116M81 32v59" />
+            <path d="M64 24h.2m6 0h.2m6 0h.2" stroke-width="3" />
+            <path d="M63 43h9m-9 9h9m-9 9h9" />
+            <rect x="92" y="42" width="67" height="15" rx="3" fill="var(--accent-wash)" />
+            <path d="M93 67h27m-27 9h15" opacity=".6" />
+            <path d="M123 67a5 5 0 0 1 5-5h18l7 7h28a5 5 0 0 1 5 5v34h-63z" fill="var(--paper)" />
+            <path d="M132 83a5 5 0 0 1 5-4h55a3 3 0 0 1 3 4l-7 22a5 5 0 0 1-5 4h-60z" fill="currentColor" />
+            <path d="M153 94h12m-6-6v12" stroke="var(--ui-text-inverse)" stroke-width="2" />
+          </g>
+        </svg>
         <h2>{{ t('打开本地项目','Open a local project') }}</h2>
         <p>{{ t('选择 Vue 3 项目的根目录，查看页面、编排布局或添加批注。','Choose a Vue 3 project folder to review pages, arrange layouts and leave notes.') }}</p>
         <div class="actions">
@@ -69,7 +84,7 @@ onDeactivated(() => {agentOpen.value = false})
         <code>.ui-manager.json</code> · <code>.ui-manager/lock.json</code> · <code>.ui-manager/generated.json</code> · <code>src/ui-gen/</code>
       </details>
     </div>
-    <section v-else-if="!project.ready" class="setup-review">
+    <UiCard v-else-if="!project.ready" class="setup-review">
       <h2>{{ t('确认接入','Set up') }} · {{ project.name }} <small>{{project.pages.length}} {{t('个页面','pages')}}</small></h2>
       <p v-if="project.setup?.basis" data-setup-basis>
         <strong>{{ project.setup.framework==='nuxt' ? 'Nuxt' : 'Vue 3' }}</strong> ·
@@ -103,31 +118,74 @@ onDeactivated(() => {agentOpen.value = false})
       <UiButton :aria-disabled="!project.review || !setupFiles || choosing" :disabled="!project.review || !setupFiles" data-project-setup @click="chooseProject(true)">
         {{ choosing ? t('等待系统确认…','Awaiting confirmation…') : t('确认接入并生成布局','Set up and create layouts') }}
       </UiButton>
-    </section>
-    <section v-else-if="project.readOnly" class="setup-review" data-retired-assets>
+    </UiCard>
+    <UiCard v-else-if="project.readOnly" class="setup-review" data-retired-assets>
       <h2>{{ t('此项目以只读方式打开','This project is read-only') }}</h2>
       <p>{{ t('锁文件引用了已停用的设计资产。未替换资产或重新生成页面。请先备份，在副本中审阅并迁移依赖。','The lock references retired design assets. Nothing was replaced or regenerated. Back up the project and review dependencies in a copy before migrating.') }}</p>
       <ul><li v-for="asset in project.retiredAssets" :key="asset"><code>{{ asset }}</code></li></ul>
       <RouterLink to="/review">{{t('查看已有批注','Read existing notes')}}</RouterLink>
-    </section>
+    </UiCard>
     <ConnectLayout v-else>
       <template #diagnostics><Diagnostics /></template>
       <template #clients><ProjectPages /></template>
       <template #activity><ActivityPanel /></template>
+      <template #usage><TaskUsage /></template>
     </ConnectLayout>
     <ExpertDetails v-if="expert && !project?.readOnly" />
   </section>
 </template>
 
 <style scoped>
-.setup-plan { padding:1rem; background:var(--ui-bg-subtle); border-radius:var(--ui-control-radius); margin-top:1rem; overflow-wrap:anywhere }
-.setup-plan h3 { font-size:1rem }
-.setup-plan p { line-height:1.6; margin:.5rem 0 0 }
-.setup-list { margin-block:.5rem; min-inline-size:0 }
-.setup-list summary { padding:.45rem 0; cursor:pointer; color:var(--ui-brand); font-weight:600 }
-.setup-list ul { max-block-size:min(32dvh,18rem); overflow-y:auto; margin:.25rem 0; font-size:.84375rem }
-.setup-list li { padding:.4rem .35rem; gap:.3rem .8rem }
-.setup-plan code,.starter-help code { white-space:normal; overflow-wrap:anywhere }
+.project-starter {
+  margin: clamp(2rem, 11dvh, 7rem) auto 0;
+  max-inline-size: 36rem;
+  text-align: center;
+}
+.starter-symbol {
+  inline-size: min(100%, 16rem);
+  color: var(--ui-brand);
+  background: radial-gradient(var(--rule) .8px, transparent .9px) center / 12px 12px;
+}
+.project-starter h2 { font-size: clamp(1.375rem, 1rem + 1vw, 1.75rem); margin-block: 1rem .5rem }
+.project-starter p { color: var(--ui-text-secondary); line-height: 1.7; text-wrap: balance }
+.project-starter .actions { margin-block: 1.5rem .625rem; justify-content: center }
+.project-starter .actions + p { font-size: var(--small) }
+.project-starter a {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.25rem;
+  padding-inline: .875rem;
+  color: var(--ui-text-primary);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--ui-control-radius);
+  text-decoration: none;
+  font-weight: 550;
+}
+.project-starter a:hover { background: var(--wash); border-color: var(--ui-border-default) }
+.starter-help { margin: 1rem auto; font-size: var(--small); color: var(--ui-text-secondary) }
+.starter-help summary { justify-content: center }
+.starter-help p { text-align: start; margin-block-end: .5rem }
+.setup-review { max-inline-size: 60rem; margin-block: var(--ui-gap); justify-items: start }
+.setup-review p { color: var(--ui-text-secondary); margin: 0 }
+.setup-review ul { padding: 0; margin: 0; list-style: none }
+.setup-review li { display: flex; gap: .25rem 1rem; flex-wrap: wrap; padding-block: .5rem; border-block-start: 1px solid var(--rule) }
+.setup-review li code { color: var(--ui-text-secondary) }
+.setup-plan { padding: var(--ui-gap); background: var(--wash); border-radius: var(--ui-control-radius) }
+.setup-plan p { line-height: 1.6; margin-block-start: .5rem }
+.setup-review h3 { font-size: .9375rem }
+.setup-list { inline-size: 100% }
+.setup-list ul { max-block-size: min(32dvh, 18rem); overflow-y: auto; font-size: var(--small) }
+.setup-plan code, .starter-help code { white-space: normal; overflow-wrap: anywhere }
+@media (max-width: 40rem) {
+  .project-starter { margin-block-start: clamp(1rem, 6dvh, 3rem) }
+  .project-starter .actions { display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: auto; max-inline-size: 17rem }
+}
+@media (pointer: coarse) {
+  .project-starter a, .intro button { min-block-size: 44px }
+}
 [data-connect-agent] {
   display:inline-flex; align-items:center; gap:.375rem; padding:.25rem .625rem; min-block-size:2rem;
   color:var(--ui-brand); font-weight:600; font-size:.875rem; border-radius:var(--ui-control-radius);

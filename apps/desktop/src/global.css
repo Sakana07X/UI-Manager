@@ -1,360 +1,95 @@
-/* Application colors only, independent of project assets and previews. */
-@media (forced-colors:none) {
-  /* Native hint gray is too faint on dark surfaces and Swiss off-white.
-     Keep local field overrides, disabled controls and system contrast intact. */
-  :where(:root[data-theme=dark],:root[data-ink=swiss-ink]) .ui-shell
-  :where(input,textarea):where(:enabled:not([aria-disabled=true]))::placeholder {
-    color:var(--ui-text-muted); opacity:1
-  }
-  :root[data-ink="february-ink"][data-theme="light"] {
-    --ui-bg-canvas: #FBFDFF;
-    --ui-bg-surface: #FFFFFF;
-    --ui-bg-elevated: #FFFFFF;
-    --ui-bg-subtle: #EBEFF5;
-    --ui-text-primary: #142136;
-    --ui-text-secondary: #42464A;
-    --ui-text-muted: #61656A;
-    --ui-text-inverse: #FFFFFF;
-    --ui-border-subtle: #D0D5DA;
-    --ui-border-default: #6E7277;
-    --ui-border-strong: #2558A8;
-    --ui-brand: #2558A8;
-    --ui-brand-hover: #19448E;
-    --ui-brand-subtle: #E5E9EF;
-    --ui-success: #13643B;
-    --ui-success-subtle: #E1F6E9;
-    --ui-warning: #774300;
-    --ui-warning-subtle: #FFF1D6;
-    --ui-danger: #A72834;
-    --ui-danger-subtle: #FFE9EB;
-    --ui-info: #165794;
-    --ui-info-subtle: #E4F2FF;
-  }
-  :root[data-ink="february-ink"][data-theme="dark"] {
-    --ui-bg-canvas: #121A28;
-    --ui-bg-surface: #1E2125;
-    --ui-bg-elevated: #26292D;
-    --ui-bg-subtle: #272A2F;
-    --ui-text-primary: #EDF3FC;
-    --ui-text-secondary: #CBD0D5;
-    --ui-text-muted: #A9ADB2;
-    --ui-text-inverse: #0B111C;
-    --ui-border-subtle: #42454A;
-    --ui-border-default: #86898F;
-    --ui-border-strong: #8AB8F0;
-    --ui-brand: #8AB8F0;
-    --ui-brand-hover: #A5CFFF;
-    --ui-brand-subtle: #32363A;
-    --ui-success: #86E8AF;
-    --ui-success-subtle: #113728;
-    --ui-warning: #FFD586;
-    --ui-warning-subtle: #402B0B;
-    --ui-danger: #FFABAF;
-    --ui-danger-subtle: #481C26;
-    --ui-info: #91CEFF;
-    --ui-info-subtle: #102F48;
-  }
-  :root[data-ink="swiss-ink"][data-theme="light"] {
-    --ui-bg-canvas: #FFFFFF;
-    --ui-bg-surface: #F9F9F9;
-    --ui-bg-elevated: #FFFFFF;
-    --ui-bg-subtle: #F4F4F4;
-    --ui-text-primary: #111111;
-    --ui-text-secondary: #333333;
-    --ui-text-muted: #616161;
-    --ui-text-inverse: #FFFFFF;
-    --ui-border-subtle: #DDDDDD;
-    --ui-border-default: #777777;
-    --ui-border-strong: #111111;
-    --ui-brand: #111111;
-    --ui-brand-hover: #313131;
-    --ui-brand-subtle: #EAEAEA;
-    --ui-success: #272727;
-    --ui-success-subtle: #EAEAEA;
-    --ui-warning: #272727;
-    --ui-warning-subtle: #EAEAEA;
-    --ui-danger: #272727;
-    --ui-danger-subtle: #EAEAEA;
-    --ui-info: #272727;
-    --ui-info-subtle: #EAEAEA;
-  }
-  :root[data-ink="swiss-ink"][data-theme="dark"] {
-    --ui-bg-canvas: #121212;
-    --ui-bg-surface: #1B1B1B;
-    --ui-bg-elevated: #242424;
-    --ui-bg-subtle: #292929;
-    --ui-text-primary: #FAFAFA;
-    --ui-text-secondary: #DDDDDD;
-    --ui-text-muted: #AAAAAA;
-    --ui-text-inverse: #0A0A0A;
-    --ui-border-subtle: #404040;
-    --ui-border-default: #868686;
-    --ui-border-strong: #FAFAFA;
-    --ui-brand: #FAFAFA;
-    --ui-brand-hover: #DADADA;
-    --ui-brand-subtle: #323232;
-    --ui-success: #EAEAEA;
-    --ui-success-subtle: #323232;
-    --ui-warning: #EAEAEA;
-    --ui-warning-subtle: #323232;
-    --ui-danger: #EAEAEA;
-    --ui-danger-subtle: #323232;
-    --ui-info: #EAEAEA;
-    --ui-info-subtle: #323232;
-  }
-  /* The viewport paints its own scrollbar outside the shell. Share the
-     actual frame paint, not the document canvas behind it. */
-  :root[data-ink] {
-    --scroll-frame:var(--ui-bg-subtle);
-    --scroll-thumb:var(--ui-border-default);
-    --scroll-thumb-hover:var(--ui-brand-hover);
-    --scroll-thumb-active:var(--ui-brand)
-  }
-  :root[data-ink="february-ink"] {
-    --ui-frame-top:#E7F0FD;
-    --ui-frame-bottom:#ACCBEE;
-    --scroll-frame:linear-gradient(to top,var(--ui-frame-bottom) 0%,var(--ui-frame-top) 100%);
-    --scroll-thumb:color-mix(in srgb,var(--ui-brand) 68%,var(--ui-border-default));
-    --scroll-thumb-hover:var(--ui-brand);
-    --scroll-thumb-active:var(--ui-brand-hover)
-  }
-  :root[data-ink="february-ink"] .ui-shell {
-    --frame-fill:var(--scroll-frame);
-    --panel:var(--ui-frame-top);
-    --rail-hover:color-mix(in oklab,var(--ui-bg-canvas) 60%,transparent);
-    --rail-rule:color-mix(in oklab,var(--ui-brand) 22%,transparent)
-  }
-  :root[data-ink="february-ink"][data-theme="dark"] {
-    --ui-frame-top:var(--ui-text-inverse);
-    --ui-frame-bottom:#111D30
-  }
-  :root[data-ink="february-ink"][data-theme="dark"] .ui-shell { --rail-hover:var(--ui-bg-subtle) }
-  :root[data-ink="swiss-ink"] .ui-shell {
-    --panel:var(--scroll-frame);
-    --frame-fill:var(--panel);
-    --rail-focus:var(--ui-text-primary);
-    --rail-hover:var(--ui-brand-subtle);
-    --rule:var(--ui-border-subtle);
-    --ui-control-radius:.375rem
-  }
-  :root[data-ink="swiss-ink"][data-theme="dark"] { --scroll-frame:var(--ui-text-inverse) }
-  :root[data-ink="swiss-ink"] .ui-shell > main h1 { letter-spacing:-.025em }
-  :root[data-ink="swiss-ink"] .workspace-rail :is(a,button):focus-visible {
-    outline-offset:-4px;
-    outline-color:currentColor
-  }
-}
-:root { --bar-height:52px }
-.ui-shell {
-  --rail:220px;
-  --frame-fill:var(--ui-bg-subtle);
-  min-block-size:100dvh;
-  background:var(--frame-fill) fixed;
-  padding:0 .5rem .5rem 0;
-}
-:root[data-ink] .workspace-rail { background:transparent; border:0 }
-:root[data-ink] .workspace-bar {
-  position:sticky; inset-block-start:0; z-index:5;
-  block-size:var(--bar-height); min-block-size:0; margin-inline-end:-.5rem;
-  padding-block:0; background:var(--panel); border:0; user-select:none;
-  flex-wrap:nowrap; gap:.5rem
-}
-/* The approved PNG has a transparent inset. Enlarge the mark without
-   moving the wordmark or borrowing space from the window drag region. */
-.workspace-bar .brand img {
-  inline-size:48px; block-size:48px; margin-inline:-5px; background:transparent
-}
-@media (forced-colors:none) {
-  .workspace-bar .brand img {
-    filter:brightness(.66) contrast(3.15) drop-shadow(0 1px 1px color-mix(in srgb,var(--ui-text-primary) 55%,transparent))
-  }
-  :root[data-theme=dark] .workspace-bar .brand img { filter:brightness(.66) contrast(3.15) }
-}
-.workspace-bar .brand { gap:.4rem }
-.workspace-bar .workspace-id { min-inline-size:0; flex-wrap:nowrap; flex:0 1 auto }
-.workspace-bar .workspace-id .switch-project { min-inline-size:0; gap:.4rem; color:var(--ui-text-primary) }
-.workspace-bar .switch-project strong { font-weight:600 }
-.workspace-bar .workspace-tools { gap:.375rem; flex-wrap:nowrap; margin:0; flex:none }
-.workspace-tools .project-checks-link { display:flex; align-items:center; gap:.35rem; padding:.45rem .625rem; text-decoration:none; font-size:.8125rem; font-weight:550; color:var(--ui-text-primary); border-radius:var(--ui-control-radius) }
-.workspace-tools .project-checks-link:hover { background:var(--rail-hover) }
-.workspace-rail { inset-block-start:var(--bar-height); block-size:calc(100dvh - var(--bar-height) - .5rem); padding:1rem .875rem }
-.workspace-rail nav a { font-size:.875rem; min-block-size:2.5rem }
-.ui-shell > main {
-  align-self:stretch; background:var(--ui-bg-canvas); border:1px solid var(--rule);
-  border-radius:.875rem; padding:1.5rem var(--gutter) 2rem
-}
-.ui-shell > main h1 { font-size:1.25rem; font-weight:600 }
-.ui-shell .studio-panel :is(input,select):not([type="checkbox"],[type="range"]),
-.ui-shell .queue :is(select,textarea), .ui-shell .review-area select,
-.ui-shell .filter { border-color:var(--ui-border-default) }
-
-/* An empty stretchable region is the only drag surface. */
-.native-frame .workspace-bar { display:flex; align-items:center; padding:0 }
-.native-frame .brand { flex:0 0 var(--rail); min-inline-size:0 }
-.drag-space { align-self:stretch; flex:1 0 3rem; touch-action:none }
-.window-controls { display:flex; flex:none; align-self:stretch }
-.workspace-bar .window-controls [data-window-action] {
-  margin:0; padding:0; border-radius:0; display:grid; place-items:center;
-  inline-size:46px; min-block-size:0; color:var(--ui-text-primary)
-}
-.workspace-bar[data-focused=false] .window-controls button { color:var(--ui-text-secondary) }
-.workspace-bar .window-controls button:focus-visible { outline-offset:-4px; outline-color:currentColor }
-.workspace-bar .window-controls button:hover { background:var(--rail-hover); color:var(--ui-text-primary) }
-.workspace-bar .window-controls [data-window-action=close]:hover { background:var(--ui-danger); color:var(--ui-text-inverse) }
-.workspace-bar .window-controls button:active { background:var(--ui-brand); color:var(--ui-text-inverse) }
-html:has(.workspace-bar) { scroll-padding-block-start:60px }
-/* Use native scrolling and hit testing. Chromium ignores its scrollbar
-   pseudo-elements when either standard scrollbar property is non-auto. */
-@media (forced-colors:none) {
-  @supports selector(::-webkit-scrollbar) {
-    :root[data-ink], :root[data-ink] .ui-shell * {
-      scrollbar-width:auto;
-      scrollbar-color:auto
-    }
-    :is(:root[data-ink],.ui-shell,.ui-shell *)::-webkit-scrollbar {
-      width:12px;
-      height:12px
-    }
-    :root[data-ink]::-webkit-scrollbar { background:var(--scroll-frame) }
-    :root[data-ink]:has(.workspace-bar)::-webkit-scrollbar-track:vertical {
-      margin-top:var(--bar-height)
-    }
-    :is(:root[data-ink],.ui-shell,.ui-shell *)::-webkit-scrollbar-button {
-      display:none
-    }
-    :is(:root[data-ink],.ui-shell,.ui-shell *)::-webkit-scrollbar-thumb {
-      min-block-size:2rem;
-      /* Keep a 12px drag target even when only the inner stroke is visible. */
-      border:4px solid transparent;
-      border-radius:1rem;
-      background:var(--scroll-thumb) padding-box
-    }
-    :is(:root[data-ink],.ui-shell,.ui-shell *)::-webkit-scrollbar-thumb:hover,
-    .ui-shell :focus-visible::-webkit-scrollbar-thumb {
-      background-color:var(--scroll-thumb-hover)
-    }
-    :is(:root[data-ink],.ui-shell,.ui-shell *)::-webkit-scrollbar-thumb:active {
-      background-color:var(--scroll-thumb-active)
-    }
-    :is(:root[data-ink],.ui-shell,.ui-shell *)::-webkit-scrollbar-corner {
-      background:transparent
-    }
-  }
-  @supports not selector(::-webkit-scrollbar) {
-    :root[data-ink], .ui-shell * {
-      scrollbar-width:thin;
-      scrollbar-color:var(--scroll-thumb) transparent
-    }
-  }
-}
-@media (max-width:72rem) {
-  .native-frame .workspace-id > span,.workspace-tools .project-checks-link span { display:none }
-}
-@media (max-width:63rem) {
-  .native-frame .workspace-tools > button.uic { display:none }
-}
-@media (max-width:50rem) {
-  .ui-shell { padding:0 .375rem .375rem }
-  :root[data-ink] .workspace-bar { margin-inline:-.375rem; gap:.25rem; padding-inline:.75rem }
-  :root[data-ink] .native-frame .workspace-bar { padding-inline:.5rem 0 }
-  .workspace-bar .brand img { inline-size:40px; block-size:40px; margin-inline:-4px }
-  .native-frame .brand { flex:0 0 32px; margin-inline-start:0 }
-  .native-frame .drag-space { flex-basis:40px }
-  .workspace-rail { position:static; block-size:auto; padding:.125rem 0 .375rem }
-  .workspace-rail nav a { font-size:.75rem; min-block-size:2.5rem }
-  .workspace-rail .rail-tools { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .workspace-rail .rail-tools button { font-size:.75rem; justify-content:center; line-height:1.2; padding-inline:.125rem; min-block-size:2.5rem }
-  .workspace-bar .window-controls button[data-window-action] { inline-size:40px }
-  .ui-shell > main { padding:.875rem .875rem 1.5rem }
-}
-@media (max-width:38rem) {
-  .native-frame .workspace-id > span, .workspace-rail .rail-tools button svg { display:none }
-  .workspace-bar .window-controls button[data-window-action] { inline-size:36px }
-  .workspace-bar .workspace-id .switch-project { gap:.25rem; padding-inline:.125rem }
-  .workspace-bar .workspace-id .switch-project svg:first-child { display:none }
-  .ui-shell > main { padding:.75rem .625rem 1rem }
-}
-@media (forced-colors:active) {
-  .workspace-rail :is(a,button),.window-controls button,.project-starter a { border:1px solid ButtonText }
-  .ui-shell { background:Canvas }
-  /* Forced-color text backplates use Canvas. Reserve HighlightText for actual
-     text selections; preserve control state with borders and underlines. */
-  :root[data-ink] .ui-shell :is(.workspace-rail nav a[aria-current=page],button[aria-pressed=true],button[aria-current=page],.uic-button[data-variant=primary]) {
-    background:ButtonFace; color:ButtonText; border-color:ButtonText
-  }
-  :root[data-ink] .ui-shell :is(.workspace-rail nav a[aria-current=page],button[aria-pressed=true],button[aria-current=page]) {
-    text-decoration:underline 2px; text-underline-offset:.18em
-  }
-  :root[data-ink] .ui-shell .uic-button[data-variant=primary]:disabled {
-    color:GrayText; border-color:GrayText; opacity:1
-  }
-  :root[data-ink], :root[data-ink] .ui-shell * { scrollbar-width:auto; scrollbar-color:auto }
+/* The generated palette remains the system and forced-colors fallback. */
+:root {
+  --ui-control-radius: .5rem;
+  --rule: var(--ui-border-subtle);
+  --paper: var(--ui-bg-surface);
+  --wash: var(--ui-bg-subtle);
+  --accent-wash: var(--ui-brand-subtle);
+  --bar-height: 52px;
+  --gutter: clamp(1rem, 3vw, 3rem);
+  --small: .8125rem;
+  --panel-radius: calc(var(--ui-control-radius) * 1.5);
+  --focus: var(--ui-border-strong);
+  --ease: 150ms ease-out;
+  accent-color: var(--ui-brand);
+  scroll-padding-block-start: calc(var(--bar-height) + .75rem);
 }
 
-/* Dark surfaces dim instead of washing the workspace with the light foreground token. */
-:root[data-theme=dark] :is(.uic-modal,.studio-dialog,.batch-window)::backdrop {
-  background:color-mix(in oklab,var(--ui-text-inverse) 68%,transparent)
-}
-:root[data-theme=dark] .studio-dialog { background:var(--ui-bg-elevated) }
-.workspace-bar .window-controls button:focus-visible {
-  outline:2px solid currentColor; outline-offset:-5px;
-}
-.workspace-bar .window-controls [data-window-action]:active svg { transform:none }
-.window-alert {
-  position:sticky; inset-block-start:calc(var(--bar-height) + .5rem); z-index:4;
-  display:flex; align-items:center; justify-content:space-between; gap:.5rem;
-  padding:.5rem .75rem; background:var(--ui-warning-subtle); color:var(--ui-warning);
-  border:1px solid currentColor; border-radius:var(--ui-control-radius); margin-block-end:.75rem
-}
-.window-alert button {
-  display:grid; place-items:center; background:transparent; color:inherit; border:0;
-  inline-size:2rem; min-block-size:2rem; flex:none
-}
-@media (forced-colors:active) {
-  .workspace-bar .window-controls button:focus-visible { outline-color:Highlight }
-  :root[data-theme=dark] :is(.uic-modal,.studio-dialog,.batch-window)::backdrop { background:transparent }
+/* Map the 22 runtime roles in one place until the desktop palette ships. */
+@media (forced-colors: none) {
+  :root[data-theme="light"] {
+    --ui-bg-canvas: #f5f7fa;
+    --ui-bg-surface: #ffffff;
+    --ui-bg-elevated: #fdfefe;
+    --ui-bg-subtle: #edf1f6;
+    --ui-text-primary: #172338;
+    --ui-text-secondary: #425169;
+    --ui-text-muted: #596981;
+    --ui-text-inverse: #ffffff;
+    --ui-border-subtle: #d9e0e9;
+    --ui-border-default: #808da0;
+    --ui-brand: #2457b8;
+    --ui-brand-hover: #194495;
+    --ui-success: #087048;
+    --ui-success-subtle: #e1f6eb;
+    --ui-warning: #8b5108;
+    --ui-warning-subtle: #fff1d8;
+    --ui-danger: #b22f44;
+    --ui-danger-subtle: #ffe9eb;
+    --ui-info: #07647e;
+    --ui-info-subtle: #dff5fb;
+  }
+
+  :root[data-theme="dark"] {
+    --ui-bg-canvas: #10151e;
+    --ui-bg-surface: #191f2b;
+    --ui-bg-elevated: #242d3c;
+    --ui-bg-subtle: #202836;
+    --ui-text-primary: #f1f5fc;
+    --ui-text-secondary: #c6d0df;
+    --ui-text-muted: #a2afc4;
+    --ui-text-inverse: #0e192b;
+    --ui-border-subtle: #323e50;
+    --ui-border-default: #74859d;
+    --ui-brand: #91b9ff;
+    --ui-brand-hover: #b4d1ff;
+    --ui-success: #6fe1b3;
+    --ui-success-subtle: #12392f;
+    --ui-warning: #ffce82;
+    --ui-warning-subtle: #422f19;
+    --ui-danger: #ff9da8;
+    --ui-danger-subtle: #46232f;
+    --ui-info: #7edcf4;
+    --ui-info-subtle: #133443;
+  }
+
+  :root[data-theme] {
+    --ui-brand-subtle: color-mix(in oklab, var(--ui-brand) 13%, var(--ui-bg-surface));
+    --ui-border-strong: var(--ui-brand);
+    scrollbar-color: var(--ui-border-default) transparent;
+  }
+
+  :root[data-ink="swiss-ink"] {
+    --ui-brand: var(--ui-text-primary);
+    --ui-brand-hover: var(--ui-text-secondary);
+    --ui-text-inverse: var(--ui-bg-surface);
+    --ui-control-radius: .375rem;
+  }
 }
 
-/* Keep native disclosure sizing, focus and the actionable area immediate.
-   Animate the incoming content only, never a click target's delayed visibility. */
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .ui-shell {
-    --flow-enter:180ms cubic-bezier(.2,.7,.2,1);
-    --flow-detail:140ms cubic-bezier(.22,.8,.32,1);
-  }
-  @keyframes route-arrive { from {opacity:.86;transform:translateY(3px)} }
-  @keyframes field-unfold { from {opacity:.65;transform:translateY(-2px)} }
-  @keyframes inspect-open { from {opacity:.8;transform:translateY(5px) scale(.995)} }
-  @keyframes review-enter { from {opacity:.86;transform:translateX(4px)} }
-  @keyframes review-return { from {opacity:.86;transform:translateX(-4px)} }
-  .route-surface > :is(.project-home,.intro,.ui-page,.studio,.review-head,.library) {
-    animation:route-arrive var(--flow-enter)
-  }
-  .ui-shell :is(.lab,.studio-panel,.setup-review,.copy-sample,.review-area) details[open]:not([data-batch-file],[data-batch-help]) > :not(summary),
-  .ui-shell .batch-window [data-batch-help][open] > div {
-    animation:field-unfold var(--flow-detail)
-  }
-  .ui-shell :is(.batch-window,.studio-dialog):modal {animation:inspect-open var(--flow-enter)}
-  .ui-shell .batch-window [data-batch-review="bind"],
-  .ui-shell :is(.review-compare,#agent-setup,[data-source-result]) {
-    animation:review-enter var(--flow-enter)
-  }
-  .ui-shell .batch-window [data-batch-review="undo"] { animation:review-return var(--flow-enter) }
-  /* Restore is a safeguard, not a navigation step. Do not delay the warning.
-     Keep pressed foreground and background in sync, avoiding a gray midpoint. */
-  .ui-shell .batch-window [data-batch-review="recover"] { animation:none }
-  .ui-shell .batch-window li { transition:background-color var(--flow-detail) }
-  .ui-shell .batch-window .groups button[aria-pressed=true] {transition:none}
-  .ui-shell .batch-window .groups button:not([aria-pressed=true]) {
-    transition:border-color var(--flow-detail)
-  }
-  .ui-shell .workspace-rail nav a {
-    transition:background-color var(--flow-detail),color var(--flow-detail)
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  :where(html, .workspace-rail, .options, .setup-list ul, pre) { scrollbar-width: thin }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme] {
+    --ui-border-subtle: var(--ui-border-default);
+    scrollbar-color: auto;
   }
 }
-@media (prefers-reduced-motion:reduce), (forced-colors:active) {
-  .ui-shell :is(.route-surface,.workspace-rail) :is(.uic-button,button,summary,details,a,.change,.review-compare,.batch-window,.studio-dialog) {
-    transition:none;
-    animation:none
+@media (forced-colors: active) {
+  :root { --focus: Highlight }
+  :is(a[aria-current], button[aria-pressed="true"]) {
+    text-decoration: underline 2px;
+    text-underline-offset: .2em;
   }
 }
