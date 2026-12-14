@@ -98,7 +98,7 @@ test('private test matrix covers six categories, three scales, bilingual timing 
 })
 
 function sandbox(t) {
-  // A gate that only compiles the Vue target never runs cargo, so the build directory may be absent.
+  // The CLI may not be built yet when this file runs on its own, so the directory can be absent.
   mkdirSync(target, {recursive:true})
   const temp = mkdtempDisposableSync(join(target, 'motion-test-'))
   t.after(() => {
@@ -167,19 +167,8 @@ test('motion get resolves only local inputs at the requested language and level'
   assert.match(response.stderr,/Incomplete motion recipe/)
 })
 
-test('isolated data-only pack requires explicit opt-in; retired releases stay unavailable', t => {
-  const {home,brief,save,execute,read,missing}=sandbox(t)
-  const id='fixture-motion'
-  const additions=[probe('feedback','sm',id),probe('loading','md',id)]
-  const {schemaVersion,version,targets,dependencies,provenance,fallback}=additions[0]
-  const label={zh:'测试包',en:'Test pack'}
-  const manifest={schemaVersion,version,targets,dependencies,provenance,fallback,
-    id,pack:id,kind:'pack',title:label,summary:label,tags:['probe'],assets:additions.map(a=>a.id),enabledByDefault:false}
-  const entries=[manifest,...additions]
-  validateAssets(entries)
-  assert.equal(manifest.enabledByDefault,false)
+function writeRelease(dir, entries, id) {
   let bytes=0
-  const dir=join(home,'releases','fixture','packs')
   for(const row of entries){
     const data=JSON.stringify(row)
     const size=Buffer.byteLength(data)
@@ -195,7 +184,29 @@ test('isolated data-only pack requires explicit opt-in; retired releases stay un
     mkdirSync(dirname(path),{recursive:true})
     writeFileSync(path,data,{flag:'wx'})
   }
-  assert.ok(bytes<1_500_000)
+  return bytes
+}
+
+function assertContextNeutral(execute, brief, query, hidden) {
+  const result=execute('context','--page',brief.pages[0].id,'--query',query)
+  assert.equal(result.status,0,result.stderr)
+  const {items}=JSON.parse(result.stdout)
+  assert.ok(Array.isArray(items)&&items.every(item=>item.id!==query && !hidden.includes(item.source)))
+}
+
+test('isolated data-only pack requires explicit opt-in; retired releases stay unavailable', t => {
+  const {home,brief,save,execute,read,missing}=sandbox(t)
+  const id='fixture-motion'
+  const additions=[probe('feedback','sm',id),probe('loading','md',id)]
+  const {schemaVersion,version,targets,dependencies,provenance,fallback}=additions[0]
+  const label={zh:'测试包',en:'Test pack'}
+  const manifest={schemaVersion,version,targets,dependencies,provenance,fallback,
+    id,pack:id,kind:'pack',title:label,summary:label,tags:['probe'],assets:additions.map(a=>a.id),enabledByDefault:false}
+  const entries=[manifest,...additions]
+  validateAssets(entries)
+  assert.equal(manifest.enabledByDefault,false)
+  const dir=join(home,'releases','fixture','packs')
+  assert.ok(writeRelease(dir,entries,id)<1_500_000)
   // Same test-only envelope in a stale release must not re-enable the withdrawn namespace.
   const old='pack-calm-motion'
   const blocked=probe('switch','lg',old)
@@ -210,12 +221,7 @@ test('isolated data-only pack requires explicit opt-in; retired releases stay un
     assert.deepEqual(read(row.id).settings,row.levels.none)
   }
   missing(blocked.id)
-  for(const query of [...retired,blocked.id,additions[0].id]){
-    const result=execute('context','--page',brief.pages[0].id,'--query',query)
-    assert.equal(result.status,0,result.stderr)
-    const {items}=JSON.parse(result.stdout)
-    assert.ok(Array.isArray(items)&&items.every(item=>item.id!==query && item.source!==old && item.source!==id))
-  }
+  for(const query of [...retired,blocked.id,additions[0].id]) assertContextNeutral(execute,brief,query,[old,id])
   brief.enabledPacks=['core']
   save()
   for(const row of additions)missing(row.id)

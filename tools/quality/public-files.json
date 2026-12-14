@@ -289,6 +289,8 @@
   "packages/target-vue3/src/preview.ts",
   "packages/target-vue3/src/scan.ts",
   "packages/target-vue3/test/binding-plan.test.mjs",
+  "packages/target-vue3/test/compiler.adoption.test.mjs",
+  "packages/target-vue3/test/compiler.support.mjs",
   "packages/target-vue3/test/compiler.test.mjs",
   "packages/target-vue3/test/icons.test.mjs",
   "packages/target-vue3/test/motion.test.mjs",
