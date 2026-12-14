@@ -1,0 +1,54 @@
+"""Validate the checked-in v1 contracts offline. Requires Python 3 and jsonschema >= 4.18."""
+import json
+import os
+from pathlib import Path
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMAS = ROOT / "schemas"
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+def check(schema, doc, name, valid=True):
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    failure = next(validator.iter_errors(doc), None)
+    if valid and failure:
+        raise ValueError(f"{name} {failure.json_path}: {failure.message}")
+    if not valid and failure is None:
+        raise ValueError(f"{name}: invalid example was accepted")
+
+def main():
+    schemas = {}
+    for kind in ("asset", "config", "source", "project"):
+        schema = load(SCHEMAS / f"{kind}.schema.json")
+        schemas[kind] = schema
+        Draft202012Validator.check_schema(schema)
+        for sample in ("valid", "invalid"):
+            fixture = SCHEMAS / "fixtures" / f"{kind}.{sample}.json"
+            check(schema, load(fixture), fixture.name, sample == "valid")
+    internal = os.getenv("UI_MANAGER_PUBLIC_CHECK") != "1" and any((ROOT / n).exists() for n in ("sources.yaml", "sync-lock.json"))
+    if internal:
+        check(schemas["source"], load(ROOT / "sources.yaml"), "sources.yaml")
+        check(schemas["source"]["$defs"]["lock"], load(ROOT / "sync-lock.json"), "sync-lock.json")
+    assets = sorted((ROOT / "registry/core/shared").rglob("*.json"))
+    runtime = ROOT / "registry/core/shared/runtime/engine.json"
+    engine = load(runtime)
+    if (set(engine) != {"schemaVersion", "version", "colors", "typography", "motion"}
+            or engine["schemaVersion"] != 1 or len(set(engine["colors"]["slots"])) != 22):
+        raise ValueError("Invalid runtime metadata")
+    assets.remove(runtime)
+    for path in assets:
+        check(schemas["asset"], load(path), path.relative_to(ROOT))
+    example = ROOT / "packages/target-vue3/example"
+    project = example / ".ui-manager.json"
+    if project.is_file():
+        check(schemas["project"], load(project), project.name)
+    lock = example / ".ui-manager/lock.json"
+    if lock.is_file():
+        check(schemas["project"]["$defs"]["lock"], load(lock), lock.name)
+    print(f"Draft 2020-12: 4 schemas, 8 fixtures, {len(assets)} registry entries, "
+          f"maintainer catalog={internal}; live example={project.is_file()}, live project lock={lock.is_file()}")
+
+if __name__ == "__main__":
+    main()

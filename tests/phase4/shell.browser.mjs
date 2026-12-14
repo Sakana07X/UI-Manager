@@ -1,0 +1,219 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+import { attachProject,fixture,rendererBuild } from './workbench.fixture.mjs'
+import { preview } from 'vite'
+
+const root = resolve(import.meta.dirname,'../..')
+const app = join(root, 'apps/desktop')
+const configFile = join(app, 'vite.config.mjs')
+const executablePath = [
+  process.env.UI_MANAGER_BROWSER,
+  join(process.env.ProgramFiles ?? '', 'Google/Chrome/Application/chrome.exe'),
+  join(process.env['ProgramFiles(x86)'] ?? '', 'Microsoft/Edge/Application/msedge.exe'),
+].find(path => path && existsSync(path))
+
+const home = mkdtempSync(join(root,'target/shell-test-'))
+process.env.UI_MANAGER_HOME = home
+const binary = join(root, 'target/debug', process.platform === 'win32' ? 'ui-manager.exe' : 'ui-manager')
+function context() {
+  const result = spawnSync(binary, ['context','--page','connect','--workspace-dir',app,'--json'],
+    {cwd:root, encoding:'utf8', windowsHide:true, timeout:30000})
+  assert.equal(result.status, 0, result.stderr)
+  return JSON.parse(result.stdout)
+}
+
+async function run(browser,url,isolated) {
+  const page = await browser.newPage({viewport:{width:1280,height:770},colorScheme:'light'})
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.setDefaultTimeout(10000)
+  const button = name => page.getByRole('button',{name,exact:true})
+  const dom = page.locator('html')
+  const noOverflow = async () => assert.ok(await dom.evaluate(el => el.scrollWidth <= innerWidth),page.url())
+  const task = context().task
+  await attachProject(page,isolated)
+  await page.goto(url)
+  await page.locator('[data-project-state=ready]').waitFor()
+  const feed = await page.evaluate(async()=>{
+    const response = await fetch('/__ui-manager/activity',{headers:{'X-UI-Manager':'workbench'},signal:AbortSignal.timeout(5000)})
+    return response.json()
+  })
+  assert.equal(feed.events[0]?.command,'context')
+  assert.equal(feed.usage?.calls,1)
+  assert.ok(feed.usage.estimatedTokens > 0)
+  assert.ok(!JSON.stringify(feed).includes(task))
+  assert.deepEqual(Object.keys(feed.events[0]).sort(),['command','duration','entry','ok','page'])
+  assert.equal((await page.request.get(url + '/__ui-manager/activity')).status(),403)
+  await page.getByText(/只读检查/).waitFor()
+  assert.equal(await page.locator('dd.pass').count(),5)
+  const dialog = page.getByRole('dialog')
+  const toggleExpert = async expected => {
+    await button('设置与更新').press('Enter')
+    const option=dialog.getByRole('switch',{name:'专家模式'})
+    assert.equal(await option.isChecked(),!expected)
+    await option.press('Space')
+    assert.equal(await option.isChecked(),expected)
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({state:'hidden'})
+  }
+  assert.equal(await page.locator('.rail-tools button').count(),2)
+  await toggleExpert(true)
+  await button('连接 Agent').press('Enter')
+  const setup=page.locator('#agent-setup')
+  await setup.getByRole('radio',{name:/MCP stdio/}).check()
+  assert.equal(await setup.locator('[data-agent-external]').textContent(),'外部客户端未验证')
+  assert.equal(await setup.locator('[data-agent-settings]').count(),0)
+  await button('连接 Agent').press('Escape')
+  await toggleExpert(false)
+  await button('任务用量').press('Space')
+  await dialog.getByText('模型实际用量').waitFor()
+  assert.equal(await dialog.locator('dd').first().innerText(),'未知')
+  assert.equal(await dialog.locator('dd').nth(1).innerText(),'未知')
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({state:'hidden'})
+  await button('折叠导航').press('Enter')
+  assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),56)
+  await button('展开导航').press('Enter')
+  assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),220)
+  await page.evaluate(() => window.scrollTo(0,110))
+  const trigger = button('设置与更新')
+  await trigger.focus()
+  const scroll = await page.evaluate(() => scrollY)
+  await trigger.press('Space')
+  const ink=dialog.locator('[data-workbench-ink]')
+  assert.equal(await ink.getByRole('radio').count(),2)
+  assert.equal(await dom.getAttribute('data-ink'),'february-ink')
+  assert.ok(await ink.getByRole('radio',{name:'二月墨蓝'}).isChecked())
+  await ink.getByRole('radio',{name:'二月墨蓝'}).press('ArrowRight')
+  assert.ok(await ink.getByRole('radio',{name:'瑞士黑白'}).isChecked())
+  assert.equal(await dom.getAttribute('data-ink'),'swiss-ink')
+  assert.equal(await dom.getAttribute('data-theme'),'light')
+  await dialog.getByRole('radio',{name:'English'}).check()
+  assert.equal(await dom.getAttribute('lang'),'en')
+  assert.equal(await ink.getByRole('radio',{name:'February Ink'}).count(),1)
+  assert.ok(await ink.getByRole('radio',{name:'Swiss Ink'}).isChecked())
+  await dialog.getByRole('radio',{name:'Dark'}).check()
+  await dialog.getByRole('switch',{name:'Expert mode'}).check()
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({state:'hidden'})
+  assert.ok(Math.abs(await page.evaluate(() => scrollY)-scroll)<=1)
+  assert.ok(await button('Settings & updates').evaluate(el => el === document.activeElement))
+  await page.reload()
+  await page.getByRole('heading',{name:'Workspace',exact:true}).waitFor()
+  assert.equal(await dom.getAttribute('data-theme'),'dark')
+  assert.equal(await dom.getAttribute('data-ink'),'swiss-ink')
+  assert.equal(await page.locator('.rail-tools [aria-pressed]').count(),0)
+  assert.equal(await page.locator('[data-appearance-toggle] .rail-label').innerText(),'Switch to light')
+  await button('Settings & updates').press('Enter')
+  assert(await dialog.getByRole('switch',{name:'Expert mode'}).isChecked())
+  assert(await dialog.getByRole('radio',{name:'Dark'}).isChecked())
+  assert.ok(await ink.getByRole('radio',{name:'Swiss Ink'}).isChecked())
+  await ink.getByRole('radio',{name:'Swiss Ink'}).press('ArrowLeft')
+  assert.equal(await dom.getAttribute('data-ink'),'february-ink')
+  assert.equal(await dom.getAttribute('data-theme'),'dark')
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ui-manager:workbench:v1')).ink),'february-ink')
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({state:'hidden'})
+  await page.locator('.expert-details').waitFor()
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'})
+  await page.setViewportSize({width:320,height:690})
+  await noOverflow()
+  const rail = page.getByRole('navigation',{name:'Main navigation'})
+  for (const [id,label,slots] of [
+    ['studio','Studio',['tree','stage','properties']],
+    ['library','Design library',['knowledge-library']],
+    ['review','Review',['preview-host','review-panel']],
+    ['connect','Workspace',['clients','diagnostics','activity']],
+  ]) {
+    const target = rail.getByRole('link',{name:label,exact:true})
+    await target.press('Enter')
+    await page.waitForURL(url + '/#/' + id)
+    await page.locator('main [data-page="' + id + '"]').waitFor({state:'attached'})
+    if (id==='studio') {
+      await page.locator('.studio-panel').first().waitFor()
+      assert.ok(await button('Review changes').isDisabled())
+      assert.ok(await page.getByRole('button',{name:/^Review undo/}).isDisabled())
+    }
+    assert.equal(await target.getAttribute('aria-current'),'page')
+    for(const slot of slots) assert.equal(await page.locator('main [data-slot="' + slot + '"]').count(),1)
+    await noOverflow()
+  }
+  await page.goBack()
+  await page.waitForURL(url + '/#/review')
+  await page.goForward()
+  await page.waitForURL(url + '/#/connect')
+  assert.deepEqual(errors,[])
+  await page.close()
+  console.log('Desktop shell: projected activity, unknown usage, keyboard, focus, theme, language, preferences, slots and four routes passed')
+}
+async function appearance(browser,url,isolated) {
+  const page=await browser.newPage({colorScheme:'light',reducedMotion:'reduce'})
+  page.setDefaultTimeout(7000)
+  await attachProject(page,isolated)
+  const key='ui-manager:workbench:v1'
+  const toggle=page.locator('[data-appearance-toggle]')
+  const root=page.locator('html')
+  async function expectMode(theme,source) {
+    await page.waitForFunction(expected=>document.documentElement.dataset.theme===expected,theme)
+    assert.equal(await root.getAttribute('data-appearance'),source)
+    assert.equal(await root.getAttribute('data-ink'),'swiss-ink')
+    assert.equal(await root.evaluate(el=>getComputedStyle(el).colorScheme),theme)
+    assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute('content'),theme)
+    assert.match(await toggle.getAttribute('aria-label'),theme==='dark'?/当前深色.*切换到浅色/:/当前浅色.*切换到深色/)
+    assert.equal(await toggle.locator('.rail-label').innerText(),theme==='dark'?'切换到浅色':'切换到深色')
+  }
+  await page.goto(url+'/#/connect')
+  for(const initial of ['february-ink','swiss-ink','unknown-prior-theme']){
+    await page.evaluate(([key,initial])=>localStorage.setItem(key,JSON.stringify({ink:initial,appearance:'light'})),[key,initial])
+    await page.reload()
+    await toggle.waitFor()
+    assert.equal(await root.getAttribute('data-ink'),initial==='swiss-ink'?'swiss-ink':'february-ink')
+    await toggle.press('Enter')
+    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).ink,key),initial)
+  }
+  for(const [pref,expected] of [[{dark:true},'dark'],[{theme:'dark'},'dark'],[{appearance:'light',dark:true},'light'],[{appearance:'system',theme:'dark'},'light']]){
+    await page.evaluate(([key,pref])=>localStorage.setItem(key,JSON.stringify({ink:'swiss-ink',...pref})),[key,pref])
+    await page.reload()
+    await expectMode(expected,pref.appearance??expected)
+  }
+  await page.emulateMedia({colorScheme:'dark'})
+  await expectMode('dark','system')
+  await toggle.press('Enter')
+  await expectMode('light','light')
+  await page.reload()
+  await expectMode('light','light')
+  await toggle.press('Space')
+  await page.emulateMedia({colorScheme:'light'})
+  await page.reload()
+  await expectMode('dark','dark')
+  await page.goto(url+'/#/studio')
+  const canvas=page.locator('[data-canvas-theme]')
+  const mode=page.locator('[data-canvas-mode]')
+  assert.equal(await canvas.getAttribute('data-canvas-theme'),'dark')
+  await mode.selectOption('light')
+  assert.equal(await canvas.getAttribute('data-canvas-theme'),'light')
+  await expectMode('dark','dark')
+  await mode.selectOption('host')
+  assert.equal(await canvas.getAttribute('data-canvas-theme'),'dark')
+  assert.ok(await page.getByRole('button',{name:'审阅差异'}).isDisabled())
+  await page.close()
+  console.log('Desktop appearance: old prefs, system change, explicit reload, canvas isolation and keyboard passed')
+}
+let server, browser, cleanup
+try {
+  const isolated = fixture({after(fn) { cleanup = fn }})
+  process.env.UI_MANAGER_STUDIO_FIXTURE = isolated.workspace
+  server = await preview({configFile,build:rendererBuild,preview:{port:0}})
+  browser = await chromium.launch({headless:true, executablePath})
+  const url = 'http://127.0.0.1:' + server.httpServer.address().port
+  await run(browser,url,isolated)
+  await appearance(browser,url,isolated)
+} finally {
+  await browser?.close()
+  await server?.close()
+  cleanup?.()
+  rmSync(home,{recursive:true,force:true})
+}

@@ -1,0 +1,409 @@
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import test from 'node:test'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { attachProject,fixture,root } from './workbench.fixture.mjs'
+import { studioFixture } from '../../apps/desktop/studio.vite.mjs'
+import { exerciseBindingBatch } from './binding-batch.browser.mjs'
+
+const binary = join(root,'target/debug',process.platform === 'win32' ? 'ui-manager.exe' : 'ui-manager')
+const executablePath = [
+  process.env.UI_MANAGER_BROWSER,
+  join(process.env.ProgramFiles ?? '', 'Google/Chrome/Application/chrome.exe'),
+  join(process.env['ProgramFiles(x86)'] ?? '', 'Microsoft/Edge/Application/msedge.exe'),
+].find(path => path && existsSync(path))
+
+// Bind doctor to B (not to the source checkout defined in A's Vite config).
+function doctor(workspace,home) {
+  return {name:'isolated-diagnostics',configurePreviewServer(server) {
+    server.middlewares.use((req,res,next) => {
+      if (req.url !== '/__ui-manager/doctor') return next()
+      if (req.method !== 'GET' || req.headers.host !== '127.0.0.1:' + req.socket.localPort) {
+        res.writeHead(403).end()
+        return
+      }
+      execFile(binary,['doctor','--workspace-dir',workspace,'--json'],{
+        windowsHide:true,timeout:15000,env:{...process.env, UI_MANAGER_HOME:home},
+      }, (err,stdout) => {
+        if (err) return res.writeHead(500).end()
+        const {kind,checks} = JSON.parse(stdout)
+        res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({kind,checks}))
+      })
+    })
+  }}
+}
+
+async function compile(directory, output) {
+  await build({root:directory,
+    resolve:{alias:{
+      '../../../../packages/design-knowledge/extended.json':join(root,'packages/design-knowledge/extended.json'),
+      '../../../../../packages/design-knowledge/extensions/reka-ui/LICENSE.txt?raw':join(root,'packages/design-knowledge/extensions/reka-ui/LICENSE.txt')+'?raw',
+    }},
+    configFile:join(root,'apps/desktop/vite.config.mjs'), logLevel:'error',
+    build:{outDir:output,emptyOutDir:false}})
+}
+
+async function serve(directory,output,plugins=[]) {
+  const server = await preview({root:directory,configFile:false,logLevel:'error',plugins,
+    build:{outDir:output},preview:{host:'127.0.0.1',port:0,cors:false}})
+  return {url:'http://127.0.0.1:'+server.httpServer.address().port,close:()=>server.close()}
+}
+
+test('production A edits only isolated B after review; B displays the new order, works and can undo', async t => {
+  const isolated=fixture(t)
+  const {workspace,home,digest}=isolated
+  const original = digest()
+  const sources = digest(true)
+  const app = join(root,'apps/desktop')
+  const folder = dirname(workspace)
+  const outputA = join(folder,'built-a')
+  const browser = await chromium.launch({executablePath,headless:true})
+  const previous = process.env.UI_MANAGER_STUDIO_FIXTURE
+  process.env.UI_MANAGER_STUDIO_FIXTURE = workspace
+  try {
+    await compile(app,outputA)
+    const a = await serve(app,outputA,[studioFixture()])
+    const page = await browser.newPage({viewport:{width:1280,height:850}})
+    const errors = []
+    page.on('pageerror',e=>errors.push(e.message))
+    page.setDefaultTimeout(20000)
+    const button = name => page.locator('.studio').getByRole('button',{name})
+    try {
+      assert.equal((await page.request.get(a.url+'/__ui-manager/studio')).status(),403)
+      await attachProject(page,isolated)
+      await page.goto(a.url+'/#/studio')
+      const handle = page.locator('[data-move="diagnostics"]')
+      await handle.waitFor()
+      await handle.press('Alt+ArrowDown')
+      assert.equal(await handle.evaluate(el=>el===document.activeElement),true)
+      const order = () => page.locator('[data-move]').evaluateAll(els=>els.map(el=>el.dataset.move))
+      assert.deepEqual((await order()).slice(0,2),['clients','diagnostics'])
+      const sync=page.locator('[data-sync-layout]')
+      assert.equal(await sync.isEnabled(),true)
+      await sync.click()
+      const dialog = page.getByRole('dialog')
+      await dialog.waitFor()
+      assert.match(await dialog.textContent(),/connect.layout.vue/)
+      assert.match(await dialog.locator(".review-compare").first().innerText(),/diagnostics → clients[\s\S]*clients → diagnostics/)
+      assert.deepEqual(digest(),original)
+      await page.keyboard.press('Escape')
+      assert.deepEqual(digest(),original)
+      await button('审阅差异').click()
+      await button('确认同步').click()
+      await page.getByText('已同步并重新编译。',{exact:true}).waitFor()
+      assert.deepEqual(digest(true),sources)
+      const outputB = join(folder,'built-b')
+      await compile(workspace,outputB)
+      const b = await serve(workspace,outputB,[doctor(workspace,home)])
+      try {
+        const actual = await browser.newPage()
+        actual.on('pageerror',e=>errors.push(e.message))
+        await attachProject(actual,isolated,{doctorUrl:true})
+        await actual.goto(b.url+'/#/connect')
+        await actual.getByText(/只读检查/).waitFor()
+        const slots = await actual.locator('[data-page="connect"] [data-slot]').evaluateAll(els => els.map(el=>el.dataset.slot))
+        assert.deepEqual(slots.slice(0,2),['clients','diagnostics'])
+        const again = actual.getByRole('button',{name:'重新诊断'})
+        await again.focus()
+        assert.equal(await again.evaluate(el=>el===document.activeElement),true)
+        const response = actual.waitForResponse(r=>r.url().endsWith('/__ui-manager/doctor'))
+        await again.press('Enter')
+        assert.equal((await response).status(),200)
+        await actual.getByText(/只读检查/).waitFor()
+        await actual.close()
+      } finally { await b.close() }
+      await button('预览撤回').click()
+      await button('确认撤回').click()
+      await page.getByText('已撤回并重新编译。',{exact:true}).waitFor()
+      assert.deepEqual(digest(),original)
+      assert.deepEqual((await order()).slice(0,2),['diagnostics','clients'])
+      await page.setViewportSize({width:375,height:800})
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await page.close()
+    } finally { await a.close() }
+    const demo = await serve(app,outputA)
+    try {
+      const readOnly = await browser.newPage()
+      await readOnly.goto(demo.url+'/#/studio')
+      await readOnly.locator('[data-project-state=empty]').waitFor()
+      assert.ok(await readOnly.locator('[data-choose-project]').isDisabled())
+      assert.equal(await readOnly.locator('[data-move],.checks').count(),0)
+      await readOnly.close()
+      await importedPages(browser,demo.url,isolated.run('read'),1160,'zh')
+      await importedPages(browser,demo.url,isolated.run('read'),375,'en')
+      await exerciseBindingBatch(browser,demo.url,isolated.run('read'))
+    } finally { await demo.close() }
+    assert.deepEqual(errors,[])
+  } finally {
+    if (previous === undefined) delete process.env.UI_MANAGER_STUDIO_FIXTURE
+    else process.env.UI_MANAGER_STUDIO_FIXTURE=previous
+    await browser.close()
+  }
+})
+
+// Synthetic IPC covers ambiguous titles and partial binding. The filesystem
+// and compiler exercise above uses a separate, real disposable project.
+async function importedPages(browser,url,doc,width,lang) {
+  const page=await browser.newPage({viewport:{width,height:720},deviceScaleFactor:1.25})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(7500)
+  await page.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort())
+  await page.addInitScript(({doc,lang})=>{
+    localStorage.setItem('ui-manager:workbench:v1',JSON.stringify({lang,appearance:lang==='zh'?'light':'dark'}))
+    const pages=Array.from({length:71},(_,i)=>({
+      id:'admin-area-'+i+'-index',title:'index',route:'/admin-area-'+i+'-index',view:'src/views/admin/area-'+i+'/index.vue',imported:true
+    }))
+    doc.projectName='Inventory'
+    doc.draft.pages=pages.map(({id,title})=>({id,title,overlays:[],regions:{main:[{grid:'12',blocks:[{id:'content',span:12}]}]}}))
+    doc.draft.density='comfortable'
+    doc.draft.pages[62].regions.main.push({grid:'12',blocks:[{id:'summary',span:12}]})
+    doc.routes=Object.fromEntries(pages.map(p=>[p.id,p.route]))
+    const project={id:'isolated',name:'Inventory',ready:true,target:'vue3',gate:'L1',revision:'current',pages,
+      bindingPending:pages.map(p=>p.view),bindingStatus:'unverified'}
+    const state=window.onboard={events:[],reason:'manifest-missing',project,report:'',scope:'project'}
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{state.report=value}}})
+    window.__TAURI__={core:{async invoke(name,{op,payload}={}){
+      state.events.push(op||name)
+      if(name==='desktop_status')return {appVersion:'test',updates:'unconfigured',project:structuredClone(project)}
+      if(name==='workspace_doctor') {
+        const missing=state.reason==='files-missing'
+        return {kind:'doctor',checks:{project:true,lock:true,layout:false,cli:true,writable:true},
+          layoutDetail:{reason:state.reason,pageCount:71,expectedCount:78,matchedCount:missing?77:0,missingCount:missing?1:0,
+            unreadableCount:0,emptyCount:0,changedCount:0,examples:missing?['src/ui-gen/'+pages[30].id+'.layout.vue']:[]}}
+      }
+      if(op==='context')return {page:payload.pageId,rows:[['content']],view:pages.find(p=>p.id===payload.pageId).view,complete:true,notes:0}
+      if(op==='binding status'){
+        if(name!=='project_review'||state.binding==='error')throw Error('Could not read view')
+        const selected=pages.find(p=>p.id===payload.pageId)
+        const bound=state.binding==='ok'
+        return {scope:'page',pageId:state.binding==='foreign'?'different':selected.id,view:selected.view,
+          layout:'src/ui-gen/'+selected.id+'.layout.vue',expectedImport:'../../../ui-gen/'+selected.id+'.layout.vue',
+          expectedSlots:['content'],importKind:bound?'nuxt-root':null,status:bound?'bound':'pending',
+          reason:state.binding||'layout-missing',runtimeVerified:false}
+      }
+      if(op==='review pull')return {items:[],complete:true}
+      if(op==='studio read')return structuredClone(doc)
+      if(op==='studio preview' && payload.draft.density===doc.draft.density && payload.draft.pages[62].regions.main[0].blocks[0].id==='summary') {
+        state.offer='one-page-'+state.events.filter(x=>x==='studio preview').length
+        return {base:doc.revision,review:state.offer,kind:'apply',changes:[{key:pages[62].id,before:doc.draft.pages[62],after:payload.draft.pages[62]}],
+          outputs:['src/ui-gen/'+pages[62].id+'.layout.vue'],pending:project.bindingPending,blockingPending:[],scope:'page',pageId:pages[62].id,lockChanged:false}
+      }
+      if(op==='studio apply' && payload.approved && state.offer && payload.review===state.offer && payload.base===doc.revision) {
+        state.offer=null
+        if(!state.approve)throw Error('operation cancelled')
+        doc.draft=JSON.parse(JSON.stringify(payload.draft))
+        return {scope:'page',pageId:pages[62].id}
+      }
+      if(op==='studio preview')return {base:doc.revision,review:'preview-only',kind:'apply',changes:[{key:'density',before:'comfortable',after:'compact'}],
+        outputs:pages.map(p=>'src/ui-gen/'+p.id+'.layout.vue'),pending:project.bindingPending,blockingPending:project.bindingPending,scope:'project',lockChanged:false}
+      throw Error('Unexpected operation: '+name+' '+op)
+    }}}
+  },{doc,lang})
+  await page.goto(url+'/#/connect')
+  const layout=page.locator('[data-check=layout]')
+  const detail=page.locator('[data-check-detail=layout]')
+  await page.locator('dd.warn').waitFor()
+  const binding=page.locator('[data-page-binding]')
+  const verify=binding.locator('[data-check-binding]')
+  const outcome=state=>binding.locator('[data-source-result="'+state+'"]')
+  const setBinding=state=>page.evaluate(s=>{window.onboard.binding=s},state)
+  await verify.press('Enter')
+  await outcome('pending').filter({hasText:/缺少|missing/}).waitFor()
+  await setBinding('foreign')
+  await verify.press('Enter')
+  await binding.locator('[data-binding-error]').waitFor()
+  assert.equal(await outcome('bound').count(),0)
+  await setBinding('slots')
+  await verify.press('Enter')
+  await outcome('pending').filter({hasText:/插槽|slots/}).waitFor()
+  await setBinding('ok')
+  const beforeCheck=await page.evaluate(()=>window.onboard.events.length)
+  await verify.press('Enter')
+  await outcome('bound').waitFor()
+  // A stale or missing cache returns the entire imported list. It says nothing
+  // about how many files were pending when the last build actually ran.
+  const unavailable=/暂无匹配的构建记录|No matching build record/i
+  const confirmed=/构建记录已核实全部导入页|Build record confirms all imported pages/i
+  assert.doesNotMatch(await outcome('bound').innerText(),/\b70\b|\b71\b/)
+  assert.match(await outcome('bound').innerText(),unavailable)
+  assert.match(await outcome('bound').innerText(),/Nuxt[\s\S]+ui-manager build --json/)
+  assert.deepEqual(await page.evaluate(index=>window.onboard.events.slice(index),beforeCheck),['binding status'])
+  assert.equal(await page.evaluate(()=>window.onboard.project.bindingPending.length),71)
+  await setBinding('error')
+  await verify.press('Enter')
+  await binding.locator('[data-binding-error]').waitFor()
+  assert.equal(await outcome('bound').count(),0)
+  await setBinding('ok')
+  await verify.press('Enter')
+  await outcome('bound').waitFor()
+  await page.locator('[data-project-page="admin-area-1-index"]').click()
+  await page.locator('#project-page code').first().filter({hasText:'area-1/'}).waitFor()
+  assert.equal(await outcome('bound').count(),0)
+  await page.locator('[data-project-page="admin-area-0-index"]').click()
+  const batch=page.locator('[data-binding-batch]')
+  await batch.locator('summary').press('Enter')
+  assert.match(await batch.locator('summary').innerText(),/导入页清单|Imported pages/)
+  assert.match(await batch.locator('p').first().innerText(),unavailable)
+  const batchText=await batch.locator('pre').textContent()
+  assert.match(batchText,unavailable)
+  assert.match(batchText,/先只读检查|Start read-only/)
+  assert.match(batchText,/拟议差异|proposed diffs/)
+  assert.match(batchText,/binding status --page <id> --workspace-dir \. --json/)
+  assert.equal(batchText.split('\n').filter(line=>line.startsWith('admin-area-')).length,71)
+  const beforeCopy=await page.evaluate(()=>window.onboard.events.slice())
+  await batch.locator('[data-copy-batch]').press('Enter')
+  assert.equal(await page.evaluate(()=>window.onboard.report),batchText)
+  assert.deepEqual(await page.evaluate(()=>window.onboard.events),beforeCopy)
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await batch.locator('summary').press('Enter')
+  await layout.hover()
+  await detail.waitFor()
+  assert.match(await detail.innerText(),/generated\.json/)
+  assert.equal(await detail.locator('[data-layout-counts]').count(),0)
+  await page.keyboard.press('Escape')
+  await detail.waitFor({state:'hidden'})
+  await layout.focus()
+  await detail.waitFor()
+  await layout.press('Enter')
+  await page.waitForFunction(()=>document.activeElement?.id==='check-detail')
+  await page.keyboard.press('Escape')
+  await detail.waitFor({state:'hidden'})
+  assert.ok(await layout.evaluate(el=>el===document.activeElement))
+  await layout.press('Enter')
+  await detail.locator('[data-diagnostic-copy]').click()
+  assert.match(await page.evaluate(()=>window.onboard.report),/ui-manager doctor --json/)
+  await page.evaluate(()=>{window.onboard.reason='files-missing'})
+  await page.getByRole('button',{name:/重新诊断|Run again/}).click()
+  await layout.click()
+  await detail.locator('[data-layout-counts]').waitFor()
+  assert.match(await detail.innerText(),/77\s*\/\s*78/)
+  await detail.getByRole('link').click()
+  const filter=page.locator('[data-studio-filter]')
+  const current=page.locator('[data-current-view]')
+  await filter.waitFor()
+  assert.match(await current.innerText(),/area-30\//)
+  const review=page.getByRole('button',{name:/审阅差异|Review changes/})
+  assert(await review.isDisabled())
+  assert.match(await page.locator('[data-sync-reason]').innerText(),/单区块|single section/)
+  const help=page.locator('[data-sync-help]')
+  if(width>1100) {
+    await help.hover()
+    await page.getByRole('tooltip').waitFor()
+    await help.focus()
+    await page.keyboard.press('Escape')
+    assert.equal(await page.getByRole('tooltip').count(),0)
+    await help.press('Enter')
+    assert.ok(await page.locator('.sync-guide').evaluate(e=>e===document.activeElement))
+  }
+  await filter.fill('admin/area-62/')
+  await filter.press('Enter')
+  await current.filter({hasText:'area-62'}).waitFor()
+  const record=page.locator('[data-studio-pending]')
+  assert.match(await record.innerText(),unavailable)
+  await verify.press('Enter')
+  await outcome('bound').filter({hasText:unavailable}).waitFor()
+  assert.match(await record.innerText(),unavailable)
+  assert.doesNotMatch(await record.innerText(),/待核实|pending/i)
+  await page.locator('[data-binding-copy]').click()
+  assert.match(await page.evaluate(()=>window.onboard.report),/context --page admin-area-62-index/)
+  await page.evaluate(()=>{window.onboard.project.bindingPending.splice(62,1);window.onboard.project.bindingStatus='pending'})
+  assert.match(await page.evaluate(()=>window.onboard.report),/binding status --page admin-area-62-index --workspace-dir \. --json/)
+  await page.locator('[data-binding-refresh]').click()
+  await page.locator('[data-binding-guide]').filter({hasText:/70\s*(?:页待核实，共|pending of)\s*71/}).waitFor()
+  assert.equal(await outcome('bound').count(),0)
+  await verify.press('Enter')
+  await outcome('bound').filter({hasText:/70/}).waitFor()
+  assert.doesNotMatch(await outcome('bound').innerText(),unavailable)
+  assert.equal(await page.locator('[data-binding-copy]').count(),0)
+  await page.locator('[data-canvas-mode]').selectOption('dark')
+  assert(await review.isDisabled())
+  await page.locator('.studio-properties label').filter({hasText:/密度|Density/}).locator('select').selectOption('compact')
+  assert(await review.isEnabled())
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await review.click()
+  const blocker=page.locator('[data-binding-block]')
+  await blocker.waitFor()
+  assert.ok(await blocker.evaluate(el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().top<innerHeight))
+  const files=page.locator('[data-output-list]')
+  assert.equal(await files.evaluate(el=>el.open),false)
+  assert.match(await files.locator('summary').innerText(),/71/)
+  await files.locator('summary').press('Enter')
+  assert.equal(await files.locator('li').count(),71)
+  await files.locator('summary').press('Enter')
+  assert(await page.getByRole('button',{name:/确认同步|Confirm sync/}).isDisabled())
+  await page.locator('[data-binding-block] button').click()
+  await current.filter({hasText:'area-0/'}).waitFor()
+  assert(!(await page.evaluate(()=>window.onboard.events.includes('studio apply'))))
+  // The bridge, not the UI, decides whether a scope-bound review is eligible.
+  await page.locator('.studio-properties label').filter({hasText:/密度|Density/}).locator('select').selectOption('comfortable')
+  await page.locator('[data-studio-pages]').selectOption('admin-area-62-index')
+  await page.locator('[data-move=content]').press('Alt+ArrowDown')
+  const beforeApproval=await page.evaluate(()=>window.onboard.events.length)
+  const approvalEvents=()=>page.evaluate(start=>window.onboard.events.slice(start).filter(op=>op.startsWith('studio ')),beforeApproval)
+  await review.click()
+  await page.locator('[data-page-sync]').filter({hasText:'admin-area-62-index'}).waitFor()
+  const confirm=page.getByRole('button',{name:/确认同步|Confirm sync/})
+  assert(await confirm.isEnabled())
+  await confirm.click()
+  const cancelled=page.locator('.studio [role=alert],.studio [role=status]').filter({hasText:/项目未修改|Project unchanged/})
+  await cancelled.waitFor()
+  const outcomeAfterCancel={
+    feedback:await cancelled.getAttribute('role'),
+    discard:await page.getByRole('button',{name:/重新读取并放弃草稿|Reload and discard edits/}).count(),
+    restored:await review.evaluate(el=>el===document.activeElement),
+    selection:await page.locator('[data-studio-pages]').inputValue(),
+    order:await page.locator('[data-move]').evaluateAll(nodes=>nodes.map(el=>el.dataset.move)),
+    events:await approvalEvents()
+  }
+  assert.deepEqual(outcomeAfterCancel,{feedback:'status',discard:0,restored:true,selection:'admin-area-62-index',
+    order:['summary','content'],events:['studio preview','studio apply']})
+  assert(await review.isEnabled())
+  await page.evaluate(()=>{window.onboard.approve=true})
+  await page.keyboard.press('Enter')
+  await confirm.waitFor()
+  assert.deepEqual(await approvalEvents(),['studio preview','studio apply','studio preview'])
+  await confirm.click()
+  await page.locator('.studio [role=status]').filter({hasText:/仅同步当前页|Saved one page/}).waitFor()
+  assert(await review.isDisabled())
+  assert.match(await page.locator('[data-binding-guide]').innerText(),/70\s*(?:页待核实，共|pending of)\s*71/)
+  assert.equal(await page.evaluate(()=>window.onboard.events.filter(x=>x==='studio apply').length),2)
+  await page.locator('#primary-rail a[href$="/review"]').press('Enter')
+  const selector=page.locator('[data-review-page]')
+  await selector.waitFor()
+  const labels=await selector.locator('option').allTextContents()
+  assert.equal(new Set(labels).size,71)
+  assert.equal(labels[18],'index · src/views/admin/area-18/index.vue')
+  await selector.selectOption('admin-area-18-index')
+  await page.locator('[data-review-file]').filter({hasText:'src/views/admin/area-18/index.vue'}).waitFor()
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await page.locator('#primary-rail a[href$="/connect"]').press('Enter')
+  await batch.locator('summary').filter({hasText:'70'}).waitFor()
+  await batch.locator('summary').press('Enter')
+  await batch.locator('[data-copy-batch]').press('Enter')
+  const pending=await page.evaluate(()=>window.onboard.report)
+  assert.equal(pending.split('\n').filter(line=>line.startsWith('admin-area-')).length,70)
+  assert(!pending.includes('admin-area-62-index'))
+  assert.doesNotMatch(pending,unavailable)
+  const beforeRefresh=await page.evaluate(()=>{
+    window.onboard.project.bindingPending=[]
+    window.onboard.project.bindingStatus='confirmed'
+    return window.onboard.events.length
+  })
+  await page.getByRole('button',{name:/刷新上下文|Refresh context/}).click()
+  await batch.waitFor({state:'detached'})
+  await page.locator('#project-page').filter({hasText:confirmed}).waitFor()
+  assert.equal(await outcome('bound').count(),0)
+  await page.locator('#primary-rail a[href$="/studio"]').click()
+  await record.filter({hasText:confirmed}).waitFor()
+  assert.equal(await page.locator('[data-binding-copy]').count(),0)
+  assert(!await page.evaluate(start=>window.onboard.events.slice(start).some(op=>['studio apply','build','binding status'].includes(op)),beforeRefresh))
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  assert(!await page.evaluate(()=>window.onboard.events.includes('review add')))
+  assert.deepEqual(errors,[])
+  await page.close()
+}
+

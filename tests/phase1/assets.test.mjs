@@ -1,0 +1,131 @@
+import { fileURLToPath } from "node:url";
+import { relative, join } from "node:path";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+
+// These values come from the v35 design contract, not from the assets under test.
+const base = new URL("../../registry/core/shared/", import.meta.url);
+const slots = [
+  "bg-canvas", "bg-surface", "bg-elevated", "bg-subtle",
+  "text-primary", "text-secondary", "text-muted", "text-inverse",
+  "border-subtle", "border-default", "border-strong",
+  "brand", "brand-hover", "brand-subtle",
+  "success", "success-subtle", "warning", "warning-subtle",
+  "danger", "danger-subtle", "info", "info-subtle",
+];
+const packs = {
+  lucide: ["lucide-icons", "search"],
+  tabler: ["tabler-icons", "search"],
+  ph: ["phosphor-icons", "magnifying-glass"],
+  heroicons: ["heroicons", "magnifying-glass"],
+};
+
+function read(file) {
+  return JSON.parse(readFileSync(new URL(file, base), "utf8"));
+}
+
+test("the public core contains only upstream icon data, license text and runtime interfaces", () => {
+  const files = readdirSync(base,{recursive:true,withFileTypes:true})
+    .filter(entry => !entry.isDirectory())
+    .map(entry => relative(fileURLToPath(base), join(entry.parentPath,entry.name)).replaceAll("\\","/"));
+  assert.deepEqual(files.sort(), [
+    "runtime/engine.json",
+    ...Object.keys(packs).flatMap(id => ["icons/"+id+".index.json","icons/licenses/"+id+".txt"])
+  ].sort());
+});
+
+test("runtime metadata declares slots, local fonts and disabled motion, not palette or design cards", () => {
+  const engine = read("runtime/engine.json");
+  assert.deepEqual(Object.keys(engine).sort(),["colors","motion","schemaVersion","typography","version"]);
+  assert.equal(engine.schemaVersion,1);
+  assert.deepEqual(engine.colors,{slots});
+  assert.deepEqual(engine.typography.fonts,{sans:"system-ui, sans-serif",mono:"ui-monospace, monospace"});
+  for (const scale of Object.values(engine.typography.scales)) {
+    assert.ok(scale.bodyPx >= 12 && scale.auxiliaryPx >= 10 && scale.lineHeight >= 1);
+  }
+  assert.deepEqual(engine.motion.levels,{none:{},subtle:{},expressive:{}});
+  for (const [key,scale] of Object.entries(engine.motion.scales)) {
+    assert.deepEqual(scale,{variable:"--ui-spring-"+key,durationMs:0});
+  }
+});
+
+function checkAliasMap(index) {
+  const aliases = new Map();
+  for (const [name, entry] of Object.entries(index.icons)) {
+    assert.deepEqual(Object.keys(entry).sort(), ["aliases", "d"]);
+    assert.match(entry.d, /^[Mm][0-9., AaCcHhLlMmQqSsTtVvZz+-]+$/, "invalid glyph " + name);
+    assert.ok(entry.aliases.zh.length && entry.aliases.en.length);
+
+    for (const alias of [...entry.aliases.zh, ...entry.aliases.en]) {
+      assert.ok(alias.trim());
+      assert.ok(!aliases.has(alias) || aliases.get(alias) === name, "ambiguous alias " + alias);
+      aliases.set(alias, name);
+    }
+  }
+  return aliases;
+}
+
+test("four L1 indexes resolve bilingual aliases to real offline paths, independent of demo drawings", () => {
+  for (const [id, [sourceId, searchName]] of Object.entries(packs)) {
+    const index = read("icons/" + id + ".index.json");
+    assert.equal(index.prefix, id);
+    assert.equal(index.fallback, "report-missing");
+    assert.equal(index.source.sourceId, sourceId);
+    assert.equal(index.source.package, "@iconify-json/" + id);
+    assert.equal(index.source.level, "L1");
+    assert.equal(index.source.verification, "verified");
+    assert.equal(Object.keys(index.icons).length, 9);
+    assert.equal(index.viewBox, id === "ph" ? "0 0 256 256" : "0 0 24 24");
+    assert.equal(index.strokeWidth, { ph: 0, heroicons: 1.5, tabler: 2, lucide: 2 }[id]);
+
+    assert.match(index.source.version, /^\d+\.\d+\.\d+$/);
+    assert.equal(index.source.upstreamRef, index.source.package + "@" + index.source.version);
+    assert.equal(index.source.tarballUrl, "https://registry.npmjs.org/" + index.source.package
+      + "/-/" + id + "-" + index.source.version + ".tgz");
+    for (const key of ["integrity", "licenseIntegrity"]) {
+      assert.match(index.source[key], /^sha512-[A-Za-z0-9+/]{86}==$/);
+    }
+    for (const key of ["iconsSha256", "tarballSha256", "licenseSha256"]) {
+      assert.match(index.source[key], /^[0-9a-f]{64}$/);
+    }
+    const upstream = index.provenance.find(item => item.sourceId === sourceId);
+    assert.equal(upstream.upstreamRef, index.source.upstreamRef);
+    assert.equal(upstream.license, index.source.licenseHint);
+    assert.equal(upstream.sourceUrl, index.source.url);
+    assert.ok(upstream.modifications.length > 0);
+    assert.equal(index.source.licensePath, "registry/core/shared/icons/licenses/" + id + ".txt");
+    const notice = readFileSync(new URL("icons/licenses/" + id + ".txt", base));
+    assert.equal(createHash("sha256").update(notice).digest("hex"), index.source.licenseSha256);
+    assert.match(notice.toString(), /MIT License/);
+    assert.match(notice.toString(), /Permission is hereby granted/);
+    if (id === "lucide") {
+      assert.match(notice.toString(), /ISC License/);
+      assert.match(notice.toString(), /Cole Bemis/);
+      assert.match(index.icons.search.d, /M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z$/);
+    }
+    assert.equal(index.source.licenseHint, id === "lucide" ? "ISC AND MIT" : "MIT");
+    const aliases = checkAliasMap(index);
+    assert.equal(aliases.get("查找"), searchName);
+    assert.equal(aliases.get("search"), searchName);
+
+    assert.equal(aliases.has("unknown-ui-manager-icon"), false);
+  }
+});
+
+test("missing or non-path glyphs are rejected", () => {
+  const index = read("icons/lucide.index.json");
+
+  for (const value of ["", "<circle/>", undefined]) {
+    index.icons.search.d = value;
+    assert.throws(() => checkAliasMap(index), /invalid glyph search/);
+  }
+});
+
+test("a legacy demo substitute cannot be silently consumed as upstream", () => {
+  const index = read("icons/lucide.index.json");
+  assert.deepEqual(index.source.additionalNotices, ["Feather MIT"]);
+  index.icons.search.demo = "demo:search";
+  assert.throws(() => checkAliasMap(index), assert.AssertionError);
+});
