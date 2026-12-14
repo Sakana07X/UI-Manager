@@ -186,6 +186,7 @@
   "crates/ui-manager-core/src/target_html/tests.rs",
   "crates/ui-manager-core/src/tokens.rs",
   "crates/ui-manager-core/src/update/archive.rs",
+  "crates/ui-manager-core/src/update/archive/tests.rs",
   "crates/ui-manager-core/src/update/cli.rs",
   "crates/ui-manager-core/src/update/mod.rs",
   "crates/ui-manager-core/src/workspace_checks.rs",

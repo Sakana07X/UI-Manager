@@ -5,6 +5,8 @@ use flate2::bufread::GzDecoder;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read, Write};
 use std::{fs, path::Path};
+#[cfg(test)]
+mod tests;
 pub const LIMIT: u64 = 16 * 1024 * 1024;
 fn segment(s: &str) -> bool {
     let base = s.split('.').next().unwrap_or_default().to_ascii_lowercase();
@@ -73,7 +75,8 @@ const CURRENT: &[(&str, &[u8])] = inputs!(
 );
 const CATALOG: &str = "packages/design-knowledge/catalog.json";
 const EXTENDED: &str = "packages/design-knowledge/extended.json";
-const PREVIOUS: &str = "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764";
+const NINETEEN_BYTES: u64 = 333771;
+const NINETEEN_SHA256: &str = "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764";
 fn require(valid: bool, message: &str) -> io::Result<()> {
     valid.then_some(()).ok_or_else(|| invalid(message))
 }
@@ -95,10 +98,10 @@ fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::Result<()> 
             expected.remove(EXTENDED);
             expected.insert(CATALOG, (size, digest.into()));
         }
-        Some((EXTENDED, 333771)) => {
+        Some((EXTENDED, NINETEEN_BYTES)) => {
             let prefix = "packages/design-knowledge/extensions/emil-design-skills/";
             expected.retain(|p, _| !p.starts_with(prefix));
-            expected.insert(EXTENDED, (333771, PREVIOUS.into()));
+            expected.insert(EXTENDED, (NINETEEN_BYTES, NINETEEN_SHA256.into()));
         }
         Some(_) => return Err(invalid("Invalid previous catalog")),
         None => {}
@@ -111,7 +114,10 @@ fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::Result<()> 
         require(valid, "Unapproved release asset digest")?;
         total += f.bytes;
     }
-    require(expected.is_empty(), "Incomplete inventory")?;
+    require(
+        expected.is_empty(),
+        "Missing required release asset or notice",
+    )?;
     let valid = total == m.expanded_bytes && total <= LIMIT;
     require(valid, "Expanded asset budget exceeded")
 }
@@ -134,9 +140,9 @@ fn legacy_budget(m: &Manifest) -> io::Result<()> {
             core += file.bytes
         }
     }
-    if total != m.expanded_bytes || total > LIMIT || core >= 1_500_000 || packs > 1_500_000 {
-        return Err(invalid("Expanded asset budget exceeded"));
-    }
+    let valid =
+        total == m.expanded_bytes && total <= LIMIT && core < 1_500_000 && packs <= 1_500_000;
+    require(valid, "Expanded asset budget exceeded")?;
     let required = "third_party_notices.md registry/core/shared/tokens/typography.json
         registry/core/shared/icons/licenses/heroicons.txt registry/core/shared/icons/licenses/tabler.txt
         registry/core/shared/icons/licenses/ph.txt registry/core/shared/icons/licenses/lucide.txt";
@@ -216,18 +222,29 @@ fn verify_files(root: &Path, m: &Manifest) -> io::Result<()> {
     require(actual.is_empty(), "Unlisted release file")
 }
 pub(super) fn verify_previous(root: &Path, m: &Manifest) -> io::Result<()> {
-    let old = |f: &&FileSpec| f.path == CATALOG || (f.path == EXTENDED && f.sha256 == PREVIOUS);
     if m.files.iter().any(|spec| spec.path == "gallery/index.html") {
         legacy_budget(m)?;
-    } else if let Some(file) = m.files.iter().find(old) {
+    } else if let Some(file) = m.files.iter().find(|f| f.path == CATALOG) {
         check_inventory(m, Some(file))?;
     } else {
-        return verify(root, m);
+        return verify_readable(root, m);
     }
     verify_files(root, m)
 }
+// Only the previous extended catalog shares the current registry and index format.
+pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
+    let extended = m
+        .files
+        .iter()
+        .find(|f| f.path == EXTENDED && f.sha256 == NINETEEN_SHA256);
+    check_inventory(m, extended)?;
+    preflight(root, m)
+}
 pub fn verify(root: &Path, m: &Manifest) -> io::Result<()> {
     budget(m)?;
+    preflight(root, m)
+}
+fn preflight(root: &Path, m: &Manifest) -> io::Result<()> {
     verify_files(root, m)?;
     let assets = crate::registry::load(&root.join("registry/core/shared")).map_err(invalid)?;
     let mut index = crate::search::SearchIndex::memory(&assets).map_err(invalid)?;
@@ -249,8 +266,11 @@ fn verify_source(asset: &serde_json::Value, m: &Manifest) -> io::Result<()> {
         let src = &asset["source"];
         let path = src["licensePath"].as_str();
         let path = path.ok_or_else(|| invalid("Missing icon notice"))?;
-        let matches = |f: &FileSpec| path == f.path && f.sha256 == src["licenseSha256"];
-        require(m.files.iter().any(matches), "License checksum mismatch")?;
+        let same_license = |f: &FileSpec| path == f.path && f.sha256 == src["licenseSha256"];
+        require(
+            m.files.iter().any(same_license),
+            "License checksum mismatch",
+        )?;
     }
     Ok(())
 }
@@ -272,28 +292,4 @@ fn only_public_release_paths() {
         registry/core/shared/tokens/a.json:meta packs/pack-calm-motion/../../payload.json
         gallery/index.js node_modules/x";
     assert!(!rejected.split_whitespace().any(allow));
-}
-#[test]
-fn installed_catalog_cannot_be_reinstalled() {
-    use serde_json::json;
-    let mut m: Manifest = serde_json::from_value(json!({
-        "schemaVersion":1, "version":"0.1.0", "channel":"stable", "compatibility":{},
-        "artifacts":[], "expandedBytes":0, "files":[]
-    }))
-    .unwrap();
-    let added = "/emil-design-skills/";
-    for &(path, data) in CURRENT.iter().filter(|(p, _)| !p.contains(added)) {
-        let (bytes, sha256) = match path {
-            EXTENDED => (333771, PREVIOUS.into()),
-            _ => (data.len() as u64, hash(data)),
-        };
-        let row = json!({"path": path, "bytes": bytes, "sha256": sha256});
-        m.expanded_bytes += bytes;
-        m.files.push(serde_json::from_value(row).unwrap());
-    }
-    let catalog = m.files.iter().find(|f| f.path == EXTENDED);
-    check_inventory(&m, catalog).unwrap();
-    assert!(budget(&m).is_err());
-    m.files[0].sha256.clear();
-    assert!(check_inventory(&m, m.files.iter().find(|f| f.path == EXTENDED)).is_err());
 }

@@ -132,14 +132,15 @@ fn payloads(root: &Path, m: &Manifest) -> io::Result<(Vec<u8>, Vec<u8>)> {
     }
     Ok((core, cli))
 }
-fn verify_installed(home: &Path, id: &str, key: &[u8; 32]) -> io::Result<PathBuf> {
+type Verifier = fn(&Path, &Manifest) -> io::Result<()>;
+fn verify_installed(home: &Path, id: &str, key: &[u8; 32], check: Verifier) -> io::Result<PathBuf> {
     version(id)?;
     let dest = home.join("releases").join(id);
     let (m, _, _) = signed(&dest, key)?;
     if m.version != id {
         return Err(invalid("Release identity mismatch"));
     }
-    archive::verify(&dest, &m)?;
+    check(&dest, &m)?;
     Ok(dest)
 }
 fn active(home: &Path) -> io::Result<Value> {
@@ -149,8 +150,8 @@ fn active(home: &Path) -> io::Result<Value> {
     }
     Ok(serde_json::from_slice(&capped(&path, 4096)?)?)
 }
-fn activate(home: &Path, id: &str, key: &[u8; 32]) -> io::Result<Value> {
-    verify_installed(home, id, key)?;
+fn activate(home: &Path, id: &str, key: &[u8; 32], check: Verifier) -> io::Result<Value> {
+    verify_installed(home, id, key, check)?;
     let old = active(home)?;
     if old["current"] == id {
         return Ok(old);
@@ -158,7 +159,7 @@ fn activate(home: &Path, id: &str, key: &[u8; 32]) -> io::Result<Value> {
     let new = json!({"current":id,"previous":old["current"],"localCandidate":true});
     let file = home.join("current.json");
     atomic_write(&file, &serde_json::to_vec(&new)?)?;
-    if let Err(err) = verify_installed(home, id, key) {
+    if let Err(err) = verify_installed(home, id, key, check) {
         if old.is_null() {
             fs::remove_file(&file)?
         } else {
@@ -201,18 +202,11 @@ fn apply(home: &Path, key: &[u8; 32], args: &Value) -> io::Result<Value> {
     if m.channel != args["channel"].as_str().unwrap_or("stable") {
         return Err(invalid("Release channel mismatch"));
     }
-    if let Some(id) = active(home)?["current"].as_str()
-        && version(&m.version)? < version(id)?
-    {
-        return Err(invalid("Use explicit rollback"));
-    }
     if let Some(id) = active(home)?["current"].as_str() {
-        let previous = home.join("releases").join(id);
-        let (installed, _, _) = signed(&previous, key)?;
-        if installed.version != id {
-            return Err(invalid("Release identity mismatch"));
+        if version(&m.version)? < version(id)? {
+            return Err(invalid("Use explicit rollback"));
         }
-        archive::verify_previous(&previous, &installed)?;
+        verify_installed(home, id, key, archive::verify_previous)?;
     }
     let (core, exe) = payloads(source, &m)?;
     if args["cli"] == true {
@@ -229,7 +223,7 @@ fn apply(home: &Path, key: &[u8; 32], args: &Value) -> io::Result<Value> {
     if args["stage"] == true {
         return Ok(json!({"staged":m.version,"activated":false}));
     }
-    activate(home, &m.version, key)
+    activate(home, &m.version, key, archive::verify)
 }
 fn measure(dir: &Path, bytes: &mut u64) -> io::Result<()> {
     for entry in fs::read_dir(dir)? {
@@ -246,6 +240,11 @@ fn measure(dir: &Path, bytes: &mut u64) -> io::Result<()> {
     Ok(())
 }
 
+fn rollback(home: &Path, key: &[u8; 32]) -> io::Result<Value> {
+    let state = active(home)?;
+    let id = required(&state, "previous")?;
+    activate(home, id, key, archive::verify_readable)
+}
 pub fn run(args: &Value) -> io::Result<Value> {
     let started = Instant::now();
     if std::env::var_os("UI_MANAGER_HOME").is_none() {
@@ -263,7 +262,7 @@ pub fn run(args: &Value) -> io::Result<Value> {
         if args["cli"] == true {
             cli::rollback(&home)?
         } else {
-            activate(&home, required(&active(&home)?, "previous")?, &key)?
+            rollback(&home, &key)?
         }
     } else {
         apply(&home, &key, args)?
@@ -277,15 +276,22 @@ pub(crate) fn registry(project: &Path) -> io::Result<Option<(PathBuf, String)>> 
         return Ok(None);
     }
     let home = storage::home()?;
+    registry_at(project, &home, trust)
+}
+fn registry_at(
+    project: &Path,
+    home: &Path,
+    key: impl FnOnce(&Path) -> io::Result<[u8; 32]>,
+) -> io::Result<Option<(PathBuf, String)>> {
     let lock = project.join(".ui-manager/lock.json");
     let id = if lock.try_exists()? {
         let doc: Value = serde_json::from_slice(&capped(&lock, 512 * 1024)?)?;
         doc["release"].as_str().map(str::to_owned)
     } else {
-        active(&home)?["current"].as_str().map(str::to_owned)
+        active(home)?["current"].as_str().map(str::to_owned)
     };
     let Some(id) = id else { return Ok(None) };
     check_path(&home.join("releases"))?;
-    let dir = verify_installed(&home, &id, &trust(&home)?)?;
+    let dir = verify_installed(home, &id, &key(home)?, archive::verify_readable)?;
     Ok(Some((dir.join("registry/core/shared"), id)))
 }
