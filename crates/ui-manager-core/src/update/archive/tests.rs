@@ -136,6 +136,7 @@ impl Fixture {
     }
     fn assert_unreadable(&self) {
         let before = active(self.home()).unwrap();
+        assert_eq!(before["current"], NEW);
         assert_eq!(before["previous"], OLD);
         assert!(self.locked().is_err());
         assert!(rollback(self.home(), &self.key).is_err());
@@ -169,17 +170,20 @@ fn current_release_requires_lf_notices() {
 
 #[test]
 fn signed_nineteen_source_notices_support_upgrade_lock_and_rollback() {
-    for notice in notices() {
+    let [lf, crlf] = notices();
+    for (notice, replacement) in [(&lf, &crlf), (&crlf, &lf)] {
         let f = Fixture::new();
         let mut files = previous();
-        files.insert(NOTICE, notice);
+        files.insert(NOTICE, notice.clone());
         let dir = f.install(&files);
         assert_eq!(f.upgrade().unwrap()["current"], NEW);
         let (registry, version) = f.locked().unwrap().unwrap();
         assert_eq!(version, OLD);
         assert_eq!(registry, dir.join("registry/core/shared"));
         assert!(!crate::registry::load(&registry).unwrap().is_empty());
-        assert_eq!(active(f.home()).unwrap()["current"], NEW);
+        fs::write(dir.join(NOTICE), replacement).unwrap();
+        f.assert_unreadable();
+        fs::write(dir.join(NOTICE), notice).unwrap();
         assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], OLD);
         assert_eq!(active(f.home()).unwrap()["previous"], NEW);
         let unlocked = registry_at(f.home(), f.home(), |_| Ok(f.key))
