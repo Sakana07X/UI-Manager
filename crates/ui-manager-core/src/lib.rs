@@ -10,9 +10,11 @@ pub enum GridError {
 
 /// Every grid the published project schema accepts, in schema order.
 ///
-/// Validation, tablet defaults and the composition grammar all read this list,
-/// so a new pattern is added once here. `3+9` has no `9+3` mirror because the
-/// schema never published one; widening the set would break saved projects.
+/// Validation and tablet defaults read this list, so a new pattern is added
+/// once here; the prose list in `compose::GRAMMAR` is held in sync by the
+/// compose tests. `3+9` has no `9+3` mirror because the schema never published
+/// one, and widening the set in one layer alone would either admit projects
+/// the schema rejects or leave saved projects unable to render in another.
 pub const SUPPORTED_GRIDS: [&str; 7] = ["12", "6+6", "8+4", "4+8", "3+9", "4+4+4", "3+6+3"];
 
 /// True only for a pattern this engine can render at every breakpoint.

@@ -40,7 +40,7 @@ function unique(values: string[], label: string) {
   if (new Set(values).size !== values.length) throw new Error('Duplicate ' + label)
 }
 /** Every grid the published project schema accepts, in schema order. */
-export const grids = ['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'] as const
+const grids = ['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'] as const
 function widths(grid: string) {
   if (!(grids as readonly string[]).includes(grid)) throw new Error('Invalid grid ' + grid)
   return grid.split('+').map(Number)

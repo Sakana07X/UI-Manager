@@ -171,8 +171,11 @@ test('custom symbol, duplicate names, malformed SVG and unknown icon diagnostics
 
 const gridLiteral = quote => new RegExp(`${quote}(?:1[0-2]|[1-9])(?:\\+(?:1[0-2]|[1-9]))*${quote}`,'g')
 const gridValues = (body,quote) => [...body.matchAll(gridLiteral(quote))].map(([match]) => match.slice(1,-1))
-const declaredGrids = (file,name,quote) => gridValues(
-  readFileSync(file,'utf8').match(new RegExp(`${name}\\s*(?::[^=]*)?=\\s*\\[([^\\]]*)\\]`))?.[1] ?? '',quote)
+const declaredGrids = (file,name,quote) => {
+  const declaration = readFileSync(file,'utf8').match(new RegExp(`${name}\\s*(?::[^=]*)?=\\s*\\[([^\\]]*)\\]`))
+  assert.ok(declaration,`no ${name} declaration in ${file}`)
+  return gridValues(declaration[1],quote)
+}
 test('grid whitelist matches the published schema and the core crate', () => {
   const here = import.meta.dirname
   const schema = readFileSync(join(here,'../../../schemas/project.schema.json'),'utf8')

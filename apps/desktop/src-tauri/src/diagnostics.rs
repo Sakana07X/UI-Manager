@@ -7,8 +7,6 @@ use std::{collections::VecDeque, sync::Mutex, time::Instant};
 
 // Only known command names, never payloads or errors. This bounded log is
 // process-local; operation timing is not a token or account-usage estimate.
-// Usage is published only from a real measurement: a missing or unknown figure
-// stays `None` (JSON `null`) and never becomes a response byte count or a `0`.
 static EVENTS: Mutex<VecDeque<Value>> = Mutex::new(VecDeque::new());
 pub fn record(command: &str, ok: bool, started: Instant) {
     let page = match command {
@@ -37,11 +35,33 @@ pub fn record(command: &str, ok: bool, started: Instant) {
         log.truncate(8);
     }
 }
+/// Usage leaves this host only from a real measurement: a missing or unknown
+/// figure stays `None` (JSON `null`) and never becomes a response byte count
+/// or a `0`.
+fn reported_usage() -> Value {
+    Value::Null
+}
 fn activity() -> Value {
     let events = EVENTS.lock().map(|log| log.clone()).unwrap_or_default();
-    // The key is always present and always null while no measurement exists, so
-    // a reader can tell "unknown" apart from "zero tokens used".
-    json!({"events":events,"usage":null})
+    json!({"events":events,"usage":reported_usage()})
+}
+/// The desktop status payload; `usage` is always present, so a reader can tell
+/// an unknown figure (`null`) apart from an unused quota (`0`).
+fn status_payload(
+    version: String,
+    source_id: Option<&str>,
+    ready: bool,
+    project: Value,
+) -> Value {
+    json!({
+        "appVersion": version,
+        "sourceId": source_id,
+        "usage": reported_usage(),
+        "activity": activity(),
+        "updates": "unconfigured",
+        "studio": if ready { "available" } else { "missing" },
+        "project": project
+    })
 }
 
 #[derive(Serialize)]
@@ -102,17 +122,17 @@ pub async fn desktop_status<R: tauri::Runtime>(
         .package_info()
         .version
         .to_string();
-    // This host measures no model usage yet, so the field is reported as null
-    // instead of being filled in from activity counts or response sizes.
     tauri::async_runtime::spawn_blocking(move || {
         let root = base()?;
         let ready = crate::project::manifest().is_ok_and(|files| {
             files.contains_key("bin/node.exe") && root.join("bin/node.exe").is_file()
         });
-        Ok(
-            json!({"appVersion":version,"sourceId":source_id,"usage":null,"activity":activity(),"updates":"unconfigured",
-        "studio":if ready {"available"} else {"missing"},"project":crate::project::current()?}),
-        )
+        Ok(status_payload(
+            version,
+            source_id,
+            ready,
+            crate::project::current()?,
+        ))
     })
     .await
     .map_err(|_| "OPERATION_FAILED")?
@@ -137,9 +157,13 @@ mod tests {
     fn unknown_usage_stays_null_and_is_never_estimated() {
         record("doctor", true, Instant::now());
         let events = activity();
-        let usage = events.get("usage").expect("usage key is always published");
+        let usage = events.get("usage").expect("activity publishes usage");
         assert!(usage.is_null(), "unknown usage stays null: {usage}");
         assert_ne!(usage, &json!(0), "an unknown figure is not zero tokens");
+        let status = status_payload("0.0.0".into(), None, false, Value::Null);
+        let top = status.get("usage").expect("status publishes usage");
+        assert_eq!(top, &Value::Null);
+        assert_ne!(top, &json!(0));
         for event in events["events"].as_array().unwrap() {
             assert!(event.get("usage").is_none() && event.get("bytes").is_none());
         }
