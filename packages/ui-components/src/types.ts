@@ -1,0 +1,10 @@
+export type Choice = { value: string; label: string; disabled?: boolean }
+export type Tab = Choice & { content?: string }
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger'
+export type Tone = 'info' | 'success' | 'warning' | 'danger'
+export type InputType = 'text' | 'search' | 'email' | 'tel' | 'url' | 'password'
+export type Crumb = { label: string; href?: string }
+export type Toast = { id: string; message: string }
+export type Row = Record<string, unknown>
+export type Column = { key: string; label: string; sortable?: boolean }
+export type SortOrder = 'ascending' | 'descending'

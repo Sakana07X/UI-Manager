@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "projectName": "orders-demo",
+  "target": "vue3",
+  "lang": "zh",
+  "targetDevices": "responsive",
+  "palette": {
+    "preset": "runtime-neutral",
+    "modes": [
+      "light",
+      "dark"
+    ]
+  },
+  "typographyScale": "tool-compact",
+  "density": "comfortable",
+  "motionLevel": "none",
+  "icons": {
+    "pack": "lucide",
+    "demo": false,
+    "strokeWidth": 1.75,
+    "size": "1em"
+  },
+  "enabledPacks": [
+    "core"
+  ],
+  "gateLevel": "L1",
+  "dataPreviewMode": "dev-fixture",
+  "appShell": {
+    "blueprint": "admin-dashboard",
+    "navigation": [
+      {
+        "id": "nav-orders",
+        "label": "订单",
+        "route": "/orders"
+      }
+    ],
+    "persistentSlots": [
+      "command-search",
+      "theme-toggle",
+      "toast-host",
+      "confirm-host"
+    ]
+  },
+  "pages": [
+    {
+      "id": "orders-list",
+      "route": "/orders",
+      "view": "src/views/OrdersView.vue",
+      "title": "订单管理",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "toolbar",
+                "span": 12,
+                "component": "ui-button",
+                "interactions": [
+                  {
+                    "trigger": "click",
+                    "target": "overlay:create-order"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "grid": "4+4+4",
+            "tabletGrid": "6+6",
+            "mobileGrid": "12",
+            "blocks": [
+              {
+                "id": "orders-count",
+                "span": 4,
+                "component": "ui-card"
+              },
+              {
+                "id": "revenue",
+                "span": 4,
+                "component": "ui-card"
+              },
+              {
+                "id": "pending",
+                "span": 4,
+                "component": "ui-card"
+              }
+            ]
+          },
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "order-table",
+                "span": 12,
+                "component": "ui-table",
+                "mobileFallback": "card-stack",
+                "interactions": [
+                  {
+                    "trigger": "row-click",
+                    "target": "route:order-detail",
+                    "params": {
+                      "id": "row.id"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": [
+        {
+          "id": "create-order",
+          "component": "ui-drawer"
+        }
+      ]
+    },
+    {
+      "id": "order-detail",
+      "route": "/orders/:id",
+      "view": "src/views/OrderDetailView.vue",
+      "title": "订单详情",
+      "parentPageId": "orders-list",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "8+4",
+            "blocks": [
+              {
+                "id": "summary",
+                "span": 8,
+                "component": "ui-card"
+              },
+              {
+                "id": "timeline",
+                "span": 4,
+                "component": "ui-card"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": []
+    }
+  ],
+  "routeTransitions": {
+    "defaults": {
+      "sibling": "none",
+      "drillDown": "none",
+      "shellSwitch": "none"
+    },
+    "overrides": [
+      {
+        "from": "orders-list",
+        "to": "order-detail",
+        "preset": "none"
+      }
+    ],
+    "loadingBarDelayMs": 150,
+    "scrollRestore": true
+  }
+}

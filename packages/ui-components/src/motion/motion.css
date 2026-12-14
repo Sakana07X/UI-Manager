@@ -1,0 +1,79 @@
+.uim-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-inline-size: 0;
+  visibility: hidden;
+}
+.uim-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.uim-collapse-track {
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+.uim-switch {
+  display: grid;
+  min-inline-size: 0;
+  isolation: isolate;
+}
+.uim-switch-panel {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.uim-list, .uim-list > li, .uim-presence { min-inline-size: 0; overflow-wrap: anywhere }
+
+/* The static layout is always usable. Motion requires both opt-ins. */
+@media (prefers-reduced-motion: no-preference) {
+  .uim-collapse:not([data-motion="none"]) {
+    transition: grid-template-rows var(--ui-spring-md, 180ms) ease-out,
+                visibility var(--ui-spring-md, 180ms);
+  }
+  .uim-presence:not([data-motion="none"]),
+  .uim-switch:not([data-motion="none"]) > .uim-switch-panel,
+  .uim-list:not([data-motion="none"]) > li {
+    --uim-duration: var(--ui-spring-md, 180ms);
+    --uim-x: 0px;
+    --uim-y: 0px;
+    --uim-curve: ease-out;
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    .uim-presence:not([data-motion="none"]),
+    .uim-switch:not([data-motion="none"]) > .uim-switch-panel,
+    .uim-list:not([data-motion="none"]) > li {
+      --uim-curve: linear(0, .09, .27, .44, .60, .71, .80, .87, .91, .94, .96, .98, .99, 1);
+    }
+  }
+  .uim-presence:not([data-motion="none"]) { --uim-y: 6px }
+  .uim-switch[data-preset="slide-x"] > .uim-switch-panel { --uim-x: 16px }
+  .uim-switch[data-preset="slide-x"][data-dir="backward"] > .uim-switch-panel { --uim-x: -16px }
+  .uim-switch[data-preset="fade-shift"] > .uim-switch-panel { --uim-y: 6px }
+  .uim-list:not([data-motion="none"]) > li { --uim-y: 4px }
+  .uim-presence:not([data-motion="none"]):is(.uim-presence-enter-active,.uim-presence-leave-active),
+  .uim-list:not([data-motion="none"]) > .uim-item-enter-active,
+  .uim-switch:not([data-motion="none"]) > :is(.uim-swap-enter-active,.uim-swap-leave-active) {
+    transition-property: opacity, transform;
+    transition-duration: var(--uim-duration);
+    transition-timing-function: var(--uim-curve);
+  }
+  .uim-list[data-motion="expressive"] > .uim-item-enter-active {
+    transition-delay: min(300ms, var(--uim-delay, 0ms));
+  }
+  .uim-presence.uim-presence-leave-active:not([data-motion="none"]),
+  .uim-switch:not([data-motion="none"]) > .uim-swap-leave-active {
+    transition-duration: calc(var(--uim-duration) * .7);
+  }
+  .uim-presence.uim-presence-enter-from:not([data-motion="none"]),
+  .uim-list:not([data-motion="none"]) > .uim-item-enter-from,
+  .uim-switch:not([data-motion="none"]) > .uim-swap-enter-from {
+    opacity: 0;
+    transform: translate(var(--uim-x), var(--uim-y));
+  }
+  .uim-presence.uim-presence-leave-to:not([data-motion="none"]),
+  .uim-switch:not([data-motion="none"]) > .uim-swap-leave-to {
+    opacity: 0;
+    transform: translate(calc(var(--uim-x) * -.7), calc(var(--uim-y) * -.7));
+  }
+}

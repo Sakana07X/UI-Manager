@@ -1,0 +1,54 @@
+{
+  "name": "@ui-manager/target-vue3",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "import": "./dist/preview.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.ts",
+      "import": "./dist/plugin.js"
+    },
+    "./cli": "./dist/cli.js",
+    "./assets": {
+      "types": "./dist/assets.d.ts",
+      "import": "./dist/assets.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "npm run build && npm run generate && vite example --config vite.dev.ts",
+    "generate": "node dist/cli.js build example",
+    "production": "vite build example --config vite.production.ts",
+    "typecheck": "vue-tsc --noEmit -p example/tsconfig.json",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "3.5.45",
+    "@vue/compiler-dom": "3.5.45",
+    "lightningcss": "1.32.0",
+    "saxes": "6.0.0",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "vite": "8.3.8",
+    "@vitejs/plugin-vue": "6.0.11",
+    "vue": "3.5.45",
+    "vue-router": "4.6.5",
+    "vue-tsc": "3.3.14",
+    "playwright-core": "1.64.1"
+  }
+}
