@@ -45,6 +45,7 @@ export function files(base,pattern){
 export function run(exe,args,cwd=root,extra={},failure=false){
   const env={...process.env}
   for(const key of Object.keys(env))if(/^npm_config_/i.test(key))delete env[key]
+  if(process.env.npm_config_cache)env.npm_config_cache=resolve(process.env.npm_config_cache)
   for(const key of ['NODE_PATH','NODE_OPTIONS','UI_MANAGER_REGISTRY','UI_MANAGER_ASSET_VERSION','UI_MANAGER_HOME',
     'UIM_LOCAL_TEST_PUBLIC','npm_config_workspace','npm_config_prefix','npm_config_local_prefix'])delete env[key]
   const result=spawnSync(exe,args,{cwd,env:{...env,...extra},encoding:'utf8',timeout:240000,windowsHide:true,maxBuffer:4_000_000})

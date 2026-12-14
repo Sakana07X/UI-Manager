@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {existsSync,realpathSync,lstatSync,readdirSync,mkdirSync,renameSync,mkdtempSync,writeFileSync} from 'node:fs'
 import {dirname,join,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {createRequire} from 'node:module'
+import {createRequire,isBuiltin} from 'node:module'
 import {verifyInstalledRegistry,output,root,packageFile,confined,read,raw,sha,npm,write} from './release.mjs'
 
 export function installed(dir,id){
@@ -17,14 +18,45 @@ function verifyTree(dir){
     assert(!data.link)
     const pkg=confined(dir,join(dir,path,'package.json'))
     assert(realpathSync(pkg).startsWith(realpathSync(dir)+sep))
+    const {version,dependencies}=read(pkg)
+    assert.equal(version,data.version,'Unexpected installed version: '+path)
     const resolver=createRequire(pkg)
-    for(const id of Object.keys(read(pkg).dependencies??{})){
+    for(const id of Object.keys(dependencies??{}).filter(id=>!isBuiltin(id))){
       const choices=resolver.resolve.paths(id)
-      if(!choices)continue
       const choice=choices.map(base=>join(base,id,'package.json')).find(file=>existsSync(file))
       assert(choice&&realpathSync(choice).startsWith(realpathSync(dir)+sep),'Non-local dependency: '+id)
     }
   }
+}
+function dependencyPath(locked,parent,id){
+  const key='node_modules/'+id
+  let prefix=parent?parent+'/':''
+  // Search the nearest nested installation before the hoisted copy.
+  while(prefix&&!locked[prefix+key])prefix=prefix.slice(0,prefix.lastIndexOf('node_modules/'))
+  assert(locked[prefix+key],'Missing locked dependency: '+id)
+  return prefix+key
+}
+function dependencyIds(entry){
+  const peers=Object.keys(entry.peerDependencies??{}).filter(id=>!entry.peerDependenciesMeta?.[id]?.optional)
+  return [...Object.keys({...entry.dependencies,...entry.optionalDependencies}),...peers]
+}
+function consumerLock(pkg,integrities){
+  const {packages:locked}=read(confined(root,join(root,'package-lock.json')))
+  const packages={'':{dependencies:pkg.dependencies,devDependencies:pkg.devDependencies}}
+  const ids=Object.keys({...pkg.dependencies,...pkg.devDependencies})
+  const pending=new Set(ids.map(id=>dependencyPath(locked,'',id)))
+  for(const path of pending){
+    let entry=locked[path]
+    if(entry.link){
+      const {devDependencies,...packed}=locked[entry.resolved]
+      const resolved=pkg.devDependencies[packed.name]
+      entry={...packed,resolved,integrity:integrities.get(resolved),dev:true}
+    }
+    assert(entry.resolved&&entry.integrity,'Unpinned package: '+path)
+    packages[path]=entry
+    for(const id of dependencyIds(entry))pending.add(dependencyPath(locked,path,id))
+  }
+  return {lockfileVersion:3,requires:true,packages}
 }
 export function install(dir,full,native=false){
   const pkgFile=join(dir,'package.json')
@@ -36,14 +68,17 @@ export function install(dir,full,native=false){
   const base=dirname(dir)
   const release=join(output,'local')
   const manifest=read(join(release,'manifest.json'))
+  const integrities=new Map()
   for(const file of Object.values(packageFile)){
     const source=raw(join(release,file))
     assert.equal(sha(source),manifest.artifacts.find(spec=>spec.file===file).sha256)
+    integrities.set('file:../'+file,'sha512-'+createHash('sha512').update(source).digest('base64'))
     if(!existsSync(join(base,file)))write(join(base,file),source)
     else assert.deepEqual(raw(join(base,file)),source)
   }
   writeFileSync(confined(output,pkgFile),JSON.stringify(pkg,null,2)+'\n')
-  npm(['install','--include=dev','--no-bin-links','--install-links=true','--prefer-offline'],dir,{NODE_ENV:'development'})
+  write(join(dir,'package-lock.json'),JSON.stringify(consumerLock(pkg,integrities),null,2)+'\n')
+  npm(['ci','--include=dev','--no-bin-links','--install-links=true'],dir,{NODE_ENV:'development'})
   verifyTree(dir)
   const compiler=installed(dir,'@ui-manager/target-vue3')
   verifyInstalledRegistry(compiler)
