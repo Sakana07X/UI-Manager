@@ -211,38 +211,6 @@ fn allowed_resource(base: &str, url: &str, method: &str) -> bool {
         .is_some_and(|path| method == "GET" || (path == "__ui-manager/preview" && method == "POST"))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn origin_and_methods_are_pinned() {
-        let base = "http://127.0.0.1:4000/";
-        assert!(allowed_resource(base, &format!("{base}src/main.js"), "GET"));
-        assert!(allowed_resource(
-            base,
-            &format!("{base}__ui-manager/preview"),
-            "POST"
-        ));
-        for url in [
-            "http://127.0.0.1:4001/",
-            "http://localhost:4000/",
-            "http://127.0.0.1:40000/",
-            "https://127.0.0.1:4000/",
-            "file:///local",
-            "http://ipc.localhost/",
-            "https://example.invalid/",
-        ] {
-            assert!(!allowed_resource(base, url, "GET"));
-        }
-        assert!(!allowed_resource(base, &format!("{base}api"), "POST"));
-        assert!(!allowed_resource(
-            base,
-            &format!("{base}__ui-manager/preview"),
-            "PUT"
-        ));
-    }
-}
-
 fn isolate(
     env: &ICoreWebView2Environment,
     view: &ICoreWebView2,
@@ -538,4 +506,36 @@ fn view(input: Input) -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn origin_and_methods_are_pinned() {
+        let base = "http://127.0.0.1:4000/";
+        assert!(allowed_resource(base, &format!("{base}src/main.js"), "GET"));
+        assert!(allowed_resource(
+            base,
+            &format!("{base}__ui-manager/preview"),
+            "POST"
+        ));
+        for url in [
+            "http://127.0.0.1:4001/",
+            "http://localhost:4000/",
+            "http://127.0.0.1:40000/",
+            "https://127.0.0.1:4000/",
+            "file:///local",
+            "http://ipc.localhost/",
+            "https://example.invalid/",
+        ] {
+            assert!(!allowed_resource(base, url, "GET"));
+        }
+        assert!(!allowed_resource(base, &format!("{base}api"), "POST"));
+        assert!(!allowed_resource(
+            base,
+            &format!("{base}__ui-manager/preview"),
+            "PUT"
+        ));
+    }
 }

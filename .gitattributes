@@ -7,7 +7,6 @@ registry/core/shared/icons/licenses/ph.txt text eol=crlf
 **/src/ui-gen/** text eol=lf
 **/.ui-manager/lock.json text eol=lf
 **/.ui-manager/generated.json text eol=lf
-sync-lock.json text eol=lf
 
 tools/packager/licenses/*.txt text eol=lf
 packages/design-knowledge/** text eol=lf

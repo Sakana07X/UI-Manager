@@ -502,31 +502,6 @@ pub async fn project_pick<R: tauri::Runtime>(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn no_renderer_paths_or_excluded_trees() {
-        for name in [
-            "node_modules",
-            ".git",
-            ".env",
-            ".cache",
-            "DIST",
-            "vendor",
-            "target",
-            "logs",
-            "AppData",
-            "secrets",
-        ] {
-            assert!(excluded(name))
-        }
-        assert!(!excluded("repo"));
-        assert!(serde_json::from_value::<Pick>(json!({"id":"any","path":"other"})).is_err());
-        assert!(serde_json::from_value::<Pick>(json!({"folder":"repo"})).is_err());
-    }
-}
-
-#[cfg(test)]
 pub(crate) fn acceptance(temp: &Path, home: &Path, managed: &Path) {
     assert!(temp.parent().unwrap().ends_with("windows-stage-test"));
     let outer = temp.join("container");
@@ -722,4 +697,29 @@ pub(crate) fn acceptance(temp: &Path, home: &Path, managed: &Path) {
     assert_eq!(cap["items"], json!([]));
     assert_eq!(previous.as_ref().unwrap().root, local(&lock).unwrap());
     assert_eq!(choose(&lock, home, &mut previous).unwrap()["ready"], true);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn no_renderer_paths_or_excluded_trees() {
+        for name in [
+            "node_modules",
+            ".git",
+            ".env",
+            ".cache",
+            "DIST",
+            "vendor",
+            "target",
+            "logs",
+            "AppData",
+            "secrets",
+        ] {
+            assert!(excluded(name))
+        }
+        assert!(!excluded("repo"));
+        assert!(serde_json::from_value::<Pick>(json!({"id":"any","path":"other"})).is_err());
+        assert!(serde_json::from_value::<Pick>(json!({"folder":"repo"})).is_err());
+    }
 }

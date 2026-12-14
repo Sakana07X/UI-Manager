@@ -590,43 +590,6 @@ pub async fn project_icon_search<R: tauri::Runtime>(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn requests_never_accept_paths_or_staging_ids() {
-        for key in [
-            "path",
-            "input",
-            "workspace",
-            "home",
-            "url",
-            "stagingId",
-            "file",
-            "command",
-        ] {
-            let mut input =
-                json!({"scope":"global","author":"Owner","license":"owned","name":"ink"});
-            input[key] = json!("not-a-filename");
-            assert!(serde_json::from_value::<Choice>(input).is_err());
-        }
-        assert!(
-            serde_json::from_value::<Request>(json!({"scope":"user","review":"fake"})).is_err()
-        );
-        for (name, license) in [
-            ("../palette", "owned"),
-            ("safe", "MIT"),
-            ("unsafe", "unchecked"),
-        ] {
-            let choice: Choice = serde_json::from_value(
-                json!({"scope":"global","author":"Owner","license":license,"name":name}),
-            )
-            .unwrap();
-            assert!(choice.args().is_err());
-        }
-    }
-}
-
-#[cfg(test)]
 pub(crate) fn acceptance(p: &Project, scratch: &Path) {
     assert!(scratch.parent().unwrap().ends_with("windows-stage-test"));
     let work = scratch.join("imported");
@@ -799,4 +762,41 @@ pub(crate) fn acceptance(p: &Project, scratch: &Path) {
         work.join(".ui-manager/overrides/transitions/faint.transition.json")
             .is_file()
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn requests_never_accept_paths_or_staging_ids() {
+        for key in [
+            "path",
+            "input",
+            "workspace",
+            "home",
+            "url",
+            "stagingId",
+            "file",
+            "command",
+        ] {
+            let mut input =
+                json!({"scope":"global","author":"Owner","license":"owned","name":"ink"});
+            input[key] = json!("not-a-filename");
+            assert!(serde_json::from_value::<Choice>(input).is_err());
+        }
+        assert!(
+            serde_json::from_value::<Request>(json!({"scope":"user","review":"fake"})).is_err()
+        );
+        for (name, license) in [
+            ("../palette", "owned"),
+            ("safe", "MIT"),
+            ("unsafe", "unchecked"),
+        ] {
+            let choice: Choice = serde_json::from_value(
+                json!({"scope":"global","author":"Owner","license":license,"name":name}),
+            )
+            .unwrap();
+            assert!(choice.args().is_err());
+        }
+    }
 }

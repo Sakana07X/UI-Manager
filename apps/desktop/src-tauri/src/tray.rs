@@ -90,7 +90,13 @@ mod tests {
             .unwrap();
         let icon = app.default_window_icon().expect("missing tray image");
         assert!(icon.width() >= 16 && icon.height() >= 16);
-        assert!(icon.rgba().chunks_exact(4).any(|rgba| rgba[3] != 0));
+        assert!(
+            icon.rgba()
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .any(|rgba| rgba[3] != 0)
+        );
         let _window = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
             .build()
             .unwrap();
