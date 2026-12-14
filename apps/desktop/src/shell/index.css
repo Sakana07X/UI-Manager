@@ -43,11 +43,12 @@
   inline-size: 42px;
   block-size: 42px;
   border-radius: var(--panel-radius);
-  background: color-mix(in oklab, var(--ui-text-primary) 70%, var(--ui-brand));
+  filter: drop-shadow(0 0 .75px color-mix(in oklab, var(--ui-text-primary) 26%, transparent))
+          drop-shadow(0 1px 1px color-mix(in oklab, var(--ui-brand) 16%, transparent));
 }
-:root[data-theme=dark] .brand img { background: var(--ui-bg-subtle) }
+:root[data-theme=dark] .brand img { filter: none }
 @media (forced-colors: active) {
-  .brand img { outline: 1px solid ButtonBorder }
+  .brand img { filter: none; outline: 1px solid ButtonBorder }
 }
 .workspace-id, .workspace-tools { font-size: var(--small); color: var(--ui-text-secondary) }
 .workspace-id { padding-inline: .75rem; gap: .5rem }
