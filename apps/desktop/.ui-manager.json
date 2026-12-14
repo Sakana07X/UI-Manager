@@ -149,6 +149,16 @@
             "grid": "12",
             "blocks": [
               {
+                "id": "library-header",
+                "span": 12,
+                "component": "ui-card"
+              }
+            ]
+          },
+          {
+            "grid": "12",
+            "blocks": [
+              {
                 "id": "knowledge-library",
                 "span": 12,
                 "component": "ui-card"
