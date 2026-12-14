@@ -1,5 +1,5 @@
 import {computed, onBeforeUnmount, reactive, ref, watch} from 'vue'
-import {context, contextFailed, noteDrafts, pageId, project, selectedPage, readContext, readStatus, writing} from '../host'
+import {choosing, context, contextFailed, noteDrafts, pageId, project, selectedPage, readContext, readStatus, writing} from '../host'
 import {readNotes, addNote, type Note, type Validation} from '../views/ReviewTransport'
 
 function useTargets() {
@@ -73,7 +73,7 @@ type Targets = ReturnType<typeof useTargets>
 function observe({queue, pull}: Queue, targets: Targets) {
   let refreshing = false
   const poll = window.setInterval(async () => {
-    if (queue.busy || refreshing || queue.expandedQueue || document.hidden) return
+    if (queue.busy || writing.value || choosing.value || refreshing || queue.expandedQueue || document.hidden) return
     refreshing = true
     try { await pull(false, true) } finally { refreshing = false }
   }, 6000)

@@ -2,7 +2,7 @@
 import {ref} from 'vue'
 import {UiBadge, UiButton} from '@ui-manager/components'
 import {expert, t} from '../preferences'
-import {project} from '../host'
+import {project, writing} from '../host'
 import ReviewChecks from '../components/ReviewChecks.vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import type {ReviewNotes} from './useReviewNotes'
@@ -43,7 +43,7 @@ function current(item: Note) {
       <p v-if="targets.message" id="draft-hint" data-note-draft>
         {{t('未提交，仅在当前窗口暂存。切换项目或关闭窗口后清除。','Unsubmitted. Kept in this window only until you switch projects or close the window.')}}
       </p>
-      <UiButton type="submit" :disabled="queue.busy || targets.target===undefined || !targets.message.trim()">
+      <UiButton type="submit" :disabled="writing || queue.busy || targets.target===undefined || !targets.message.trim()">
         <ToolIcon name="plus"/>{{t('添加批注','Add note')}}
       </UiButton>
     </form>

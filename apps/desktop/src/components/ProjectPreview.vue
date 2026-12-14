@@ -4,7 +4,7 @@ import {UiButton,UiBadge} from '@ui-manager/components'
 import {native,project,pageId,selectedPage,choosing} from '../host'
 import {t} from '../preferences'
 import ToolIcon from './ToolIcon.vue'
-import {connectionError,labels,names,release,request,usePort,validLink,type State,type Link,type Screen} from '../review/previewLink'
+import {connectionError,labels,names,request,usePort,usePreviewSession,validLink,type State,type Link,type Screen} from '../review/previewLink'
 
 const props=defineProps<{viewport:string;slots:string[];editing:boolean}>()
 const emit=defineEmits<{select:[name:string]}>()
@@ -23,10 +23,10 @@ const outdated=computed(()=>captured.value && (captured.value.page!==pageId.valu
   captured.value.viewport!==props.viewport || captured.value.state!==state.value))
 let generation=0
 let latest=-1
-let timer:number|undefined
+const {schedule,stop,release}=usePreviewSession(read)
 function pause(){
   generation++
-  window.clearTimeout(timer)
+  stop()
   busy.value=false
   latest=-1
   suggestion.value=''
@@ -77,7 +77,7 @@ async function connect(){
   finally{if(run===generation)busy.value=false}
 }
 async function disconnect(){
-  if(!link.value || busy.value)return
+  if(!link.value || busy.value || choosing.value)return
   pause()
   const run=generation
   busy.value=true
@@ -111,7 +111,7 @@ function received(screen:Screen,run:number){
     suggestion.value=!outdated.value && selected.slot && props.slots.includes(selected.slot)?selected.slot:''
     if(suggestion.value && !props.editing)emit('select',suggestion.value)
   }
-  timer=window.setTimeout(()=>read(run),2300)
+  schedule(run)
 }
 async function read(run:number){
   if(run!==generation || !link.value)return
@@ -159,7 +159,7 @@ async function open(){
     <template v-else>
       <div ref="panel" class="row" tabindex="-1">
         <UiBadge tone="success">{{t('已连接','Connected')}}</UiBadge><code>127.0.0.1:{{link.port}}</code>
-        <UiButton variant="quiet" data-preview-disconnect :disabled="busy" @click="disconnect">{{t('断开连接','Disconnect')}}</UiButton>
+        <UiButton variant="quiet" data-preview-disconnect :disabled="busy || choosing" @click="disconnect">{{t('断开连接','Disconnect')}}</UiButton>
       </div>
       <div class="row" v-if="offered">
         <select v-model="state" :aria-label="t('预览数据状态','Preview data state')" data-preview-state :disabled="busy || !offered.states.length">

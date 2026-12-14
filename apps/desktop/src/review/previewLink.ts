@@ -1,5 +1,5 @@
-import {computed, ref} from 'vue'
-import {bound, project} from '../host'
+import {computed, ref, watch} from 'vue'
+import {bound, choosing, project} from '../host'
 import {t} from '../preferences'
 
 const choices=['ideal','loading','empty','error','stress'] as const
@@ -12,8 +12,37 @@ export const names=computed<Record<State,string>>(()=>({
 
 export const request=<T,>(op:'connect'|'open'|'read'|'close',payload:Record<string,unknown>)=>
   bound<T>('project_preview',{op,payload})
-export function release(id:string|undefined){
-  if(id)void request('close',{previewId:id}).catch(()=>{})
+export function usePreviewSession(read: (run: number) => void) {
+  const owner = project.value?.id
+  let timer: number | undefined
+  let pending: number | undefined
+  function stop() {
+    window.clearTimeout(timer)
+    pending = undefined
+  }
+  function resume() {
+    if (pending === undefined || choosing.value || project.value?.id !== owner) return
+    const run = pending
+    stop()
+    read(run)
+  }
+  function schedule(run: number) {
+    stop()
+    pending = run
+    if (!choosing.value) timer = window.setTimeout(resume, 2300)
+  }
+  watch(choosing, active => {
+    if (active) window.clearTimeout(timer)
+    else resume()
+  })
+  async function release(id: string | undefined) {
+    if (!id) return
+    // Outlive component teardown during the picker. A successful switch closes the old session natively.
+    if (choosing.value) await Promise.resolve()
+    if (choosing.value) await new Promise<void>(done => watch(choosing, () => done(), {once:true}))
+    if (project.value?.id === owner) await request('close', {previewId:id}).catch(() => {})
+  }
+  return {schedule, stop, release}
 }
 
 export function validLink(result:Link,port:number) {
