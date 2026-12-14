@@ -1,0 +1,25 @@
+name: Design resource suggestion · 设计资料推荐
+description: Suggest an open-source guide, pattern, or component library / 推荐开源设计指南、交互模式或组件资源
+labels: ["enhancement"]
+body:
+  - type: input
+    id: source_url
+    attributes:
+      label: Source URL / 原始链接
+      placeholder: "https://github.com/..."
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: Author and license / 作者与许可
+      placeholder: "Author name · MIT / Apache-2.0 / unclear"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Design question it answers / 解决的设计问题与适用边界
+      description: Explain when this approach works well, trade-offs, and how it compares to alternatives.
+    validations:
+      required: true

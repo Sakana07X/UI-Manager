@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reporting · 安全问题反馈
+    url: https://github.com/Sakana07X/UI-Manager/security/advisories/new
+    about: Privately report a security vulnerability / 私密反馈安全漏洞

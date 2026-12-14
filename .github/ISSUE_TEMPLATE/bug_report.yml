@@ -1,0 +1,25 @@
+name: Bug or layout issue · 缺陷或布局问题
+description: Report a bug, compiler error, or responsive layout defect / 报告缺陷、编译错误或布局问题
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem description / 问题描述
+      description: Describe the current behavior, expected behavior, and what must remain unchanged.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction / 最小复现步骤
+      description: Use synthetic data only. Do not paste credentials, local private paths, or proprietary code.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      placeholder: "Windows 11 x64, Node 24.20.0, Rust 1.100.0, UI-Manager 0.1.0"
+    validations:
+      required: true
