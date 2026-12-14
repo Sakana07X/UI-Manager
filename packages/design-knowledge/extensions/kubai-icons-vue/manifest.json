@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "kubai-icons-vue",
+    "name": "Kubai Icons Vue",
+    "url": "https://github.com/kubai087/kubai-icons",
+    "version": "0.23.1",
+    "ref": "e3d9896061d564325def60f0a2e8be1131af212a",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅限 MIT 授权的 Vue 子包行为与样式说明，不含站点、技能、标志或图标文件。",
+      "en": "Behavior and style guidance from the MIT Vue package only. No site, skill, logos or icon files."
+    }
+  },
+  "author": "Kubai087 and the Kubai Icons contributors",
+  "licensePath": "licenses/LICENSE-ICONS",
+  "files": [
+    {
+      "path": "packages/vue/README.md",
+      "sha256": "8f9e97d6952d17a2fd1d281e36bc2b2e54171914c67b1f49ff96e74454ce2bcd"
+    }
+  ],
+  "entries": [
+    {
+      "id": "kubai-icons-vue-trigger",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon activation",
+      "sourceCategoryLabel": {
+        "zh": "图标动效",
+        "en": "Icon activation"
+      },
+      "sourceKey": "packages/vue/README.md#L14-L20",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L14-L20",
+      "title": {
+        "zh": "区分图标状态与动画触发",
+        "en": "Separate icon state from animation triggers"
+      },
+      "when": {
+        "zh": "工具栏或消息通知使用带状态的图标。",
+        "en": "A toolbar or notification icon has an active state."
+      },
+      "recommendation": {
+        "zh": "按交互区域选择图标或父容器悬停触发。需要静止图标时将 trigger 设为 none，单独用 active 表达状态。",
+        "en": "Choose the icon or its parent as the hover target. Use trigger none for a still icon and control its state separately with active."
+      },
+      "counterexample": {
+        "zh": "悬停动画不能代替静音、选中等持续状态。",
+        "en": "Hover animation is not a substitute for a persistent muted or selected state."
+      },
+      "tags": [
+        "图标",
+        "工具栏",
+        "触发",
+        "静音",
+        "icon",
+        "hover",
+        "active",
+        "trigger"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-92"
+      ]
+    },
+    {
+      "id": "kubai-icons-vue-variants",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon variants",
+      "sourceCategoryLabel": {
+        "zh": "图标样式",
+        "en": "Icon variants"
+      },
+      "sourceKey": "packages/vue/README.md#L22-L32",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L22-L32",
+      "title": {
+        "zh": "切换图标风格前检查覆盖",
+        "en": "Check variant coverage before switching icon styles"
+      },
+      "when": {
+        "zh": "设计系统支持分层、双色或线条图标。",
+        "en": "A design system supports layered, two-tone or line icons."
+      },
+      "recommendation": {
+        "zh": "先核对目标图标是否存在于所选系列。线条系列可单独调整正数描边宽度与填充形式。",
+        "en": "Check whether each requested name exists in the chosen family. Line icons support a positive stroke width and a choice of fill treatment."
+      },
+      "counterexample": {
+        "zh": "不同系列复用名称，不代表每枚图标都有全部样式。",
+        "en": "Shared naming does not guarantee a variant for every icon."
+      },
+      "tags": [
+        "图标",
+        "线条",
+        "双色",
+        "描边",
+        "icon",
+        "stroke",
+        "style",
+        "duotone"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17"
+      ]
+    }
+  ]
+}

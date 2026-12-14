@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "meta-astryx",
+    "name": "Astryx",
+    "url": "https://github.com/meta/astryx",
+    "version": "1809c3b178b0",
+    "ref": "1809c3b178b085c80d99a14c80a764270dae0e74",
+    "license": "MIT",
+    "coverage": {
+      "zh": "分析看板的六区结构投影，非官方视觉或 React 组件。",
+      "en": "Six-region analytics layout projection, not the original visual design or a React component."
+    }
+  },
+  "author": "Meta Platforms, Inc. and affiliates",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "packages/cli/assets/templates/blocks/components/Grid/GridDashboardLayout.tsx",
+      "sha256": "dbefe84defa5330bda7d583ae5703b2bc797e45a175779f8d90e5a7ecec8c0a7"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/Grid/GridDashboardLayout.doc.mjs",
+      "sha256": "3f7e8cded46ab08ba12e01e066e0ca9221c031b892c00e3a05c72041a011ea9a"
+    }
+  ],
+  "entries": [
+    {
+      "id": "meta-astryx-dashboard",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Dashboard grid",
+      "sourceCategoryLabel": {
+        "zh": "数据看板",
+        "en": "Dashboard grid"
+      },
+      "sourceKey": "packages/cli/assets/templates/blocks/components/Grid/GridDashboardLayout.tsx#L9-L48",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/blocks/components/Grid/GridDashboardLayout.tsx#L9-L48",
+      "title": {
+        "zh": "周趋势、四项指标与近期动态",
+        "en": "Weekly trend, four metrics and recent activity"
+      },
+      "when": {
+        "zh": "看板需要同时突出趋势、关键数值和最近事件。",
+        "en": "A dashboard combines a trend with four measures and an event feed."
+      },
+      "recommendation": {
+        "zh": "用四列网格。左侧两列跨两行展示一周流量，右侧分两行显示营收、活跃用户、转化率与平均响应时间。下方的近期动态占满整行。",
+        "en": "Use a four-column grid. Weekly traffic spans two columns and two rows on the left. Arrange revenue, active users, conversion and average response in the remaining cells. Recent activity spans the row below."
+      },
+      "counterexample": {
+        "zh": "这是结构示意，不含业务数据或原版样式。若页面只有事件列表，不必为指标预留空格。",
+        "en": "This is a structural projection without business data or original styling. An events-only view does not need empty metric cells."
+      },
+      "tags": [
+        "分析",
+        "看板",
+        "网格",
+        "指标",
+        "dashboard",
+        "analytics",
+        "grid",
+        "metrics"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7"
+      ],
+      "sections": [
+        {
+          "zh": "一周流量",
+          "en": "Weekly traffic"
+        },
+        {
+          "zh": "营收",
+          "en": "Revenue"
+        },
+        {
+          "zh": "活跃用户",
+          "en": "Active users"
+        },
+        {
+          "zh": "转化率",
+          "en": "Conversion rate"
+        },
+        {
+          "zh": "平均响应时间",
+          "en": "Average response"
+        },
+        {
+          "zh": "近期动态",
+          "en": "Recent activity"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "traffic",
+          "cols": 2,
+          "rows": 2
+        },
+        {
+          "key": "revenue",
+          "cols": 1,
+          "rows": 1
+        },
+        {
+          "key": "active-users",
+          "cols": 1,
+          "rows": 1
+        },
+        {
+          "key": "conversion",
+          "cols": 1,
+          "rows": 1
+        },
+        {
+          "key": "response",
+          "cols": 1,
+          "rows": 1
+        },
+        {
+          "key": "activity",
+          "cols": 4,
+          "rows": 1
+        }
+      ]
+    }
+  ]
+}

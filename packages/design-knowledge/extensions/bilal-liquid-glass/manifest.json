@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "bilal-liquid-glass",
+    "name": "Liquid Glass",
+    "url": "https://github.com/bilalgursen/liquid-glass",
+    "version": "ce60ac1563d4",
+    "ref": "ce60ac1563d41a28db965233eeb793e6608b7774",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅整理该组件库的玻璃材质边界与退化行为，不分发 React 组件、着色器、依赖或操作指令。",
+      "en": "Material placement and fallback behavior for this specific library. No React components, shaders, dependencies or executable instructions."
+    }
+  },
+  "author": "Bilal Abdullah Gürşen",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "skills/liquid-glass/SKILL.md",
+      "sha256": "5746f4a8ccf62c8c16718ae65c069412cec20ee1dca753e60bc958958b2cdbf9"
+    }
+  ],
+  "entries": [
+    {
+      "id": "bilal-liquid-glass-fallback",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Rendering fallback",
+      "sourceCategoryLabel": {
+        "zh": "渲染降级",
+        "en": "Rendering fallback"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L184-L186",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L184-L186",
+      "title": {
+        "zh": "核对玻璃控件的首帧和静态外观",
+        "en": "Inspect the first frame and static glass state"
+      },
+      "when": {
+        "zh": "项目采用这套 WebGL2 玻璃组件，需要检查初次显示与低动效模式时。",
+        "en": "When reviewing initial rendering and reduced motion in a project using this WebGL2 glass kit."
+      },
+      "recommendation": {
+        "zh": "该库会在首帧前或缺少 WebGL2 时显示基础 CSS 外观；减弱动效时冻结玻璃效果。分别检查这两个状态下的控件与文字。",
+        "en": "This kit presents a CSS surface before its first frame or without WebGL2. Reduced motion freezes the glass. Check the controls and labels in both states."
+      },
+      "counterexample": {
+        "zh": "不要把这套库的内置退化能力，当成任意自制玻璃效果都能自动获得的保障。",
+        "en": "This built-in fallback does not automatically apply to a custom glass effect."
+      },
+      "tags": [
+        "WebGL2",
+        "CSS",
+        "fallback",
+        "首帧",
+        "降级"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-panel-scope",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Control surfaces",
+      "sourceCategoryLabel": {
+        "zh": "控件表面",
+        "en": "Control surfaces"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L194-L200",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L194-L200",
+      "title": {
+        "zh": "把玻璃留给控件，而不是整块面板",
+        "en": "Use glass on controls rather than entire panels"
+      },
+      "when": {
+        "zh": "为编辑器或仪表盘评估玻璃材质的使用范围时。",
+        "en": "When evaluating glass surfaces in an editor or dashboard."
+      },
+      "recommendation": {
+        "zh": "源指南把玻璃用于工具栏、标签和菜单，把侧栏与检查器留作普通面板。在空白底面上则建议改用带底色的材质。",
+        "en": "The guide uses glass for toolbars, tabs and menus but plain surfaces for sidebars and inspectors. It recommends a tinted treatment on a flat, empty backing."
+      },
+      "counterexample": {
+        "zh": "不要把原本叠在图像上的小型玻璃卡片放大成整个工作区的布局容器。",
+        "en": "Avoid turning a small overlay card into a full workspace container."
+      },
+      "tags": [
+        "glass",
+        "toolbar",
+        "editor",
+        "玻璃",
+        "面板"
+      ],
+      "appliesTo": []
+    }
+  ]
+}

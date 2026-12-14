@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "id": "lucide",
+  "version": "0.1.0",
+  "kind": "icon",
+  "pack": "core",
+  "title": {
+    "zh": "Lucide 别名",
+    "en": "Lucide aliases"
+  },
+  "summary": {
+    "zh": "本地中英文检索别名。图形与许可来源见对应上游记录。",
+    "en": "Local bilingual lookup aliases. See upstream records for glyphs and licensing."
+  },
+  "tags": [
+    "icon",
+    "lucide"
+  ],
+  "targets": [
+    "vue3",
+    "html"
+  ],
+  "dependencies": [],
+  "fallback": "report-missing",
+  "provenance": [
+    {
+      "sourceId": "original",
+      "author": "UI-Manager",
+      "license": null,
+      "sourceUrl": null,
+      "upstreamRef": null,
+      "modifications": [
+        "Local index and search aliases only; no original glyphs."
+      ]
+    },
+    {
+      "sourceId": "lucide-icons",
+      "author": "Lucide Icons and Contributors; Cole Bemis (Feather)",
+      "license": "ISC AND MIT",
+      "sourceUrl": "https://github.com/lucide-icons/lucide",
+      "upstreamRef": "@iconify-json/lucide@1.2.166",
+      "modifications": [
+        "Selected nine icons from icons.json and normalized path styling into set metadata.",
+        "Expanded trash-2 from its trash parent; converted the search circle to equivalent path arcs."
+      ]
+    }
+  ],
+  "prefix": "lucide",
+  "source": {
+    "sourceId": "lucide-icons",
+    "url": "https://github.com/lucide-icons/lucide",
+    "package": "@iconify-json/lucide",
+    "dataFile": "icons.json",
+    "level": "L1",
+    "licenseHint": "ISC AND MIT",
+    "additionalNotices": [
+      "Feather MIT"
+    ],
+    "verification": "verified",
+    "version": "1.2.166",
+    "integrity": "sha512-PTGV6/FqmU+9aNHZJpsSnoNqFgOa65B3q2M4zdjWMyoVKi0FhxPev268OeK2jpWDLYM2cfdxIEsAVBYRDIt6Qg==",
+    "upstreamRef": "@iconify-json/lucide@1.2.166",
+    "tarballUrl": "https://registry.npmjs.org/@iconify-json/lucide/-/lucide-1.2.166.tgz",
+    "tarballSha256": "27a5cc29cdeddc8b571e80d2732e8d0fa9f2f429686fed0c41f994c2a12e1bf1",
+    "iconsSha256": "55c09c41747b9b65051a2fa7c49bd8637ede96b89c9caa097f1a2dc43f9bd355",
+    "licensePath": "registry/core/shared/icons/licenses/lucide.txt",
+    "licenseSha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "licenseUrl": "https://registry.npmjs.org/lucide/-/lucide-1.91.0.tgz",
+    "licenseIntegrity": "sha512-vcZX8qHr3ppmi33Nq7ut+YGtsaFhq2fjMldrOkgpfyt5UAU8v/oqcnCWe4z92y9epDa66DiIHwtt/bJ6OfBNxQ==",
+    "licenseRef": "lucide@1.91.0/LICENSE"
+  },
+  "icons": {
+    "search": {
+      "aliases": {
+        "zh": [
+          "查找",
+          "搜索",
+          "检索"
+        ],
+        "en": [
+          "search",
+          "find"
+        ]
+      },
+      "d": "m21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z"
+    },
+    "plus": {
+      "aliases": {
+        "zh": [
+          "新建",
+          "添加",
+          "新增"
+        ],
+        "en": [
+          "plus",
+          "add",
+          "create"
+        ]
+      },
+      "d": "M5 12h14m-7-7v14"
+    },
+    "x": {
+      "aliases": {
+        "zh": [
+          "关闭",
+          "取消"
+        ],
+        "en": [
+          "close",
+          "cancel",
+          "x"
+        ]
+      },
+      "d": "M18 6L6 18M6 6l12 12"
+    },
+    "check": {
+      "aliases": {
+        "zh": [
+          "确认",
+          "成功",
+          "完成"
+        ],
+        "en": [
+          "check",
+          "confirm",
+          "done"
+        ]
+      },
+      "d": "M20 6L9 17l-5-5"
+    },
+    "arrow-left": {
+      "aliases": {
+        "zh": [
+          "返回",
+          "后退"
+        ],
+        "en": [
+          "back",
+          "arrow-left",
+          "return"
+        ]
+      },
+      "d": "m12 19l-7-7l7-7m7 7H5"
+    },
+    "chevron-right": {
+      "aliases": {
+        "zh": [
+          "前进",
+          "展开",
+          "详情"
+        ],
+        "en": [
+          "forward",
+          "details",
+          "chevron-right"
+        ]
+      },
+      "d": "m9 18l6-6l-6-6"
+    },
+    "menu": {
+      "aliases": {
+        "zh": [
+          "菜单",
+          "导航"
+        ],
+        "en": [
+          "menu",
+          "navigation"
+        ]
+      },
+      "d": "M4 5h16M4 12h16M4 19h16"
+    },
+    "pencil": {
+      "aliases": {
+        "zh": [
+          "编辑",
+          "修改"
+        ],
+        "en": [
+          "edit",
+          "pencil"
+        ]
+      },
+      "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"
+    },
+    "trash-2": {
+      "aliases": {
+        "zh": [
+          "删除",
+          "回收站"
+        ],
+        "en": [
+          "delete",
+          "trash"
+        ]
+      },
+      "d": "M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+    }
+  },
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 2
+}

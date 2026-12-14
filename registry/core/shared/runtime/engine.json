@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "version": "0.2.0",
+  "colors": {
+    "slots": [
+      "bg-canvas",
+      "bg-surface",
+      "bg-elevated",
+      "bg-subtle",
+      "text-primary",
+      "text-secondary",
+      "text-muted",
+      "text-inverse",
+      "border-subtle",
+      "border-default",
+      "border-strong",
+      "brand",
+      "brand-hover",
+      "brand-subtle",
+      "success",
+      "success-subtle",
+      "warning",
+      "warning-subtle",
+      "danger",
+      "danger-subtle",
+      "info",
+      "info-subtle"
+    ]
+  },
+  "typography": {
+    "fonts": {
+      "sans": "system-ui, sans-serif",
+      "mono": "ui-monospace, monospace"
+    },
+    "scales": {
+      "tool-compact": {
+        "bodyPx": 14,
+        "lineHeight": 1.5,
+        "auxiliaryPx": 12,
+        "heading": "1.25rem"
+      },
+      "app-balanced": {
+        "bodyPx": 16,
+        "lineHeight": 1.5,
+        "auxiliaryPx": 14,
+        "heading": "1.5rem"
+      },
+      "editorial-spacious": {
+        "bodyPx": 18,
+        "lineHeight": 1.5,
+        "auxiliaryPx": 16,
+        "heading": "2rem"
+      }
+    },
+    "density": {
+      "compact": 0.75,
+      "comfortable": 1,
+      "spacious": 1.25
+    }
+  },
+  "motion": {
+    "levels": {
+      "none": {},
+      "subtle": {},
+      "expressive": {}
+    },
+    "scales": {
+      "sm": {
+        "variable": "--ui-spring-sm",
+        "durationMs": 0
+      },
+      "md": {
+        "variable": "--ui-spring-md",
+        "durationMs": 0
+      },
+      "lg": {
+        "variable": "--ui-spring-lg",
+        "durationMs": 0
+      }
+    }
+  }
+}

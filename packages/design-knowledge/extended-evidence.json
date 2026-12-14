@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "baselineSha256": "55c2507941184387db385ac2248fd521f5bd0e062ef25693c1efbf58f40d9a73",
+  "catalogSha256": "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764",
+  "sources": [
+    {
+      "id": "ui-ux-pro-max",
+      "ref": "a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5",
+      "version": "v2.15.0",
+      "license": "MIT",
+      "author": "Next Level Builder",
+      "manifestSha256": "d0ef919caafe9911152ad069e1c98fdb817df0a29f2c8a8af483d52625c746d9",
+      "licensePath": "LICENSE",
+      "licenseSha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014",
+      "noticeSha256": "5a7e71fdcee3610d4a2edca67c84f2b635a6d6b06647e095d03f3921652c5778",
+      "files": [
+        {
+          "path": "src/ui-ux-pro-max/data/landing.csv",
+          "sha256": "9a2edd3bb676c2a58f00ade7a062e285222d4297bfd847c8d5b056f0dbbf52d0"
+        },
+        {
+          "path": "src/ui-ux-pro-max/data/motion.csv",
+          "sha256": "381affe8df8ea1f66fbbda2598827f9f54299107bbe6a1b4e9b68f6b62091ceb"
+        }
+      ]
+    },
+    {
+      "id": "modern-web-guidance",
+      "ref": "583b65a74d801452949eee62242c1e432b804b1e",
+      "version": "v1.0.4",
+      "license": "Apache-2.0",
+      "author": "GoogleChrome / Modern Web Guidance contributors",
+      "manifestSha256": "92ff2569330d3b316fd51405953823cd668ca6df2240f00bd4d3c33c412b8dca",
+      "licensePath": "LICENSE",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "noticeSha256": "ebe75a2174ec5a964e5c55522582fd155ea1719420c65e5ccba7f90f8110b051",
+      "files": [
+        {
+          "path": "skills/modern-web-guidance/guides/ui-behaviors/motion.md",
+          "sha256": "332a13a46a95bcea8f20385f95c19c0eda49aeeb613c29acdde4f11a9ce76824"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-components/accordion.md",
+          "sha256": "3c0bcd860dd992e7ce41877572d061e3b40d846fa2c98b07fecb2624916cde98"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-behaviors/animate-element-entry-exit.md",
+          "sha256": "2bf30ba88fa7d1fbdc3f7c2e3898bb0d37ea0a938912b8e34ed04de5ac485948"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-behaviors/scroll-entry-exit-effects.md",
+          "sha256": "b33f4197dd98525635e6ecb652a405415658db361001aa421743cea311a0cdb4"
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx",
+      "ref": "1809c3b178b085c80d99a14c80a764270dae0e74",
+      "version": "1809c3b178b0",
+      "license": "MIT",
+      "author": "Meta Platforms, Inc. and affiliates",
+      "manifestSha256": "c10a58077da4aba2c0b83ed965eb8eb1a9c48c3b9e1e6637375cf337051e58c0",
+      "licensePath": "LICENSE",
+      "licenseSha256": "a6855be541fc8f446acd1bc4f2f8efce1ace6dce71dba32fcd8da553ee54b473",
+      "noticeSha256": "e48d8263d525990c3090d8d24cf5d11954880258a87d89eca5121d4d9d26e75c",
+      "files": [
+        {
+          "path": "packages/cli/assets/templates/blocks/components/Grid/GridDashboardLayout.tsx",
+          "sha256": "dbefe84defa5330bda7d583ae5703b2bc797e45a175779f8d90e5a7ecec8c0a7"
+        },
+        {
+          "path": "packages/cli/assets/templates/blocks/components/Grid/GridDashboardLayout.doc.mjs",
+          "sha256": "3f7e8cded46ab08ba12e01e066e0ca9221c031b892c00e3a05c72041a011ea9a"
+        }
+      ]
+    },
+    {
+      "id": "stitch-skills",
+      "ref": "953d8f86cb1d19517afc93350e376b56778ee73e",
+      "version": "953d8f86cb1d",
+      "license": "Apache-2.0",
+      "author": "Google Labs Code (google-labs-code/stitch-skills contributors)",
+      "manifestSha256": "c85562231584d885a6e2779eec81dfbbfc67bf68a3ea921f0636dbf0570b9fa0",
+      "licensePath": "LICENSE",
+      "licenseSha256": "b4133a55232c0996713349891dc55469d46a16ec027c033c9e4108b2149abb42",
+      "noticeSha256": "8b8f1232716ce22fd096635c8082345e48a8fc5ff8472a9d559e7abf9abd6495",
+      "files": [
+        {
+          "path": "plugins/stitch-design/skills/extract-design-md/SKILL.md",
+          "sha256": "479b62716bcd90e239a0e6766d490050b2281e12f6cd2cd58f86b29fe6a323ba"
+        }
+      ]
+    },
+    {
+      "id": "unslop",
+      "ref": "896748a3220f50b16070b065941d9abba9e9b4f3",
+      "version": "896748a3220f",
+      "license": "CC-BY-4.0",
+      "author": "Damir Sokolovsky (@heydamir)",
+      "manifestSha256": "602c7d1be89830700520d4d7e995c74ef2547a682b8e1e7fc13aea434a41be72",
+      "licensePath": "LICENSE",
+      "licenseSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "noticeSha256": "67826cc5465605c77b73fb388ee4fdf50cad004384b90ad1cd3328865057ccd6",
+      "files": [
+        {
+          "path": "skills/unslop/SKILL.md",
+          "sha256": "722481fe9782dcfb28f66620a208a105c53c22560d6fc609cdde5dee3f43962d"
+        },
+        {
+          "path": "CITATION.cff",
+          "sha256": "05a1d33a8c94660a6240afa2adf2e0331abeccf178bf00827b8ebd7a4796fb11"
+        }
+      ]
+    },
+    {
+      "id": "ui-polish",
+      "ref": "1131843e5f3e76c86e1e5bcb33ec2496eb55c668",
+      "version": "1131843e5f3e",
+      "license": "MIT",
+      "author": "lipeiyu898-hub",
+      "manifestSha256": "fda2e26182ea963065253399389f9cce4f7efef470a8f41d0a82aaa7ca33bc82",
+      "licensePath": "LICENSE",
+      "licenseSha256": "8c7a13c4fe6828185c08dbfb09d247205100420869f096876d5c5eeed943c508",
+      "noticeSha256": "7fd6a9702197ee31788f12d3306b3381027442d0f3ca6a4e2348d7130eba07c1",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "11eb8e4f66b3bd78438a5a58c5f0131157b620dffe2401dad1174d573a0320f3"
+        }
+      ]
+    },
+    {
+      "id": "apple-design-skill",
+      "ref": "244c4464ceac61de5aedbf5e406fe4734bade999",
+      "version": "244c4464ceac",
+      "license": "MIT",
+      "author": "Peilin Wu",
+      "manifestSha256": "1bb57e77dfe1a2853fa701ebfc70056319dd3700c059080f9c131fa79b5196a1",
+      "licensePath": "LICENSE",
+      "licenseSha256": "6c57f1c4a59df247a04182c9d95a45d8e040cf6995b44f1eb51d92a02ca47365",
+      "noticeSha256": "677d946fb2bb345c3df795228a98223961e07741455beab079d3be36bbc30f52",
+      "noticePath": "NOTICE.md",
+      "upstreamNoticeSha256": "3532e0f8b230a913d2ae966ce8852d9b9f725f3b904cd1d6daa0295cd5cfb4f0",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8446fe7d41594f6de41903a99965d417f092ba8ae74c227ea4cc5efa5cdca869"
+        }
+      ]
+    },
+    {
+      "id": "kubai-icons-vue",
+      "ref": "e3d9896061d564325def60f0a2e8be1131af212a",
+      "version": "0.23.1",
+      "license": "MIT",
+      "author": "Kubai087 and the Kubai Icons contributors",
+      "manifestSha256": "e701e97bb876fda9c5037cd2dcf8d97926f3e7299cd9cf4ee5c28e9b5c9ee19c",
+      "licensePath": "licenses/LICENSE-ICONS",
+      "licenseSha256": "4aeaf0b30c6141ae681812b6816c57a450a42d67706e3f55d6723740d0151757",
+      "noticeSha256": "58d10c098ec7cdbf3ec310b0f046d61ced1124cefcf742c3a46a7dd7767c4788",
+      "files": [
+        {
+          "path": "packages/vue/README.md",
+          "sha256": "8f9e97d6952d17a2fd1d281e36bc2b2e54171914c67b1f49ff96e74454ce2bcd"
+        }
+      ]
+    },
+    {
+      "id": "reka-ui",
+      "ref": "0259b2b67eeb664887d52924a0160a57a5ecaa95",
+      "version": "2.12.0",
+      "license": "MIT",
+      "author": "UnoVue",
+      "manifestSha256": "8019fe47d8cf21a4f325685d6916422bdeb668ea53153f721e8bffc3da8f10b5",
+      "licensePath": "LICENSE",
+      "licenseSha256": "c023ce9cf3d6f6ba2ad554a0e359f0e1b3ed100a78e2004316532b5d9c272464",
+      "noticeSha256": "47bf2533f75a37ea51fb1c8b88a809b348e6bedaa4ea1b22ffd6ecfe1355b0b3",
+      "files": [
+        {
+          "path": "docs/content/docs/components/combobox.md",
+          "sha256": "0179d92a5f70bb93dd6ad871477634ca0926de82fe4ce37ef443a750bf334c90"
+        }
+      ]
+    },
+    {
+      "id": "motion-v",
+      "ref": "b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e",
+      "version": "2.14.0",
+      "license": "MIT",
+      "author": "Rick Huang",
+      "manifestSha256": "a4c6b7b6ea810d47323e76921a45d5c1f692d453fc8540863293e3f61dd9a037",
+      "licensePath": "LICENSE",
+      "licenseSha256": "cd2d7f6dc6b1c3820d8b1493d732f40f36d5487a502790ee9c5218d06fd3edd6",
+      "noticeSha256": "1f0e80226fbd507f803a5a1433077afa83036a5c88b09bc901f22fc3295caadb",
+      "files": [
+        {
+          "path": "packages/motion/src/features/gestures/drag/use-drag-controls.ts",
+          "sha256": "877a5c3878bd67ef25c86d6676e7b59baf11741df7ba4ec886e938feacdd481a"
+        }
+      ]
+    },
+    {
+      "id": "uiverse-galaxy",
+      "ref": "adbd2adde0a299a3956ea288fb444ec01891ca41",
+      "version": "adbd2adde0a2",
+      "license": "MIT",
+      "author": "Uiverse.io · AbanoubMagdy1",
+      "manifestSha256": "133856d8cdaa61848b30338e1c590f02fe2a3f406e046b6554f3070f8a71b4f8",
+      "licensePath": "LICENSE",
+      "licenseSha256": "7feadcd7a611d37a4546c99f63a162bdf65656137828ebcba92e57dccfa368a4",
+      "noticeSha256": "ddb8151ed11b3a82a06a5d8fe3800e08781cd86687885aa8f78b2e492eb3f1b6",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "9ba53017977494b2a6efc86916c9f272d7592a3d1f1fa0f71443e46aed5283df"
+        },
+        {
+          "path": "Toggle-switches/AbanoubMagdy1_fluffy-octopus-90.html",
+          "sha256": "9b6f5481f69b6e1cf4c771abe5ee9c9475a93ec8a34a1783008e1f8fb2b3c1c1"
+        }
+      ]
+    },
+    {
+      "id": "ui-moments",
+      "ref": "a82d4693aa965034e676f0abf3bd4fcbdac8243c",
+      "version": "a82d4693aa96",
+      "license": "MIT",
+      "author": "观默 (Guanmo) · guanmo-ai",
+      "manifestSha256": "3f8941a0d91cbff29f5c5f7701d39e7aa1aa500ae2ab7177c63d77ca156c9ccf",
+      "licensePath": "LICENSE",
+      "licenseSha256": "107769b1b4c64fa831d4e1d9f602044501b5f8da29a51c2de6a55f2ccdd1f299",
+      "noticeSha256": "c8e26a9f5cd2330a4300424a12a375a661539663a8b96ded3e50ddb3bc7c37b1",
+      "files": [
+        {
+          "path": "CREDITS.md",
+          "sha256": "40bb8f70b2255d0815ae4fb001fa884d5fc81743974997e21e72c3009f4f38ef"
+        },
+        {
+          "path": "gallery/originals/interaction.css",
+          "sha256": "87f4db71a890b1948f94d8b48b118fc2caedf4977193d18410c76a4f8aa9dd9e"
+        }
+      ]
+    },
+    {
+      "id": "animation-handbook",
+      "ref": "02ef1f4dd387203d696a925f856fc8217309f8fa",
+      "version": "02ef1f4dd387",
+      "license": "MIT",
+      "author": "Matin Monshizadeh",
+      "manifestSha256": "1dd9b74d99f698f5af75ac14e31af5c4ae35614b1e3c1db276718d2578ec6fa3",
+      "licensePath": "LICENSE",
+      "licenseSha256": "dfd78d50085efac86989120af4641ff80cdf209ba78c00631fd99637309500cd",
+      "noticeSha256": "b01b7af359ccbc2cfe38e3bd7ee70096eadaf2d24eaed14cbce31febd2e8543f",
+      "files": [
+        {
+          "path": "animations/04-micro-interactions/button-press-scale/README.md",
+          "sha256": "0942dec74b67a074f7a2ec2ac1b5f1bfaf9436e9137b494d5c24857be1978374"
+        }
+      ]
+    },
+    {
+      "id": "sakuga-vfx",
+      "ref": "7528b254aad27dbb60273ad37961457139da6680",
+      "version": "7528b254aad2",
+      "license": "MIT",
+      "author": "Justin Finkelman",
+      "manifestSha256": "774e3c6530d3f845dc92155bd59b20db5b0334856fc8029c350553780ec3151b",
+      "licensePath": "LICENSE",
+      "licenseSha256": "056e3d84530a1353df8ccad533823e2fd3a8cd94bec7dac2342b1d33eb60d624",
+      "noticeSha256": "289747f178cc88044e5f99ab36cff2b31c20dc5cf33625544bd77db1fb660f32",
+      "files": [
+        {
+          "path": "toggle/README.md",
+          "sha256": "b937992d372390aaffa0da61a68d2fa33c287a5eb54d9e2028a9118b5a68ece7"
+        },
+        {
+          "path": "README.md",
+          "sha256": "35bfbfe9765aeb9c32d0512173104cf21a207b24edbb6bc88c5b84e83e11dd87"
+        }
+      ]
+    },
+    {
+      "id": "pixelfx",
+      "ref": "5294518ce7c72e48b6100a744596e0acf57f2826",
+      "version": "5294518ce7c7",
+      "license": "MIT",
+      "author": "Patch · Hugo Duprez",
+      "manifestSha256": "75e58042ed0c64b21398242c7579d12105fa4767dc0bc20f07810ece2e3c42ee",
+      "licensePath": "LICENSE",
+      "licenseSha256": "0a77565a50c3462831244452f129c38d2adc4fd07897cbeba8adc943f958604e",
+      "noticeSha256": "1854c1fb20f2d40b5c4f733e1d06994e148c75b3d38b6a51aa99d875f93a41f0",
+      "noticePath": "NOTICE.md",
+      "upstreamNoticeSha256": "d12932473f98b1a3f0b5820ae23d568b52e39294ba7c2d60c0649a93a808af3b",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "3efaa774a326170d2d0bca4e769a840d38650591f673e037172bb05143873b2d"
+        }
+      ]
+    },
+    {
+      "id": "bilal-liquid-glass",
+      "ref": "ce60ac1563d41a28db965233eeb793e6608b7774",
+      "version": "ce60ac1563d4",
+      "license": "MIT",
+      "author": "Bilal Abdullah Gürşen",
+      "manifestSha256": "8962285d757b2af4e92efd8ae45577b11b506c2a600eaadfdb79e1ea8bc70e73",
+      "licensePath": "LICENSE",
+      "licenseSha256": "d2efc5797d974d50e4a7e6270bd6564be163ce3406d58398c5ddbc886e08d669",
+      "noticeSha256": "2e7e9bf6df378fe51cdb73196c9e731e50c93208fe25d1be8b5d1b37d94c4127",
+      "files": [
+        {
+          "path": "skills/liquid-glass/SKILL.md",
+          "sha256": "5746f4a8ccf62c8c16718ae65c069412cec20ee1dca753e60bc958958b2cdbf9"
+        }
+      ]
+    },
+    {
+      "id": "glisse",
+      "ref": "91ea5e93786588b57c952ba28add1a4192caecc0",
+      "version": "1.0.2",
+      "license": "MIT",
+      "author": "Kelvin Zhang",
+      "manifestSha256": "280339c5c5b0d2c53b571bc3ccc9fae12dda8ed0cfba4c76e7d501658c542304",
+      "licensePath": "LICENSE",
+      "licenseSha256": "4fcead1e6b34b82b09d371837c43d1215264e7c433386a5099d909a3bea4c463",
+      "noticeSha256": "1efcd457dc3ceaf9d68decf02888eb35db6bc0a0015216c34a8bf084da55438b",
+      "files": [
+        {
+          "path": "package.json",
+          "sha256": "fab4d17c68da6a560ed6a98727fe60a8ef0bf070f52e85eced91d8e42859401d"
+        },
+        {
+          "path": "skills/glisse/rules/glass.md",
+          "sha256": "55ad068c3513d21791c20c8800b5a87e4bc213f41036f11ed7c1eb6d5f2e7241"
+        },
+        {
+          "path": "skills/glisse/theming.md",
+          "sha256": "deeddc6a60861c45b42b869356eebd0cdce8918f27073cbf0f205e456b10cbbf"
+        }
+      ]
+    },
+    {
+      "id": "scrolltide-skill",
+      "ref": "c8f31ea93ee21ffc1531f7acdcc9a76d9775f062",
+      "version": "c8f31ea93ee2",
+      "license": "MIT",
+      "author": "Scrolltide",
+      "manifestSha256": "a72a09e6b23f64662790fec0da3488f39c11a5f78e6a0b37f61e9a7528a61f3e",
+      "licensePath": "LICENSE",
+      "licenseSha256": "fea3186e7b88fc7a057b9955e7c13b891474569b766b4f8da21ffed088064ac4",
+      "noticeSha256": "708fe68207d849ba5a98b3b4274dcad0d88ce919c3b60bc888b5ad5fd33c56e6",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "b5850e8a332164c62dc1f7996270172732f86ec276077732d308a163013ab80c"
+        }
+      ]
+    },
+    {
+      "id": "lucian-uxui",
+      "ref": "8749838ddc0987a0f7356ba9e2968fe419e7e06a",
+      "version": "8749838ddc09",
+      "license": "MIT",
+      "author": "Seokwoooo",
+      "manifestSha256": "5729a8b578bfea1fe93cf712eea461ea49bc0c46e3f942d2c7d77a93129769ca",
+      "licensePath": "LICENSE",
+      "licenseSha256": "9ed2e1b9b7fd4c9c2e0edf1018826ecf4118934439d349d322a9139cb23c4e86",
+      "noticeSha256": "7552e49c8342675d4c762f850f7460ef43ff94e59c7ee6441b8c3422421c4cd2",
+      "files": [
+        {
+          "path": "api/v1/en/catalog.tsv",
+          "sha256": "9f64219abd924c7ee0e58469e18dc87bde314fe789f5829f39d51c2cda5b8074"
+        },
+        {
+          "path": "README.md",
+          "sha256": "a1f974d0f91ed871a4844030b7e2a911eaaca9a421f572ed482d96461befbba2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "pixelfx",
+    "name": "PixelFX",
+    "url": "https://github.com/patch-gg/pixelfx",
+    "version": "5294518ce7c7",
+    "ref": "5294518ce7c72e48b6100a744596e0acf57f2826",
+    "license": "MIT",
+    "coverage": {
+      "zh": "只整理精灵图播放元数据和时间模型。保留上游署名，不含贴图、渲染代码、Patch Pixel 字体或 VfxSmith 资源。",
+      "en": "Only sprite playback metadata and timing models. Upstream notices retained. No textures, rendering code, Patch Pixel font or VfxSmith assets."
+    }
+  },
+  "author": "Patch · Hugo Duprez",
+  "licensePath": "LICENSE",
+  "noticePath": "NOTICE.md",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "3efaa774a326170d2d0bca4e769a840d38650591f673e037172bb05143873b2d"
+    }
+  ],
+  "entries": [
+    {
+      "id": "pixelfx-sprite-metadata",
+      "sourceId": "pixelfx",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Sprite sheets",
+      "sourceCategoryLabel": {
+        "zh": "精灵图",
+        "en": "Sprite sheets"
+      },
+      "sourceKey": "README.md#L83-L91",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L83-L91",
+      "title": {
+        "zh": "按帧元数据播放精灵图",
+        "en": "Drive playback from sprite metadata"
+      },
+      "when": {
+        "zh": "准备把现有精灵图用于界面反馈时。",
+        "en": "When using an existing sprite sheet for visual feedback."
+      },
+      "recommendation": {
+        "zh": "源格式用矩形和持续时间描述每帧，另记帧率、是否循环、列数和锚点。先按矩形取帧，再按帧时长调度，并让锚点保持对齐。",
+        "en": "The source pairs frame rectangles with durations and records frame rate, loop mode, column count and pivot. Crop per frame, respect its delay and align the pivot."
+      },
+      "counterexample": {
+        "zh": "把整张图当成单行等速序列，会读错多行帧，也会丢失特意安排的停顿。",
+        "en": "Assuming a single evenly timed row can misread grid positions and erase deliberate holds."
+      },
+      "tags": [
+        "sprite",
+        "frame",
+        "pivot",
+        "精灵图",
+        "帧时长"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "pixelfx-time-models",
+      "sourceId": "pixelfx",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Time models",
+      "sourceCategoryLabel": {
+        "zh": "时间模型",
+        "en": "Time models"
+      },
+      "sourceKey": "README.md#L200-L207",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L200-L207",
+      "title": {
+        "zh": "区分时间采样与固定步进",
+        "en": "Separate time sampling from fixed-step updates"
+      },
+      "when": {
+        "zh": "循环动效需要在不同刷新率下保持同一节奏时。",
+        "en": "When an effect needs consistent timing across display refresh rates."
+      },
+      "recommendation": {
+        "zh": "上游把可直接定位的效果按秒采样，把粒子模拟按 120Hz 固定步进，并用固定随机种子复现同一帧。",
+        "en": "PixelFX samples seekable effects by elapsed seconds, steps its simulations at 120Hz and uses a seed to make the same frame repeatable."
+      },
+      "counterexample": {
+        "zh": "若每次屏幕刷新都只推进固定一步，刷新率一变，动画速度也会变。",
+        "en": "Advancing exactly one simulation step per screen refresh ties playback speed to the display."
+      },
+      "tags": [
+        "timing",
+        "frame rate",
+        "seed",
+        "刷新率",
+        "随机种子"
+      ],
+      "appliesTo": []
+    }
+  ]
+}

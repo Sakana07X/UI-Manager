@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "ph",
+  "version": "0.1.0",
+  "kind": "icon",
+  "pack": "core",
+  "title": {
+    "zh": "Phosphor Icons 别名",
+    "en": "Phosphor Icons aliases"
+  },
+  "summary": {
+    "zh": "本地中英文检索别名。图形与许可来源见对应上游记录。",
+    "en": "Local bilingual lookup aliases. See upstream records for glyphs and licensing."
+  },
+  "tags": [
+    "icon",
+    "ph"
+  ],
+  "targets": [
+    "vue3",
+    "html"
+  ],
+  "dependencies": [],
+  "fallback": "report-missing",
+  "provenance": [
+    {
+      "sourceId": "original",
+      "author": "UI-Manager",
+      "license": null,
+      "sourceUrl": null,
+      "upstreamRef": null,
+      "modifications": [
+        "Local index and search aliases only; no original glyphs."
+      ]
+    },
+    {
+      "sourceId": "phosphor-icons",
+      "author": "Phosphor Icons",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/phosphor-icons/core",
+      "upstreamRef": "@iconify-json/ph@1.2.2",
+      "modifications": [
+        "Selected nine icons from icons.json and normalized path styling into set metadata."
+      ]
+    }
+  ],
+  "prefix": "ph",
+  "source": {
+    "sourceId": "phosphor-icons",
+    "url": "https://github.com/phosphor-icons/core",
+    "package": "@iconify-json/ph",
+    "dataFile": "icons.json",
+    "level": "L1",
+    "licenseHint": "MIT",
+    "verification": "verified",
+    "version": "1.2.2",
+    "integrity": "sha512-PgkEZNtqa8hBGjHXQa4pMwZa93hmfu8FUSjs/nv4oUU6yLsgv+gh9nu28Kqi8Fz9CCVu4hj1MZs9/60J57IzFw==",
+    "upstreamRef": "@iconify-json/ph@1.2.2",
+    "tarballUrl": "https://registry.npmjs.org/@iconify-json/ph/-/ph-1.2.2.tgz",
+    "tarballSha256": "e3a582a047d9829fc7e8842c660d8065e598d1b68bb58cb68e75a1f1e5a614cc",
+    "iconsSha256": "cf75b3541b06b3bb40f9e40880d4fb34a648c02c4bc8181f49b7db40e0f53d3c",
+    "licensePath": "registry/core/shared/icons/licenses/ph.txt",
+    "licenseSha256": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11",
+    "licenseUrl": "https://registry.npmjs.org/@phosphor-icons/core/-/core-2.1.1.tgz",
+    "licenseIntegrity": "sha512-v4ARvrip4qBCImOE5rmPUylOEK4iiED9ZyKjcvzuezqMaiRASCHKcRIuvvxL/twvLpkfnEODCOJp5dM4eZilxQ==",
+    "licenseRef": "@phosphor-icons/core@2.1.1/LICENSE"
+  },
+  "icons": {
+    "magnifying-glass": {
+      "aliases": {
+        "zh": [
+          "查找",
+          "搜索",
+          "检索"
+        ],
+        "en": [
+          "search",
+          "find"
+        ]
+      },
+      "d": "m229.66 218.34l-50.07-50.06a88.11 88.11 0 1 0-11.31 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32M40 112a72 72 0 1 1 72 72a72.08 72.08 0 0 1-72-72"
+    },
+    "plus": {
+      "aliases": {
+        "zh": [
+          "新建",
+          "添加",
+          "新增"
+        ],
+        "en": [
+          "plus",
+          "add",
+          "create"
+        ]
+      },
+      "d": "M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8"
+    },
+    "x": {
+      "aliases": {
+        "zh": [
+          "关闭",
+          "取消"
+        ],
+        "en": [
+          "close",
+          "cancel",
+          "x"
+        ]
+      },
+      "d": "M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128L50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"
+    },
+    "check": {
+      "aliases": {
+        "zh": [
+          "确认",
+          "成功",
+          "完成"
+        ],
+        "en": [
+          "check",
+          "confirm",
+          "done"
+        ]
+      },
+      "d": "m229.66 77.66l-128 128a8 8 0 0 1-11.32 0l-56-56a8 8 0 0 1 11.32-11.32L96 188.69L218.34 66.34a8 8 0 0 1 11.32 11.32"
+    },
+    "arrow-left": {
+      "aliases": {
+        "zh": [
+          "返回",
+          "后退"
+        ],
+        "en": [
+          "back",
+          "arrow-left",
+          "return"
+        ]
+      },
+      "d": "M224 128a8 8 0 0 1-8 8H59.31l58.35 58.34a8 8 0 0 1-11.32 11.32l-72-72a8 8 0 0 1 0-11.32l72-72a8 8 0 0 1 11.32 11.32L59.31 120H216a8 8 0 0 1 8 8"
+    },
+    "caret-right": {
+      "aliases": {
+        "zh": [
+          "前进",
+          "展开",
+          "详情"
+        ],
+        "en": [
+          "forward",
+          "details",
+          "chevron-right"
+        ]
+      },
+      "d": "m181.66 133.66l-80 80a8 8 0 0 1-11.32-11.32L164.69 128L90.34 53.66a8 8 0 0 1 11.32-11.32l80 80a8 8 0 0 1 0 11.32"
+    },
+    "list": {
+      "aliases": {
+        "zh": [
+          "菜单",
+          "导航"
+        ],
+        "en": [
+          "menu",
+          "navigation"
+        ]
+      },
+      "d": "M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8M40 72h176a8 8 0 0 0 0-16H40a8 8 0 0 0 0 16m176 112H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16"
+    },
+    "pencil-simple": {
+      "aliases": {
+        "zh": [
+          "编辑",
+          "修改"
+        ],
+        "en": [
+          "edit",
+          "pencil"
+        ]
+      },
+      "d": "m227.31 73.37l-44.68-44.69a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h44.69a15.86 15.86 0 0 0 11.31-4.69L227.31 96a16 16 0 0 0 0-22.63M92.69 208H48v-44.69l88-88L180.69 120ZM192 108.68L147.31 64l24-24L216 84.68Z"
+    },
+    "trash": {
+      "aliases": {
+        "zh": [
+          "删除",
+          "回收站"
+        ],
+        "en": [
+          "delete",
+          "trash"
+        ]
+      },
+      "d": "M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16M96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0"
+    }
+  },
+  "viewBox": "0 0 256 256",
+  "strokeWidth": 0
+}

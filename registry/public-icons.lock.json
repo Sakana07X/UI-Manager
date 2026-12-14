@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "sourceId": "lucide-icons",
+      "upstreamRef": "@iconify-json/lucide@1.2.166",
+      "status": "verified",
+      "version": "1.2.166",
+      "integrity": "sha512-PTGV6/FqmU+9aNHZJpsSnoNqFgOa65B3q2M4zdjWMyoVKi0FhxPev268OeK2jpWDLYM2cfdxIEsAVBYRDIt6Qg==",
+      "indexSha256": "e41c6d355e4235ef6787132a964003eda629c98143faf70cd930d4a77b9dfcb9",
+      "licensePath": "registry/core/shared/icons/licenses/lucide.txt",
+      "licenseSha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "sourceId": "tabler-icons",
+      "upstreamRef": "@iconify-json/tabler@1.2.51",
+      "status": "verified",
+      "version": "1.2.51",
+      "integrity": "sha512-tZjrrdcWfggzvlLx2vSzRPXda3bevheByusmQOAA/5otOkB1HRR6WuSy+t9sbxb2zxp6aoUHMMmtmp+m9sUVVQ==",
+      "indexSha256": "67422705f959a25eb363ebbf77289b4478036913ae7ebf11d8bc8ef12d25aa6d",
+      "licensePath": "registry/core/shared/icons/licenses/tabler.txt",
+      "licenseSha256": "b740a1d46122672da62833e97f7e7c8a13fa85cbc7445b584b297cc00dde93db"
+    },
+    {
+      "sourceId": "phosphor-icons",
+      "upstreamRef": "@iconify-json/ph@1.2.2",
+      "status": "verified",
+      "version": "1.2.2",
+      "integrity": "sha512-PgkEZNtqa8hBGjHXQa4pMwZa93hmfu8FUSjs/nv4oUU6yLsgv+gh9nu28Kqi8Fz9CCVu4hj1MZs9/60J57IzFw==",
+      "indexSha256": "301a56cf3633c5eda5d38f3987b73cc70d47043e77ddb9bf3edc3c1018095101",
+      "licensePath": "registry/core/shared/icons/licenses/ph.txt",
+      "licenseSha256": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11"
+    },
+    {
+      "sourceId": "heroicons",
+      "upstreamRef": "@iconify-json/heroicons@1.2.3",
+      "status": "verified",
+      "version": "1.2.3",
+      "integrity": "sha512-n+vmCEgTesRsOpp5AB5ILB6srsgsYK+bieoQBNlafvoEhjVXLq8nIGN4B0v/s4DUfa0dOrjwE/cKJgIKdJXOEg==",
+      "indexSha256": "18bd160ec4a67b871a17a005007c1fe3fe3da3fc169d0c4bf7776ba63a0d2070",
+      "licensePath": "registry/core/shared/icons/licenses/heroicons.txt",
+      "licenseSha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+    }
+  ]
+}

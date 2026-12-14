@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "animation-handbook",
+    "name": "Animation Handbook",
+    "url": "https://github.com/matinmonshizadeh/animation-handbook",
+    "version": "02ef1f4dd387",
+    "ref": "02ef1f4dd387203d696a925f856fc8217309f8fa",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅选按钮按压缩放指南中的时间、取消和减弱动效规则。不含演示、复刻案例、脚本或另行授权的字体。",
+      "en": "Only timing, cancellation and reduced-motion rules from the button press guide. No demos, famous-effect reproductions, scripts or separately licensed fonts."
+    }
+  },
+  "author": "Matin Monshizadeh",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "animations/04-micro-interactions/button-press-scale/README.md",
+      "sha256": "0942dec74b67a074f7a2ec2ac1b5f1bfaf9436e9137b494d5c24857be1978374"
+    }
+  ],
+  "entries": [
+    {
+      "id": "animation-handbook-press-scale",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Button press",
+      "sourceCategoryLabel": {
+        "zh": "按钮缩放",
+        "en": "Button press"
+      },
+      "sourceKey": "animations/04-micro-interactions/button-press-scale/README.md#L5-L32",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/button-press-scale/README.md#L5-L32",
+      "title": {
+        "zh": "按下快，松开稍慢",
+        "en": "Make the press quicker than the release"
+      },
+      "when": {
+        "zh": "提交、确认或发送按钮需要即时触感时。",
+        "en": "For submit, confirm or send controls that need immediate tactile feedback."
+      },
+      "recommendation": {
+        "zh": "源示例用 80ms 将按钮从中心缩到原尺寸的 95%，松手后用 180ms 的回弹曲线复位。",
+        "en": "The example shrinks the button to 95% around its center over 80ms. Release brings it back with a spring-like curve over 180ms."
+      },
+      "counterexample": {
+        "zh": "如果把较慢的复位时长也用在按下阶段，触摸反馈就会迟到。",
+        "en": "Using the longer release interval for the press can delay touch feedback."
+      },
+      "tags": [
+        "button",
+        "scale",
+        "按下",
+        "回弹"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-104",
+        "uupm-scenario-105"
+      ],
+      "timing": {
+        "trigger": "press / release",
+        "duration": "80ms / 180ms",
+        "easing": "release: cubic-bezier(.34,1.56,.64,1)"
+      }
+    },
+    {
+      "id": "animation-handbook-cancel-press",
+      "sourceId": "animation-handbook",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Press cancellation",
+      "sourceCategoryLabel": {
+        "zh": "中断与复位",
+        "en": "Press cancellation"
+      },
+      "sourceKey": "animations/04-micro-interactions/button-press-scale/README.md#L35-L63",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/button-press-scale/README.md#L35-L63",
+      "title": {
+        "zh": "滚动或失焦后检查按钮是否复位",
+        "en": "Check button recovery after scroll or blur"
+      },
+      "when": {
+        "zh": "手指按住后改为滚动，或键盘操作途中焦点移走时。",
+        "en": "When a touch becomes a scroll or focus leaves during a keyboard press."
+      },
+      "recommendation": {
+        "zh": "同时检查指针取消、按键松开和失焦能否清除按下态。启用减弱动效后，尺寸应立即切换，不经过补间。",
+        "en": "Check that pointer cancellation, key release and blur each clear the pressed state. Reduced motion should skip interpolation between sizes."
+      },
+      "counterexample": {
+        "zh": "只监听指针松开，滚动接管手势时按钮可能一直缩着。",
+        "en": "Waiting only for pointer release can leave a button compressed after scrolling takes over."
+      },
+      "tags": [
+        "pointercancel",
+        "blur",
+        "滚动",
+        "中断"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-189"
+      ]
+    }
+  ]
+}

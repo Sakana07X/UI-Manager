@@ -1,0 +1,4674 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "ui-ux-pro-max",
+      "name": "UI UX Pro Max",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "version": "v2.15.0",
+      "ref": "a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5",
+      "license": "MIT",
+      "coverage": {
+        "zh": "25/192 个产品场景、25 组同名色值、11/88 种风格、44/119 条 UX 规则。未收录其余条目、字体、脚本或整库数据。",
+        "en": "25/192 scenarios, 25 matching palettes, 11/88 styles and 44/119 UX rules. No other rows, fonts, scripts or full datasets."
+      }
+    },
+    {
+      "id": "modern-web-guidance",
+      "name": "Modern Web Guidance",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance",
+      "version": "v1.0.4",
+      "ref": "583b65a74d801452949eee62242c1e432b804b1e",
+      "license": "Apache-2.0",
+      "coverage": {
+        "zh": "节选 10 篇界面指南的双语摘要。未收录其他指南、代码、脚本或浏览器兼容数据库。",
+        "en": "Bilingual summaries of 10 interface guides only. No other guides, code, scripts or compatibility datasets."
+      }
+    }
+  ],
+  "topics": [
+    {
+      "id": "scenario",
+      "title": {
+        "zh": "产品场景",
+        "en": "UI reasoning"
+      }
+    },
+    {
+      "id": "style",
+      "title": {
+        "zh": "视觉风格",
+        "en": "Styles"
+      }
+    },
+    {
+      "id": "ux-navigation",
+      "title": {
+        "zh": "导航",
+        "en": "Navigation"
+      }
+    },
+    {
+      "id": "ux-animation",
+      "title": {
+        "zh": "动效",
+        "en": "Animation"
+      }
+    },
+    {
+      "id": "ux-layout",
+      "title": {
+        "zh": "布局",
+        "en": "Layout"
+      }
+    },
+    {
+      "id": "ux-touch",
+      "title": {
+        "zh": "触控",
+        "en": "Touch"
+      }
+    },
+    {
+      "id": "ux-interaction",
+      "title": {
+        "zh": "交互",
+        "en": "Interaction"
+      }
+    },
+    {
+      "id": "ux-accessibility",
+      "title": {
+        "zh": "无障碍",
+        "en": "Accessibility"
+      }
+    },
+    {
+      "id": "ux-performance",
+      "title": {
+        "zh": "性能",
+        "en": "Performance"
+      }
+    },
+    {
+      "id": "ux-forms",
+      "title": {
+        "zh": "表单",
+        "en": "Forms"
+      }
+    },
+    {
+      "id": "ux-responsive",
+      "title": {
+        "zh": "响应式",
+        "en": "Responsive"
+      }
+    },
+    {
+      "id": "ux-typography",
+      "title": {
+        "zh": "排版",
+        "en": "Typography"
+      }
+    },
+    {
+      "id": "ux-feedback",
+      "title": {
+        "zh": "反馈",
+        "en": "Feedback"
+      }
+    },
+    {
+      "id": "ux-content",
+      "title": {
+        "zh": "内容",
+        "en": "Content"
+      }
+    },
+    {
+      "id": "ux-onboarding",
+      "title": {
+        "zh": "新手引导",
+        "en": "Onboarding"
+      }
+    },
+    {
+      "id": "ux-search",
+      "title": {
+        "zh": "搜索",
+        "en": "Search"
+      }
+    },
+    {
+      "id": "ux-data-entry",
+      "title": {
+        "zh": "数据录入",
+        "en": "Data Entry"
+      }
+    },
+    {
+      "id": "ux-ai-interaction",
+      "title": {
+        "zh": "AI 交互",
+        "en": "AI Interaction"
+      }
+    },
+    {
+      "id": "ux-spatial-ui",
+      "title": {
+        "zh": "空间界面",
+        "en": "Spatial UI"
+      }
+    },
+    {
+      "id": "ux-sustainability",
+      "title": {
+        "zh": "可持续性",
+        "en": "Sustainability"
+      }
+    },
+    {
+      "id": "ux-security-accessibility",
+      "title": {
+        "zh": "安全与无障碍",
+        "en": "Security / Accessibility"
+      }
+    },
+    {
+      "id": "ux-forms-accessibility",
+      "title": {
+        "zh": "表单与无障碍",
+        "en": "Forms / Accessibility"
+      }
+    },
+    {
+      "id": "guide-ui-components",
+      "title": {
+        "zh": "界面组件",
+        "en": "ui-components"
+      }
+    },
+    {
+      "id": "guide-forms",
+      "title": {
+        "zh": "原生表单",
+        "en": "forms"
+      }
+    },
+    {
+      "id": "guide-ui-atoms",
+      "title": {
+        "zh": "基础元素",
+        "en": "ui-atoms"
+      }
+    },
+    {
+      "id": "guide-ui-behaviors",
+      "title": {
+        "zh": "交互行为",
+        "en": "ui-behaviors"
+      }
+    },
+    {
+      "id": "guide-visual-design",
+      "title": {
+        "zh": "视觉设计",
+        "en": "visual-design"
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "uupm-scenario-1",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "SaaS (General)",
+      "sourceCategoryLabel": {
+        "zh": "通用 SaaS",
+        "en": "SaaS (General)"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "通用 SaaS",
+        "en": "SaaS (General)"
+      },
+      "when": {
+        "zh": "为通用 SaaS规划界面",
+        "en": "Interface planning: SaaS (General)"
+      },
+      "recommendation": {
+        "zh": "首屏主视觉、功能介绍和行动按钮；玻璃质感与扁平设计",
+        "en": "Hero + Features + CTA · Glassmorphism + Flat Design"
+      },
+      "counterexample": {
+        "zh": "过度动画、默认深色",
+        "en": "Excessive animation + Dark mode by default"
+      },
+      "tags": [
+        "通用 SaaS",
+        "SaaS (General)",
+        "落地页",
+        "软件服务"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#1",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L2",
+      "design": {
+        "pattern": {
+          "zh": "首屏主视觉、功能介绍和行动按钮",
+          "en": "Hero + Features + CTA"
+        },
+        "style": {
+          "zh": "玻璃质感与扁平设计",
+          "en": "Glassmorphism + Flat Design"
+        },
+        "color": {
+          "zh": "可信赖的蓝色，强调色拉开对比",
+          "en": "Trust blue + Accent contrast"
+        },
+        "typography": {
+          "zh": "专业排版，层级分明",
+          "en": "Professional + Hierarchy"
+        },
+        "effects": {
+          "zh": "轻微悬停 200–250 毫秒，平滑过渡",
+          "en": "Subtle hover (200-250ms) + Smooth transitions"
+        }
+      },
+      "conditions": {
+        "if_ux_focused": [
+          "style:minimalism-and-swiss-style"
+        ],
+        "if_data_heavy": [
+          "style:glassmorphism"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#2563EB",
+          "secondary": "#3B82F6",
+          "accent": "#EA580C",
+          "background": "#F8FAFC",
+          "foreground": "#1E293B"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#1",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L2"
+      }
+    },
+    {
+      "id": "uupm-scenario-3",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "E-commerce",
+      "sourceCategoryLabel": {
+        "zh": "电子商务",
+        "en": "E-commerce"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "电子商务",
+        "en": "E-commerce"
+      },
+      "when": {
+        "zh": "为电子商务规划界面",
+        "en": "Interface planning: E-commerce"
+      },
+      "recommendation": {
+        "zh": "重点展示丰富的产品功能；鲜明色块",
+        "en": "Feature-Rich Showcase · Vibrant & Block-based"
+      },
+      "counterexample": {
+        "zh": "缺乏层次的平面设计、大段文字",
+        "en": "Flat design without depth + Text-heavy pages"
+      },
+      "tags": [
+        "电子商务",
+        "E-commerce",
+        "电商",
+        "商品",
+        "购物"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#3",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L4",
+      "design": {
+        "pattern": {
+          "zh": "重点展示丰富的产品功能",
+          "en": "Feature-Rich Showcase"
+        },
+        "style": {
+          "zh": "鲜明色块",
+          "en": "Vibrant & Block-based"
+        },
+        "color": {
+          "zh": "品牌主色，绿色表示成功",
+          "en": "Brand primary + Success green"
+        },
+        "typography": {
+          "zh": "突出重点，层级清晰",
+          "en": "Engaging + Clear hierarchy"
+        },
+        "effects": {
+          "zh": "卡片悬停上移 200 毫秒并缩放",
+          "en": "Card hover lift (200ms) + Scale effect"
+        }
+      },
+      "conditions": {
+        "if_luxury": [
+          "style:liquid-glass"
+        ],
+        "if_conversion_focused": [
+          "constraint:add-urgency-colors"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#059669",
+          "secondary": "#10B981",
+          "accent": "#EA580C",
+          "background": "#ECFDF5",
+          "foreground": "#064E3B"
+        },
+        "onPrimary": "#000000",
+        "onSecondary": "#0F172A",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#3",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L4"
+      }
+    },
+    {
+      "id": "uupm-scenario-5",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "B2B Service",
+      "sourceCategoryLabel": {
+        "zh": "企业服务",
+        "en": "B2B Service"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "企业服务",
+        "en": "B2B Service"
+      },
+      "when": {
+        "zh": "为企业服务规划界面",
+        "en": "Interface planning: B2B Service"
+      },
+      "recommendation": {
+        "zh": "展示功能与可信凭据；无障碍设计和瑞士极简风",
+        "en": "Feature-Rich Showcase + Trust · Accessible & Ethical + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "玩闹风格、隐藏资质、紫粉渐变",
+        "en": "Playful design + Hidden credentials + AI purple/pink gradients"
+      },
+      "tags": [
+        "企业服务",
+        "B2B Service",
+        "B2B",
+        "企业"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#5",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L6",
+      "design": {
+        "pattern": {
+          "zh": "展示功能与可信凭据",
+          "en": "Feature-Rich Showcase + Trust"
+        },
+        "style": {
+          "zh": "无障碍设计和瑞士极简风",
+          "en": "Accessible & Ethical + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "专业蓝和中性灰",
+          "en": "Professional blue + Neutral grey"
+        },
+        "typography": {
+          "zh": "正式、易读",
+          "en": "Formal + Clear typography"
+        },
+        "effects": {
+          "zh": "分区转场，逐步展示功能",
+          "en": "Section transitions + Feature reveals"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:case-studies",
+          "constraint:roi-messaging"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#0F172A",
+          "secondary": "#334155",
+          "accent": "#0369A1",
+          "background": "#F8FAFC",
+          "foreground": "#020617"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#FFFFFF",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#5",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L6"
+      }
+    },
+    {
+      "id": "uupm-scenario-6",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Financial Dashboard",
+      "sourceCategoryLabel": {
+        "zh": "金融看板",
+        "en": "Financial Dashboard"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "金融看板",
+        "en": "Financial Dashboard"
+      },
+      "when": {
+        "zh": "为金融看板规划界面",
+        "en": "Interface planning: Financial Dashboard"
+      },
+      "recommendation": {
+        "zh": "高密度数据面板；深色模式与高密度布局",
+        "en": "Data-Dense Dashboard · Dark Mode (OLED) + Data-Dense Dashboard"
+      },
+      "counterexample": {
+        "zh": "默认浅色、渲染迟缓",
+        "en": "Light mode default + Slow rendering"
+      },
+      "tags": [
+        "金融看板",
+        "Financial Dashboard",
+        "金融",
+        "数据",
+        "仪表盘"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#6",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L7",
+      "design": {
+        "pattern": {
+          "zh": "高密度数据面板",
+          "en": "Data-Dense Dashboard"
+        },
+        "style": {
+          "zh": "深色模式与高密度布局",
+          "en": "Dark Mode (OLED) + Data-Dense Dashboard"
+        },
+        "color": {
+          "zh": "深色背景，红绿提醒，蓝色强调信任",
+          "en": "Dark bg + Red/Green alerts + Trust blue"
+        },
+        "typography": {
+          "zh": "清晰易读",
+          "en": "Clear + Readable typography"
+        },
+        "effects": {
+          "zh": "实时数值变化、告警脉冲",
+          "en": "Real-time number animations + Alert pulse"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:real-time-updates",
+          "constraint:high-contrast"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#0F172A",
+          "secondary": "#1E293B",
+          "accent": "#22C55E",
+          "background": "#020617",
+          "foreground": "#F8FAFC"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#0F172A",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#6",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L7"
+      }
+    },
+    {
+      "id": "uupm-scenario-7",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Analytics Dashboard",
+      "sourceCategoryLabel": {
+        "zh": "数据分析看板",
+        "en": "Analytics Dashboard"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "数据分析看板",
+        "en": "Analytics Dashboard"
+      },
+      "when": {
+        "zh": "为数据分析看板规划界面",
+        "en": "Interface planning: Analytics Dashboard"
+      },
+      "recommendation": {
+        "zh": "密集数据总览，可向下钻取；高密度看板和热力图",
+        "en": "Data-Dense + Drill-Down · Data-Dense Dashboard + Heat Map & Heatmap Style"
+      },
+      "counterexample": {
+        "zh": "装饰繁复、无法筛选",
+        "en": "Ornate design + No filtering"
+      },
+      "tags": [
+        "数据分析看板",
+        "Analytics Dashboard",
+        "分析",
+        "后台",
+        "仪表盘",
+        "报表"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#7",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L8",
+      "design": {
+        "pattern": {
+          "zh": "密集数据总览，可向下钻取",
+          "en": "Data-Dense + Drill-Down"
+        },
+        "style": {
+          "zh": "高密度看板和热力图",
+          "en": "Data-Dense Dashboard + Heat Map & Heatmap Style"
+        },
+        "color": {
+          "zh": "冷暖渐变和中性灰",
+          "en": "Cool→Hot gradients + Neutral grey"
+        },
+        "typography": {
+          "zh": "清晰、以功能为先",
+          "en": "Clear + Functional typography"
+        },
+        "effects": {
+          "zh": "悬停提示、图表缩放、筛选动画",
+          "en": "Hover tooltips + Chart zoom + Filter animations"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:data-export"
+        ],
+        "if_large_dataset": [
+          "constraint:virtualize-lists"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#1E40AF",
+          "secondary": "#3B82F6",
+          "accent": "#D97706",
+          "background": "#F8FAFC",
+          "foreground": "#1E3A8A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#7",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L8"
+      }
+    },
+    {
+      "id": "uupm-scenario-11",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Portfolio/Personal",
+      "sourceCategoryLabel": {
+        "zh": "个人作品集",
+        "en": "Portfolio/Personal"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "个人作品集",
+        "en": "Portfolio/Personal"
+      },
+      "when": {
+        "zh": "为个人作品集规划界面",
+        "en": "Interface planning: Portfolio/Personal"
+      },
+      "recommendation": {
+        "zh": "以叙事串联作品；动效驱动和瑞士极简风",
+        "en": "Storytelling-Driven · Motion-Driven + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "企业模板、通用布局",
+        "en": "Corporate templates + Generic layouts"
+      },
+      "tags": [
+        "个人作品集",
+        "Portfolio/Personal",
+        "作品",
+        "个人站"
+      ],
+      "severity": "MEDIUM",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#11",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L12",
+      "design": {
+        "pattern": {
+          "zh": "以叙事串联作品",
+          "en": "Storytelling-Driven"
+        },
+        "style": {
+          "zh": "动效驱动和瑞士极简风",
+          "en": "Motion-Driven + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "品牌主色与艺术化配色",
+          "en": "Brand primary + Artistic"
+        },
+        "typography": {
+          "zh": "有表现力的可变字体",
+          "en": "Expressive + Variable typography"
+        },
+        "effects": {
+          "zh": "三至五层视差，滚动触发展示",
+          "en": "Parallax (3-5 layers) + Scroll-triggered reveals"
+        }
+      },
+      "conditions": {
+        "if_creative_field": [
+          "style:brutalism"
+        ],
+        "if_minimal_portfolio": [
+          "constraint:reduce-motion"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#18181B",
+          "secondary": "#3F3F46",
+          "accent": "#2563EB",
+          "background": "#FAFAFA",
+          "foreground": "#09090B"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#FFFFFF",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#11",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L12"
+      }
+    },
+    {
+      "id": "uupm-scenario-16",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Productivity Tool",
+      "sourceCategoryLabel": {
+        "zh": "效率工具",
+        "en": "Productivity Tool"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "效率工具",
+        "en": "Productivity Tool"
+      },
+      "when": {
+        "zh": "为效率工具规划界面",
+        "en": "Interface planning: Productivity Tool"
+      },
+      "recommendation": {
+        "zh": "可交互演示配合功能展示；扁平化和微交互",
+        "en": "Interactive Demo + Feature-Rich · Flat Design + Micro-interactions"
+      },
+      "counterexample": {
+        "zh": "复杂引导、性能迟缓",
+        "en": "Complex onboarding + Slow performance"
+      },
+      "tags": [
+        "效率工具",
+        "Productivity Tool",
+        "效率",
+        "应用",
+        "工具"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#16",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L17",
+      "design": {
+        "pattern": {
+          "zh": "可交互演示配合功能展示",
+          "en": "Interactive Demo + Feature-Rich"
+        },
+        "style": {
+          "zh": "扁平化和微交互",
+          "en": "Flat Design + Micro-interactions"
+        },
+        "color": {
+          "zh": "用功能色区分层级",
+          "en": "Clear hierarchy + Functional colors"
+        },
+        "typography": {
+          "zh": "简洁高效",
+          "en": "Clean + Efficient typography"
+        },
+        "effects": {
+          "zh": "150 毫秒快捷操作、任务动画",
+          "en": "Quick actions (150ms) + Task animations"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:keyboard-shortcuts"
+        ],
+        "if_collaboration": [
+          "constraint:add-real-time-cursors"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#0D9488",
+          "secondary": "#14B8A6",
+          "accent": "#EA580C",
+          "background": "#F0FDFA",
+          "foreground": "#134E4A"
+        },
+        "onPrimary": "#000000",
+        "onSecondary": "#0F172A",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#16",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L17"
+      }
+    },
+    {
+      "id": "uupm-scenario-17",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Design System/Component Library",
+      "sourceCategoryLabel": {
+        "zh": "设计系统与组件库",
+        "en": "Design System/Component Library"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "设计系统与组件库",
+        "en": "Design System/Component Library"
+      },
+      "when": {
+        "zh": "为设计系统与组件库规划界面",
+        "en": "Interface planning: Design System/Component Library"
+      },
+      "recommendation": {
+        "zh": "功能展示与文档并列；瑞士极简风与无障碍设计",
+        "en": "Feature-Rich + Documentation · Minimalism & Swiss Style + Accessible & Ethical"
+      },
+      "counterexample": {
+        "zh": "文档不全、没有实时预览",
+        "en": "Poor documentation + No live preview"
+      },
+      "tags": [
+        "设计系统与组件库",
+        "Design System/Component Library",
+        "设计库",
+        "设计系统",
+        "组件"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#17",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L18",
+      "design": {
+        "pattern": {
+          "zh": "功能展示与文档并列",
+          "en": "Feature-Rich + Documentation"
+        },
+        "style": {
+          "zh": "瑞士极简风与无障碍设计",
+          "en": "Minimalism & Swiss Style + Accessible & Ethical"
+        },
+        "color": {
+          "zh": "层级清楚，采用代码式结构",
+          "en": "Clear hierarchy + Code-like structure"
+        },
+        "typography": {
+          "zh": "等宽字体配清晰正文",
+          "en": "Monospace + Clear typography"
+        },
+        "effects": {
+          "zh": "复制代码反馈和组件预览",
+          "en": "Code copy animations + Component previews"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:search",
+          "constraint:code-examples"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#4F46E5",
+          "secondary": "#6366F1",
+          "accent": "#EA580C",
+          "background": "#EEF2FF",
+          "foreground": "#312E81"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#17",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L18"
+      }
+    },
+    {
+      "id": "uupm-scenario-18",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "AI/Chatbot Platform",
+      "sourceCategoryLabel": {
+        "zh": "对话式 AI 平台",
+        "en": "AI/Chatbot Platform"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "对话式 AI 平台",
+        "en": "AI/Chatbot Platform"
+      },
+      "when": {
+        "zh": "为对话式 AI 平台规划界面",
+        "en": "Interface planning: AI/Chatbot Platform"
+      },
+      "recommendation": {
+        "zh": "简洁的交互演示；AI 原生界面和瑞士极简风",
+        "en": "Interactive Demo + Minimal · AI-Native UI + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "界面边框喧宾夺主、响应反馈慢",
+        "en": "Heavy chrome + Slow response feedback"
+      },
+      "tags": [
+        "对话式 AI 平台",
+        "AI/Chatbot Platform",
+        "智能助手",
+        "聊天",
+        "机器人"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#18",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L19",
+      "design": {
+        "pattern": {
+          "zh": "简洁的交互演示",
+          "en": "Interactive Demo + Minimal"
+        },
+        "style": {
+          "zh": "AI 原生界面和瑞士极简风",
+          "en": "AI-Native UI + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "中性色与紫色 #6366F1",
+          "en": "Neutral + AI Purple (#6366F1)"
+        },
+        "typography": {
+          "zh": "现代清晰",
+          "en": "Modern + Clear typography"
+        },
+        "effects": {
+          "zh": "流式文字、输入提示和淡入",
+          "en": "Streaming text + Typing indicators + Fade-in"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:conversational-ui",
+          "constraint:context-awareness"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#7C3AED",
+          "secondary": "#A78BFA",
+          "accent": "#0891B2",
+          "background": "#FAF5FF",
+          "foreground": "#1E1B4B"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#0F172A",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#18",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L19"
+      }
+    },
+    {
+      "id": "uupm-scenario-21",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Remote Work/Collaboration Tool",
+      "sourceCategoryLabel": {
+        "zh": "远程协作工具",
+        "en": "Remote Work/Collaboration Tool"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "远程协作工具",
+        "en": "Remote Work/Collaboration Tool"
+      },
+      "when": {
+        "zh": "为远程协作工具规划界面",
+        "en": "Interface planning: Remote Work/Collaboration Tool"
+      },
+      "recommendation": {
+        "zh": "实时协同的功能展示；柔和界面和瑞士极简风",
+        "en": "Feature-Rich + Real-Time · Soft UI Evolution + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "界面杂乱、无在线状态",
+        "en": "Cluttered interface + No presence"
+      },
+      "tags": [
+        "远程协作工具",
+        "Remote Work/Collaboration Tool",
+        "协作",
+        "远程工作"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#21",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L22",
+      "design": {
+        "pattern": {
+          "zh": "实时协同的功能展示",
+          "en": "Feature-Rich + Real-Time"
+        },
+        "style": {
+          "zh": "柔和界面和瑞士极简风",
+          "en": "Soft UI Evolution + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "柔和蓝和中性灰",
+          "en": "Calm Blue + Neutral grey"
+        },
+        "typography": {
+          "zh": "简洁易读",
+          "en": "Clean + Readable typography"
+        },
+        "effects": {
+          "zh": "在线状态和通知角标",
+          "en": "Real-time presence indicators + Notification badges"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:status-indicators",
+          "constraint:video-integration"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#6366F1",
+          "secondary": "#818CF8",
+          "accent": "#059669",
+          "background": "#F5F3FF",
+          "foreground": "#312E81"
+        },
+        "onPrimary": "#000000",
+        "onSecondary": "#0F172A",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#21",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L22"
+      }
+    },
+    {
+      "id": "uupm-scenario-30",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Knowledge Base/Documentation",
+      "sourceCategoryLabel": {
+        "zh": "知识库与文档",
+        "en": "Knowledge Base/Documentation"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "知识库与文档",
+        "en": "Knowledge Base/Documentation"
+      },
+      "when": {
+        "zh": "为知识库与文档规划界面",
+        "en": "Interface planning: Knowledge Base/Documentation"
+      },
+      "recommendation": {
+        "zh": "以简洁的常见问题组织内容；瑞士极简风与无障碍设计",
+        "en": "FAQ + Minimal · Minimalism & Swiss Style + Accessible & Ethical"
+      },
+      "counterexample": {
+        "zh": "导航不清、缺少搜索",
+        "en": "Poor navigation + No search"
+      },
+      "tags": [
+        "知识库与文档",
+        "Knowledge Base/Documentation",
+        "文档",
+        "检索",
+        "帮助中心"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#30",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L31",
+      "design": {
+        "pattern": {
+          "zh": "以简洁的常见问题组织内容",
+          "en": "FAQ + Minimal"
+        },
+        "style": {
+          "zh": "瑞士极简风与无障碍设计",
+          "en": "Minimalism & Swiss Style + Accessible & Ethical"
+        },
+        "color": {
+          "zh": "减少颜色，强调层级",
+          "en": "Clean hierarchy + Minimal color"
+        },
+        "typography": {
+          "zh": "清楚易读",
+          "en": "Clear + Readable typography"
+        },
+        "effects": {
+          "zh": "搜索高亮和平滑滚动",
+          "en": "Search highlight + Smooth scrolling"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:search-first",
+          "constraint:version-switching"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#475569",
+          "secondary": "#64748B",
+          "accent": "#2563EB",
+          "background": "#F8FAFC",
+          "foreground": "#1E293B"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#FFFFFF",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#30",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L31"
+      }
+    },
+    {
+      "id": "uupm-scenario-49",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Logistics/Delivery",
+      "sourceCategoryLabel": {
+        "zh": "物流配送",
+        "en": "Logistics/Delivery"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "物流配送",
+        "en": "Logistics/Delivery"
+      },
+      "when": {
+        "zh": "为物流配送规划界面",
+        "en": "Interface planning: Logistics/Delivery"
+      },
+      "recommendation": {
+        "zh": "展示功能和实时状态；瑞士极简风与扁平设计",
+        "en": "Feature-Rich Showcase + Real-Time · Minimalism & Swiss Style + Flat Design"
+      },
+      "counterexample": {
+        "zh": "静态追踪、无地图、紫粉渐变",
+        "en": "Static tracking + No map integration + AI purple/pink gradients"
+      },
+      "tags": [
+        "物流配送",
+        "Logistics/Delivery",
+        "物流",
+        "快递",
+        "运单"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#49",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L50",
+      "design": {
+        "pattern": {
+          "zh": "展示功能和实时状态",
+          "en": "Feature-Rich Showcase + Real-Time"
+        },
+        "style": {
+          "zh": "瑞士极简风与扁平设计",
+          "en": "Minimalism & Swiss Style + Flat Design"
+        },
+        "color": {
+          "zh": "蓝色 #2563EB 配橙色追踪状态和绿色",
+          "en": "Blue (#2563EB) + Orange (tracking) + Green"
+        },
+        "typography": {
+          "zh": "清晰实用",
+          "en": "Clear + Functional typography"
+        },
+        "effects": {
+          "zh": "追踪动画和状态脉冲",
+          "en": "Real-time tracking animation + Status pulse"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:tracking-map",
+          "constraint:delivery-updates"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#2563EB",
+          "secondary": "#3B82F6",
+          "accent": "#EA580C",
+          "background": "#EFF6FF",
+          "foreground": "#1E40AF"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#49",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L50"
+      }
+    },
+    {
+      "id": "uupm-scenario-81",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Developer Tool / IDE",
+      "sourceCategoryLabel": {
+        "zh": "开发工具与 IDE",
+        "en": "Developer Tool / IDE"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "开发工具与 IDE",
+        "en": "Developer Tool / IDE"
+      },
+      "when": {
+        "zh": "为开发工具与 IDE规划界面",
+        "en": "Interface planning: Developer Tool / IDE"
+      },
+      "recommendation": {
+        "zh": "简洁界面搭配文档；深色模式与瑞士极简风",
+        "en": "Minimal + Documentation · Dark Mode (OLED) + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "默认浅色、性能慢",
+        "en": "Light mode default + Slow performance"
+      },
+      "tags": [
+        "开发工具与 IDE",
+        "Developer Tool / IDE",
+        "编程",
+        "编辑器",
+        "开发者"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#81",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L82",
+      "design": {
+        "pattern": {
+          "zh": "简洁界面搭配文档",
+          "en": "Minimal + Documentation"
+        },
+        "style": {
+          "zh": "深色模式与瑞士极简风",
+          "en": "Dark Mode (OLED) + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "深色语法主题和蓝色焦点",
+          "en": "Dark syntax theme + Blue focus"
+        },
+        "typography": {
+          "zh": "等宽、便于操作",
+          "en": "Monospace + Functional typography"
+        },
+        "effects": {
+          "zh": "语法高亮和命令面板",
+          "en": "Syntax highlighting + Command palette"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:keyboard-shortcuts",
+          "constraint:documentation"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#1E293B",
+          "secondary": "#334155",
+          "accent": "#22C55E",
+          "background": "#0F172A",
+          "foreground": "#F8FAFC"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#0F172A",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#81",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L82"
+      }
+    },
+    {
+      "id": "uupm-scenario-92",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Chat & Messaging App",
+      "sourceCategoryLabel": {
+        "zh": "即时通信",
+        "en": "Chat & Messaging App"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "即时通信",
+        "en": "Chat & Messaging App"
+      },
+      "when": {
+        "zh": "为即时通信规划界面",
+        "en": "Interface planning: Chat & Messaging App"
+      },
+      "recommendation": {
+        "zh": "丰富的功能展示和演示；瑞士极简风与微交互",
+        "en": "Feature-Rich Showcase + Demo · Minimalism & Swiss Style + Micro-interactions"
+      },
+      "counterexample": {
+        "zh": "过多装饰",
+        "en": "Excessive decoration"
+      },
+      "tags": [
+        "即时通信",
+        "Chat & Messaging App",
+        "聊天",
+        "消息"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#92",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L93",
+      "design": {
+        "pattern": {
+          "zh": "丰富的功能展示和演示",
+          "en": "Feature-Rich Showcase + Demo"
+        },
+        "style": {
+          "zh": "瑞士极简风与微交互",
+          "en": "Minimalism & Swiss Style + Micro-interactions"
+        },
+        "color": {
+          "zh": "品牌主色，收发气泡形成对比，灰色提示正在输入",
+          "en": "Brand primary + bubble contrast (sender/receiver) + typing grey"
+        },
+        "typography": {
+          "zh": "专业、层级清楚",
+          "en": "Professional + Clean hierarchy"
+        },
+        "effects": {
+          "zh": "轻微悬停 200 毫秒和平滑过渡",
+          "en": "Subtle hover 200ms + Smooth transitions + Clean"
+        }
+      },
+      "conditions": {
+        "if_ux_focused": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#2563EB",
+          "secondary": "#6366F1",
+          "accent": "#059669",
+          "background": "#FFFFFF",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#92",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L93"
+      }
+    },
+    {
+      "id": "uupm-scenario-93",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Notes & Writing App",
+      "sourceCategoryLabel": {
+        "zh": "笔记与写作",
+        "en": "Notes & Writing App"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "笔记与写作",
+        "en": "Notes & Writing App"
+      },
+      "when": {
+        "zh": "为笔记与写作规划界面",
+        "en": "Interface planning: Notes & Writing App"
+      },
+      "recommendation": {
+        "zh": "精简直接；瑞士极简风与扁平设计",
+        "en": "Minimal & Direct · Minimalism & Swiss Style + Flat Design"
+      },
+      "counterexample": {
+        "zh": "过多装饰、复杂阴影和立体特效",
+        "en": "Excessive decoration + Complex shadows + 3D effects"
+      },
+      "tags": [
+        "笔记与写作",
+        "Notes & Writing App",
+        "笔记",
+        "写作"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#93",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L94",
+      "design": {
+        "pattern": {
+          "zh": "精简直接",
+          "en": "Minimal & Direct"
+        },
+        "style": {
+          "zh": "瑞士极简风与扁平设计",
+          "en": "Minimalism & Swiss Style + Flat Design"
+        },
+        "color": {
+          "zh": "白色或米色底，少量强调色和语法色",
+          "en": "Clean white/cream + minimal accent + editor syntax colors"
+        },
+        "typography": {
+          "zh": "专业、层级清楚",
+          "en": "Professional + Clean hierarchy"
+        },
+        "effects": {
+          "zh": "悬停变色，150 毫秒过渡，无阴影",
+          "en": "Color shift hover + Fast 150ms transitions + No shadows"
+        }
+      },
+      "conditions": {
+        "if_ux_focused": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#78716C",
+          "secondary": "#A8A29E",
+          "accent": "#D97706",
+          "background": "#FFFBEB",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#93",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L94"
+      }
+    },
+    {
+      "id": "uupm-scenario-101",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "CRM & Client Management",
+      "sourceCategoryLabel": {
+        "zh": "客户关系管理",
+        "en": "CRM & Client Management"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "客户关系管理",
+        "en": "CRM & Client Management"
+      },
+      "when": {
+        "zh": "为客户关系管理规划界面",
+        "en": "Interface planning: CRM & Client Management"
+      },
+      "recommendation": {
+        "zh": "功能展示与演示；扁平设计和瑞士极简风",
+        "en": "Feature-Rich Showcase + Demo · Flat Design + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "过多装饰、复杂阴影和立体特效",
+        "en": "Excessive decoration + Complex shadows + 3D effects"
+      },
+      "tags": [
+        "客户关系管理",
+        "CRM & Client Management",
+        "客户",
+        "CRM"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#101",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L102",
+      "design": {
+        "pattern": {
+          "zh": "功能展示与演示",
+          "en": "Feature-Rich Showcase + Demo"
+        },
+        "style": {
+          "zh": "扁平设计和瑞士极简风",
+          "en": "Flat Design + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "专业蓝、不同销售阶段色，绿色表示赢单",
+          "en": "Professional blue + pipeline stage colors + closed-won green"
+        },
+        "typography": {
+          "zh": "专业、层级清楚",
+          "en": "Professional + Clean hierarchy"
+        },
+        "effects": {
+          "zh": "悬停变色，150 毫秒过渡，无阴影",
+          "en": "Color shift hover + Fast 150ms transitions + No shadows"
+        }
+      },
+      "conditions": {
+        "if_ux_focused": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#2563EB",
+          "secondary": "#3B82F6",
+          "accent": "#059669",
+          "background": "#F8FAFC",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#101",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L102"
+      }
+    },
+    {
+      "id": "uupm-scenario-102",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Inventory & Stock Management",
+      "sourceCategoryLabel": {
+        "zh": "库存管理",
+        "en": "Inventory & Stock Management"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "库存管理",
+        "en": "Inventory & Stock Management"
+      },
+      "when": {
+        "zh": "为库存管理规划界面",
+        "en": "Interface planning: Inventory & Stock Management"
+      },
+      "recommendation": {
+        "zh": "突出多项功能；扁平设计和瑞士极简风",
+        "en": "Feature-Rich Showcase · Flat Design + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "过多装饰、复杂阴影和立体特效",
+        "en": "Excessive decoration + Complex shadows + 3D effects"
+      },
+      "tags": [
+        "库存管理",
+        "Inventory & Stock Management",
+        "库存",
+        "仓储"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#102",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L103",
+      "design": {
+        "pattern": {
+          "zh": "突出多项功能",
+          "en": "Feature-Rich Showcase"
+        },
+        "style": {
+          "zh": "扁平设计和瑞士极简风",
+          "en": "Flat Design + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "中性色，绿黄红状态色，强调扫码入口",
+          "en": "Functional neutral + status traffic-light (green/amber/red) + scanner accent"
+        },
+        "typography": {
+          "zh": "专业、层级清楚",
+          "en": "Professional + Clean hierarchy"
+        },
+        "effects": {
+          "zh": "悬停变色，150 毫秒过渡，无阴影",
+          "en": "Color shift hover + Fast 150ms transitions + No shadows"
+        }
+      },
+      "conditions": {
+        "if_ux_focused": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#334155",
+          "secondary": "#475569",
+          "accent": "#059669",
+          "background": "#F8FAFC",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#102",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L103"
+      }
+    },
+    {
+      "id": "uupm-scenario-104",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Booking & Appointment App",
+      "sourceCategoryLabel": {
+        "zh": "预约应用",
+        "en": "Booking & Appointment App"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "预约应用",
+        "en": "Booking & Appointment App"
+      },
+      "when": {
+        "zh": "为预约应用规划界面",
+        "en": "Interface planning: Booking & Appointment App"
+      },
+      "recommendation": {
+        "zh": "优先促进转化；柔和界面和扁平设计",
+        "en": "Conversion-Optimized · Soft UI Evolution + Flat Design"
+      },
+      "counterexample": {
+        "zh": "复杂阴影和立体特效",
+        "en": "Complex shadows + 3D effects"
+      },
+      "tags": [
+        "预约应用",
+        "Booking & Appointment App",
+        "预约",
+        "预订"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#104",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L105",
+      "design": {
+        "pattern": {
+          "zh": "优先促进转化",
+          "en": "Conversion-Optimized"
+        },
+        "style": {
+          "zh": "柔和界面和扁平设计",
+          "en": "Soft UI Evolution + Flat Design"
+        },
+        "color": {
+          "zh": "蓝色主调，绿色可约，灰色已约，强调确认操作",
+          "en": "Trust blue + available green + booked grey + confirm accent"
+        },
+        "typography": {
+          "zh": "清晰粗体无衬线",
+          "en": "Bold + Clean + Sans-serif"
+        },
+        "effects": {
+          "zh": "悬停变色，150 毫秒过渡，无阴影",
+          "en": "Color shift hover + Fast 150ms transitions + No shadows"
+        }
+      },
+      "conditions": {
+        "if_conversion_focused": [
+          "constraint:add-urgency-colors"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#0284C7",
+          "secondary": "#0EA5E9",
+          "accent": "#059669",
+          "background": "#F0F9FF",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#000000",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#104",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L105"
+      }
+    },
+    {
+      "id": "uupm-scenario-105",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Invoice & Billing Tool",
+      "sourceCategoryLabel": {
+        "zh": "发票与账单工具",
+        "en": "Invoice & Billing Tool"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "发票与账单工具",
+        "en": "Invoice & Billing Tool"
+      },
+      "when": {
+        "zh": "为发票与账单工具规划界面",
+        "en": "Interface planning: Invoice & Billing Tool"
+      },
+      "recommendation": {
+        "zh": "突出转化和信任；瑞士极简风和扁平设计",
+        "en": "Conversion-Optimized + Trust · Minimalism & Swiss Style + Flat Design"
+      },
+      "counterexample": {
+        "zh": "过多装饰、复杂阴影和立体特效",
+        "en": "Excessive decoration + Complex shadows + 3D effects"
+      },
+      "tags": [
+        "发票与账单工具",
+        "Invoice & Billing Tool",
+        "开票",
+        "账单"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#105",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L106",
+      "design": {
+        "pattern": {
+          "zh": "突出转化和信任",
+          "en": "Conversion-Optimized + Trust"
+        },
+        "style": {
+          "zh": "瑞士极简风和扁平设计",
+          "en": "Minimalism & Swiss Style + Flat Design"
+        },
+        "color": {
+          "zh": "藏蓝与中性灰，绿色已付，红色逾期",
+          "en": "Professional navy + paid green + overdue red + neutral grey"
+        },
+        "typography": {
+          "zh": "专业、层级清楚",
+          "en": "Professional + Clean hierarchy"
+        },
+        "effects": {
+          "zh": "悬停变色，150 毫秒过渡，无阴影",
+          "en": "Color shift hover + Fast 150ms transitions + No shadows"
+        }
+      },
+      "conditions": {
+        "if_conversion_focused": [
+          "constraint:add-urgency-colors"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#1E3A5F",
+          "secondary": "#2563EB",
+          "accent": "#059669",
+          "background": "#F8FAFC",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#105",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L106"
+      }
+    },
+    {
+      "id": "uupm-scenario-110",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Calendar & Scheduling App",
+      "sourceCategoryLabel": {
+        "zh": "日历与排期",
+        "en": "Calendar & Scheduling App"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "日历与排期",
+        "en": "Calendar & Scheduling App"
+      },
+      "when": {
+        "zh": "为日历与排期规划界面",
+        "en": "Interface planning: Calendar & Scheduling App"
+      },
+      "recommendation": {
+        "zh": "功能展示与演示；扁平设计和微交互",
+        "en": "Feature-Rich Showcase + Demo · Flat Design + Micro-interactions"
+      },
+      "counterexample": {
+        "zh": "复杂阴影和立体特效",
+        "en": "Complex shadows + 3D effects"
+      },
+      "tags": [
+        "日历与排期",
+        "Calendar & Scheduling App",
+        "日程",
+        "排班"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#110",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L111",
+      "design": {
+        "pattern": {
+          "zh": "功能展示与演示",
+          "en": "Feature-Rich Showcase + Demo"
+        },
+        "style": {
+          "zh": "扁平设计和微交互",
+          "en": "Flat Design + Micro-interactions"
+        },
+        "color": {
+          "zh": "蓝色主调，按事件类别设强调色，绿色表示成功",
+          "en": "Clean blue + event category accent colors + success green"
+        },
+        "typography": {
+          "zh": "清晰粗体无衬线",
+          "en": "Bold + Clean + Sans-serif"
+        },
+        "effects": {
+          "zh": "悬停变色，150 毫秒过渡，无阴影",
+          "en": "Color shift hover + Fast 150ms transitions + No shadows"
+        }
+      },
+      "conditions": {
+        "if_ux_focused": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#2563EB",
+          "secondary": "#3B82F6",
+          "accent": "#059669",
+          "background": "#F8FAFC",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#000000",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#110",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L111"
+      }
+    },
+    {
+      "id": "uupm-scenario-163",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "API Developer Portal",
+      "sourceCategoryLabel": {
+        "zh": "API 开发者门户",
+        "en": "API Developer Portal"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "API 开发者门户",
+        "en": "API Developer Portal"
+      },
+      "when": {
+        "zh": "为API 开发者门户规划界面",
+        "en": "Interface planning: API Developer Portal"
+      },
+      "recommendation": {
+        "zh": "文档和常见问题入口；瑞士极简风与玻璃质感",
+        "en": "FAQ/Documentation Landing · Minimalism & Swiss Style + Glassmorphism"
+      },
+      "counterexample": {
+        "zh": "接口难找、版本切换失效、限流无反馈",
+        "en": "Buried endpoints + Broken version switching + missing rate-limit state"
+      },
+      "tags": [
+        "API 开发者门户",
+        "API Developer Portal",
+        "接口",
+        "文档",
+        "开发者"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#163",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L164",
+      "design": {
+        "pattern": {
+          "zh": "文档和常见问题入口",
+          "en": "FAQ/Documentation Landing"
+        },
+        "style": {
+          "zh": "瑞士极简风与玻璃质感",
+          "en": "Minimalism & Swiss Style + Glassmorphism"
+        },
+        "color": {
+          "zh": "深色代码区、品牌强调色和语法色",
+          "en": "Dark code theme + Brand accent + Syntax colors"
+        },
+        "typography": {
+          "zh": "等宽字体配清晰正文",
+          "en": "Monospace + Clear typography"
+        },
+        "effects": {
+          "zh": "语法高亮，一键复制示例",
+          "en": "Syntax highlighting + Copy-to-clipboard samples"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:endpoint-discoverability",
+          "constraint:code-samples",
+          "constraint:auth-flow-clarity",
+          "constraint:version-switching",
+          "constraint:rate-limit-visibility"
+        ],
+        "if_trust_needed": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_ux_focused": [
+          "style:flat-design"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#0F172A",
+          "secondary": "#1E293B",
+          "accent": "#22C55E",
+          "background": "#020617",
+          "foreground": "#F8FAFC"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#0F172A",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#163",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L164"
+      }
+    },
+    {
+      "id": "uupm-scenario-165",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Directory / Listing Site",
+      "sourceCategoryLabel": {
+        "zh": "目录与列表站点",
+        "en": "Directory / Listing Site"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "目录与列表站点",
+        "en": "Directory / Listing Site"
+      },
+      "when": {
+        "zh": "为目录与列表站点规划界面",
+        "en": "Interface planning: Directory / Listing Site"
+      },
+      "recommendation": {
+        "zh": "按市场或目录组织条目；扁平设计和分块网格",
+        "en": "Marketplace / Directory · Flat Design + Bento Box Grid"
+      },
+      "counterexample": {
+        "zh": "缺少可信标志、卡片文字多、隐藏筛选",
+        "en": "No trust cues + Text-heavy cards + hidden filters"
+      },
+      "tags": [
+        "目录与列表站点",
+        "Directory / Listing Site",
+        "目录",
+        "列表"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#165",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L166",
+      "design": {
+        "pattern": {
+          "zh": "按市场或目录组织条目",
+          "en": "Marketplace / Directory"
+        },
+        "style": {
+          "zh": "扁平设计和分块网格",
+          "en": "Flat Design + Bento Box Grid"
+        },
+        "color": {
+          "zh": "中性底、分类色标签、地图强调色和认证徽章",
+          "en": "Neutral bg + category color chips + map accent + verified badge"
+        },
+        "typography": {
+          "zh": "中性排版，便于扫读",
+          "en": "Scan-friendly + Neutral typography"
+        },
+        "effects": {
+          "zh": "筛选标签，地图和列表切换",
+          "en": "Filter chips + Map/list toggle"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:category-tree",
+          "constraint:multi-filter-sidebar",
+          "constraint:map-list-toggle",
+          "constraint:verified-badges",
+          "constraint:claim-listing"
+        ],
+        "if_discovery_focused": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#059669",
+          "secondary": "#10B981",
+          "accent": "#D97706",
+          "background": "#ECFDF5",
+          "foreground": "#064E3B"
+        },
+        "onPrimary": "#000000",
+        "onSecondary": "#0F172A",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#165",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L166"
+      }
+    },
+    {
+      "id": "uupm-scenario-175",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "E-signature / Document Workflow",
+      "sourceCategoryLabel": {
+        "zh": "电子签名与文档流程",
+        "en": "E-signature / Document Workflow"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "电子签名与文档流程",
+        "en": "E-signature / Document Workflow"
+      },
+      "when": {
+        "zh": "为电子签名与文档流程规划界面",
+        "en": "Interface planning: E-signature / Document Workflow"
+      },
+      "recommendation": {
+        "zh": "企业门户；瑞士极简风和无障碍设计",
+        "en": "Enterprise Gateway · Minimalism & Swiss Style + Accessible & Ethical"
+      },
+      "counterexample": {
+        "zh": "签署流程混乱、审计轨迹薄弱、隐藏同意项",
+        "en": "Confusing signing flow + weak audit trail + hidden consent"
+      },
+      "tags": [
+        "电子签名与文档流程",
+        "E-signature / Document Workflow",
+        "签署",
+        "文档审批"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#175",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L176",
+      "design": {
+        "pattern": {
+          "zh": "企业门户",
+          "en": "Enterprise Gateway"
+        },
+        "style": {
+          "zh": "瑞士极简风和无障碍设计",
+          "en": "Minimalism & Swiss Style + Accessible & Ethical"
+        },
+        "color": {
+          "zh": "藏蓝、签名绿、待处理琥珀色、中性灰",
+          "en": "Trust navy + signature green + pending amber + neutral grey"
+        },
+        "typography": {
+          "zh": "专业且适合阅读文档",
+          "en": "Professional + Document-readable typography"
+        },
+        "effects": {
+          "zh": "高亮签名位置，展示审计轨迹状态",
+          "en": "Signature placement highlights + audit trail states"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:document-preview",
+          "constraint:signature-placement",
+          "constraint:multi-signer-flow",
+          "constraint:audit-trail",
+          "constraint:compliance-badges"
+        ],
+        "if_trust_needed": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#1E3A5F",
+          "secondary": "#2563EB",
+          "accent": "#16A34A",
+          "background": "#F8FAFC",
+          "foreground": "#0F172A"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#175",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L176"
+      }
+    },
+    {
+      "id": "uupm-scenario-181",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Open Source Project Landing",
+      "sourceCategoryLabel": {
+        "zh": "开源项目落地页",
+        "en": "Open Source Project Landing"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "开源项目落地页",
+        "en": "Open Source Project Landing"
+      },
+      "when": {
+        "zh": "为开源项目落地页规划界面",
+        "en": "Interface planning: Open Source Project Landing"
+      },
+      "recommendation": {
+        "zh": "首屏介绍、功能与行动入口；扁平设计和瑞士极简风",
+        "en": "Hero + Features + CTA · Flat Design + Minimalism & Swiss Style"
+      },
+      "counterexample": {
+        "zh": "缺少安装命令、贡献证明薄弱、营销空话",
+        "en": "No install command + weak contributor proof + marketing fluff"
+      },
+      "tags": [
+        "开源项目落地页",
+        "Open Source Project Landing",
+        "开源",
+        "首页"
+      ],
+      "severity": "MEDIUM",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#181",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L182",
+      "design": {
+        "pattern": {
+          "zh": "首屏介绍、功能与行动入口",
+          "en": "Hero + Features + CTA"
+        },
+        "style": {
+          "zh": "扁平设计和瑞士极简风",
+          "en": "Flat Design + Minimalism & Swiss Style"
+        },
+        "color": {
+          "zh": "深色底、语言色条，星标金色、分支银色、赞助紫色",
+          "en": "Dark bg + language color bar + star gold + fork silver + sponsor purple"
+        },
+        "typography": {
+          "zh": "技术感，清晰易读",
+          "en": "Technical + Clear typography"
+        },
+        "effects": {
+          "zh": "复制安装命令和展示贡献者统计",
+          "en": "Install-command copy + contributor stats"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:install-command",
+          "constraint:contributor-stats",
+          "constraint:language-bar",
+          "constraint:issue-pr-status",
+          "constraint:sponsor-cta"
+        ],
+        "if_trust_needed": [
+          "constraint:prioritize-clarity"
+        ],
+        "if_content_focused": [
+          "style:flat-design"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#0F172A",
+          "secondary": "#1E293B",
+          "accent": "#A16207",
+          "background": "#020617",
+          "foreground": "#F8FAFC"
+        },
+        "onPrimary": "#FFFFFF",
+        "onSecondary": "#FFFFFF",
+        "onAccent": "#FFFFFF",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#181",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L182"
+      }
+    },
+    {
+      "id": "uupm-scenario-189",
+      "kind": "scenario",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Survey / Form Builder",
+      "sourceCategoryLabel": {
+        "zh": "问卷与表单构建器",
+        "en": "Survey / Form Builder"
+      },
+      "topicId": "scenario",
+      "title": {
+        "zh": "问卷与表单构建器",
+        "en": "Survey / Form Builder"
+      },
+      "when": {
+        "zh": "为问卷与表单构建器规划界面",
+        "en": "Interface planning: Survey / Form Builder"
+      },
+      "recommendation": {
+        "zh": "演示产品和功能；瑞士极简风与微交互",
+        "en": "Product Demo + Features · Minimalism & Swiss Style + Micro-interactions"
+      },
+      "counterexample": {
+        "zh": "静态表单、隐藏条件逻辑、进度不清",
+        "en": "Static forms + hidden conditional logic + weak progress cues"
+      },
+      "tags": [
+        "问卷与表单构建器",
+        "Survey / Form Builder",
+        "问卷",
+        "表单"
+      ],
+      "severity": "HIGH",
+      "sourceKey": "src/ui-ux-pro-max/data/ui-reasoning.csv#189",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ui-reasoning.csv#L190",
+      "design": {
+        "pattern": {
+          "zh": "演示产品和功能",
+          "en": "Product Demo + Features"
+        },
+        "style": {
+          "zh": "瑞士极简风与微交互",
+          "en": "Minimalism & Swiss Style + Micro-interactions"
+        },
+        "color": {
+          "zh": "白底，问题强调色、绿色进度、蓝色提交",
+          "en": "Clean white + question accent + progress green + submit blue"
+        },
+        "typography": {
+          "zh": "清晰，优先表单可读性",
+          "en": "Clear + Form-first typography"
+        },
+        "effects": {
+          "zh": "展示条件逻辑和进度动画",
+          "en": "Conditional-logic flow + progress animation"
+        }
+      },
+      "conditions": {
+        "must_have": [
+          "constraint:drag-drop-builder",
+          "constraint:question-library",
+          "constraint:conditional-logic",
+          "constraint:theme-picker",
+          "constraint:response-dashboard"
+        ],
+        "if_ux_focused": [
+          "constraint:add-progress-animation"
+        ],
+        "if_mobile": [
+          "constraint:optimize-touch-targets"
+        ]
+      },
+      "palette": {
+        "values": {
+          "primary": "#0D9488",
+          "secondary": "#2DD4BF",
+          "accent": "#D97706",
+          "background": "#F0FDFA",
+          "foreground": "#134E4A"
+        },
+        "onPrimary": "#000000",
+        "onSecondary": "#0F172A",
+        "onAccent": "#000000",
+        "sourceKey": "src/ui-ux-pro-max/data/colors.csv#189",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/colors.csv#L190"
+      }
+    },
+    {
+      "id": "uupm-style-minimalism-and-swiss-style",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Minimalism & Swiss Style",
+      "sourceCategoryLabel": {
+        "zh": "极简主义与瑞士风格",
+        "en": "Minimalism & Swiss Style"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "极简主义与瑞士风格",
+        "en": "Minimalism & Swiss Style"
+      },
+      "when": {
+        "zh": "企业应用、看板、文档、SaaS 和专业工具",
+        "en": "Enterprise apps, dashboards, documentation sites, SaaS platforms, professional tools"
+      },
+      "recommendation": {
+        "zh": "悬停 200–250 毫秒，过渡平滑，阴影利落，文字层级清晰，加载快",
+        "en": "Subtle hover (200-250ms), smooth transitions, sharp shadows if any, clear type hierarchy, fast loading"
+      },
+      "counterexample": {
+        "zh": "创意作品集、娱乐、活泼品牌和艺术实验",
+        "en": "Creative portfolios, entertainment, playful brands, artistic experiments"
+      },
+      "tags": [
+        "极简主义与瑞士风格",
+        "Minimalism & Swiss Style",
+        "General",
+        "minimalism-and-swiss-style"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#1",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L2"
+    },
+    {
+      "id": "uupm-style-glassmorphism",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Glassmorphism",
+      "sourceCategoryLabel": {
+        "zh": "玻璃质感",
+        "en": "Glassmorphism"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "玻璃质感",
+        "en": "Glassmorphism"
+      },
+      "when": {
+        "zh": "现代 SaaS、金融看板、高端企业、生活服务、弹层及导航",
+        "en": "Modern SaaS, financial dashboards, high-end corporate, lifestyle apps, modal overlays, navigation"
+      },
+      "recommendation": {
+        "zh": "背景模糊 10–20 像素，半透明细白边，借反光和纵深分层",
+        "en": "Backdrop blur (10-20px), subtle border (1px solid rgba white 0.2), light reflection, Z-depth"
+      },
+      "counterexample": {
+        "zh": "背景对比弱、无障碍要求高、性能受限、深底深字",
+        "en": "Low-contrast backgrounds, critical accessibility, performance-limited, dark text on dark"
+      },
+      "tags": [
+        "玻璃质感",
+        "Glassmorphism",
+        "General",
+        "glassmorphism"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#3",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L4"
+    },
+    {
+      "id": "uupm-style-brutalism",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Brutalism",
+      "sourceCategoryLabel": {
+        "zh": "粗野主义",
+        "en": "Brutalism"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "粗野主义",
+        "en": "Brutalism"
+      },
+      "when": {
+        "zh": "设计作品集、艺术、反主流品牌、编辑媒体和技术博客",
+        "en": "Design portfolios, artistic projects, counter-culture brands, editorial/media sites, tech blogs"
+      },
+      "recommendation": {
+        "zh": "即时切换、直角、粗字、可见网格和大色块",
+        "en": "No smooth transitions (instant), sharp corners (0px), bold typography (700+), visible grid, large blocks"
+      },
+      "counterexample": {
+        "zh": "企业、保守行业、无障碍要求高和专业客户服务",
+        "en": "Corporate environments, conservative industries, critical accessibility, customer-facing professional"
+      },
+      "tags": [
+        "粗野主义",
+        "Brutalism",
+        "General",
+        "brutalism"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#4",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L5"
+    },
+    {
+      "id": "uupm-style-vibrant-and-block-based",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Vibrant & Block-based",
+      "sourceCategoryLabel": {
+        "zh": "鲜明块面",
+        "en": "Vibrant & Block-based"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "鲜明块面",
+        "en": "Vibrant & Block-based"
+      },
+      "when": {
+        "zh": "初创、创意、游戏、社交、青年、娱乐及消费类产品",
+        "en": "Startups, creative agencies, gaming, social media, youth-focused, entertainment, consumer"
+      },
+      "recommendation": {
+        "zh": "大区块间距、图案动画、悬停变色、滚动吸附、大标题和 200–300 毫秒过渡",
+        "en": "Large sections (48px+ gaps), animated patterns, bold hover (color shift), scroll-snap, large type (32px+), 200-300ms"
+      },
+      "counterexample": {
+        "zh": "金融、医疗、正式商务、政府、保守群体和老年用户",
+        "en": "Financial institutions, healthcare, formal business, government, conservative, elderly"
+      },
+      "tags": [
+        "鲜明块面",
+        "Vibrant & Block-based",
+        "General",
+        "vibrant-and-block-based"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#6",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L7"
+    },
+    {
+      "id": "uupm-style-dark-mode-oled",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Dark Mode (OLED)",
+      "sourceCategoryLabel": {
+        "zh": "深色模式（OLED）",
+        "en": "Dark Mode (OLED)"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "深色模式（OLED）",
+        "en": "Dark Mode (OLED)"
+      },
+      "when": {
+        "zh": "夜间应用、编程、娱乐、OLED 及低光环境",
+        "en": "Night-mode apps, coding platforms, entertainment, eye-strain prevention, OLED devices, low-light"
+      },
+      "recommendation": {
+        "zh": "克制辉光，深浅过渡，减少高亮白色，确保可读和焦点可见",
+        "en": "Minimal glow (text-shadow: 0 0 10px), dark-to-light transitions, low white emission, high readability, visible focus"
+      },
+      "counterexample": {
+        "zh": "以印刷为主、户外强光、对颜色准确度要求高",
+        "en": "Print-first content, high-brightness outdoor, color-accuracy-critical"
+      },
+      "tags": [
+        "深色模式（OLED）",
+        "Dark Mode (OLED)",
+        "General",
+        "dark-mode-oled"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#7",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L8"
+    },
+    {
+      "id": "uupm-style-accessible-and-ethical",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Accessible & Ethical",
+      "sourceCategoryLabel": {
+        "zh": "无障碍及包容设计",
+        "en": "Accessible & Ethical"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "无障碍及包容设计",
+        "en": "Accessible & Ethical"
+      },
+      "when": {
+        "zh": "政府、医疗、教育、公共服务及广泛受众",
+        "en": "Government, healthcare, education, inclusive products, large audience, legal compliance, public"
+      },
+      "recommendation": {
+        "zh": "明显焦点环、无障碍名称、跳转链接、响应式布局、减弱动效和足够大的触控区域",
+        "en": "Clear focus rings (3-4px), ARIA labels, skip links, responsive design, reduced motion, 44x44px touch targets"
+      },
+      "counterexample": {
+        "zh": "不排除任何用户群",
+        "en": "None - accessibility universal"
+      },
+      "tags": [
+        "无障碍及包容设计",
+        "Accessible & Ethical",
+        "General",
+        "accessible-and-ethical"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#8",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L9"
+    },
+    {
+      "id": "uupm-style-flat-design",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Flat Design",
+      "sourceCategoryLabel": {
+        "zh": "扁平设计",
+        "en": "Flat Design"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "扁平设计",
+        "en": "Flat Design"
+      },
+      "when": {
+        "zh": "Web、移动、跨端、初创 MVP、SaaS、看板和企业应用",
+        "en": "Web apps, mobile apps, cross-platform, startup MVPs, user-friendly, SaaS, dashboards, corporate"
+      },
+      "recommendation": {
+        "zh": "不用渐变阴影，悬停改颜色或透明度，过渡 150–200 毫秒，简洁图标",
+        "en": "No gradients/shadows, simple hover (color/opacity shift), fast loading, clean transitions (150-200ms ease), minimal icons"
+      },
+      "counterexample": {
+        "zh": "复杂三维、奢华主题、艺术作品集和沉浸式高细节界面",
+        "en": "Complex 3D, premium/luxury, artistic portfolios, immersive experiences, high-detail"
+      },
+      "tags": [
+        "扁平设计",
+        "Flat Design",
+        "General",
+        "flat-design"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#12",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L13"
+    },
+    {
+      "id": "uupm-style-motion-driven",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Motion-Driven",
+      "sourceCategoryLabel": {
+        "zh": "动效驱动",
+        "en": "Motion-Driven"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "动效驱动",
+        "en": "Motion-Driven"
+      },
+      "when": {
+        "zh": "作品集、叙事、互动体验、娱乐、创意和 SaaS",
+        "en": "Portfolio sites, storytelling platforms, interactive experiences, entertainment apps, creative, SaaS"
+      },
+      "recommendation": {
+        "zh": "滚动触发、悬停 300–400 毫秒、入场、三至五层视差和转场",
+        "en": "Scroll anim (Intersection Observer), hover (300-400ms), entrance, parallax (3-5 layers), page transitions"
+      },
+      "counterexample": {
+        "zh": "数据看板、低功耗设备、内容密集、无障碍要求高或对运动敏感",
+        "en": "Data dashboards, critical accessibility, low-power devices, content-heavy, motion-sensitive"
+      },
+      "tags": [
+        "动效驱动",
+        "Motion-Driven",
+        "General",
+        "motion-driven"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#15",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L16"
+    },
+    {
+      "id": "uupm-style-micro-interactions",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Micro-interactions",
+      "sourceCategoryLabel": {
+        "zh": "微交互",
+        "en": "Micro-interactions"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "微交互",
+        "en": "Micro-interactions"
+      },
+      "when": {
+        "zh": "移动、触屏、效率工具、消费级应用和交互控件",
+        "en": "Mobile apps, touchscreen UIs, productivity tools, user-friendly, consumer apps, interactive components"
+      },
+      "recommendation": {
+        "zh": "短悬停、加载提示、成功或失败反馈、手势及触觉回应",
+        "en": "Small hover (50-100ms), loading spinners, success/error state anim, gesture-triggered (swipe/pinch), haptic"
+      },
+      "counterexample": {
+        "zh": "仅桌面、性能敏感或无障碍优先时需备选方案",
+        "en": "Desktop-only, critical performance, accessibility-first (alternatives needed)"
+      },
+      "tags": [
+        "微交互",
+        "Micro-interactions",
+        "General",
+        "micro-interactions"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#16",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L17"
+    },
+    {
+      "id": "uupm-style-data-dense-dashboard",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Data-Dense Dashboard",
+      "sourceCategoryLabel": {
+        "zh": "高密度数据看板",
+        "en": "Data-Dense Dashboard"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "高密度数据看板",
+        "en": "Data-Dense Dashboard"
+      },
+      "when": {
+        "zh": "商业智能、金融分析、企业报表、运营看板和数据仓库",
+        "en": "Business intelligence dashboards, financial analytics, enterprise reporting, operational dashboards, data warehousing"
+      },
+      "recommendation": {
+        "zh": "悬停提示和行高亮，点击缩放图表，筛选动画和加载反馈",
+        "en": "Hover tooltips, chart zoom on click, row highlighting on hover, smooth filter animations, data loading spinners"
+      },
+      "counterexample": {
+        "zh": "营销展示、消费端分析及简单报告",
+        "en": "Marketing dashboards, consumer-facing analytics, simple reporting"
+      },
+      "tags": [
+        "高密度数据看板",
+        "Data-Dense Dashboard",
+        "BI/Analytics",
+        "data-dense-dashboard"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#28",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L29"
+    },
+    {
+      "id": "uupm-style-ai-native-ui",
+      "kind": "style",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "AI-Native UI",
+      "sourceCategoryLabel": {
+        "zh": "AI 原生界面",
+        "en": "AI-Native UI"
+      },
+      "topicId": "style",
+      "title": {
+        "zh": "AI 原生界面",
+        "en": "AI-Native UI"
+      },
+      "when": {
+        "zh": "AI 产品、聊天机器人、语音助手、智能协作及对话界面",
+        "en": "AI products, chatbots, voice assistants, copilots, AI-powered tools, conversational interfaces"
+      },
+      "recommendation": {
+        "zh": "输入指示、流式文字、脉冲动画、上下文卡片和平滑显示",
+        "en": "Typing indicators (3-dot pulse), streaming text animations, pulse animations, context cards, smooth reveals"
+      },
+      "counterexample": {
+        "zh": "传统表单、密集数据看板和以印刷为主的内容",
+        "en": "Traditional forms, data-heavy dashboards, print-first content"
+      },
+      "tags": [
+        "AI 原生界面",
+        "AI-Native UI",
+        "General",
+        "ai-native-ui"
+      ],
+      "severity": null,
+      "sourceKey": "src/ui-ux-pro-max/data/styles.csv#43",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/styles.csv#L44"
+    },
+    {
+      "id": "uupm-ux-1",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Navigation",
+      "sourceCategoryLabel": {
+        "zh": "导航",
+        "en": "Navigation"
+      },
+      "topicId": "ux-navigation",
+      "title": {
+        "zh": "平滑滚动",
+        "en": "Smooth Scroll"
+      },
+      "when": {
+        "zh": "站内锚点跳到指定段落",
+        "en": "Anchor links should scroll smoothly to target section"
+      },
+      "recommendation": {
+        "zh": "在页面根元素上设置平滑滚动",
+        "en": "Use scroll-behavior: smooth on html element"
+      },
+      "counterexample": {
+        "zh": "无过渡地直接跳转",
+        "en": "Jump directly without transition"
+      },
+      "tags": [
+        "导航",
+        "Navigation",
+        "Web",
+        "平滑滚动",
+        "Smooth Scroll"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#1",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L2",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-2",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Navigation",
+      "sourceCategoryLabel": {
+        "zh": "导航",
+        "en": "Navigation"
+      },
+      "topicId": "ux-navigation",
+      "title": {
+        "zh": "固定导航",
+        "en": "Sticky Navigation"
+      },
+      "when": {
+        "zh": "顶部导航常驻",
+        "en": "Fixed nav should not obscure content"
+      },
+      "recommendation": {
+        "zh": "为正文预留与导航同高的上边距",
+        "en": "Add padding-top to body equal to nav height"
+      },
+      "counterexample": {
+        "zh": "遮住第一段内容",
+        "en": "Let nav overlap first section content"
+      },
+      "tags": [
+        "导航",
+        "Navigation",
+        "Web",
+        "固定导航",
+        "Sticky Navigation"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#2",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L3",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-3",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Navigation",
+      "sourceCategoryLabel": {
+        "zh": "导航",
+        "en": "Navigation"
+      },
+      "topicId": "ux-navigation",
+      "title": {
+        "zh": "当前位置",
+        "en": "Active State"
+      },
+      "when": {
+        "zh": "标出当前页面或分区",
+        "en": "Current page/section should be visually indicated"
+      },
+      "recommendation": {
+        "zh": "用强调色或下划线突出当前导航项",
+        "en": "Highlight active nav item with color/underline"
+      },
+      "counterexample": {
+        "zh": "没有当前位置反馈",
+        "en": "No visual feedback on current location"
+      },
+      "tags": [
+        "导航",
+        "Navigation",
+        "All",
+        "当前位置",
+        "Active State"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#3",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L4",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-4",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Navigation",
+      "sourceCategoryLabel": {
+        "zh": "导航",
+        "en": "Navigation"
+      },
+      "topicId": "ux-navigation",
+      "title": {
+        "zh": "返回操作",
+        "en": "Back Button"
+      },
+      "when": {
+        "zh": "用户希望按原路径返回",
+        "en": "Users expect back to work predictably"
+      },
+      "recommendation": {
+        "zh": "妥善保留导航历史",
+        "en": "Preserve navigation history properly"
+      },
+      "counterexample": {
+        "zh": "破坏浏览器或应用的返回行为",
+        "en": "Break browser/app back button behavior"
+      },
+      "tags": [
+        "导航",
+        "Navigation",
+        "Mobile",
+        "返回操作",
+        "Back Button"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#4",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L5",
+      "platform": "Mobile"
+    },
+    {
+      "id": "uupm-ux-6",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Navigation",
+      "sourceCategoryLabel": {
+        "zh": "导航",
+        "en": "Navigation"
+      },
+      "topicId": "ux-navigation",
+      "title": {
+        "zh": "面包屑导航",
+        "en": "Breadcrumbs"
+      },
+      "when": {
+        "zh": "需要显示站点层级位置",
+        "en": "Show user location in site hierarchy"
+      },
+      "recommendation": {
+        "zh": "用于三级及以上的层次",
+        "en": "Use for sites with 3+ levels of depth"
+      },
+      "counterexample": {
+        "zh": "仅一层的扁平网站",
+        "en": "Use for flat single-level sites"
+      },
+      "tags": [
+        "导航",
+        "Navigation",
+        "Web",
+        "面包屑导航",
+        "Breadcrumbs"
+      ],
+      "severity": "Low",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#6",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L7",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-7",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Animation",
+      "sourceCategoryLabel": {
+        "zh": "动效",
+        "en": "Animation"
+      },
+      "topicId": "ux-animation",
+      "title": {
+        "zh": "避免动效过量",
+        "en": "Excessive Motion"
+      },
+      "when": {
+        "zh": "动画容易分心或引起不适",
+        "en": "Too many animations cause distraction and motion sickness"
+      },
+      "recommendation": {
+        "zh": "每个视图最多突出一两处关键动效",
+        "en": "Animate 1-2 key elements per view maximum"
+      },
+      "counterexample": {
+        "zh": "所有元素都加动画",
+        "en": "Animate everything that moves"
+      },
+      "tags": [
+        "动效",
+        "Animation",
+        "All",
+        "避免动效过量",
+        "Excessive Motion"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#7",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L8",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-9",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Animation",
+      "sourceCategoryLabel": {
+        "zh": "动效",
+        "en": "Animation"
+      },
+      "topicId": "ux-animation",
+      "title": {
+        "zh": "减弱动效",
+        "en": "Reduced Motion"
+      },
+      "when": {
+        "zh": "用户设置了动效偏好",
+        "en": "Respect user's motion preferences"
+      },
+      "recommendation": {
+        "zh": "检测 prefers-reduced-motion",
+        "en": "Check prefers-reduced-motion media query"
+      },
+      "counterexample": {
+        "zh": "忽略用户的无障碍设置",
+        "en": "Ignore accessibility motion settings"
+      },
+      "tags": [
+        "动效",
+        "Animation",
+        "All",
+        "减弱动效",
+        "Reduced Motion"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#9",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L10",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-10",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Animation",
+      "sourceCategoryLabel": {
+        "zh": "动效",
+        "en": "Animation"
+      },
+      "topicId": "ux-animation",
+      "title": {
+        "zh": "加载状态",
+        "en": "Loading States"
+      },
+      "when": {
+        "zh": "等待异步操作完成",
+        "en": "Show feedback during async operations"
+      },
+      "recommendation": {
+        "zh": "显示骨架屏或加载指示器",
+        "en": "Use skeleton screens or spinners"
+      },
+      "counterexample": {
+        "zh": "界面冻结且没有反馈",
+        "en": "Leave UI frozen with no feedback"
+      },
+      "tags": [
+        "动效",
+        "Animation",
+        "All",
+        "加载状态",
+        "Loading States"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#10",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L11",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-19",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Layout",
+      "sourceCategoryLabel": {
+        "zh": "布局",
+        "en": "Layout"
+      },
+      "topicId": "ux-layout",
+      "title": {
+        "zh": "防止内容跳动",
+        "en": "Content Jumping"
+      },
+      "when": {
+        "zh": "图片、徽标、校验提示或骨架替换引起位移",
+        "en": "Images badges validation text and skeleton replacements can shift nearby content when they update"
+      },
+      "recommendation": {
+        "zh": "预留空间，或使用能随内容变化的稳定容器",
+        "en": "Reserve appropriate space or keep async states in a stable content-driven container"
+      },
+      "counterexample": {
+        "zh": "插入文字和媒体却未规划布局",
+        "en": "Insert compact text or media without a layout strategy"
+      },
+      "tags": [
+        "布局",
+        "Layout",
+        "Web",
+        "防止内容跳动",
+        "Content Jumping"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#19",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L20",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-20",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Layout",
+      "sourceCategoryLabel": {
+        "zh": "布局",
+        "en": "Layout"
+      },
+      "topicId": "ux-layout",
+      "title": {
+        "zh": "移动端视口高度",
+        "en": "Viewport Units"
+      },
+      "when": {
+        "zh": "浏览器工具栏影响全屏高度",
+        "en": "100vh can be problematic on mobile browsers"
+      },
+      "recommendation": {
+        "zh": "采用动态视口单位 dvh，或计入浏览器界面",
+        "en": "Use dvh or account for mobile browser chrome"
+      },
+      "counterexample": {
+        "zh": "直接按 100vh 制作移动全屏",
+        "en": "Use 100vh for full-screen mobile layouts"
+      },
+      "tags": [
+        "布局",
+        "Layout",
+        "Web",
+        "移动端视口高度",
+        "Viewport Units"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#20",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L21",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-21",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Layout",
+      "sourceCategoryLabel": {
+        "zh": "布局",
+        "en": "Layout"
+      },
+      "topicId": "ux-layout",
+      "title": {
+        "zh": "正文宽度",
+        "en": "Container Width"
+      },
+      "when": {
+        "zh": "过宽正文影响阅读",
+        "en": "Content too wide is hard to read"
+      },
+      "recommendation": {
+        "zh": "将文本最大宽度控制在 65–75ch",
+        "en": "Limit max-width for text content (65-75ch)"
+      },
+      "counterexample": {
+        "zh": "铺满整个视口",
+        "en": "Let text span full viewport width"
+      },
+      "tags": [
+        "布局",
+        "Layout",
+        "Web",
+        "正文宽度",
+        "Container Width"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#21",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L22",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-22",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Touch",
+      "sourceCategoryLabel": {
+        "zh": "触控",
+        "en": "Touch"
+      },
+      "topicId": "ux-touch",
+      "title": {
+        "zh": "触控目标尺寸",
+        "en": "Touch Target Size"
+      },
+      "when": {
+        "zh": "不同平台的触控规范不同",
+        "en": "Touch target guidance depends on platform and web context"
+      },
+      "recommendation": {
+        "zh": "iOS 用 44pt，Android 用 48dp，Web 单独核查 WCAG 目标尺寸规则",
+        "en": "Use 44pt on iOS and 48dp on Android; for web use the separate WCAG Target Size rule"
+      },
+      "counterexample": {
+        "zh": "用同一单位或最小尺寸套用所有平台",
+        "en": "Treat one unit or minimum as universal across platforms"
+      },
+      "tags": [
+        "触控",
+        "Touch",
+        "Mobile",
+        "触控目标尺寸",
+        "Touch Target Size"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#22",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L23",
+      "platform": "Mobile"
+    },
+    {
+      "id": "uupm-ux-28",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Interaction",
+      "sourceCategoryLabel": {
+        "zh": "交互",
+        "en": "Interaction"
+      },
+      "topicId": "ux-interaction",
+      "title": {
+        "zh": "可见焦点",
+        "en": "Focus States"
+      },
+      "when": {
+        "zh": "键盘操作，包括弹窗内的控件",
+        "en": "Keyboard focus, including controls inside a modal, needs a visible indicator"
+      },
+      "recommendation": {
+        "zh": "每个可交互控件都显示明确焦点环",
+        "en": "Use a visible focus ring on every interactive control, including modal controls"
+      },
+      "counterexample": {
+        "zh": "去掉轮廓却不提供替代",
+        "en": "Remove focus outline without replacement"
+      },
+      "tags": [
+        "交互",
+        "Interaction",
+        "All",
+        "可见焦点",
+        "Focus States"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#28",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L29",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-32",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Interaction",
+      "sourceCategoryLabel": {
+        "zh": "交互",
+        "en": "Interaction"
+      },
+      "topicId": "ux-interaction",
+      "title": {
+        "zh": "提交中按钮",
+        "en": "Loading Buttons"
+      },
+      "when": {
+        "zh": "异步操作尚未完成",
+        "en": "Prevent double submission during async actions"
+      },
+      "recommendation": {
+        "zh": "禁用按钮并显示加载状态",
+        "en": "Disable button and show loading state"
+      },
+      "counterexample": {
+        "zh": "允许反复提交",
+        "en": "Allow multiple clicks during processing"
+      },
+      "tags": [
+        "交互",
+        "Interaction",
+        "All",
+        "提交中按钮",
+        "Loading Buttons"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#32",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L33",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-35",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Interaction",
+      "sourceCategoryLabel": {
+        "zh": "交互",
+        "en": "Interaction"
+      },
+      "topicId": "ux-interaction",
+      "title": {
+        "zh": "不可逆操作确认",
+        "en": "Confirmation Dialogs"
+      },
+      "when": {
+        "zh": "减少误删等操作",
+        "en": "Prevent accidental destructive actions"
+      },
+      "recommendation": {
+        "zh": "删除或不可逆操作前先确认",
+        "en": "Confirm before delete/irreversible actions"
+      },
+      "counterexample": {
+        "zh": "不经确认直接删除",
+        "en": "Delete without confirmation"
+      },
+      "tags": [
+        "交互",
+        "Interaction",
+        "All",
+        "不可逆操作确认",
+        "Confirmation Dialogs"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#35",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L36",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-36",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Accessibility",
+      "sourceCategoryLabel": {
+        "zh": "无障碍",
+        "en": "Accessibility"
+      },
+      "topicId": "ux-accessibility",
+      "title": {
+        "zh": "文字对比",
+        "en": "Color Contrast"
+      },
+      "when": {
+        "zh": "保证文字与背景可分辨",
+        "en": "Text must be readable against background"
+      },
+      "recommendation": {
+        "zh": "普通文字对比度至少 4.5:1",
+        "en": "Minimum 4.5:1 ratio for normal text"
+      },
+      "counterexample": {
+        "zh": "文字与背景反差过低",
+        "en": "Low contrast text"
+      },
+      "tags": [
+        "无障碍",
+        "Accessibility",
+        "All",
+        "文字对比",
+        "Color Contrast"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#36",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L37",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-37",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Accessibility",
+      "sourceCategoryLabel": {
+        "zh": "无障碍",
+        "en": "Accessibility"
+      },
+      "topicId": "ux-accessibility",
+      "title": {
+        "zh": "颜色以外的提示",
+        "en": "Color Only"
+      },
+      "when": {
+        "zh": "颜色承担状态含义",
+        "en": "Don't convey information by color alone"
+      },
+      "recommendation": {
+        "zh": "使用图标或文字补充说明",
+        "en": "Use icons/text in addition to color"
+      },
+      "counterexample": {
+        "zh": "仅用红绿区分错误和成功",
+        "en": "Red/green only for error/success"
+      },
+      "tags": [
+        "无障碍",
+        "Accessibility",
+        "All",
+        "颜色以外的提示",
+        "Color Only"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#37",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L38",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-41",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Accessibility",
+      "sourceCategoryLabel": {
+        "zh": "无障碍",
+        "en": "Accessibility"
+      },
+      "topicId": "ux-accessibility",
+      "title": {
+        "zh": "键盘导航",
+        "en": "Keyboard Navigation"
+      },
+      "when": {
+        "zh": "网页操作需要覆盖全部可用控件",
+        "en": "Web users need complete keyboard navigation with visible focus on every operable control"
+      },
+      "recommendation": {
+        "zh": "焦点顺序与视觉顺序一致，逐项测试不使用指针的操作",
+        "en": "Keep tab order aligned with visual order and test every action without a pointer"
+      },
+      "counterexample": {
+        "zh": "焦点陷阱或次序混乱",
+        "en": "Keyboard traps or illogical tab order"
+      },
+      "tags": [
+        "无障碍",
+        "Accessibility",
+        "Web",
+        "键盘导航",
+        "Keyboard Navigation"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#41",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L42",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-43",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Accessibility",
+      "sourceCategoryLabel": {
+        "zh": "无障碍",
+        "en": "Accessibility"
+      },
+      "topicId": "ux-accessibility",
+      "title": {
+        "zh": "表单标签",
+        "en": "Form Labels"
+      },
+      "when": {
+        "zh": "输入框需要关联名称",
+        "en": "Inputs must have associated labels"
+      },
+      "recommendation": {
+        "zh": "用 for 关联标签，或用标签包裹控件",
+        "en": "Use label with for attribute or wrap input"
+      },
+      "counterexample": {
+        "zh": "仅使用占位文字",
+        "en": "Placeholder-only inputs"
+      },
+      "tags": [
+        "无障碍",
+        "Accessibility",
+        "All",
+        "表单标签",
+        "Form Labels"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#43",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L44",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-47",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Performance",
+      "sourceCategoryLabel": {
+        "zh": "性能",
+        "en": "Performance"
+      },
+      "topicId": "ux-performance",
+      "title": {
+        "zh": "按需加载",
+        "en": "Lazy Loading"
+      },
+      "when": {
+        "zh": "首屏之外有较多内容",
+        "en": "Load content as needed"
+      },
+      "recommendation": {
+        "zh": "延迟加载首屏以外的图片和内容",
+        "en": "Lazy load below-fold images and content"
+      },
+      "counterexample": {
+        "zh": "初始化就载入所有资源",
+        "en": "Load everything upfront"
+      },
+      "tags": [
+        "性能",
+        "Performance",
+        "All",
+        "按需加载",
+        "Lazy Loading"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#47",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L48",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-55",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Forms",
+      "sourceCategoryLabel": {
+        "zh": "表单",
+        "en": "Forms"
+      },
+      "topicId": "ux-forms",
+      "title": {
+        "zh": "错误提示位置",
+        "en": "Error Placement"
+      },
+      "when": {
+        "zh": "输入项校验失败",
+        "en": "Each invalid field needs an inline error connected to that field"
+      },
+      "recommendation": {
+        "zh": "在输入框下方提供具体错误，并通过 aria-describedby 关联",
+        "en": "Show a specific error below the input and reference it with aria-describedby"
+      },
+      "counterexample": {
+        "zh": "只有页面顶部错误，未指出具体字段",
+        "en": "Show only a top-level error without identifying each invalid field"
+      },
+      "tags": [
+        "表单",
+        "Forms",
+        "All",
+        "错误提示位置",
+        "Error Placement"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#55",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L56",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-56",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Forms",
+      "sourceCategoryLabel": {
+        "zh": "表单",
+        "en": "Forms"
+      },
+      "topicId": "ux-forms",
+      "title": {
+        "zh": "逐项校验",
+        "en": "Inline Validation"
+      },
+      "when": {
+        "zh": "输入期间或离开字段时校验",
+        "en": "Validate as user types or on blur"
+      },
+      "recommendation": {
+        "zh": "多数字段在失焦时检查",
+        "en": "Validate on blur for most fields"
+      },
+      "counterexample": {
+        "zh": "等到提交才校验",
+        "en": "Validate only on submit"
+      },
+      "tags": [
+        "表单",
+        "Forms",
+        "All",
+        "逐项校验",
+        "Inline Validation"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#56",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L57",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-61",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Forms",
+      "sourceCategoryLabel": {
+        "zh": "表单",
+        "en": "Forms"
+      },
+      "topicId": "ux-forms",
+      "title": {
+        "zh": "提交结果",
+        "en": "Submit Feedback"
+      },
+      "when": {
+        "zh": "用户提交表单后",
+        "en": "Confirm form submission status"
+      },
+      "recommendation": {
+        "zh": "先显示加载，再告知成功或错误",
+        "en": "Show loading then success/error state"
+      },
+      "counterexample": {
+        "zh": "提交后没有反馈",
+        "en": "No feedback after submit"
+      },
+      "tags": [
+        "表单",
+        "Forms",
+        "All",
+        "提交结果",
+        "Submit Feedback"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#61",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L62",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-63",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Forms",
+      "sourceCategoryLabel": {
+        "zh": "表单",
+        "en": "Forms"
+      },
+      "topicId": "ux-forms",
+      "title": {
+        "zh": "移动键盘",
+        "en": "Mobile Keyboards"
+      },
+      "when": {
+        "zh": "不同输入内容需要不同键盘",
+        "en": "Show appropriate keyboard for input type"
+      },
+      "recommendation": {
+        "zh": "用 inputmode 指明输入模式",
+        "en": "Use inputmode attribute"
+      },
+      "counterexample": {
+        "zh": "所有字段都使用默认键盘",
+        "en": "Default keyboard for all inputs"
+      },
+      "tags": [
+        "表单",
+        "Forms",
+        "Mobile",
+        "移动键盘",
+        "Mobile Keyboards"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#63",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L64",
+      "platform": "Mobile"
+    },
+    {
+      "id": "uupm-ux-65",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Responsive",
+      "sourceCategoryLabel": {
+        "zh": "响应式",
+        "en": "Responsive"
+      },
+      "topicId": "ux-responsive",
+      "title": {
+        "zh": "断点测试",
+        "en": "Breakpoint Testing"
+      },
+      "when": {
+        "zh": "适配常见屏幕尺寸",
+        "en": "Test at all common screen sizes"
+      },
+      "recommendation": {
+        "zh": "测试 320、375、414、768、1024、1440 像素宽度",
+        "en": "Test at 320 375 414 768 1024 1440"
+      },
+      "counterexample": {
+        "zh": "只测自己的设备",
+        "en": "Only test on your device"
+      },
+      "tags": [
+        "响应式",
+        "Responsive",
+        "Web",
+        "断点测试",
+        "Breakpoint Testing"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#65",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L66",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-69",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Responsive",
+      "sourceCategoryLabel": {
+        "zh": "响应式",
+        "en": "Responsive"
+      },
+      "topicId": "ux-responsive",
+      "title": {
+        "zh": "水平滚动",
+        "en": "Horizontal Scroll"
+      },
+      "when": {
+        "zh": "避免整页横向滚动",
+        "en": "Avoid horizontal scrolling"
+      },
+      "recommendation": {
+        "zh": "让内容适合当前视口宽度",
+        "en": "Ensure content fits viewport width"
+      },
+      "counterexample": {
+        "zh": "内容宽于视口",
+        "en": "Content wider than viewport"
+      },
+      "tags": [
+        "响应式",
+        "Responsive",
+        "Web",
+        "水平滚动",
+        "Horizontal Scroll"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#69",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L70",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-71",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Responsive",
+      "sourceCategoryLabel": {
+        "zh": "响应式",
+        "en": "Responsive"
+      },
+      "topicId": "ux-responsive",
+      "title": {
+        "zh": "手机表格",
+        "en": "Table Handling"
+      },
+      "when": {
+        "zh": "宽表格在手机上可能溢出",
+        "en": "Tables can overflow on mobile"
+      },
+      "recommendation": {
+        "zh": "允许表格局部横滚，或改用卡片布局",
+        "en": "Use horizontal scroll or card layout"
+      },
+      "counterexample": {
+        "zh": "让宽表撑破页面",
+        "en": "Wide tables breaking layout"
+      },
+      "tags": [
+        "响应式",
+        "Responsive",
+        "Web",
+        "手机表格",
+        "Table Handling"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#71",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L72",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-72",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Typography",
+      "sourceCategoryLabel": {
+        "zh": "排版",
+        "en": "Typography"
+      },
+      "topicId": "ux-typography",
+      "title": {
+        "zh": "正文行高",
+        "en": "Line Height"
+      },
+      "when": {
+        "zh": "让正文阅读更轻松",
+        "en": "Adequate line height improves readability"
+      },
+      "recommendation": {
+        "zh": "正文行高取 1.5–1.75",
+        "en": "Use 1.5-1.75 for body text"
+      },
+      "counterexample": {
+        "zh": "行间过挤或过松",
+        "en": "Cramped or excessive line height"
+      },
+      "tags": [
+        "排版",
+        "Typography",
+        "All",
+        "正文行高",
+        "Line Height"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#72",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L73",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-73",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Typography",
+      "sourceCategoryLabel": {
+        "zh": "排版",
+        "en": "Typography"
+      },
+      "topicId": "ux-typography",
+      "title": {
+        "zh": "行长",
+        "en": "Line Length"
+      },
+      "when": {
+        "zh": "长行不易阅读",
+        "en": "Long lines are hard to read"
+      },
+      "recommendation": {
+        "zh": "每行约 65–75 个字符",
+        "en": "Limit to 65-75 characters per line"
+      },
+      "counterexample": {
+        "zh": "大屏上文字铺满全宽",
+        "en": "Full-width text on large screens"
+      },
+      "tags": [
+        "排版",
+        "Typography",
+        "Web",
+        "行长",
+        "Line Length"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#73",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L74",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-79",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Feedback",
+      "sourceCategoryLabel": {
+        "zh": "反馈",
+        "en": "Feedback"
+      },
+      "topicId": "ux-feedback",
+      "title": {
+        "zh": "空状态",
+        "en": "Empty States"
+      },
+      "when": {
+        "zh": "列表没有内容",
+        "en": "Guide users when no content exists"
+      },
+      "recommendation": {
+        "zh": "提供清楚的说明和可用操作",
+        "en": "Show helpful message and action"
+      },
+      "counterexample": {
+        "zh": "只显示空白",
+        "en": "Blank empty screens"
+      },
+      "tags": [
+        "反馈",
+        "Feedback",
+        "All",
+        "空状态",
+        "Empty States"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#79",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L80",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-80",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Feedback",
+      "sourceCategoryLabel": {
+        "zh": "反馈",
+        "en": "Feedback"
+      },
+      "topicId": "ux-feedback",
+      "title": {
+        "zh": "错误恢复",
+        "en": "Error Recovery"
+      },
+      "when": {
+        "zh": "操作出错后需要继续",
+        "en": "Help users recover from errors"
+      },
+      "recommendation": {
+        "zh": "说明下一步可以怎么做",
+        "en": "Provide clear next steps"
+      },
+      "counterexample": {
+        "zh": "只报错，不给恢复路径",
+        "en": "Error without recovery path"
+      },
+      "tags": [
+        "反馈",
+        "Feedback",
+        "All",
+        "错误恢复",
+        "Error Recovery"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#80",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L81",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-84",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Content",
+      "sourceCategoryLabel": {
+        "zh": "内容",
+        "en": "Content"
+      },
+      "topicId": "ux-content",
+      "title": {
+        "zh": "内容截断",
+        "en": "Truncation"
+      },
+      "when": {
+        "zh": "长文本超出容器",
+        "en": "Handle long content gracefully"
+      },
+      "recommendation": {
+        "zh": "用省略号截断并允许展开",
+        "en": "Truncate with ellipsis and expand option"
+      },
+      "counterexample": {
+        "zh": "文字溢出或布局破损",
+        "en": "Overflow or broken layout"
+      },
+      "tags": [
+        "内容",
+        "Content",
+        "All",
+        "内容截断",
+        "Truncation"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#84",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L85",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-88",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Onboarding",
+      "sourceCategoryLabel": {
+        "zh": "新手引导",
+        "en": "Onboarding"
+      },
+      "topicId": "ux-onboarding",
+      "title": {
+        "zh": "跳过引导",
+        "en": "User Freedom"
+      },
+      "when": {
+        "zh": "新用户教程",
+        "en": "Users should be able to skip tutorials"
+      },
+      "recommendation": {
+        "zh": "提供跳过和返回按钮",
+        "en": "Provide Skip and Back buttons"
+      },
+      "counterexample": {
+        "zh": "强制从头走到尾",
+        "en": "Force linear unskippable tour"
+      },
+      "tags": [
+        "新手引导",
+        "Onboarding",
+        "All",
+        "跳过引导",
+        "User Freedom"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#88",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L89",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-89",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Search",
+      "sourceCategoryLabel": {
+        "zh": "搜索",
+        "en": "Search"
+      },
+      "topicId": "ux-search",
+      "title": {
+        "zh": "自动补全",
+        "en": "Autocomplete"
+      },
+      "when": {
+        "zh": "用户希望更快找到结果",
+        "en": "Help users find results faster"
+      },
+      "recommendation": {
+        "zh": "输入时展示预测建议",
+        "en": "Show predictions as user types"
+      },
+      "counterexample": {
+        "zh": "必须输完并按回车",
+        "en": "Require full type and enter"
+      },
+      "tags": [
+        "搜索",
+        "Search",
+        "Web",
+        "自动补全",
+        "Autocomplete"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#89",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L90",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-90",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Search",
+      "sourceCategoryLabel": {
+        "zh": "搜索",
+        "en": "Search"
+      },
+      "topicId": "ux-search",
+      "title": {
+        "zh": "搜索无结果",
+        "en": "No Results"
+      },
+      "when": {
+        "zh": "查询未匹配任何记录",
+        "en": "Dead ends frustrate users"
+      },
+      "recommendation": {
+        "zh": "明确告知未找到结果并给出建议",
+        "en": "Show 'No results' with suggestions"
+      },
+      "counterexample": {
+        "zh": "仅空白或数字零",
+        "en": "Blank screen or '0 results'"
+      },
+      "tags": [
+        "搜索",
+        "Search",
+        "Web",
+        "搜索无结果",
+        "No Results"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#90",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L91",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-91",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Data Entry",
+      "sourceCategoryLabel": {
+        "zh": "数据录入",
+        "en": "Data Entry"
+      },
+      "topicId": "ux-data-entry",
+      "title": {
+        "zh": "批量操作",
+        "en": "Bulk Actions"
+      },
+      "when": {
+        "zh": "逐条编辑过于繁琐",
+        "en": "Editing one by one is tedious"
+      },
+      "recommendation": {
+        "zh": "提供多选与批量修改",
+        "en": "Allow multi-select and bulk edit"
+      },
+      "counterexample": {
+        "zh": "仅支持单行操作",
+        "en": "Single row actions only"
+      },
+      "tags": [
+        "数据录入",
+        "Data Entry",
+        "Web",
+        "批量操作",
+        "Bulk Actions"
+      ],
+      "severity": "Low",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#91",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L92",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-93",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "AI Interaction",
+      "sourceCategoryLabel": {
+        "zh": "AI 交互",
+        "en": "AI Interaction"
+      },
+      "topicId": "ux-ai-interaction",
+      "title": {
+        "zh": "流式回复",
+        "en": "Streaming"
+      },
+      "when": {
+        "zh": "等待完整回复过久",
+        "en": "Waiting for full text is slow"
+      },
+      "recommendation": {
+        "zh": "逐步显示生成的文字",
+        "en": "Stream text response token by token"
+      },
+      "counterexample": {
+        "zh": "长时间只显示加载图标",
+        "en": "Show loading spinner for 10s+"
+      },
+      "tags": [
+        "AI 交互",
+        "AI Interaction",
+        "All",
+        "流式回复",
+        "Streaming"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#93",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L94",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-95",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Spatial UI",
+      "sourceCategoryLabel": {
+        "zh": "空间界面",
+        "en": "Spatial UI"
+      },
+      "topicId": "ux-spatial-ui",
+      "title": {
+        "zh": "空间层次",
+        "en": "Depth Layering"
+      },
+      "when": {
+        "zh": "空间界面需区分内容与环境",
+        "en": "UI needs Z-depth to separate content from environment"
+      },
+      "recommendation": {
+        "zh": "用玻璃材质和纵深偏移分层",
+        "en": "Use glass material and z-offset"
+      },
+      "counterexample": {
+        "zh": "不透明平板遮挡视野",
+        "en": "Flat opaque panels blocking view"
+      },
+      "tags": [
+        "空间界面",
+        "Spatial UI",
+        "VisionOS",
+        "空间层次",
+        "Depth Layering"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#95",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L96",
+      "platform": "VisionOS"
+    },
+    {
+      "id": "uupm-ux-96",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Sustainability",
+      "sourceCategoryLabel": {
+        "zh": "可持续性",
+        "en": "Sustainability"
+      },
+      "topicId": "ux-sustainability",
+      "title": {
+        "zh": "自动播放视频",
+        "en": "Auto-Play Video"
+      },
+      "when": {
+        "zh": "自动播放耗费流量，也可能引发运动不适",
+        "en": "Autoplaying media consumes data and creates motion barriers"
+      },
+      "recommendation": {
+        "zh": "优先点击播放，提供暂停和字幕，离屏停止并尊重减弱动效偏好",
+        "en": "Prefer click-to-play; provide pause and captions; stop off-screen and honor reduced motion"
+      },
+      "counterexample": {
+        "zh": "高分辨率视频自动循环且不能暂停、没有字幕",
+        "en": "Auto-play high-resolution loops without pause or captions"
+      },
+      "tags": [
+        "可持续性",
+        "Sustainability",
+        "Web",
+        "自动播放视频",
+        "Auto-Play Video"
+      ],
+      "severity": "Medium",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#96",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L97",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-103",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Accessibility",
+      "sourceCategoryLabel": {
+        "zh": "无障碍",
+        "en": "Accessibility"
+      },
+      "topicId": "ux-accessibility",
+      "title": {
+        "zh": "拖动替代",
+        "en": "Dragging Movements"
+      },
+      "when": {
+        "zh": "页面提供拖拽操作",
+        "en": "WCAG 2.2 AA requires a single-pointer alternative for author-controlled drag operations"
+      },
+      "recommendation": {
+        "zh": "增加按钮、菜单或点按移动，并保留键盘操作",
+        "en": "Add buttons menus or tap-to-move controls and retain keyboard operation"
+      },
+      "counterexample": {
+        "zh": "排序、缩放或选择只能拖动",
+        "en": "Make dragging the only way to reorder resize or select"
+      },
+      "tags": [
+        "无障碍",
+        "Accessibility",
+        "All",
+        "拖动替代",
+        "Dragging Movements"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#103",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L104",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-107",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Security / Accessibility",
+      "sourceCategoryLabel": {
+        "zh": "安全与无障碍",
+        "en": "Security / Accessibility"
+      },
+      "topicId": "ux-security-accessibility",
+      "title": {
+        "zh": "无障碍身份验证",
+        "en": "Accessible Authentication (Minimum)"
+      },
+      "when": {
+        "zh": "身份验证不能仅依赖认知测试，适用例外除外",
+        "en": "WCAG 2.2 AA says authentication must not depend only on a cognitive function test unless an exception applies"
+      },
+      "recommendation": {
+        "zh": "允许使用密码管理器和粘贴，提供通行密钥等其他选择",
+        "en": "Allow password managers and paste; offer passkeys OAuth or another non-cognitive method"
+      },
+      "counterexample": {
+        "zh": "禁止粘贴或只允许手动抄写验证码",
+        "en": "Block paste or require manual OTP transcription with no alternative"
+      },
+      "tags": [
+        "安全与无障碍",
+        "Security / Accessibility",
+        "All",
+        "无障碍身份验证",
+        "Accessible Authentication (Minimum)"
+      ],
+      "severity": "Critical",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#107",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L108",
+      "platform": "All"
+    },
+    {
+      "id": "uupm-ux-109",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Forms / Accessibility",
+      "sourceCategoryLabel": {
+        "zh": "表单与无障碍",
+        "en": "Forms / Accessibility"
+      },
+      "topicId": "ux-forms-accessibility",
+      "title": {
+        "zh": "可聚焦的错误摘要",
+        "en": "Focusable Error Summary"
+      },
+      "when": {
+        "zh": "表单校验失败后，键盘和读屏用户需定位错误",
+        "en": "An error summary for failed validation complements inline field errors and must be easy to find by keyboard and screen reader users"
+      },
+      "recommendation": {
+        "zh": "摘要放在表单开头，提交失败后将焦点移到摘要标题或容器，逐项链接到字段并保留行内错误",
+        "en": "Place it at the top of the form; move focus to its heading or container after failed submit; link each item to its invalid field; retain inline errors"
+      },
+      "counterexample": {
+        "zh": "仅显示视觉摘要，或每次失焦都强制移动焦点",
+        "en": "Replace inline errors with a visual-only summary or move focus on every blur"
+      },
+      "tags": [
+        "表单与无障碍",
+        "Forms / Accessibility",
+        "Web",
+        "可聚焦的错误摘要",
+        "Focusable Error Summary"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#109",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L110",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-111",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Layout",
+      "sourceCategoryLabel": {
+        "zh": "布局",
+        "en": "Layout"
+      },
+      "topicId": "ux-layout",
+      "title": {
+        "zh": "长字符串换行",
+        "en": "Long Token Wrapping"
+      },
+      "when": {
+        "zh": "网址、标识符或用户内容造成横向溢出",
+        "en": "URLs identifiers and user content must not force horizontal overflow"
+      },
+      "recommendation": {
+        "zh": "让网格或弹性子项收缩，长文本用 overflow-wrap: anywhere",
+        "en": "Use overflow-wrap anywhere and let flex or grid text children shrink"
+      },
+      "counterexample": {
+        "zh": "对所有正文都强制逐字断行",
+        "en": "Apply word-break break-all to all prose"
+      },
+      "tags": [
+        "布局",
+        "Layout",
+        "Web",
+        "长字符串换行",
+        "Long Token Wrapping"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#111",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L112",
+      "platform": "Web"
+    },
+    {
+      "id": "uupm-ux-119",
+      "kind": "ux",
+      "sourceId": "ui-ux-pro-max",
+      "sourceCategory": "Animation",
+      "sourceCategoryLabel": {
+        "zh": "动效",
+        "en": "Animation"
+      },
+      "topicId": "ux-animation",
+      "title": {
+        "zh": "可取消的状态切换",
+        "en": "Cancellable State Transitions"
+      },
+      "when": {
+        "zh": "快速切换打断尚未结束的过渡",
+        "en": "Rapid compact-control changes can interrupt an in-flight transition"
+      },
+      "recommendation": {
+        "zh": "取代旧动画，直接设置最终语义状态并处理取消时的清理",
+        "en": "Cancel or replace prior motion; set the final semantic state directly and handle cancellation cleanup"
+      },
+      "counterexample": {
+        "zh": "依赖动画结束事件来决定状态",
+        "en": "Depend on animationend or transitionend for required state correctness"
+      },
+      "tags": [
+        "动效",
+        "Animation",
+        "Web",
+        "可取消的状态切换",
+        "Cancellable State Transitions"
+      ],
+      "severity": "High",
+      "sourceKey": "src/ui-ux-pro-max/data/ux-guidelines.csv#119",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/ux-guidelines.csv#L120",
+      "platform": "Web"
+    },
+    {
+      "id": "mwg-skeleton",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "ui-components",
+      "sourceCategoryLabel": {
+        "zh": "界面组件",
+        "en": "ui-components"
+      },
+      "topicId": "guide-ui-components",
+      "title": {
+        "zh": "骨架加载",
+        "en": "Skeleton loading pattern"
+      },
+      "when": {
+        "zh": "内容加载时需减少布局跳动",
+        "en": "Loading content without disrupting layout."
+      },
+      "recommendation": {
+        "zh": "在原有语义元素的容器标记 aria-busy，按文本、头像、控件的形状分别绘制占位",
+        "en": "Set aria-busy on the existing container. Style text, media and controls in place to preserve their shapes."
+      },
+      "counterexample": {
+        "zh": "不要为了占位另建一套无语义的结构",
+        "en": "Do not duplicate the structure with generic placeholder elements."
+      },
+      "tags": [
+        "界面组件",
+        "ui-components",
+        "skeleton",
+        "骨架加载"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/ui-components/skeleton.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-components/skeleton.md#L1"
+    },
+    {
+      "id": "mwg-context-menu",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "ui-components",
+      "sourceCategoryLabel": {
+        "zh": "界面组件",
+        "en": "ui-components"
+      },
+      "topicId": "guide-ui-components",
+      "title": {
+        "zh": "上下文菜单",
+        "en": "Context Menu"
+      },
+      "when": {
+        "zh": "为单条记录或特定区域提供操作",
+        "en": "Actions scoped to a single item or region."
+      },
+      "recommendation": {
+        "zh": "保留主点击行为，同时提供可见菜单按钮；右键可作补充",
+        "en": "Keep the primary action intact. Offer a visible menu trigger alongside a secondary context action."
+      },
+      "counterexample": {
+        "zh": "唯一入口不能依赖右键",
+        "en": "Do not rely on right-click alone for access."
+      },
+      "tags": [
+        "界面组件",
+        "ui-components",
+        "context-menu",
+        "上下文菜单"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/ui-components/context-menu.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-components/context-menu.md#L1"
+    },
+    {
+      "id": "mwg-hovercard",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "ui-components",
+      "sourceCategoryLabel": {
+        "zh": "界面组件",
+        "en": "ui-components"
+      },
+      "topicId": "guide-ui-components",
+      "title": {
+        "zh": "悬停预览卡",
+        "en": "Build an interactive hovercard"
+      },
+      "when": {
+        "zh": "用户想在打开链接前看结构化内容",
+        "en": "Previewing linked content before navigating."
+      },
+      "recommendation": {
+        "zh": "在悬停或聚焦链接时提供可交互预览，帮助判断是否需要进入目标页",
+        "en": "Make a structured link preview available on hover or focus so users can decide whether to follow the link."
+      },
+      "counterexample": {
+        "zh": "纯文字短提示适合用工具提示",
+        "en": "Prefer a tooltip for a short, non-interactive explanation."
+      },
+      "tags": [
+        "界面组件",
+        "ui-components",
+        "hovercard",
+        "悬停预览卡"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/ui-components/hovercard.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-components/hovercard.md#L1"
+    },
+    {
+      "id": "mwg-menu",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "ui-components",
+      "sourceCategoryLabel": {
+        "zh": "界面组件",
+        "en": "ui-components"
+      },
+      "topicId": "guide-ui-components",
+      "title": {
+        "zh": "弹出菜单",
+        "en": "Build a popup menu"
+      },
+      "when": {
+        "zh": "在一组命令或链接间选择",
+        "en": "Choosing between commands or links in one popup."
+      },
+      "recommendation": {
+        "zh": "进入菜单后用方向键移动，保留每个独立触发器的 Tab 焦点",
+        "en": "Use arrow keys inside the popup. Keep each independent trigger in the tab sequence."
+      },
+      "counterexample": {
+        "zh": "不要把一排独立菜单当作单一应用菜单栏",
+        "en": "A unified application menu bar requires a different focus model."
+      },
+      "tags": [
+        "界面组件",
+        "ui-components",
+        "menu",
+        "弹出菜单"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/ui-components/menu.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-components/menu.md#L1"
+    },
+    {
+      "id": "mwg-tooltip",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "ui-components",
+      "sourceCategoryLabel": {
+        "zh": "界面组件",
+        "en": "ui-components"
+      },
+      "topicId": "guide-ui-components",
+      "title": {
+        "zh": "工具提示",
+        "en": "Show a tooltip when hovering"
+      },
+      "when": {
+        "zh": "解释术语、图标按钮或表单字段",
+        "en": "Short explanations for terms, icon buttons or form controls."
+      },
+      "recommendation": {
+        "zh": "只用悬停或焦点提示承载简短补充信息；需要点按时用独立信息按钮",
+        "en": "Reserve hover and focus hints for brief supplementary text. Use a separate info button for an explicit reveal."
+      },
+      "counterexample": {
+        "zh": "重要说明直接放在正文中",
+        "en": "Put essential guidance inline."
+      },
+      "tags": [
+        "界面组件",
+        "ui-components",
+        "tooltip",
+        "工具提示"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/ui-components/tooltip.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-components/tooltip.md#L1"
+    },
+    {
+      "id": "mwg-custom-select-picker-layouts",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "forms",
+      "sourceCategoryLabel": {
+        "zh": "原生表单",
+        "en": "forms"
+      },
+      "topicId": "guide-forms",
+      "title": {
+        "zh": "自定义选择器布局",
+        "en": "Custom Select Picker Layouts"
+      },
+      "when": {
+        "zh": "选择颜色、表情或商品规格",
+        "en": "Visual choices such as colors, emoji and product variants."
+      },
+      "recommendation": {
+        "zh": "保留原生 select，在支持 base-select 的浏览器中用网格或弹性布局呈现选项",
+        "en": "Keep a native select. Enhance its picker with a grid or flex layout where base-select is supported."
+      },
+      "counterexample": {
+        "zh": "不支持增强布局时保留可用的原生列表",
+        "en": "Retain the native list as a fallback."
+      },
+      "tags": [
+        "原生表单",
+        "forms",
+        "custom-select-picker-layouts",
+        "自定义选择器布局"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/forms/custom-select-picker-layouts.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/forms/custom-select-picker-layouts.md#L1"
+    },
+    {
+      "id": "mwg-single-line-overflow",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "ui-atoms",
+      "sourceCategoryLabel": {
+        "zh": "基础元素",
+        "en": "ui-atoms"
+      },
+      "topicId": "guide-ui-atoms",
+      "title": {
+        "zh": "单行文本溢出",
+        "en": "Single-line text overflow"
+      },
+      "when": {
+        "zh": "文件名、标题或翻译文本超过可用宽度",
+        "en": "Long names or translated labels constrained to one line."
+      },
+      "recommendation": {
+        "zh": "在文档保留完整文字，仅截断视觉显示，必要时提供查看全文的入口",
+        "en": "Keep the full string in the document. Clip only the visual rendering and provide a way to reveal the rest."
+      },
+      "counterexample": {
+        "zh": "不要删去搜索、复制和辅助技术读取的内容",
+        "en": "Cutting the stored string harms copying, search and accessible names."
+      },
+      "tags": [
+        "基础元素",
+        "ui-atoms",
+        "single-line-overflow",
+        "单行文本溢出"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/ui-atoms/single-line-overflow.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-atoms/single-line-overflow.md#L1"
+    },
+    {
+      "id": "mwg-anchor-positioning-tab-underline",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "ui-behaviors",
+      "sourceCategoryLabel": {
+        "zh": "交互行为",
+        "en": "ui-behaviors"
+      },
+      "topicId": "guide-ui-behaviors",
+      "title": {
+        "zh": "标签页下划线定位",
+        "en": "Anchor Positioning Tab Underline"
+      },
+      "when": {
+        "zh": "同一页面内切换标签",
+        "en": "Switching between tabs in one document."
+      },
+      "recommendation": {
+        "zh": "用锚点定位将下划线对齐到当前标签，切换时平滑移动指示线",
+        "en": "Use an anchor to position an indicator under the selected tab and transition between anchor positions."
+      },
+      "counterexample": {
+        "zh": "加载新页面的导航无法保留这段动画",
+        "en": "A full page navigation interrupts the effect."
+      },
+      "tags": [
+        "交互行为",
+        "ui-behaviors",
+        "anchor-positioning-tab-underline",
+        "标签页下划线定位"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/ui-behaviors/anchor-positioning-tab-underline.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-behaviors/anchor-positioning-tab-underline.md#L1"
+    },
+    {
+      "id": "mwg-contrast-color",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "visual-design",
+      "sourceCategoryLabel": {
+        "zh": "视觉设计",
+        "en": "visual-design"
+      },
+      "topicId": "guide-visual-design",
+      "title": {
+        "zh": "动态背景上的文字对比",
+        "en": "Ensure text readability with dynamic background colors"
+      },
+      "when": {
+        "zh": "徽标、按钮等控件背景可变",
+        "en": "Readable text on badges or buttons with variable backgrounds."
+      },
+      "recommendation": {
+        "zh": "先提供静态文字颜色；支持时在纯色背景上用 contrast-color() 选择黑或白",
+        "en": "Set a static foreground first. Where available, let contrast-color() choose black or white for a solid fill."
+      },
+      "counterexample": {
+        "zh": "未支持此函数的浏览器仍需要可读的后备色",
+        "en": "Retain a readable fallback in browsers without support."
+      },
+      "tags": [
+        "视觉设计",
+        "visual-design",
+        "contrast-color",
+        "动态背景上的文字对比"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/visual-design/contrast-color.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/visual-design/contrast-color.md#L1"
+    },
+    {
+      "id": "mwg-dark-mode",
+      "kind": "guide",
+      "sourceId": "modern-web-guidance",
+      "sourceCategory": "visual-design",
+      "sourceCategoryLabel": {
+        "zh": "视觉设计",
+        "en": "visual-design"
+      },
+      "topicId": "guide-visual-design",
+      "title": {
+        "zh": "深色模式",
+        "en": "Dark mode"
+      },
+      "when": {
+        "zh": "页面与浏览器原生控件需要统一明暗外观",
+        "en": "Matching native controls to the page theme."
+      },
+      "recommendation": {
+        "zh": "尽早声明支持的 color-scheme，使表单、滚动条和画布与主题一致",
+        "en": "Declare supported color schemes early to align controls, scrollbars and the canvas with the intended theme."
+      },
+      "counterexample": {
+        "zh": "提前声明可减少初始闪白，但不能保证完全消除",
+        "en": "Early hints reduce flashes but cannot eliminate them on every load."
+      },
+      "tags": [
+        "视觉设计",
+        "visual-design",
+        "dark-mode",
+        "深色模式"
+      ],
+      "severity": null,
+      "sourceKey": "skills/modern-web-guidance/guides/visual-design/dark-mode.md",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/visual-design/dark-mode.md#L1"
+    }
+  ]
+}

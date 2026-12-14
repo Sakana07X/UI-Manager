@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "stitch-skills",
+    "name": "Stitch Skills",
+    "url": "https://github.com/google-labs-code/stitch-skills",
+    "version": "953d8f86cb1d",
+    "ref": "953d8f86cb1d19517afc93350e376b56778ee73e",
+    "license": "Apache-2.0",
+    "coverage": {
+      "zh": "从已有界面提取设计约束的离线方法，不会读取项目或连接 Stitch。",
+      "en": "Offline extraction guidance only. No project reader or Stitch connection."
+    }
+  },
+  "author": "Google Labs Code (google-labs-code/stitch-skills contributors)",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "plugins/stitch-design/skills/extract-design-md/SKILL.md",
+      "sha256": "479b62716bcd90e239a0e6766d490050b2281e12f6cd2cd58f86b29fe6a323ba"
+    }
+  ],
+  "entries": [
+    {
+      "id": "stitch-skills-color-roles",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design tokens",
+      "sourceCategoryLabel": {
+        "zh": "设计变量",
+        "en": "Design tokens"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L248-L269",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L248-L269",
+      "title": {
+        "zh": "按用途归集颜色",
+        "en": "Group colors by function"
+      },
+      "when": {
+        "zh": "梳理现有项目的颜色变量和局部样式时。",
+        "en": "Reconciling theme variables and local style overrides."
+      },
+      "recommendation": {
+        "zh": "对照主题、样式表和组件中用到的颜色，分别记录表面、交互、文字层次和功能状态。",
+        "en": "Cross-check colors in theme definitions, stylesheets and components. Record surface, interaction, text hierarchy and status roles separately."
+      },
+      "counterexample": {
+        "zh": "相同色值可能承担不同用途，不能只按色相合并。",
+        "en": "Identical swatches can have different responsibilities. Hue alone is not a merge rule."
+      },
+      "tags": [
+        "设计系统",
+        "色彩",
+        "变量",
+        "迁移",
+        "tokens",
+        "palette",
+        "migration"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "stitch-skills-states",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Component inventory",
+      "sourceCategoryLabel": {
+        "zh": "组件清单",
+        "en": "Component inventory"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L305-L326",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L305-L326",
+      "title": {
+        "zh": "把组件状态写进规范",
+        "en": "Document component states"
+      },
+      "when": {
+        "zh": "为已有设计系统补充按钮和导航规范。",
+        "en": "Capturing button and navigation conventions for an existing design system."
+      },
+      "recommendation": {
+        "zh": "分别记录不同层级按钮的内边距、圆角、焦点与按下反馈、过渡时间。导航需标出当前项和移动端形态。",
+        "en": "For each button tier record padding, corners, focus, pressed feedback and transition time. Document active navigation and its mobile form."
+      },
+      "counterexample": {
+        "zh": "只记录静止截图中的主按钮，无法说明键盘焦点或窄屏导航。",
+        "en": "A resting primary button cannot document keyboard focus or compact navigation."
+      },
+      "tags": [
+        "组件",
+        "导航",
+        "按钮",
+        "状态",
+        "button",
+        "navigation",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "stitch-skills-breakpoints",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Layout constraints",
+      "sourceCategoryLabel": {
+        "zh": "布局约束",
+        "en": "Layout constraints"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L337-L344",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L337-L344",
+      "title": {
+        "zh": "从项目提取布局断点",
+        "en": "Recover project breakpoints"
+      },
+      "when": {
+        "zh": "为已有响应式页面整理布局依据。",
+        "en": "Documenting an existing responsive layout."
+      },
+      "recommendation": {
+        "zh": "从容器读取内容最大宽度，标记网格或弹性列规则，并用媒体查询或配置确认实际断点。",
+        "en": "Find the container width cap, identify grid or flex column rules, and verify breakpoint values in media queries or configuration."
+      },
+      "counterexample": {
+        "zh": "设计稿的展示宽度不一定是代码切换布局的断点。",
+        "en": "An artboard width is not necessarily a layout breakpoint."
+      },
+      "tags": [
+        "布局",
+        "宽度",
+        "响应式",
+        "断点",
+        "layout",
+        "responsive",
+        "breakpoint"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17"
+      ]
+    }
+  ]
+}

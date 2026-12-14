@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "apple-design-skill",
+    "name": "Apple Design Skill",
+    "url": "https://github.com/dickwu/apple-design-skill",
+    "version": "244c4464ceac",
+    "ref": "244c4464ceac61de5aedbf5e406fe4734bade999",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅收录 Peilin Wu 项目的跨平台审查方法，不含 Apple 指南原文、参数或素材。",
+      "en": "Cross-platform review methods from Peilin Wu’s project only. No Apple guideline text, specifications or assets."
+    }
+  },
+  "author": "Peilin Wu",
+  "licensePath": "LICENSE",
+  "noticePath": "NOTICE.md",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "8446fe7d41594f6de41903a99965d417f092ba8ae74c227ea4cc5efa5cdca869"
+    }
+  ],
+  "entries": [
+    {
+      "id": "apple-design-skill-evidence",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Evidence limits",
+      "sourceCategoryLabel": {
+        "zh": "证据边界",
+        "en": "Evidence limits"
+      },
+      "sourceKey": "SKILL.md#L169-L174",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L169-L174",
+      "title": {
+        "zh": "分清截图观察和实测结果",
+        "en": "Distinguish observations from measurements"
+      },
+      "when": {
+        "zh": "只有界面截图或静态设计稿可供评审。",
+        "en": "A review has only screenshots or mockups."
+      },
+      "recommendation": {
+        "zh": "从截图检查层级、布局和文字。尺寸与对比度需核实原始数值；采样估计要明确标注。",
+        "en": "Use screenshots to assess hierarchy, composition and copy. Verify dimensions and contrast with actual values and label sampled estimates."
+      },
+      "counterexample": {
+        "zh": "不能从一张缩放过的截图判定触控尺寸或对比度合格。",
+        "en": "A scaled screenshot alone does not prove target size or contrast compliance."
+      },
+      "tags": [
+        "审查",
+        "截图",
+        "对比度",
+        "证据",
+        "screenshot",
+        "contrast",
+        "evidence"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "apple-design-skill-scope",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Platform scope",
+      "sourceCategoryLabel": {
+        "zh": "平台适用性",
+        "en": "Platform scope"
+      },
+      "sourceKey": "SKILL.md#L160-L171",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L160-L171",
+      "title": {
+        "zh": "先确定任务和目标平台",
+        "en": "Establish the task and target platform"
+      },
+      "when": {
+        "zh": "对跨平台界面开展设计评审。",
+        "en": "Reviewing a design across platforms."
+      },
+      "recommendation": {
+        "zh": "先写明页面的主要任务和评审目标。网页或 Android 界面只沿用通用的排版、色彩、可访问性和文案原则。",
+        "en": "Identify the screen’s main task and the review goal. For web or Android, use transferable typography, color, accessibility and writing principles."
+      },
+      "counterexample": {
+        "zh": "不能把另一平台的惯例直接当成当前平台必须满足的规则。",
+        "en": "Do not turn a convention from another platform into a requirement here."
+      },
+      "tags": [
+        "跨平台",
+        "审查",
+        "规范",
+        "platform",
+        "review",
+        "accessibility"
+      ],
+      "appliesTo": []
+    }
+  ]
+}

@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "lucian-uxui",
+    "name": "Lucian UX/UI Prompt",
+    "url": "https://github.com/Seokwoooo/lucian-uxui-prompt",
+    "version": "8749838ddc09",
+    "ref": "8749838ddc0987a0f7356ba9e2968fe419e7e06a",
+    "license": "MIT",
+    "coverage": {
+      "zh": "480 条目录摘要中选取 16 条交互结构。仅含双语转述和适用边界，不含原版组件、提示词、脚本、图像或字体。",
+      "en": "16 interaction structures adapted from 480 catalog summaries. Bilingual notes and limits only; no original components, prompts, scripts, images or fonts."
+    }
+  },
+  "author": "Seokwoooo",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "api/v1/en/catalog.tsv",
+      "sha256": "9f64219abd924c7ee0e58469e18dc87bde314fe789f5829f39d51c2cda5b8074"
+    },
+    {
+      "path": "README.md",
+      "sha256": "a1f974d0f91ed871a4844030b7e2a911eaaca9a421f572ed482d96461befbba2"
+    }
+  ],
+  "entries": [
+    {
+      "id": "lucian-uxui-003",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "buttons",
+      "sourceCategoryLabel": {
+        "zh": "按钮",
+        "en": "Buttons"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#003",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L5-L5",
+      "title": {
+        "zh": "按住删除，保留撤销",
+        "en": "Hold before deleting; offer undo"
+      },
+      "when": {
+        "zh": "删除可恢复的文件时",
+        "en": "Deleting a recoverable file"
+      },
+      "recommendation": {
+        "zh": "按住期间显示确认进度，进度满后移除文件，并提供恢复入口。",
+        "en": "Show progress while the control is held. Remove the file only on completion and expose a way to restore it."
+      },
+      "counterexample": {
+        "zh": "不能恢复的操作不应显示“撤销”。",
+        "en": "Do not advertise undo for an irreversible action."
+      },
+      "tags": [
+        "删除",
+        "撤销",
+        "delete",
+        "undo"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-93",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "lucian-uxui-008",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "buttons",
+      "sourceCategoryLabel": {
+        "zh": "按钮",
+        "en": "Buttons"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#008",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L10-L10",
+      "title": {
+        "zh": "复制后的状态反馈",
+        "en": "Copy acknowledgement"
+      },
+      "when": {
+        "zh": "用户复制一整条安装命令时",
+        "en": "Copying an installation command"
+      },
+      "recommendation": {
+        "zh": "复制成功后将复制图标切换为对勾，并在命令旁显示短确认文字。",
+        "en": "After a successful copy, replace the copy glyph with a check and show a brief acknowledgement beside the command."
+      },
+      "counterexample": {
+        "zh": "剪贴板写入失败时不能显示已复制。",
+        "en": "A failed clipboard write must not show success."
+      },
+      "tags": [
+        "复制",
+        "命令",
+        "copy",
+        "command"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-163",
+        "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "lucian-uxui-024",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "toggles-pickers",
+      "sourceCategoryLabel": {
+        "zh": "开关与选择",
+        "en": "Toggles & Pickers"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#024",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L26-L26",
+      "title": {
+        "zh": "用分布图调价格范围",
+        "en": "Adjust prices against a histogram"
+      },
+      "when": {
+        "zh": "按价格筛选商品并比较分布时",
+        "en": "Filtering products by a price interval"
+      },
+      "recommendation": {
+        "zh": "用两个端点圈选范围，区分区间内外的柱条，同步更新价格和命中数。",
+        "en": "Use two handles to bound the interval. Distinguish included bars and refresh both prices and the match count."
+      },
+      "counterexample": {
+        "zh": "只有上下限、没有分布数据时，不虚构柱高。",
+        "en": "Do not fabricate bar heights if only the bounds are known."
+      },
+      "tags": [
+        "价格",
+        "范围",
+        "筛选",
+        "range",
+        "histogram"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "lucian-uxui-030",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "inputs-search",
+      "sourceCategoryLabel": {
+        "zh": "输入与搜索",
+        "en": "Inputs & Search"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#030",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L32-L32",
+      "title": {
+        "zh": "日期区间预览与确认",
+        "en": "Preview a date range before selection"
+      },
+      "when": {
+        "zh": "在日历中选择起止两天时",
+        "en": "Selecting a start and end date on a calendar"
+      },
+      "recommendation": {
+        "zh": "先选起点，以临时标记预览区间；选定终点后，再同步日历、日期字段和摘要。",
+        "en": "Select the start, preview a provisional band, then fix the end and synchronize the calendar, fields and summary."
+      },
+      "counterexample": {
+        "zh": "预览经过的日期不等于已确认的终点。",
+        "en": "A date crossed while previewing is not a confirmed end date."
+      },
+      "tags": [
+        "日期",
+        "日历",
+        "区间",
+        "calendar",
+        "range"
+      ],
+      "appliesTo": [
+        "uupm-scenario-104",
+        "uupm-scenario-110"
+      ]
+    },
+    {
+      "id": "lucian-uxui-032",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "inputs-search",
+      "sourceCategoryLabel": {
+        "zh": "输入与搜索",
+        "en": "Inputs & Search"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#032",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L34-L34",
+      "title": {
+        "zh": "逐文件重试",
+        "en": "Retry individual dropped files"
+      },
+      "when": {
+        "zh": "一次拖入多份文件时",
+        "en": "Dropping multiple files for upload"
+      },
+      "recommendation": {
+        "zh": "标出可放置范围，在下方逐项显示进度。已完成项给出确认，失败项保留重试。",
+        "en": "Mark the drop target and list progress per file below it. Confirm finished items and let users retry failed ones."
+      },
+      "counterexample": {
+        "zh": "不要因为一个文件失败就要求重新提交全部文件。",
+        "en": "One failed file should not require resubmitting the batch."
+      },
+      "tags": [
+        "拖放",
+        "上传",
+        "重试",
+        "upload",
+        "retry"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "lucian-uxui-033",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "inputs-search",
+      "sourceCategoryLabel": {
+        "zh": "输入与搜索",
+        "en": "Inputs & Search"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#033",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L35-L35",
+      "title": {
+        "zh": "原地修改标题",
+        "en": "Edit a title in its original position"
+      },
+      "when": {
+        "zh": "标题可直接修改且需快速取消时",
+        "en": "Renaming an item in place"
+      },
+      "recommendation": {
+        "zh": "就地切换为同字号输入框；Enter 保存后更新时间，Esc 恢复原文。",
+        "en": "Use an input in the original type size. Enter saves and refreshes the timestamp; Escape restores the original text."
+      },
+      "counterexample": {
+        "zh": "取消编辑时不要更新修改时间。",
+        "en": "Cancelling should not alter the recorded modification time."
+      },
+      "tags": [
+        "标题",
+        "行内编辑",
+        "撤销",
+        "inline",
+        "edit"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21",
+        "uupm-scenario-93"
+      ]
+    },
+    {
+      "id": "lucian-uxui-046",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "menus-tabs",
+      "sourceCategoryLabel": {
+        "zh": "菜单与标签页",
+        "en": "Menus & Tabs"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#046",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L48-L48",
+      "title": {
+        "zh": "搜索并执行命令",
+        "en": "Find and run a command"
+      },
+      "when": {
+        "zh": "从大量可执行操作中查找一项时",
+        "en": "Finding an action among many commands"
+      },
+      "recommendation": {
+        "zh": "从搜索入口展开面板，输入时筛选并标出匹配文本，区分当前选择，执行后再收起。",
+        "en": "Expand the search control, filter as the query changes, mark the matches and distinguish the selection. Collapse after execution."
+      },
+      "counterexample": {
+        "zh": "高亮某项不应直接执行该项。",
+        "en": "Highlighting a command is not permission to run it."
+      },
+      "tags": [
+        "命令面板",
+        "搜索",
+        "command",
+        "palette"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "lucian-uxui-071",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "alerts-feedback",
+      "sourceCategoryLabel": {
+        "zh": "提醒与反馈",
+        "en": "Alerts & Feedback"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#071",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L73-L73",
+      "title": {
+        "zh": "滑动移除后恢复原行",
+        "en": "Restore dismissed rows"
+      },
+      "when": {
+        "zh": "在收件列表中批量整理可恢复内容时",
+        "en": "Clearing recoverable messages from an inbox"
+      },
+      "recommendation": {
+        "zh": "滑动时露出删除意图，超过阈值才移除。用限时提示提供撤销，把行放回原位。",
+        "en": "Reveal the delete action during the swipe. Dismiss beyond a threshold and offer a timed undo that restores the rows."
+      },
+      "counterexample": {
+        "zh": "轻微横向移动不应触发删除。",
+        "en": "A slight sideways movement should not dismiss the row."
+      },
+      "tags": [
+        "滑动",
+        "撤销",
+        "列表",
+        "swipe",
+        "undo"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-92",
+        "uupm-scenario-101"
+      ]
+    },
+    {
+      "id": "lucian-uxui-075",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "alerts-feedback",
+      "sourceCategoryLabel": {
+        "zh": "提醒与反馈",
+        "en": "Alerts & Feedback"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#075",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L77-L77",
+      "title": {
+        "zh": "可折叠的批量上传进度",
+        "en": "Collapsible batch upload progress"
+      },
+      "when": {
+        "zh": "多份文件同时上传且用户还需处理其他内容时",
+        "en": "Monitoring several uploads while working elsewhere"
+      },
+      "recommendation": {
+        "zh": "把总进度与剩余时间放在可折叠标题中，展开查看单项状态与失败重试。",
+        "en": "Place aggregate progress and remaining time in a collapsible header. Expand for per-file results and retries."
+      },
+      "counterexample": {
+        "zh": "总进度完成不能掩盖单项失败。",
+        "en": "A completed overall indicator must not conceal a failed file."
+      },
+      "tags": [
+        "上传",
+        "进度",
+        "重试",
+        "progress",
+        "retry"
+      ],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-93",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "lucian-uxui-092",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "empty-error-states",
+      "sourceCategoryLabel": {
+        "zh": "空白与错误状态",
+        "en": "Empty & Error States"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#092",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L94-L94",
+      "title": {
+        "zh": "零结果时提示放宽条件",
+        "en": "Suggest filters to relax after zero results"
+      },
+      "when": {
+        "zh": "多个筛选条件叠加后没有匹配项时",
+        "en": "A combination of filters has excluded every result"
+      },
+      "recommendation": {
+        "zh": "分别计算移除每个条件后的命中数，允许只移除选中的一项并刷新列表。",
+        "en": "Calculate the result count without each individual filter. Let the user remove one and refresh the list."
+      },
+      "counterexample": {
+        "zh": "未真实计算的数量不能作为解除筛选的承诺。",
+        "en": "Do not promise a recovery count that has not been calculated."
+      },
+      "tags": [
+        "空状态",
+        "筛选",
+        "零结果",
+        "empty",
+        "filter"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-102",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "lucian-uxui-144",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "document-data-editing",
+      "sourceCategoryLabel": {
+        "zh": "文档与数据编辑",
+        "en": "Document & Data Editing"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#144",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L146-L146",
+      "title": {
+        "zh": "从列头调整表格",
+        "en": "Change table columns from a header"
+      },
+      "when": {
+        "zh": "用户需要调整可见列或优先查看某列时",
+        "en": "Changing which columns are visible or prominent"
+      },
+      "recommendation": {
+        "zh": "从目标列头打开菜单；隐藏或前移该列后，立即更新表格。",
+        "en": "Open a menu on the relevant header. Refresh the table as soon as the user hides the column or moves it forward."
+      },
+      "counterexample": {
+        "zh": "隐藏列不等于删除该列的数据。",
+        "en": "Hiding a column is not a request to erase its values."
+      },
+      "tags": [
+        "列顺序",
+        "表格",
+        "列头",
+        "table",
+        "column"
+      ],
+      "appliesTo": [
+        "uupm-scenario-6",
+        "uupm-scenario-7",
+        "uupm-scenario-101",
+        "uupm-scenario-102"
+      ]
+    },
+    {
+      "id": "lucian-uxui-178",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "workflow-systems",
+      "sourceCategoryLabel": {
+        "zh": "工作流程",
+        "en": "Workflow & Systems"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#178",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L180-L180",
+      "title": {
+        "zh": "选中后显示批量操作栏",
+        "en": "Reveal batch actions after selection"
+      },
+      "when": {
+        "zh": "对多个选中文件统一归档时",
+        "en": "Archiving a selected set of files"
+      },
+      "recommendation": {
+        "zh": "选择文件时在下方显示批量操作栏，完成归档后就近提供撤销。",
+        "en": "Show the batch bar below the selection and make undo immediately available after archiving."
+      },
+      "counterexample": {
+        "zh": "不要让批量归档影响未选中的文件。",
+        "en": "A batch archive should not affect unselected files."
+      },
+      "tags": [
+        "批量选择",
+        "归档",
+        "撤销",
+        "bulk",
+        "archive"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "lucian-uxui-244",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "forms-input",
+      "sourceCategoryLabel": {
+        "zh": "表单与输入",
+        "en": "Forms & Input"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#244",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L246-L246",
+      "title": {
+        "zh": "从错误摘要定位到字段",
+        "en": "Move from an error summary to a field"
+      },
+      "when": {
+        "zh": "提交较长表单时有多个字段不合规",
+        "en": "Submitting a long form with several invalid fields"
+      },
+      "recommendation": {
+        "zh": "在顶部列出错误并聚焦首项，可从摘要直接跳到相应字段。随修正同步更新提示和计数。",
+        "en": "List issues above the form and focus the first invalid field. Link each issue to its field and update hints and counts after fixes."
+      },
+      "counterexample": {
+        "zh": "修正后不要继续在摘要中显示失效的错误。",
+        "en": "Remove resolved errors from the summary rather than keeping stale warnings."
+      },
+      "tags": [
+        "表单",
+        "校验",
+        "错误",
+        "焦点",
+        "validation",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-104",
+        "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "lucian-uxui-275",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "navigation",
+      "sourceCategoryLabel": {
+        "zh": "导航",
+        "en": "Navigation"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#275",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L277-L277",
+      "title": {
+        "zh": "目录随阅读位置更新",
+        "en": "Keep contents in sync with reading position"
+      },
+      "when": {
+        "zh": "长文多章节，需在正文与目录间切换时",
+        "en": "Navigating a long document with multiple sections"
+      },
+      "recommendation": {
+        "zh": "根据可见章节更新目录标记；同时看到两章时允许标记覆盖两项，点击可跳到指定章。",
+        "en": "Track visible sections in the contents rail. Span adjacent entries when both sections are visible and let readers jump to a section."
+      },
+      "counterexample": {
+        "zh": "目录不应一直停在上次点击的位置而忽略后续滚动。",
+        "en": "Do not leave the marker on the last click after the reader scrolls away."
+      },
+      "tags": [
+        "目录",
+        "导航",
+        "文档",
+        "contents",
+        "navigation"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-93",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "lucian-uxui-305",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "commerce-pricing",
+      "sourceCategoryLabel": {
+        "zh": "商业与定价",
+        "en": "Commerce & Pricing"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#305",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L307-L307",
+      "title": {
+        "zh": "在筛选抽屉里预估结果数",
+        "en": "Show expected matches in a filter drawer"
+      },
+      "when": {
+        "zh": "移动商品列表需要先调条件、再应用时",
+        "en": "Choosing filters before applying them to a mobile product list"
+      },
+      "recommendation": {
+        "zh": "在抽屉按钮上更新命中数，零结果时阻止应用。确认后把生效条件显示为可移除的标签。",
+        "en": "Update the action with the match count and block application when it is zero. Show applied filters as removable chips after confirmation."
+      },
+      "counterexample": {
+        "zh": "调整抽屉条件时不应把未确认的选择当成已生效。",
+        "en": "Do not present pending choices as applied before confirmation."
+      },
+      "tags": [
+        "抽屉",
+        "筛选",
+        "结果数",
+        "drawer",
+        "filter"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "lucian-uxui-430",
+      "sourceId": "lucian-uxui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "inputs-search",
+      "sourceCategoryLabel": {
+        "zh": "输入与搜索",
+        "en": "Inputs & Search"
+      },
+      "sourceKey": "api/v1/en/catalog.tsv#430",
+      "url": "https://github.com/Seokwoooo/lucian-uxui-prompt/blob/8749838ddc0987a0f7356ba9e2968fe419e7e06a/api/v1/en/catalog.tsv#L432-L432",
+      "title": {
+        "zh": "搜索并更换负责人",
+        "en": "Search and change an assignee"
+      },
+      "when": {
+        "zh": "从多人名单中给任务指定负责人时",
+        "en": "Assigning a task from a list of people"
+      },
+      "recommendation": {
+        "zh": "在按钮展开的名单中按姓名过滤。选定后同步更新名单勾选与按钮上的负责人。",
+        "en": "Filter the expanded list by name. After selection, update both the check in the list and the assignee on the button."
+      },
+      "counterexample": {
+        "zh": "输入查找词不应改变现有负责人。",
+        "en": "Typing a search term should not reassign the task."
+      },
+      "tags": [
+        "负责人",
+        "选择器",
+        "分派",
+        "assignee",
+        "search"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21",
+        "uupm-scenario-101"
+      ]
+    }
+  ]
+}

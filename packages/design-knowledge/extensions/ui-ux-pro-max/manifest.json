@@ -1,0 +1,2760 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "ui-ux-pro-max",
+    "name": "UI UX Pro Max",
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "version": "v2.15.0",
+    "ref": "a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5",
+    "license": "MIT",
+    "coverage": {
+      "zh": "按原顺序收录 34 个落地页结构、17 条非执行动效说明；不含脚本、媒体或组件实现。",
+      "en": "34 landing structures in source order and 17 non-executable motion notes. No scripts, media or component implementation."
+    }
+  },
+  "author": "Next Level Builder",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "src/ui-ux-pro-max/data/landing.csv",
+      "sha256": "9a2edd3bb676c2a58f00ade7a062e285222d4297bfd847c8d5b056f0dbbf52d0"
+    },
+    {
+      "path": "src/ui-ux-pro-max/data/motion.csv",
+      "sha256": "381affe8df8ea1f66fbbda2598827f9f54299107bbe6a1b4e9b68f6b62091ceb"
+    }
+  ],
+  "entries": [
+    {
+      "id": "uupm-layout-1",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Hero + Features + CTA",
+      "sourceCategoryLabel": {
+        "zh": "首屏、功能和行动入口",
+        "en": "Hero + Features + CTA"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#1",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L2-L2",
+      "title": {
+        "zh": "首屏、功能和行动入口",
+        "en": "Hero + Features + CTA"
+      },
+      "when": {
+        "zh": "落地页结构 · 首屏、功能和行动入口",
+        "en": "Landing page · Hero + Features + CTA"
+      },
+      "recommendation": {
+        "zh": "首屏和结尾安排主操作，按钮文字与底色对比度至少 4.5:1。",
+        "en": "Repeat the main action at the beginning and end. Check button text for at least 4.5:1 contrast."
+      },
+      "counterexample": {
+        "zh": "减少动态效果时不使用首屏视差。",
+        "en": "Use a still hero instead of parallax for reduced motion."
+      },
+      "tags": [
+        "首屏、功能和行动入口",
+        "落地页",
+        "hero-features-cta",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-181"
+      ],
+      "sections": [
+        {
+          "zh": "首屏标题与图片",
+          "en": "Hero with headline/image"
+        },
+        {
+          "zh": "核心价值",
+          "en": "Value prop"
+        },
+        {
+          "zh": "3 至 5 项主要功能",
+          "en": "Key features (3-5)"
+        },
+        {
+          "zh": "行动区",
+          "en": "CTA section"
+        },
+        {
+          "zh": "页脚",
+          "en": "Footer"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-2",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Hero + Testimonials + CTA",
+      "sourceCategoryLabel": {
+        "zh": "首屏、评价与行动入口",
+        "en": "Hero + Testimonials + CTA"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#2",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L3-L3",
+      "title": {
+        "zh": "首屏、评价与行动入口",
+        "en": "Hero + Testimonials + CTA"
+      },
+      "when": {
+        "zh": "落地页结构 · 首屏、评价与行动入口",
+        "en": "Landing page · Hero + Testimonials + CTA"
+      },
+      "recommendation": {
+        "zh": "把真实评价放在行动入口之前，提供上一条、下一条与暂停。",
+        "en": "Show verified testimonials before the action. Offer previous, next and pause."
+      },
+      "counterexample": {
+        "zh": "不能只靠拖动切换；获焦或减弱动态时停止轮播。",
+        "en": "Avoid drag-only controls and stop rotation on focus or reduced motion."
+      },
+      "tags": [
+        "首屏、评价与行动入口",
+        "落地页",
+        "hero-testimonials-cta",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "首屏",
+          "en": "Hero"
+        },
+        {
+          "zh": "问题",
+          "en": "Problem statement"
+        },
+        {
+          "zh": "解决方案概览",
+          "en": "Solution overview"
+        },
+        {
+          "zh": "客户评价轮播",
+          "en": "Testimonials carousel"
+        },
+        {
+          "zh": "行动入口",
+          "en": "CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-3",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Product Demo + Features",
+      "sourceCategoryLabel": {
+        "zh": "产品演示与功能",
+        "en": "Product Demo + Features"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#3",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L4-L4",
+      "title": {
+        "zh": "产品演示与功能",
+        "en": "Product Demo + Features"
+      },
+      "when": {
+        "zh": "落地页结构 · 产品演示与功能",
+        "en": "Landing page · Product Demo + Features"
+      },
+      "recommendation": {
+        "zh": "在核心演示旁或下方提供行动入口，视频配字幕和文字稿。",
+        "en": "Place the action beside or below the demo and caption video with a transcript."
+      },
+      "counterexample": {
+        "zh": "静态内容已足够就不用视频；减弱动态时不自动播放。",
+        "en": "Prefer static media when sufficient. Do not autoplay under reduced motion."
+      },
+      "tags": [
+        "产品演示与功能",
+        "落地页",
+        "product-demo-features",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-18",
+        "uupm-scenario-92",
+        "uupm-scenario-101",
+        "uupm-scenario-110",
+        "uupm-scenario-189"
+      ],
+      "sections": [
+        {
+          "zh": "首屏",
+          "en": "Hero"
+        },
+        {
+          "zh": "居中产品演示或模型",
+          "en": "Product video/mockup (center)"
+        },
+        {
+          "zh": "逐项介绍功能",
+          "en": "Feature breakdown per section"
+        },
+        {
+          "zh": "可选对比",
+          "en": "Comparison (optional)"
+        },
+        {
+          "zh": "行动入口",
+          "en": "CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-4",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Minimal Single Column",
+      "sourceCategoryLabel": {
+        "zh": "极简单列",
+        "en": "Minimal Single Column"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#4",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L5-L5",
+      "title": {
+        "zh": "极简单列",
+        "en": "Minimal Single Column"
+      },
+      "when": {
+        "zh": "落地页结构 · 极简单列",
+        "en": "Landing page · Minimal Single Column"
+      },
+      "recommendation": {
+        "zh": "以手机为起点，大字、留白和一个居中主操作。",
+        "en": "Start on mobile with generous space, large type and one central action."
+      },
+      "counterexample": {
+        "zh": "避免导航挤占正文。",
+        "en": "Keep navigation from crowding the message."
+      },
+      "tags": [
+        "极简单列",
+        "落地页",
+        "minimal-single-column",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-18",
+        "uupm-scenario-30",
+        "uupm-scenario-81",
+        "uupm-scenario-93"
+      ],
+      "sections": [
+        {
+          "zh": "首屏标题",
+          "en": "Hero headline"
+        },
+        {
+          "zh": "简述",
+          "en": "Short description"
+        },
+        {
+          "zh": "至多三项收益",
+          "en": "Benefit bullets (3 max)"
+        },
+        {
+          "zh": "行动入口",
+          "en": "CTA"
+        },
+        {
+          "zh": "页脚",
+          "en": "Footer"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-5",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Funnel (3-Step Conversion)",
+      "sourceCategoryLabel": {
+        "zh": "三步转化流程",
+        "en": "Funnel (3-Step Conversion)"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#5",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L6-L6",
+      "title": {
+        "zh": "三步转化流程",
+        "en": "Funnel (3-Step Conversion)"
+      },
+      "when": {
+        "zh": "落地页结构 · 三步转化流程",
+        "en": "Landing page · Funnel (3-Step Conversion)"
+      },
+      "recommendation": {
+        "zh": "显示进度，各步给出小操作，最终集中到主操作。",
+        "en": "Indicate progress, with smaller actions at each step and one main finish."
+      },
+      "counterexample": {
+        "zh": "每步只揭示当前必要的信息。",
+        "en": "Avoid revealing all steps at once."
+      },
+      "tags": [
+        "三步转化流程",
+        "落地页",
+        "funnel-3-step-conversion",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-104"
+      ],
+      "sections": [
+        {
+          "zh": "首屏",
+          "en": "Hero"
+        },
+        {
+          "zh": "第一步：问题",
+          "en": "Step 1 (problem)"
+        },
+        {
+          "zh": "第二步：解决方案",
+          "en": "Step 2 (solution)"
+        },
+        {
+          "zh": "第三步：行动",
+          "en": "Step 3 (action)"
+        },
+        {
+          "zh": "递进式行动入口",
+          "en": "CTA progression"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-6",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Comparison Table + CTA",
+      "sourceCategoryLabel": {
+        "zh": "产品对比与行动入口",
+        "en": "Comparison Table + CTA"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#6",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L7-L7",
+      "title": {
+        "zh": "产品对比与行动入口",
+        "en": "Comparison Table + CTA"
+      },
+      "when": {
+        "zh": "落地页结构 · 产品对比与行动入口",
+        "en": "Landing page · Comparison Table + CTA"
+      },
+      "recommendation": {
+        "zh": "突出自家产品的差异，把主操作紧接在表格下。",
+        "en": "Emphasize distinguishing features and place the action below the table."
+      },
+      "counterexample": {
+        "zh": "价格为可选部分，不要淹没关键差别。",
+        "en": "Keep optional pricing secondary to the comparison."
+      },
+      "tags": [
+        "产品对比与行动入口",
+        "落地页",
+        "comparison-table-cta",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "首屏",
+          "en": "Hero"
+        },
+        {
+          "zh": "问题背景",
+          "en": "Problem intro"
+        },
+        {
+          "zh": "产品与竞品对比表",
+          "en": "Comparison table (product vs competitors)"
+        },
+        {
+          "zh": "可选价格",
+          "en": "Pricing (optional)"
+        },
+        {
+          "zh": "行动入口",
+          "en": "CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-7",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Lead Magnet + Form",
+      "sourceCategoryLabel": {
+        "zh": "资料领取与表单",
+        "en": "Lead Magnet + Form"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#7",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L8-L8",
+      "title": {
+        "zh": "资料领取与表单",
+        "en": "Lead Magnet + Form"
+      },
+      "when": {
+        "zh": "落地页结构 · 资料领取与表单",
+        "en": "Landing page · Lead Magnet + Form"
+      },
+      "recommendation": {
+        "zh": "预览资料价值，并显示提交进度。",
+        "en": "Preview the resource and show submission progress."
+      },
+      "counterexample": {
+        "zh": "只收集交付资料必需的字段。",
+        "en": "Avoid fields unrelated to delivery."
+      },
+      "tags": [
+        "资料领取与表单",
+        "落地页",
+        "lead-magnet-form",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "利益点标题",
+          "en": "Hero (benefit headline)"
+        },
+        {
+          "zh": "电子书或清单预览",
+          "en": "Lead magnet preview (ebook cover, checklist, etc)"
+        },
+        {
+          "zh": "精简表单",
+          "en": "Form (minimal fields)"
+        },
+        {
+          "zh": "提交",
+          "en": "CTA submit"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-8",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Pricing Page + CTA",
+      "sourceCategoryLabel": {
+        "zh": "定价与行动入口",
+        "en": "Pricing Page + CTA"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#8",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L9-L9",
+      "title": {
+        "zh": "定价与行动入口",
+        "en": "Pricing Page + CTA"
+      },
+      "when": {
+        "zh": "落地页结构 · 定价与行动入口",
+        "en": "Landing page · Pricing Page + CTA"
+      },
+      "recommendation": {
+        "zh": "分别为方案设置按钮，标明适用人群和真实年度节省额。",
+        "en": "Give each plan its own action and highlight audience fit and actual yearly savings."
+      },
+      "counterexample": {
+        "zh": "用常见问题解释疑虑，不模糊节省条件。",
+        "en": "Address objections explicitly instead of obscuring the basis for savings."
+      },
+      "tags": [
+        "定价与行动入口",
+        "落地页",
+        "pricing-page-cta",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "首屏定价标题",
+          "en": "Hero (pricing headline)"
+        },
+        {
+          "zh": "方案价格卡",
+          "en": "Price comparison cards"
+        },
+        {
+          "zh": "功能对比表",
+          "en": "Feature comparison table"
+        },
+        {
+          "zh": "常见问题",
+          "en": "FAQ section"
+        },
+        {
+          "zh": "最终行动入口",
+          "en": "Final CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-9",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Video-First Hero",
+      "sourceCategoryLabel": {
+        "zh": "视频优先首屏",
+        "en": "Video-First Hero"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#9",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L10-L10",
+      "title": {
+        "zh": "视频优先首屏",
+        "en": "Video-First Hero"
+      },
+      "when": {
+        "zh": "落地页结构 · 视频优先首屏",
+        "en": "Landing page · Video-First Hero"
+      },
+      "recommendation": {
+        "zh": "仅当视频更清楚时使用，附字幕和暂停按钮。",
+        "en": "Use video only when clearer than still media, with captions and a pause control."
+      },
+      "counterexample": {
+        "zh": "离屏暂停；减弱动态时用保留主操作的静态图。",
+        "en": "Pause offscreen and offer a still poster with the same action for reduced motion."
+      },
+      "tags": [
+        "视频优先首屏",
+        "落地页",
+        "video-first-hero",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "视频背景首屏",
+          "en": "Hero with video background"
+        },
+        {
+          "zh": "功能叠层",
+          "en": "Key features overlay"
+        },
+        {
+          "zh": "收益说明",
+          "en": "Benefits section"
+        },
+        {
+          "zh": "行动入口",
+          "en": "CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-10",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Scroll-Triggered Storytelling",
+      "sourceCategoryLabel": {
+        "zh": "滚动叙事",
+        "en": "Scroll-Triggered Storytelling"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#10",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L11-L11",
+      "title": {
+        "zh": "滚动叙事",
+        "en": "Scroll-Triggered Storytelling"
+      },
+      "when": {
+        "zh": "落地页结构 · 滚动叙事",
+        "en": "Landing page · Scroll-Triggered Storytelling"
+      },
+      "recommendation": {
+        "zh": "保留章节顺序与进度提示，章节末提供小操作。",
+        "en": "Preserve chapter order with progress cues and actions at chapter ends."
+      },
+      "counterexample": {
+        "zh": "不用动效也能读懂；减弱动态时关闭视差与滚动联动。",
+        "en": "Keep the story readable without parallax or scroll-linked animation."
+      },
+      "tags": [
+        "滚动叙事",
+        "落地页",
+        "scroll-triggered-storytelling",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
+      "sections": [
+        {
+          "zh": "开场引子",
+          "en": "Intro hook"
+        },
+        {
+          "zh": "第一章：难题",
+          "en": "Chapter 1 (problem)"
+        },
+        {
+          "zh": "第二章：历程",
+          "en": "Chapter 2 (journey)"
+        },
+        {
+          "zh": "第三章：方案",
+          "en": "Chapter 3 (solution)"
+        },
+        {
+          "zh": "结尾行动入口",
+          "en": "Climax CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-11",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "AI Personalization Landing",
+      "sourceCategoryLabel": {
+        "zh": "个性化首屏",
+        "en": "AI Personalization Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#11",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L12-L12",
+      "title": {
+        "zh": "个性化首屏",
+        "en": "AI Personalization Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 个性化首屏",
+        "en": "Landing page · AI Personalization Landing"
+      },
+      "recommendation": {
+        "zh": "按用户群体调整行动入口，通过获准的分析验证效果。",
+        "en": "Match the action to the segment and evaluate personalization with consent."
+      },
+      "counterexample": {
+        "zh": "为新访客保留通用路径。",
+        "en": "Provide a non-personalized route for new visitors."
+      },
+      "tags": [
+        "个性化首屏",
+        "落地页",
+        "ai-personalization-landing",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "个性化首屏",
+          "en": "Dynamic hero (personalized)"
+        },
+        {
+          "zh": "相关功能",
+          "en": "Relevant features"
+        },
+        {
+          "zh": "定制评价",
+          "en": "Tailored testimonials"
+        },
+        {
+          "zh": "情境行动入口",
+          "en": "Smart CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-12",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Waitlist/Coming Soon",
+      "sourceCategoryLabel": {
+        "zh": "候补登记与上线预告",
+        "en": "Waitlist/Coming Soon"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#12",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L13-L13",
+      "title": {
+        "zh": "候补登记与上线预告",
+        "en": "Waitlist/Coming Soon"
+      },
+      "when": {
+        "zh": "落地页结构 · 候补登记与上线预告",
+        "en": "Landing page · Waitlist/Coming Soon"
+      },
+      "recommendation": {
+        "zh": "优先呈现登记入口，明确提前体验权益与上线日期。",
+        "en": "Make sign-up prominent and state early access benefits and the launch date."
+      },
+      "counterexample": {
+        "zh": "不虚构稀缺感；人数须真实、注明时间，倒计时可以静态展示。",
+        "en": "Avoid artificial scarcity, undated counts and mandatory animated timers."
+      },
+      "tags": [
+        "候补登记与上线预告",
+        "落地页",
+        "waitlist-coming-soon",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "倒计时首屏",
+          "en": "Hero with countdown"
+        },
+        {
+          "zh": "产品预览",
+          "en": "Product teaser/preview"
+        },
+        {
+          "zh": "邮箱表单",
+          "en": "Email capture form"
+        },
+        {
+          "zh": "候补人数",
+          "en": "Social proof (waitlist count)"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-13",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Comparison Table Focus",
+      "sourceCategoryLabel": {
+        "zh": "以对比表为中心",
+        "en": "Comparison Table Focus"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#13",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L14-L14",
+      "title": {
+        "zh": "以对比表为中心",
+        "en": "Comparison Table Focus"
+      },
+      "when": {
+        "zh": "落地页结构 · 以对比表为中心",
+        "en": "Landing page · Comparison Table Focus"
+      },
+      "recommendation": {
+        "zh": "表后及页尾引导操作，用事实说明差异。",
+        "en": "Use factual differences and place actions after the matrix and at the end."
+      },
+      "counterexample": {
+        "zh": "用实际项目数据验证对比效果。",
+        "en": "Do not assume comparison works without measuring it."
+      },
+      "tags": [
+        "以对比表为中心",
+        "落地页",
+        "comparison-table-focus",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "首屏问题",
+          "en": "Hero (problem statement)"
+        },
+        {
+          "zh": "竞品对照矩阵",
+          "en": "Comparison matrix (you vs competitors)"
+        },
+        {
+          "zh": "功能细节",
+          "en": "Feature deep-dive"
+        },
+        {
+          "zh": "对比结果行动入口",
+          "en": "Winner CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-14",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Pricing-Focused Landing",
+      "sourceCategoryLabel": {
+        "zh": "分档定价",
+        "en": "Pricing-Focused Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#14",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L15-L15",
+      "title": {
+        "zh": "分档定价",
+        "en": "Pricing-Focused Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 分档定价",
+        "en": "Landing page · Pricing-Focused Landing"
+      },
+      "recommendation": {
+        "zh": "在每档和页尾设置操作，说明月付和年付合计。",
+        "en": "Offer per-plan and final actions with monthly and annual totals."
+      },
+      "counterexample": {
+        "zh": "说明真实节省额与方案差异。",
+        "en": "Avoid unclear savings or hidden plan differences."
+      },
+      "tags": [
+        "分档定价",
+        "落地页",
+        "pricing-focused-landing",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "首屏价值主张",
+          "en": "Hero (value proposition)"
+        },
+        {
+          "zh": "三档价格卡",
+          "en": "Pricing cards (3 tiers)"
+        },
+        {
+          "zh": "功能对照",
+          "en": "Feature comparison"
+        },
+        {
+          "zh": "常见问题",
+          "en": "FAQ"
+        },
+        {
+          "zh": "最终行动入口",
+          "en": "Final CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-15",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "App Store Style Landing",
+      "sourceCategoryLabel": {
+        "zh": "应用商店式页面",
+        "en": "App Store Style Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#15",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L16-L16",
+      "title": {
+        "zh": "应用商店式页面",
+        "en": "App Store Style Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 应用商店式页面",
+        "en": "Landing page · App Store Style Landing"
+      },
+      "recommendation": {
+        "zh": "提供真实截图、有效评分和各平台下载入口。",
+        "en": "Use actual screenshots, verified ratings and platform-specific downloads."
+      },
+      "counterexample": {
+        "zh": "轮播不能仅靠滑动；可暂停，减弱动态时固定当前图。",
+        "en": "Supplement swipes with controls and freeze the active image for reduced motion."
+      },
+      "tags": [
+        "应用商店式页面",
+        "落地页",
+        "app-store-style-landing",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "设备模型首屏",
+          "en": "Hero with device mockup"
+        },
+        {
+          "zh": "截图轮播",
+          "en": "Screenshots carousel"
+        },
+        {
+          "zh": "带图标的功能",
+          "en": "Features with icons"
+        },
+        {
+          "zh": "评分与评论",
+          "en": "Reviews/ratings"
+        },
+        {
+          "zh": "下载入口",
+          "en": "Download CTAs"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-16",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "FAQ/Documentation Landing",
+      "sourceCategoryLabel": {
+        "zh": "常见问题与文档",
+        "en": "FAQ/Documentation Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#16",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L17-L17",
+      "title": {
+        "zh": "常见问题与文档",
+        "en": "FAQ/Documentation Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 常见问题与文档",
+        "en": "Landing page · FAQ/Documentation Landing"
+      },
+      "recommendation": {
+        "zh": "突出搜索、推荐相关文章，并提供人工支持入口。",
+        "en": "Prioritize search, suggest related articles and offer escalation to support."
+      },
+      "counterexample": {
+        "zh": "没有解决问题时，不能只让人重复搜索。",
+        "en": "Do not trap unresolved requests in repeated searches."
+      },
+      "tags": [
+        "常见问题与文档",
+        "落地页",
+        "faq-documentation-landing",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-81",
+        "uupm-scenario-163"
+      ],
+      "sections": [
+        {
+          "zh": "搜索首屏",
+          "en": "Hero with search bar"
+        },
+        {
+          "zh": "常用分类",
+          "en": "Popular categories"
+        },
+        {
+          "zh": "常见问题折叠组",
+          "en": "FAQ accordion"
+        },
+        {
+          "zh": "联系支持",
+          "en": "Contact/support CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-17",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Immersive/Interactive Experience",
+      "sourceCategoryLabel": {
+        "zh": "交互式产品体验",
+        "en": "Immersive/Interactive Experience"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#17",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L18-L18",
+      "title": {
+        "zh": "交互式产品体验",
+        "en": "Immersive/Interactive Experience"
+      },
+      "when": {
+        "zh": "落地页结构 · 交互式产品体验",
+        "en": "Landing page · Immersive/Interactive Experience"
+      },
+      "recommendation": {
+        "zh": "允许跳过导览，完成交互后保留操作入口。",
+        "en": "Allow skipping the tour and keep the final action available."
+      },
+      "counterexample": {
+        "zh": "移动设备和减弱动态模式须有可用的非三维替代。",
+        "en": "Do not require 3D; support keyboard, mobile and reduced-motion alternatives."
+      },
+      "tags": [
+        "交互式产品体验",
+        "落地页",
+        "immersive-interactive-experience",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "全屏交互",
+          "en": "Full-screen interactive element"
+        },
+        {
+          "zh": "引导式体验",
+          "en": "Guided product tour"
+        },
+        {
+          "zh": "展示主要收益",
+          "en": "Key benefits revealed"
+        },
+        {
+          "zh": "完成后行动入口",
+          "en": "CTA after completion"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-18",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Event/Conference Landing",
+      "sourceCategoryLabel": {
+        "zh": "活动与会议报名",
+        "en": "Event/Conference Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#18",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L19-L19",
+      "title": {
+        "zh": "活动与会议报名",
+        "en": "Event/Conference Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 活动与会议报名",
+        "en": "Landing page · Event/Conference Landing"
+      },
+      "recommendation": {
+        "zh": "让报名入口始终可达，用文字写明优惠截止日期。",
+        "en": "Keep registration accessible and state the discount deadline in text."
+      },
+      "counterexample": {
+        "zh": "减弱动态时静态显示时间，页面隐藏时暂停倒计时效果。",
+        "en": "Avoid continuous countdown animation offscreen or under reduced motion."
+      },
+      "tags": [
+        "活动与会议报名",
+        "落地页",
+        "event-conference-landing",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "日期、地点与倒计时",
+          "en": "Hero (date/location/countdown)"
+        },
+        {
+          "zh": "讲者网格",
+          "en": "Speakers grid"
+        },
+        {
+          "zh": "议程",
+          "en": "Agenda/schedule"
+        },
+        {
+          "zh": "赞助商",
+          "en": "Sponsors"
+        },
+        {
+          "zh": "报名",
+          "en": "Register CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-19",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Product Review/Ratings Focused",
+      "sourceCategoryLabel": {
+        "zh": "商品评价与评分",
+        "en": "Product Review/Ratings Focused"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#19",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L20-L20",
+      "title": {
+        "zh": "商品评价与评分",
+        "en": "Product Review/Ratings Focused"
+      },
+      "when": {
+        "zh": "落地页结构 · 商品评价与评分",
+        "en": "Landing page · Product Review/Ratings Focused"
+      },
+      "recommendation": {
+        "zh": "展示已验证购买信息，允许按评分筛选，购买入口靠近评价。",
+        "en": "Identify verified purchases, filter by rating and keep buying close to reviews."
+      },
+      "counterexample": {
+        "zh": "回应负面反馈，不只展示总分。",
+        "en": "Address negative feedback rather than relying on an aggregate alone."
+      },
+      "tags": [
+        "商品评价与评分",
+        "落地页",
+        "product-review-ratings-focused",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3"
+      ],
+      "sections": [
+        {
+          "zh": "商品与总分",
+          "en": "Hero (product + aggregate rating)"
+        },
+        {
+          "zh": "评分分布",
+          "en": "Rating breakdown"
+        },
+        {
+          "zh": "逐条评论",
+          "en": "Individual reviews"
+        },
+        {
+          "zh": "购买入口",
+          "en": "Buy/CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-20",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Community/Forum Landing",
+      "sourceCategoryLabel": {
+        "zh": "社群与论坛",
+        "en": "Community/Forum Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#20",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L21-L21",
+      "title": {
+        "zh": "社群与论坛",
+        "en": "Community/Forum Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 社群与论坛",
+        "en": "Landing page · Community/Forum Landing"
+      },
+      "recommendation": {
+        "zh": "展示真实社群价值，成员展示后给出加入操作。",
+        "en": "Demonstrate community value and offer sign-up after the member showcase."
+      },
+      "counterexample": {
+        "zh": "活动数必须有日期和依据；滚动内容可暂停。",
+        "en": "Avoid unverified activity totals and unpausable feeds."
+      },
+      "tags": [
+        "社群与论坛",
+        "落地页",
+        "community-forum-landing",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "社群价值",
+          "en": "Hero (community value prop)"
+        },
+        {
+          "zh": "热门主题与分类",
+          "en": "Popular topics/categories"
+        },
+        {
+          "zh": "活跃成员",
+          "en": "Active members showcase"
+        },
+        {
+          "zh": "加入入口",
+          "en": "Join CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-21",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Before-After Transformation",
+      "sourceCategoryLabel": {
+        "zh": "改造前后对照",
+        "en": "Before-After Transformation"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#21",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L22-L22",
+      "title": {
+        "zh": "改造前后对照",
+        "en": "Before-After Transformation"
+      },
+      "when": {
+        "zh": "落地页结构 · 改造前后对照",
+        "en": "Landing page · Before-After Transformation"
+      },
+      "recommendation": {
+        "zh": "以真实结果和可核对的指标说明变化。",
+        "en": "Demonstrate change with real outcomes and concrete measures."
+      },
+      "counterexample": {
+        "zh": "不能只靠拖动；按钮和键盘应能到达两端。",
+        "en": "Provide buttons and keyboard steps for both endpoints instead of requiring dragging."
+      },
+      "tags": [
+        "改造前后对照",
+        "落地页",
+        "before-after-transformation",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "问题首屏",
+          "en": "Hero (problem state)"
+        },
+        {
+          "zh": "前后滑块或对比图",
+          "en": "Transformation slider/comparison"
+        },
+        {
+          "zh": "原理",
+          "en": "How it works"
+        },
+        {
+          "zh": "结果行动入口",
+          "en": "Results CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-22",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Marketplace / Directory",
+      "sourceCategoryLabel": {
+        "zh": "市场与目录",
+        "en": "Marketplace / Directory"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#22",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L23-L23",
+      "title": {
+        "zh": "市场与目录",
+        "en": "Marketplace / Directory"
+      },
+      "when": {
+        "zh": "落地页结构 · 市场与目录",
+        "en": "Landing page · Marketplace / Directory"
+      },
+      "recommendation": {
+        "zh": "以搜索为主，提供有效建议，导航栏单列发布入口。",
+        "en": "Lead with search and helpful suggestions. Keep listing submission in navigation."
+      },
+      "counterexample": {
+        "zh": "精选轮播必须支持键盘，减弱动态时停在当前条目。",
+        "en": "Avoid swipe-only featured lists; preserve the active item for reduced motion."
+      },
+      "tags": [
+        "市场与目录",
+        "落地页",
+        "marketplace-directory",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-165"
+      ],
+      "sections": [
+        {
+          "zh": "搜索首屏",
+          "en": "Hero (Search focused)"
+        },
+        {
+          "zh": "分类",
+          "en": "Categories"
+        },
+        {
+          "zh": "精选列表",
+          "en": "Featured Listings"
+        },
+        {
+          "zh": "信任与安全",
+          "en": "Trust/Safety"
+        },
+        {
+          "zh": "入驻入口",
+          "en": "CTA (Become a host/seller)"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-23",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Newsletter / Content First",
+      "sourceCategoryLabel": {
+        "zh": "通讯与内容订阅",
+        "en": "Newsletter / Content First"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#23",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L24-L24",
+      "title": {
+        "zh": "通讯与内容订阅",
+        "en": "Newsletter / Content First"
+      },
+      "when": {
+        "zh": "落地页结构 · 通讯与内容订阅",
+        "en": "Landing page · Newsletter / Content First"
+      },
+      "recommendation": {
+        "zh": "首屏嵌入必要字段并链接样刊。",
+        "en": "Use a compact signup form and link a sample issue."
+      },
+      "counterexample": {
+        "zh": "订阅数无法核实时改用定性评价。",
+        "en": "Use qualitative proof instead of unverified subscriber counts."
+      },
+      "tags": [
+        "通讯与内容订阅",
+        "落地页",
+        "newsletter-content-first",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "价值主张与表单",
+          "en": "Hero (Value Prop + Form)"
+        },
+        {
+          "zh": "近刊和归档",
+          "en": "Recent Issues/Archives"
+        },
+        {
+          "zh": "订阅证明",
+          "en": "Social Proof (Subscriber count)"
+        },
+        {
+          "zh": "作者介绍",
+          "en": "About Author"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-24",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Webinar Registration",
+      "sourceCategoryLabel": {
+        "zh": "在线讲座报名",
+        "en": "Webinar Registration"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#24",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L25-L25",
+      "title": {
+        "zh": "在线讲座报名",
+        "en": "Webinar Registration"
+      },
+      "when": {
+        "zh": "落地页结构 · 在线讲座报名",
+        "en": "Landing page · Webinar Registration"
+      },
+      "recommendation": {
+        "zh": "用文字标出时间和时区，在首屏和结尾提供登记入口。",
+        "en": "State time and timezone in text, with registration at the beginning and end."
+      },
+      "counterexample": {
+        "zh": "未经核验不显示名额或直播状态，滚动提醒可暂停。",
+        "en": "Avoid unverified availability or live claims and unpausable tickers."
+      },
+      "tags": [
+        "在线讲座报名",
+        "落地页",
+        "webinar-registration",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "主题、时间和表单",
+          "en": "Hero (Topic + Timer + Form)"
+        },
+        {
+          "zh": "学习内容",
+          "en": "What you'll learn"
+        },
+        {
+          "zh": "主讲人介绍",
+          "en": "Speaker Bio"
+        },
+        {
+          "zh": "截止提醒或福利",
+          "en": "Urgency/Bonuses"
+        },
+        {
+          "zh": "再次报名",
+          "en": "Form (again)"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-25",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Enterprise Gateway",
+      "sourceCategoryLabel": {
+        "zh": "企业服务入口",
+        "en": "Enterprise Gateway"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#25",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L26-L26",
+      "title": {
+        "zh": "企业服务入口",
+        "en": "Enterprise Gateway"
+      },
+      "when": {
+        "zh": "落地页结构 · 企业服务入口",
+        "en": "Landing page · Enterprise Gateway"
+      },
+      "recommendation": {
+        "zh": "按行业与角色分流，突出销售联系，登录次之。",
+        "en": "Route by industry or role and prioritize sales contact over sign-in."
+      },
+      "counterexample": {
+        "zh": "视频与标识轮播应可停止；减弱动态时保留静态内容。",
+        "en": "Avoid compulsory video or logo rotation; provide static content."
+      },
+      "tags": [
+        "企业服务入口",
+        "落地页",
+        "enterprise-gateway",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-5",
+        "uupm-scenario-175"
+      ],
+      "sections": [
+        {
+          "zh": "视频或使命",
+          "en": "Hero (Video/Mission)"
+        },
+        {
+          "zh": "按行业选方案",
+          "en": "Solutions by Industry"
+        },
+        {
+          "zh": "按角色选方案",
+          "en": "Solutions by Role"
+        },
+        {
+          "zh": "客户标识",
+          "en": "Client Logos"
+        },
+        {
+          "zh": "联系销售",
+          "en": "Contact Sales"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-26",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Portfolio Grid",
+      "sourceCategoryLabel": {
+        "zh": "作品集网格",
+        "en": "Portfolio Grid"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#26",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L27-L27",
+      "title": {
+        "zh": "作品集网格",
+        "en": "Portfolio Grid"
+      },
+      "when": {
+        "zh": "落地页结构 · 作品集网格",
+        "en": "Landing page · Portfolio Grid"
+      },
+      "recommendation": {
+        "zh": "先呈现作品，支持分类筛选，并在页尾提供联系方式。",
+        "en": "Prioritize the work, category filters and contact information at the end."
+      },
+      "counterexample": {
+        "zh": "图片展示要兼顾加载速度。",
+        "en": "Do not sacrifice loading speed for imagery."
+      },
+      "tags": [
+        "作品集网格",
+        "落地页",
+        "portfolio-grid",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
+      "sections": [
+        {
+          "zh": "姓名和角色",
+          "en": "Hero (Name/Role)"
+        },
+        {
+          "zh": "瀑布流作品",
+          "en": "Project Grid (Masonry)"
+        },
+        {
+          "zh": "理念与简介",
+          "en": "About/Philosophy"
+        },
+        {
+          "zh": "联系方式",
+          "en": "Contact"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-27",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Horizontal Scroll Journey",
+      "sourceCategoryLabel": {
+        "zh": "横向探索",
+        "en": "Horizontal Scroll Journey"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#27",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L28-L28",
+      "title": {
+        "zh": "横向探索",
+        "en": "Horizontal Scroll Journey"
+      },
+      "when": {
+        "zh": "落地页结构 · 横向探索",
+        "en": "Landing page · Horizontal Scroll Journey"
+      },
+      "recommendation": {
+        "zh": "导航保持可见，同时保留正常的纵向阅读路径。",
+        "en": "Maintain visible navigation and a standard vertical reading path."
+      },
+      "counterexample": {
+        "zh": "减弱动态时不要拦截滚动，章节按纵向完整显示。",
+        "en": "Avoid scroll interception and show all chapters vertically for reduced motion."
+      },
+      "tags": [
+        "横向探索",
+        "落地页",
+        "horizontal-scroll-journey",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "竖向开场",
+          "en": "Intro (Vertical)"
+        },
+        {
+          "zh": "横向历程",
+          "en": "The Journey (Horizontal Track)"
+        },
+        {
+          "zh": "细节呈现",
+          "en": "Detail Reveal"
+        },
+        {
+          "zh": "竖向页尾",
+          "en": "Vertical Footer"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-28",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Bento Grid Showcase",
+      "sourceCategoryLabel": {
+        "zh": "不等宽网格展示",
+        "en": "Bento Grid Showcase"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#28",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L29-L29",
+      "title": {
+        "zh": "不等宽网格展示",
+        "en": "Bento Grid Showcase"
+      },
+      "when": {
+        "zh": "落地页结构 · 不等宽网格展示",
+        "en": "Landing page · Bento Grid Showcase"
+      },
+      "recommendation": {
+        "zh": "让重点可扫读，手机端纵向堆叠。",
+        "en": "Make feature groups scannable and stack them on phones."
+      },
+      "counterexample": {
+        "zh": "不依赖悬停；减弱动态时关闭倾斜、错峰和播放。",
+        "en": "Avoid hover dependence and suppress tilt, stagger and playback under reduced motion."
+      },
+      "tags": [
+        "不等宽网格展示",
+        "落地页",
+        "bento-grid-showcase",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "首屏",
+          "en": "Hero"
+        },
+        {
+          "zh": "功能网格",
+          "en": "Bento Grid (Key Features)"
+        },
+        {
+          "zh": "细节卡",
+          "en": "Detail Cards"
+        },
+        {
+          "zh": "技术规格",
+          "en": "Tech Specs"
+        },
+        {
+          "zh": "行动入口",
+          "en": "CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-29",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Interactive 3D Configurator",
+      "sourceCategoryLabel": {
+        "zh": "三维配置器",
+        "en": "Interactive 3D Configurator"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#29",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L30-L30",
+      "title": {
+        "zh": "三维配置器",
+        "en": "Interactive 3D Configurator"
+      },
+      "when": {
+        "zh": "落地页结构 · 三维配置器",
+        "en": "Landing page · Interactive 3D Configurator"
+      },
+      "recommendation": {
+        "zh": "在配置界面展示细节，提供旋转和缩放按钮。",
+        "en": "Let customers inspect details with explicit rotate and zoom controls."
+      },
+      "counterexample": {
+        "zh": "给出二维或规格替代，减弱动态时保留所选配置。",
+        "en": "Avoid drag-only navigation; include a 2D alternative and preserve selected settings."
+      },
+      "tags": [
+        "三维配置器",
+        "落地页",
+        "interactive-3d-configurator",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3"
+      ],
+      "sections": [
+        {
+          "zh": "配置器首屏",
+          "en": "Hero (Configurator)"
+        },
+        {
+          "zh": "联动功能亮点",
+          "en": "Feature Highlight (synced)"
+        },
+        {
+          "zh": "价格与规格",
+          "en": "Price/Specs"
+        },
+        {
+          "zh": "购买",
+          "en": "Purchase"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-30",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "AI-Driven Dynamic Landing",
+      "sourceCategoryLabel": {
+        "zh": "生成式交互页面",
+        "en": "AI-Driven Dynamic Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#30",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L31-L31",
+      "title": {
+        "zh": "生成式交互页面",
+        "en": "AI-Driven Dynamic Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 生成式交互页面",
+        "en": "Landing page · AI-Driven Dynamic Landing"
+      },
+      "recommendation": {
+        "zh": "让用户直接尝试并看到结果。",
+        "en": "Start with a usable prompt and show the result before explanation."
+      },
+      "counterexample": {
+        "zh": "减弱动态时停用逐字、闪光和变形效果。",
+        "en": "Avoid typing, shimmer or morphing under reduced motion."
+      },
+      "tags": [
+        "生成式交互页面",
+        "落地页",
+        "ai-driven-dynamic-landing",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-18"
+      ],
+      "sections": [
+        {
+          "zh": "输入首屏",
+          "en": "Prompt/Input Hero"
+        },
+        {
+          "zh": "生成结果预览",
+          "en": "Generated Result Preview"
+        },
+        {
+          "zh": "工作原理",
+          "en": "How it Works"
+        },
+        {
+          "zh": "价值说明",
+          "en": "Value Prop"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-31",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Feature-Rich Showcase",
+      "sourceCategoryLabel": {
+        "zh": "多功能产品展示",
+        "en": "Feature-Rich Showcase"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#31",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L32-L32",
+      "title": {
+        "zh": "多功能产品展示",
+        "en": "Feature-Rich Showcase"
+      },
+      "when": {
+        "zh": "落地页结构 · 多功能产品展示",
+        "en": "Landing page · Feature-Rich Showcase"
+      },
+      "recommendation": {
+        "zh": "按层级组织功能，首屏、功能区后和结尾都可行动。",
+        "en": "Order features by importance and repeat the action at key points."
+      },
+      "counterexample": {
+        "zh": "每张卡片只承载一个关键消息。",
+        "en": "Avoid multiple competing messages within one card."
+      },
+      "tags": [
+        "多功能产品展示",
+        "落地页",
+        "feature-rich-showcase",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-5",
+        "uupm-scenario-16",
+        "uupm-scenario-17",
+        "uupm-scenario-21",
+        "uupm-scenario-49",
+        "uupm-scenario-92",
+        "uupm-scenario-101",
+        "uupm-scenario-102",
+        "uupm-scenario-110"
+      ],
+      "sections": [
+        {
+          "zh": "价值主张",
+          "en": "Hero (value prop)"
+        },
+        {
+          "zh": "四至六项功能",
+          "en": "Feature grid/cards (4-6)"
+        },
+        {
+          "zh": "用例或收益",
+          "en": "Use cases or benefits"
+        },
+        {
+          "zh": "客户背书",
+          "en": "Social proof or logos"
+        },
+        {
+          "zh": "行动入口",
+          "en": "CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-32",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Hero-Centric Design",
+      "sourceCategoryLabel": {
+        "zh": "首屏主导",
+        "en": "Hero-Centric Design"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#32",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L33-L33",
+      "title": {
+        "zh": "首屏主导",
+        "en": "Hero-Centric Design"
+      },
+      "when": {
+        "zh": "落地页结构 · 首屏主导",
+        "en": "Landing page · Hero-Centric Design"
+      },
+      "recommendation": {
+        "zh": "首屏聚焦一个主操作，同时提示后续内容。",
+        "en": "Give one action priority while leaving a cue to subsequent content."
+      },
+      "counterexample": {
+        "zh": "减弱动态时使用静态主视觉和不闪动的按钮。",
+        "en": "Avoid moving hero media and pulsing actions under reduced motion."
+      },
+      "tags": [
+        "首屏主导",
+        "落地页",
+        "hero-centric-design",
+        "landing page"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "通栏标题和主视觉",
+          "en": "Full-bleed Hero (headline + visual)"
+        },
+        {
+          "zh": "单一价值说明",
+          "en": "Single value prop strip"
+        },
+        {
+          "zh": "收益或证明",
+          "en": "Key benefit or proof"
+        },
+        {
+          "zh": "主行动入口",
+          "en": "Primary CTA"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-33",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Trust & Authority + Conversion",
+      "sourceCategoryLabel": {
+        "zh": "信任证明与转化",
+        "en": "Trust & Authority + Conversion"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#33",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L34-L34",
+      "title": {
+        "zh": "信任证明与转化",
+        "en": "Trust & Authority + Conversion"
+      },
+      "when": {
+        "zh": "落地页结构 · 信任证明与转化",
+        "en": "Landing page · Trust & Authority + Conversion"
+      },
+      "recommendation": {
+        "zh": "突出证明与案例，主操作指向销售或报价。",
+        "en": "Emphasize proof and case studies before contact or quote actions."
+      },
+      "counterexample": {
+        "zh": "定价要透明。",
+        "en": "Avoid opaque pricing."
+      },
+      "tags": [
+        "信任证明与转化",
+        "落地页",
+        "trust-authority-conversion",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-5",
+        "uupm-scenario-105"
+      ],
+      "sections": [
+        {
+          "zh": "使命和可信度",
+          "en": "Hero (mission/credibility)"
+        },
+        {
+          "zh": "客户标识、认证与数据",
+          "en": "Proof (logos, certs, stats)"
+        },
+        {
+          "zh": "方案概览",
+          "en": "Solution overview"
+        },
+        {
+          "zh": "明确行动路径",
+          "en": "Clear CTA path"
+        }
+      ]
+    },
+    {
+      "id": "uupm-layout-34",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Real-Time / Operations Landing",
+      "sourceCategoryLabel": {
+        "zh": "实时运营页面",
+        "en": "Real-Time / Operations Landing"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/landing.csv#34",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/landing.csv#L35-L35",
+      "title": {
+        "zh": "实时运营页面",
+        "en": "Real-Time / Operations Landing"
+      },
+      "when": {
+        "zh": "落地页结构 · 实时运营页面",
+        "en": "Landing page · Real-Time / Operations Landing"
+      },
+      "recommendation": {
+        "zh": "在导航和指标之后设置入口，注明更新时间与过期状态。",
+        "en": "Provide an action after metrics and show freshness and staleness."
+      },
+      "counterexample": {
+        "zh": "没有实时来源就不标实时，减弱动态时使用静态快照。",
+        "en": "Avoid unsupported live claims and use a static snapshot for reduced motion."
+      },
+      "tags": [
+        "实时运营页面",
+        "落地页",
+        "real-time-operations-landing",
+        "landing page"
+      ],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-49"
+      ],
+      "sections": [
+        {
+          "zh": "产品与状态预览",
+          "en": "Hero (product + live preview or status)"
+        },
+        {
+          "zh": "关键指标",
+          "en": "Key metrics/indicators"
+        },
+        {
+          "zh": "工作原理",
+          "en": "How it works"
+        },
+        {
+          "zh": "试用或联系",
+          "en": "CTA (Start trial / Contact)"
+        }
+      ]
+    },
+    {
+      "id": "uupm-motion-1",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Hover Micro-interaction",
+      "sourceCategoryLabel": {
+        "zh": "悬停反馈",
+        "en": "Hover Micro-interaction"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#1",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L2-L2",
+      "title": {
+        "zh": "悬停反馈 · 轻微",
+        "en": "Hover Micro-interaction · Subtle"
+      },
+      "when": {
+        "zh": "触发：悬停",
+        "en": "Trigger: hover"
+      },
+      "recommendation": {
+        "zh": "位移小于 2 像素，只提示操作反馈。",
+        "en": "Use less than 2 px of travel to signal feedback."
+      },
+      "counterexample": {
+        "zh": "避免改变宽高和外边距。",
+        "en": "Do not change box dimensions or margins on hover."
+      },
+      "tags": [
+        "悬停反馈",
+        "悬停",
+        "轻微",
+        "hover",
+        "button",
+        "opacity",
+        "lift"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-3",
+        "uupm-scenario-92",
+        "uupm-scenario-93",
+        "uupm-scenario-101",
+        "uupm-scenario-102",
+        "uupm-scenario-104",
+        "uupm-scenario-105",
+        "uupm-scenario-110"
+      ],
+      "timing": {
+        "trigger": "hover",
+        "duration": "150-200ms",
+        "easing": "power1.out"
+      }
+    },
+    {
+      "id": "uupm-motion-2",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Hover Micro-interaction",
+      "sourceCategoryLabel": {
+        "zh": "悬停反馈",
+        "en": "Hover Micro-interaction"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#2",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L3-L3",
+      "title": {
+        "zh": "悬停反馈 · 标准",
+        "en": "Hover Micro-interaction · Standard"
+      },
+      "when": {
+        "zh": "触发：悬停",
+        "en": "Trigger: hover"
+      },
+      "recommendation": {
+        "zh": "离开时反向还原悬停属性。",
+        "en": "Reverse the same properties when the pointer leaves."
+      },
+      "counterexample": {
+        "zh": "快速移出也要恢复初始状态。",
+        "en": "Avoid a stuck hover state on quick pointer exits."
+      },
+      "tags": [
+        "悬停反馈",
+        "悬停",
+        "标准",
+        "hover",
+        "card",
+        "scale",
+        "tilt"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-3",
+        "uupm-scenario-7"
+      ],
+      "timing": {
+        "trigger": "hover",
+        "duration": "200-300ms",
+        "easing": "power2.out"
+      }
+    },
+    {
+      "id": "uupm-motion-3",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Hover Micro-interaction",
+      "sourceCategoryLabel": {
+        "zh": "悬停反馈",
+        "en": "Hover Micro-interaction"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#3",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L4-L4",
+      "title": {
+        "zh": "悬停反馈 · 复杂",
+        "en": "Hover Micro-interaction · Complex"
+      },
+      "when": {
+        "zh": "触发：悬停并移动",
+        "en": "Trigger: hover + mousemove"
+      },
+      "recommendation": {
+        "zh": "限制磁吸幅度，让目标始终留在命中区域。",
+        "en": "Bound the pull so the element stays within its hit area."
+      },
+      "counterexample": {
+        "zh": "每屏只用于一两个焦点，避免干扰。",
+        "en": "Avoid applying it to more than one or two focal elements per screen."
+      },
+      "tags": [
+        "悬停反馈",
+        "悬停并移动",
+        "复杂",
+        "hover",
+        "magnetic",
+        "cursor follow",
+        "3d tilt"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "hover + mousemove",
+        "duration": "300-500ms",
+        "easing": "elastic.out(1,0.4)"
+      }
+    },
+    {
+      "id": "uupm-motion-4",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Scroll Reveal",
+      "sourceCategoryLabel": {
+        "zh": "滚动显现",
+        "en": "Scroll Reveal"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#4",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L5-L5",
+      "title": {
+        "zh": "滚动显现 · 轻微",
+        "en": "Scroll Reveal · Subtle"
+      },
+      "when": {
+        "zh": "触发：滚动进入视口",
+        "en": "Trigger: scroll (viewport enter)"
+      },
+      "recommendation": {
+        "zh": "纵向偏移控制在 8 至 16 像素，以淡入为主。",
+        "en": "Limit vertical travel to 8–16 px for a fade rather than a slide."
+      },
+      "counterexample": {
+        "zh": "必须能在禁用脚本时看到重要内容。",
+        "en": "Avoid hiding important offscreen content without a script-free fallback."
+      },
+      "tags": [
+        "滚动显现",
+        "滚动进入视口",
+        "轻微",
+        "scroll",
+        "fade in",
+        "reveal",
+        "on view"
+      ],
+      "appliesTo": [
+        "uupm-scenario-5",
+        "uupm-scenario-11"
+      ],
+      "timing": {
+        "trigger": "scroll (viewport enter)",
+        "duration": "300-400ms",
+        "easing": "power1.out"
+      }
+    },
+    {
+      "id": "uupm-motion-5",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Scroll Reveal",
+      "sourceCategoryLabel": {
+        "zh": "滚动显现",
+        "en": "Scroll Reveal"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#5",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L6-L6",
+      "title": {
+        "zh": "滚动显现 · 标准",
+        "en": "Scroll Reveal · Standard"
+      },
+      "when": {
+        "zh": "触发：滚动进入视口",
+        "en": "Trigger: scroll (viewport enter)"
+      },
+      "recommendation": {
+        "zh": "让滚动触发只作用于当前区块。",
+        "en": "Limit scroll triggers to their own section."
+      },
+      "counterexample": {
+        "zh": "连续错峰不要超过约八项。",
+        "en": "Avoid long stagger chains beyond roughly eight items."
+      },
+      "tags": [
+        "滚动显现",
+        "滚动进入视口",
+        "标准",
+        "scroll",
+        "slide up",
+        "staggered section",
+        "reveal"
+      ],
+      "appliesTo": [
+        "uupm-scenario-5",
+        "uupm-scenario-11"
+      ],
+      "timing": {
+        "trigger": "scroll (viewport enter)",
+        "duration": "400-600ms",
+        "easing": "power2.out"
+      }
+    },
+    {
+      "id": "uupm-motion-6",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Scroll Reveal",
+      "sourceCategoryLabel": {
+        "zh": "滚动显现",
+        "en": "Scroll Reveal"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#6",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L7-L7",
+      "title": {
+        "zh": "滚动显现 · 复杂",
+        "en": "Scroll Reveal · Complex"
+      },
+      "when": {
+        "zh": "触发：持续滚动",
+        "en": "Trigger: scroll (continuous scrub)"
+      },
+      "recommendation": {
+        "zh": "将进度与滚动距离绑定，短缓冲可让移动更连贯。",
+        "en": "Tie progress to scrolling, with brief smoothing if needed."
+      },
+      "counterexample": {
+        "zh": "一页不宜固定超过一两个区块。",
+        "en": "Avoid pinning more than one or two sections on a page."
+      },
+      "tags": [
+        "滚动显现",
+        "持续滚动",
+        "复杂",
+        "scroll",
+        "pin",
+        "scrub",
+        "storytelling"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
+      "timing": {
+        "trigger": "scroll (continuous scrub)",
+        "duration": "tied to scroll position",
+        "easing": "none (scrub-driven)"
+      }
+    },
+    {
+      "id": "uupm-motion-7",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Stagger List",
+      "sourceCategoryLabel": {
+        "zh": "列表依次出现",
+        "en": "Stagger List"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#7",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L8-L8",
+      "title": {
+        "zh": "列表依次出现 · 轻微",
+        "en": "Stagger List · Subtle"
+      },
+      "when": {
+        "zh": "触发：加载或滚动",
+        "en": "Trigger: load or scroll"
+      },
+      "recommendation": {
+        "zh": "十项以上时，每项间隔约 20 至 40 毫秒。",
+        "en": "For over ten items, stagger by about 20–40 ms."
+      },
+      "counterexample": {
+        "zh": "长列表逐项延迟超过 100 毫秒会拖慢整体。",
+        "en": "Avoid delays over 100 ms per item on long lists."
+      },
+      "tags": [
+        "列表依次出现",
+        "加载或滚动",
+        "轻微",
+        "list",
+        "stagger",
+        "cards",
+        "grid entrance"
+      ],
+      "appliesTo": [
+        "uupm-scenario-165"
+      ],
+      "timing": {
+        "trigger": "load or scroll",
+        "duration": "250-350ms",
+        "easing": "power1.out"
+      }
+    },
+    {
+      "id": "uupm-motion-8",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Stagger List",
+      "sourceCategoryLabel": {
+        "zh": "列表依次出现",
+        "en": "Stagger List"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#8",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L9-L9",
+      "title": {
+        "zh": "列表依次出现 · 标准",
+        "en": "Stagger List · Standard"
+      },
+      "when": {
+        "zh": "触发：加载或滚动",
+        "en": "Trigger: load or scroll"
+      },
+      "recommendation": {
+        "zh": "不等宽网格可从中间开始。",
+        "en": "Consider starting from the center of a bento grid."
+      },
+      "counterexample": {
+        "zh": "密集数据表不采用回弹过冲。",
+        "en": "Avoid overshoot in dense data tables."
+      },
+      "tags": [
+        "列表依次出现",
+        "加载或滚动",
+        "标准",
+        "grid",
+        "bento",
+        "cards",
+        "staggered scale"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "load or scroll",
+        "duration": "300-450ms",
+        "easing": "back.out(1.4)"
+      }
+    },
+    {
+      "id": "uupm-motion-9",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Stagger List",
+      "sourceCategoryLabel": {
+        "zh": "列表依次出现",
+        "en": "Stagger List"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#9",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L10-L10",
+      "title": {
+        "zh": "列表依次出现 · 复杂",
+        "en": "Stagger List · Complex"
+      },
+      "when": {
+        "zh": "触发：加载或滚动",
+        "en": "Trigger: load or scroll"
+      },
+      "recommendation": {
+        "zh": "结束或卸载时恢复原始文本节点。",
+        "en": "Restore text nodes when the split effect is cleaned up."
+      },
+      "counterexample": {
+        "zh": "只用于短标题，避开长段落。",
+        "en": "Avoid animating paragraphs word by word."
+      },
+      "tags": [
+        "列表依次出现",
+        "加载或滚动",
+        "复杂",
+        "stagger",
+        "wave",
+        "text reveal",
+        "split text"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "load or scroll",
+        "duration": "400-700ms",
+        "easing": "expo.out"
+      }
+    },
+    {
+      "id": "uupm-motion-10",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Page Transition",
+      "sourceCategoryLabel": {
+        "zh": "页面转场",
+        "en": "Page Transition"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#10",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L11-L11",
+      "title": {
+        "zh": "页面转场 · 轻微",
+        "en": "Page Transition · Subtle"
+      },
+      "when": {
+        "zh": "触发：路由切换",
+        "en": "Trigger: route change"
+      },
+      "recommendation": {
+        "zh": "在退出结束前预取下一页的关键资源。",
+        "en": "Preload critical destination assets before exit finishes."
+      },
+      "counterexample": {
+        "zh": "不阻塞导航，退出阶段约束在约 250 毫秒内。",
+        "en": "Avoid blocking navigation; keep exit near or below 250 ms."
+      },
+      "tags": [
+        "页面转场",
+        "路由切换",
+        "轻微",
+        "route change",
+        "fade",
+        "page transition"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-92"
+      ],
+      "timing": {
+        "trigger": "route change",
+        "duration": "200-300ms",
+        "easing": "power1.inOut"
+      }
+    },
+    {
+      "id": "uupm-motion-11",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Page Transition",
+      "sourceCategoryLabel": {
+        "zh": "页面转场",
+        "en": "Page Transition"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#11",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L12-L12",
+      "title": {
+        "zh": "页面转场 · 标准",
+        "en": "Page Transition · Standard"
+      },
+      "when": {
+        "zh": "触发：路由切换",
+        "en": "Trigger: route change"
+      },
+      "recommendation": {
+        "zh": "数据未就绪时及时显示简洁的加载提示。",
+        "en": "Show a lightweight indicator if data arrives after the overlay."
+      },
+      "counterexample": {
+        "zh": "不要用无限等待数据来控制揭幕。",
+        "en": "Bound the wait instead of tying the reveal to a slow request."
+      },
+      "tags": [
+        "页面转场",
+        "路由切换",
+        "标准",
+        "route change",
+        "slide",
+        "overlay wipe"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "route change",
+        "duration": "400-600ms",
+        "easing": "power2.inOut"
+      }
+    },
+    {
+      "id": "uupm-motion-12",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Page Transition",
+      "sourceCategoryLabel": {
+        "zh": "页面转场",
+        "en": "Page Transition"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#12",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L13-L13",
+      "title": {
+        "zh": "页面转场 · 复杂",
+        "en": "Page Transition · Complex"
+      },
+      "when": {
+        "zh": "触发：路由切换",
+        "en": "Trigger: route change"
+      },
+      "recommendation": {
+        "zh": "先核实前后两个状态都存在共享元素。",
+        "en": "Check that both states contain the shared element."
+      },
+      "counterexample": {
+        "zh": "一次导航只选择一对共享元素。",
+        "en": "Avoid coordinating several shared pairs per navigation."
+      },
+      "tags": [
+        "页面转场",
+        "路由切换",
+        "复杂",
+        "shared element",
+        "morph",
+        "hero transition"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "route change",
+        "duration": "500-800ms",
+        "easing": "expo.inOut"
+      }
+    },
+    {
+      "id": "uupm-motion-13",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Parallax Scroll",
+      "sourceCategoryLabel": {
+        "zh": "滚动视差",
+        "en": "Parallax Scroll"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#13",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L14-L14",
+      "title": {
+        "zh": "滚动视差 · 轻微",
+        "en": "Parallax Scroll · Subtle"
+      },
+      "when": {
+        "zh": "触发：持续滚动",
+        "en": "Trigger: scroll (continuous)"
+      },
+      "recommendation": {
+        "zh": "前后层纵向百分比差约 5 至 15。",
+        "en": "Keep vertical percentage offsets within a modest 5–15 range."
+      },
+      "counterexample": {
+        "zh": "不要移动正文，避免影响阅读。",
+        "en": "Keep body text still for reading comfort."
+      },
+      "tags": [
+        "滚动视差",
+        "持续滚动",
+        "轻微",
+        "parallax",
+        "background",
+        "depth",
+        "scroll speed"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
+      "timing": {
+        "trigger": "scroll (continuous)",
+        "duration": "tied to scroll position",
+        "easing": "linear (scrub)"
+      }
+    },
+    {
+      "id": "uupm-motion-14",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Parallax Scroll",
+      "sourceCategoryLabel": {
+        "zh": "滚动视差",
+        "en": "Parallax Scroll"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#14",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L15-L15",
+      "title": {
+        "zh": "滚动视差 · 标准",
+        "en": "Parallax Scroll · Standard"
+      },
+      "when": {
+        "zh": "触发：持续滚动",
+        "en": "Trigger: scroll (continuous)"
+      },
+      "recommendation": {
+        "zh": "背景最慢，前景最快。",
+        "en": "Vary layer speeds from a slow background to a faster foreground."
+      },
+      "counterexample": {
+        "zh": "裁切超出容器的图层。",
+        "en": "Avoid layers spilling outside their wrapper."
+      },
+      "tags": [
+        "滚动视差",
+        "持续滚动",
+        "标准",
+        "multi-layer parallax",
+        "depth",
+        "hero background"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
+      "timing": {
+        "trigger": "scroll (continuous)",
+        "duration": "tied to scroll position",
+        "easing": "linear (scrub)"
+      }
+    },
+    {
+      "id": "uupm-motion-15",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Loading / Skeleton",
+      "sourceCategoryLabel": {
+        "zh": "加载与骨架",
+        "en": "Loading / Skeleton"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#15",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L16-L16",
+      "title": {
+        "zh": "加载与骨架 · 轻微",
+        "en": "Loading / Skeleton · Subtle"
+      },
+      "when": {
+        "zh": "触发：挂载或等待数据",
+        "en": "Trigger: on mount / async wait"
+      },
+      "recommendation": {
+        "zh": "通过渐变扫过表达加载过程。",
+        "en": "Use a moving gradient to communicate loading."
+      },
+      "counterexample": {
+        "zh": "一组骨架共用一个节奏，不让多个循环相互干扰。",
+        "en": "Synchronize skeletons instead of running unrelated loops."
+      },
+      "tags": [
+        "加载与骨架",
+        "挂载或等待数据",
+        "轻微",
+        "loading",
+        "skeleton",
+        "shimmer",
+        "pulse"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "on mount / async wait",
+        "duration": "1200-1600ms loop",
+        "easing": "sine.inOut"
+      }
+    },
+    {
+      "id": "uupm-motion-16",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Loading / Skeleton",
+      "sourceCategoryLabel": {
+        "zh": "加载与骨架",
+        "en": "Loading / Skeleton"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#16",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L17-L17",
+      "title": {
+        "zh": "加载与骨架 · 标准",
+        "en": "Loading / Skeleton · Standard"
+      },
+      "when": {
+        "zh": "触发：挂载或等待数据",
+        "en": "Trigger: on mount / async wait"
+      },
+      "recommendation": {
+        "zh": "循环低于约 1.5 秒，离屏时暂停。",
+        "en": "Keep cycles below about 1.5 seconds and pause offscreen."
+      },
+      "counterexample": {
+        "zh": "短于 300 毫秒的等待不宜使用复杂加载器。",
+        "en": "Avoid elaborate indicators for waits under 300 ms."
+      },
+      "tags": [
+        "加载与骨架",
+        "挂载或等待数据",
+        "标准",
+        "progress",
+        "spinner",
+        "morphing loader",
+        "stop animation offscreen"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "on mount / async wait",
+        "duration": "800-1200ms loop",
+        "easing": "power1.inOut"
+      }
+    },
+    {
+      "id": "uupm-motion-17",
+      "sourceId": "ui-ux-pro-max",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Carousel / Auto-Rotation",
+      "sourceCategoryLabel": {
+        "zh": "轮播与自动切换",
+        "en": "Carousel / Auto-Rotation"
+      },
+      "sourceKey": "src/ui-ux-pro-max/data/motion.csv#17",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5/src/ui-ux-pro-max/data/motion.csv#L18-L18",
+      "title": {
+        "zh": "轮播与自动切换 · 标准",
+        "en": "Carousel / Auto-Rotation · Standard"
+      },
+      "when": {
+        "zh": "触发：定时、焦点、悬停或可见性变化",
+        "en": "Trigger: timer / focus / hover / visibility"
+      },
+      "recommendation": {
+        "zh": "提供上一个、下一个、播放和暂停；提示位置但不移动焦点。",
+        "en": "Offer previous, next, play and pause. Announce position without moving focus."
+      },
+      "counterexample": {
+        "zh": "焦点进入或选择减少动态时停止轮播。",
+        "en": "Do not auto-advance with focus inside or under reduced motion."
+      },
+      "tags": [
+        "轮播与自动切换",
+        "定时、焦点、悬停或可见性变化",
+        "标准",
+        "carousel",
+        "auto-rotate",
+        "pause",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-165"
+      ],
+      "timing": {
+        "trigger": "timer / focus / hover / visibility",
+        "duration": "user-controlled or stopped",
+        "easing": "none"
+      }
+    }
+  ]
+}

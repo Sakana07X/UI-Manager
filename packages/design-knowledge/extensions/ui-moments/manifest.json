@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "ui-moments",
+    "name": "UI Moments",
+    "url": "https://github.com/guanmo-ai/ui-moments",
+    "version": "a82d4693aa96",
+    "ref": "a82d4693aa965034e676f0abf3bd4fcbdac8243c",
+    "license": "MIT",
+    "coverage": {
+      "zh": "只选原作共用交互样式中的焦点与按压反馈。按上游署名表排除 Fluent UI、Astryx 等第三方示例和依赖。",
+      "en": "Only focus and press behavior from the original controls stylesheet. Third-party examples and dependencies, including Fluent UI and Astryx, are excluded per the credits."
+    }
+  },
+  "author": "观默 (Guanmo) · guanmo-ai",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "CREDITS.md",
+      "sha256": "40bb8f70b2255d0815ae4fb001fa884d5fc81743974997e21e72c3009f4f38ef"
+    },
+    {
+      "path": "gallery/originals/interaction.css",
+      "sha256": "87f4db71a890b1948f94d8b48b118fc2caedf4977193d18410c76a4f8aa9dd9e"
+    }
+  ],
+  "entries": [
+    {
+      "id": "ui-moments-visible-focus",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Focus indicators",
+      "sourceCategoryLabel": {
+        "zh": "键盘焦点",
+        "en": "Focus indicators"
+      },
+      "sourceKey": "gallery/originals/interaction.css#L14-L20",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/interaction.css#L14-L20",
+      "title": {
+        "zh": "让焦点环与控件边缘分开",
+        "en": "Leave space around the focus ring"
+      },
+      "when": {
+        "zh": "用键盘操作按钮、关联标签或滑块时。",
+        "en": "When navigating buttons, linked labels or sliders by keyboard."
+      },
+      "recommendation": {
+        "zh": "示例在焦点可见时画一圈 2px 的强调色轮廓，并向外错开 3px，让边框和焦点标记能同时看清。",
+        "en": "The examples use a 2px accent outline offset by 3px for visible focus, keeping the control border and focus indicator distinct."
+      },
+      "counterexample": {
+        "zh": "只有鼠标悬停变色，键盘用户就无法确认当前停在哪个控件。",
+        "en": "A hover color alone leaves keyboard users without a location cue."
+      },
+      "tags": [
+        "focus",
+        "keyboard",
+        "焦点",
+        "滑块"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "ui-moments-press-opacity",
+      "sourceId": "ui-moments",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Press feedback",
+      "sourceCategoryLabel": {
+        "zh": "按压反馈",
+        "en": "Press feedback"
+      },
+      "sourceKey": "gallery/originals/interaction.css#L9-L33",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/interaction.css#L9-L33",
+      "title": {
+        "zh": "把悬停、按下和禁用分开",
+        "en": "Distinguish hover, press and disabled states"
+      },
+      "when": {
+        "zh": "按钮用透明度而非位移反馈操作时。",
+        "en": "For controls that respond with opacity rather than movement."
+      },
+      "recommendation": {
+        "zh": "上游仅在支持悬停的精细指针下使用 0.91 的透明度；可用按钮按下时以 45ms 过渡到 0.78。偏好减弱动效时保留状态变化，过渡用时归零。",
+        "en": "Hover-capable fine pointers get 0.91 opacity. Enabled buttons fade to 0.78 over 45ms on press. A reduced-motion preference makes the change immediate."
+      },
+      "counterexample": {
+        "zh": "别让已禁用的按钮也产生按压反馈，否则用户会以为操作已被接受。",
+        "en": "A disabled button that reacts to a press can appear to accept an action."
+      },
+      "tags": [
+        "opacity",
+        "hover",
+        "press",
+        "按压",
+        "透明度"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "press",
+        "duration": "45ms",
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      }
+    }
+  ]
+}

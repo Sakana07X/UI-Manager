@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "modern-web-guidance",
+    "name": "Modern Web Guidance",
+    "url": "https://github.com/GoogleChrome/modern-web-guidance",
+    "version": "v1.0.4",
+    "ref": "583b65a74d801452949eee62242c1e432b804b1e",
+    "license": "Apache-2.0",
+    "coverage": {
+      "zh": "增补四篇指南的双语摘要：减弱动态、折叠组、进出场和滚动显现。不含示例代码。",
+      "en": "Four additional bilingual guide summaries: reduced motion, accordions, entry and exit, and scroll effects. No sample code."
+    }
+  },
+  "author": "GoogleChrome / Modern Web Guidance contributors",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "skills/modern-web-guidance/guides/ui-behaviors/motion.md",
+      "sha256": "332a13a46a95bcea8f20385f95c19c0eda49aeeb613c29acdde4f11a9ce76824"
+    },
+    {
+      "path": "skills/modern-web-guidance/guides/ui-components/accordion.md",
+      "sha256": "3c0bcd860dd992e7ce41877572d061e3b40d846fa2c98b07fecb2624916cde98"
+    },
+    {
+      "path": "skills/modern-web-guidance/guides/ui-behaviors/animate-element-entry-exit.md",
+      "sha256": "2bf30ba88fa7d1fbdc3f7c2e3898bb0d37ea0a938912b8e34ed04de5ac485948"
+    },
+    {
+      "path": "skills/modern-web-guidance/guides/ui-behaviors/scroll-entry-exit-effects.md",
+      "sha256": "b33f4197dd98525635e6ecb652a405415658db361001aa421743cea311a0cdb4"
+    }
+  ],
+  "entries": [
+    {
+      "id": "mwg-motion",
+      "sourceId": "modern-web-guidance",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "ui-behaviors",
+      "sourceCategoryLabel": {
+        "zh": "界面行为",
+        "en": "ui-behaviors"
+      },
+      "sourceKey": "skills/modern-web-guidance/guides/ui-behaviors/motion.md#L25-L42",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-behaviors/motion.md#L25-L42",
+      "title": {
+        "zh": "保留静态结果和暂停入口",
+        "en": "Preserve the final state and pause controls"
+      },
+      "when": {
+        "zh": "自动播放或非必要动画",
+        "en": "Automatic or nonessential movement"
+      },
+      "recommendation": {
+        "zh": "默认呈现静态终态，仅在允许时加入动效。对持续自动播放的内容提供键盘可用的暂停或停止入口。",
+        "en": "Show the final state without motion by default. Offer keyboard-accessible pause or stop controls for persistent automatic movement."
+      },
+      "counterexample": {
+        "zh": "系统减少动态效果不能替代暂停按钮；停用动画后内容、焦点和选中状态仍须可见。",
+        "en": "Reduced motion does not replace a pause control. Disabling effects must not hide content, focus or selection."
+      },
+      "tags": [
+        "减少动态效果",
+        "暂停",
+        "动画",
+        "reduced motion",
+        "motion",
+        "pause"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-6",
+        "uupm-scenario-7",
+        "uupm-scenario-11",
+        "uupm-scenario-18",
+        "uupm-scenario-21",
+        "uupm-scenario-49",
+        "uupm-scenario-92",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "mwg-accordion",
+      "sourceId": "modern-web-guidance",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "ui-components",
+      "sourceCategoryLabel": {
+        "zh": "界面组件",
+        "en": "ui-components"
+      },
+      "sourceKey": "skills/modern-web-guidance/guides/ui-components/accordion.md#L1-L53",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-components/accordion.md#L1-L53",
+      "title": {
+        "zh": "允许跨项对照的折叠组",
+        "en": "Accordions for comparing answers"
+      },
+      "when": {
+        "zh": "常见问题或可展开的说明",
+        "en": "FAQs and expandable explanations"
+      },
+      "recommendation": {
+        "zh": "相邻的原生折叠项即可组成一组。仅在必须互斥时为它们指定相同的名称。",
+        "en": "Use adjacent native disclosures. Give them a shared name only for mutually exclusive behavior."
+      },
+      "counterexample": {
+        "zh": "互斥展开会影响对照阅读。不要把标题嵌入摘要控件，或截获页面滚动用的方向键。",
+        "en": "Exclusive expansion prevents side-by-side reading. Avoid headings inside the disclosure trigger and leave arrow keys for scrolling."
+      },
+      "tags": [
+        "折叠组",
+        "手风琴",
+        "常见问题",
+        "accordion",
+        "disclosure",
+        "FAQ"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-81",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "mwg-animate-element-entry-exit",
+      "sourceId": "modern-web-guidance",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "ui-behaviors",
+      "sourceCategoryLabel": {
+        "zh": "界面行为",
+        "en": "ui-behaviors"
+      },
+      "sourceKey": "skills/modern-web-guidance/guides/ui-behaviors/animate-element-entry-exit.md#L91-L100",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-behaviors/animate-element-entry-exit.md#L91-L100",
+      "title": {
+        "zh": "元素出现和退出",
+        "en": "Element entrance and exit"
+      },
+      "when": {
+        "zh": "显隐切换、浮层或弹窗进出",
+        "en": "Visibility changes, top layer and dialogs"
+      },
+      "recommendation": {
+        "zh": "首次出现时指定起始样式，退出时单独定义隐藏状态。涉及显示切换时单独允许离散过渡，并遵循系统减少动态效果偏好。",
+        "en": "Define an initial style for entry and a separate hidden destination for exit. Use a separate discrete transition setting for display changes and honor reduced motion."
+      },
+      "counterexample": {
+        "zh": "不要把进入起点当作退出终点；兼容性不足时应保留普通显隐。",
+        "en": "An entry starting style cannot define the exit. Preserve ordinary visibility changes without transition support."
+      },
+      "tags": [
+        "进入",
+        "退出",
+        "显隐",
+        "entry",
+        "exit",
+        "transition"
+      ],
+      "appliesTo": [
+        "uupm-scenario-5",
+        "uupm-scenario-16",
+        "uupm-scenario-18",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "mwg-scroll-entry-exit-effects",
+      "sourceId": "modern-web-guidance",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "ui-behaviors",
+      "sourceCategoryLabel": {
+        "zh": "界面行为",
+        "en": "ui-behaviors"
+      },
+      "sourceKey": "skills/modern-web-guidance/guides/ui-behaviors/scroll-entry-exit-effects.md#L142-L154",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance/guides/ui-behaviors/scroll-entry-exit-effects.md#L142-L154",
+      "title": {
+        "zh": "滚动进入与离开视口",
+        "en": "Entering and leaving a scrollport"
+      },
+      "when": {
+        "zh": "内容滚动进入视口时的装饰性变化",
+        "en": "Decorative effects as content scrolls into view"
+      },
+      "recommendation": {
+        "zh": "同时核验视图时间线和进入范围的支持，优先使用透明度或变换，响应减少动态偏好。",
+        "en": "Check support for both view timelines and entry ranges. Prefer opacity or transforms and respect reduced motion."
+      },
+      "counterexample": {
+        "zh": "不支持装饰动画时直接保留可读内容，避免逐帧改变宽高。",
+        "en": "Keep content readable without decorative animation and avoid changing dimensions on every frame."
+      },
+      "tags": [
+        "滚动",
+        "视口",
+        "scroll",
+        "view timeline",
+        "entry"
+      ],
+      "appliesTo": [
+        "uupm-scenario-5",
+        "uupm-scenario-11"
+      ]
+    }
+  ]
+}

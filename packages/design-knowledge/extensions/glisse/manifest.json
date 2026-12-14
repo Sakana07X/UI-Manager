@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "glisse",
+    "name": "Glisse",
+    "url": "https://github.com/0kzh/glisse",
+    "version": "1.0.2",
+    "ref": "91ea5e93786588b57c952ba28add1a4192caecc0",
+    "license": "MIT",
+    "coverage": {
+      "zh": "只整理 1.0.2 对应文档中的背景、主题与辅助功能偏好。没有安装 npm 包，也不包含实现代码。",
+      "en": "Backdrop, theme and accessibility behavior from the documentation for version 1.0.2. No npm installation or implementation code."
+    }
+  },
+  "author": "Kelvin Zhang",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "fab4d17c68da6a560ed6a98727fe60a8ef0bf070f52e85eced91d8e42859401d"
+    },
+    {
+      "path": "skills/glisse/rules/glass.md",
+      "sha256": "55ad068c3513d21791c20c8800b5a87e4bc213f41036f11ed7c1eb6d5f2e7241"
+    },
+    {
+      "path": "skills/glisse/theming.md",
+      "sha256": "deeddc6a60861c45b42b869356eebd0cdce8918f27073cbf0f205e456b10cbbf"
+    }
+  ],
+  "entries": [
+    {
+      "id": "glisse-backdrop",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Backdrop selection",
+      "sourceCategoryLabel": {
+        "zh": "背景选取",
+        "en": "Backdrop selection"
+      },
+      "sourceKey": "skills/glisse/rules/glass.md#L38-L66",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/rules/glass.md#L38-L66",
+      "title": {
+        "zh": "指定玻璃效果实际读取的背景",
+        "en": "Identify the backdrop sampled by glass"
+      },
+      "when": {
+        "zh": "Glisse 控件在图片、视频或画布上没有出现预期折射时。",
+        "en": "When a Glisse control lacks the expected refraction over an image, video or canvas."
+      },
+      "recommendation": {
+        "zh": "文档用 data-glisse-backdrop 标出控件背后的媒体或容器。还要确认页面有权读取跨来源媒体的像素；仅能显示不代表可以采样。",
+        "en": "The guide marks the underlying media or container with data-glisse-backdrop. Confirm that cross-origin media permits pixel reads. Being displayable is not sufficient."
+      },
+      "counterexample": {
+        "zh": "不要把折射缺失一概归因于模糊强度，背景选择和读取权限也会影响结果。",
+        "en": "Missing refraction is not always a blur setting. Backdrop selection and read permission matter too."
+      },
+      "tags": [
+        "backdrop",
+        "CORS",
+        "glass",
+        "背景",
+        "折射"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-preferences",
+      "sourceId": "glisse",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Theme and accessibility",
+      "sourceCategoryLabel": {
+        "zh": "主题与辅助功能",
+        "en": "Theme and accessibility"
+      },
+      "sourceKey": "skills/glisse/theming.md#L98-L108",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/theming.md#L98-L108",
+      "title": {
+        "zh": "检查浅深色、透明度和弹簧动效",
+        "en": "Check theme, transparency and spring preferences"
+      },
+      "when": {
+        "zh": "项目使用 Glisse，并允许用户覆盖系统外观时。",
+        "en": "When a Glisse project lets people override the system appearance."
+      },
+      "recommendation": {
+        "zh": "对照系统外观与父级 data-theme 的显式设置。文档规定，减弱透明度或增强对比度时玻璃转为不透明，减弱动效时弹簧立即归位。",
+        "en": "Compare the system appearance with an explicit ancestor data-theme. In Glisse, reduced transparency or higher contrast makes glass opaque, while reduced motion settles springs immediately."
+      },
+      "counterexample": {
+        "zh": "浅色和深色各看一次，仍无法验证高对比度或减弱动效下的行为。",
+        "en": "A light and dark screenshot pair does not exercise high contrast or reduced motion."
+      },
+      "tags": [
+        "contrast",
+        "motion",
+        "theme",
+        "透明度",
+        "对比度"
+      ],
+      "appliesTo": []
+    }
+  ]
+}

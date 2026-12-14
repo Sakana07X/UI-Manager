@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "unslop",
+    "name": "Unslop",
+    "url": "https://github.com/heydamir/unslop",
+    "version": "896748a3220f",
+    "ref": "896748a3220f50b16070b065941d9abba9e9b4f3",
+    "license": "CC-BY-4.0",
+    "coverage": {
+      "zh": "改编自 Damir Sokolovsky（@heydamir）的 unslop，仅作界面文案审查。",
+      "en": "Adapted from unslop by Damir Sokolovsky (@heydamir); interface copy review only."
+    }
+  },
+  "author": "Damir Sokolovsky (@heydamir)",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "skills/unslop/SKILL.md",
+      "sha256": "722481fe9782dcfb28f66620a208a105c53c22560d6fc609cdde5dee3f43962d"
+    },
+    {
+      "path": "CITATION.cff",
+      "sha256": "05a1d33a8c94660a6240afa2adf2e0331abeccf178bf00827b8ebd7a4796fb11"
+    }
+  ],
+  "entries": [
+    {
+      "id": "unslop-comparison",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Metric labels",
+      "sourceCategoryLabel": {
+        "zh": "指标文案",
+        "en": "Metric labels"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L106-L108",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L106-L108",
+      "title": {
+        "zh": "标明变化的比较基准",
+        "en": "Label the comparison baseline"
+      },
+      "when": {
+        "zh": "财务或运营指标显示增减幅度。",
+        "en": "Financial or operational metrics show a change."
+      },
+      "recommendation": {
+        "zh": "在标题注明当前时间段，在变化值旁写出对比对象，例如与上月相比。",
+        "en": "Identify the current period in the heading. Put the reference period, such as the previous month, beside the delta."
+      },
+      "counterexample": {
+        "zh": "只放方向箭头和百分比，读者无法区分环比与同比。",
+        "en": "An arrow and a percentage alone do not distinguish a monthly comparison from an annual one."
+      },
+      "tags": [
+        "同比",
+        "环比",
+        "增长",
+        "指标",
+        "baseline",
+        "growth",
+        "comparison",
+        "KPI"
+      ],
+      "appliesTo": [
+        "uupm-scenario-6",
+        "uupm-scenario-7"
+      ]
+    },
+    {
+      "id": "unslop-claims",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Product claims",
+      "sourceCategoryLabel": {
+        "zh": "产品声明",
+        "en": "Product claims"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L104-L111",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L104-L111",
+      "title": {
+        "zh": "让产品承诺可核实",
+        "en": "Make product claims verifiable"
+      },
+      "when": {
+        "zh": "首页介绍产品、目标用户和成效。",
+        "en": "A landing page introduces a product, its audience and its results."
+      },
+      "recommendation": {
+        "zh": "用已有事实说明为谁解决什么问题。用户数或速度提升等说法先核实，再用具体措辞呈现。",
+        "en": "Use established facts to identify the audience and task. Verify adoption and performance claims before publishing them in concrete terms."
+      },
+      "counterexample": {
+        "zh": "不要为了填满证明区而捏造客户数量、推荐语或倍数。",
+        "en": "Do not fill a proof section with invented adoption numbers, endorsements or speedups."
+      },
+      "tags": [
+        "落地页",
+        "标题",
+        "文案",
+        "证据",
+        "landing",
+        "headline",
+        "copy",
+        "proof"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-5",
+        "uupm-scenario-181"
+      ]
+    }
+  ]
+}

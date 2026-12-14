@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "catalogSha256": "55c2507941184387db385ac2248fd521f5bd0e062ef25693c1efbf58f40d9a73",
+  "noticeSha256": "5bd204a5bcc27a41f222ddcc208e3b692ea9c024a35b78ce9a26b35187716acb",
+  "sources": [
+    {
+      "id": "ui-ux-pro-max",
+      "version": "v2.15.0",
+      "ref": "a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5",
+      "license": "MIT",
+      "licenseSha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014",
+      "files": [
+        {
+          "path": "src/ui-ux-pro-max/data/ui-reasoning.csv",
+          "sha256": "f0774dd741cecdad5eec842034bd6d5e9ea50e9f220a1910069748daa0bb8e9a"
+        },
+        {
+          "path": "src/ui-ux-pro-max/data/styles.csv",
+          "sha256": "a93a4d9d7025856575d7b7583bda020be9043013432c5af7c58af9dbdfb206b7"
+        },
+        {
+          "path": "src/ui-ux-pro-max/data/colors.csv",
+          "sha256": "8162429222bce22df62b564085946a30d07cc9722c58d0a3a494bd0d1d00841c"
+        },
+        {
+          "path": "src/ui-ux-pro-max/data/ux-guidelines.csv",
+          "sha256": "ff81ec613f70ba9fc3fcce52dbe4ae35d44b2079dbe6dc066d2d6e38c28facd5"
+        }
+      ]
+    },
+    {
+      "id": "modern-web-guidance",
+      "version": "v1.0.4",
+      "ref": "583b65a74d801452949eee62242c1e432b804b1e",
+      "license": "Apache-2.0",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "files": [
+        {
+          "path": "skills/modern-web-guidance/guides/ui-components/skeleton.md",
+          "sha256": "77b26128a1b2d8eda643ceb063a202278590257f04d98aa6069b5c2e0c1c2ea1"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-components/context-menu.md",
+          "sha256": "d33642e45f04ade93b83db334976a38a8767dd9219e4848169381430303bcedc"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-components/hovercard.md",
+          "sha256": "b2b62a4d5a49d5c83969eba0000ad1b648b50c7bbde7008b79cc61ef3c3e94ed"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-components/menu.md",
+          "sha256": "0b051a9edda19fbb40c3f657c325c24dace8e8d281204e47ddf718a500f25067"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-components/tooltip.md",
+          "sha256": "066a7aa22d7530a032b0efd950ff55f0091a3c416179dc875adb20c4a7f8d45e"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/forms/custom-select-picker-layouts.md",
+          "sha256": "539ba6eba4085b0863e8b76d1bb2479d185c6ae13d12e2408412b40e56dfa467"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-atoms/single-line-overflow.md",
+          "sha256": "6b02fab6c2d736ceab49a4960ed03ff1863a718d4c8849044fdd0f3cc4c0051a"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/ui-behaviors/anchor-positioning-tab-underline.md",
+          "sha256": "92cd1a805a606273df0ea04eb05f38cde41fa86d2ba3061bc26a515bbd9b2cfc"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/visual-design/contrast-color.md",
+          "sha256": "a862883250106412fcb91889d89b97d808127ff59a9d7c2eae2a5db1715d918d"
+        },
+        {
+          "path": "skills/modern-web-guidance/guides/visual-design/dark-mode.md",
+          "sha256": "c57fdef7a64529c61a2579969fc8d8a2053f80ae874b09174b00167b3a25d124"
+        }
+      ]
+    }
+  ]
+}

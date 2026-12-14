@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "tabler",
+  "version": "0.1.0",
+  "kind": "icon",
+  "pack": "core",
+  "title": {
+    "zh": "Tabler Icons 别名",
+    "en": "Tabler Icons aliases"
+  },
+  "summary": {
+    "zh": "本地中英文检索别名。图形与许可来源见对应上游记录。",
+    "en": "Local bilingual lookup aliases. See upstream records for glyphs and licensing."
+  },
+  "tags": [
+    "icon",
+    "tabler"
+  ],
+  "targets": [
+    "vue3",
+    "html"
+  ],
+  "dependencies": [],
+  "fallback": "report-missing",
+  "provenance": [
+    {
+      "sourceId": "original",
+      "author": "UI-Manager",
+      "license": null,
+      "sourceUrl": null,
+      "upstreamRef": null,
+      "modifications": [
+        "Local index and search aliases only; no original glyphs."
+      ]
+    },
+    {
+      "sourceId": "tabler-icons",
+      "author": "Paweł Kuna",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tabler/tabler-icons",
+      "upstreamRef": "@iconify-json/tabler@1.2.51",
+      "modifications": [
+        "Selected nine icons from icons.json and normalized path styling into set metadata."
+      ]
+    }
+  ],
+  "prefix": "tabler",
+  "source": {
+    "sourceId": "tabler-icons",
+    "url": "https://github.com/tabler/tabler-icons",
+    "package": "@iconify-json/tabler",
+    "dataFile": "icons.json",
+    "level": "L1",
+    "licenseHint": "MIT",
+    "verification": "verified",
+    "version": "1.2.51",
+    "integrity": "sha512-tZjrrdcWfggzvlLx2vSzRPXda3bevheByusmQOAA/5otOkB1HRR6WuSy+t9sbxb2zxp6aoUHMMmtmp+m9sUVVQ==",
+    "upstreamRef": "@iconify-json/tabler@1.2.51",
+    "tarballUrl": "https://registry.npmjs.org/@iconify-json/tabler/-/tabler-1.2.51.tgz",
+    "tarballSha256": "d1028c71a275ce055414cf35203c3492aa5930f3d4e12a548b8b6b7575ca5412",
+    "iconsSha256": "ccc915fec728e017be35fb42409070d0a3f592b01543cae129d0833f4231b174",
+    "licensePath": "registry/core/shared/icons/licenses/tabler.txt",
+    "licenseSha256": "b740a1d46122672da62833e97f7e7c8a13fa85cbc7445b584b297cc00dde93db",
+    "licenseUrl": "https://registry.npmjs.org/@tabler/icons/-/icons-3.58.0.tgz",
+    "licenseIntegrity": "sha512-EWiT6i4Z5sowYbH843Utt7y3iu0MAwS/KCc0oD5GDh9febJ70BEIEd6SmVrW0GivTT/Zqwa7W2feXy9JDM5FLQ==",
+    "licenseRef": "@tabler/icons@3.58.0/LICENSE"
+  },
+  "icons": {
+    "search": {
+      "aliases": {
+        "zh": [
+          "查找",
+          "搜索",
+          "检索"
+        ],
+        "en": [
+          "search",
+          "find"
+        ]
+      },
+      "d": "M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"
+    },
+    "plus": {
+      "aliases": {
+        "zh": [
+          "新建",
+          "添加",
+          "新增"
+        ],
+        "en": [
+          "plus",
+          "add",
+          "create"
+        ]
+      },
+      "d": "M12 5v14m-7-7h14"
+    },
+    "x": {
+      "aliases": {
+        "zh": [
+          "关闭",
+          "取消"
+        ],
+        "en": [
+          "close",
+          "cancel",
+          "x"
+        ]
+      },
+      "d": "M18 6L6 18M6 6l12 12"
+    },
+    "check": {
+      "aliases": {
+        "zh": [
+          "确认",
+          "成功",
+          "完成"
+        ],
+        "en": [
+          "check",
+          "confirm",
+          "done"
+        ]
+      },
+      "d": "m5 12l5 5L20 7"
+    },
+    "arrow-left": {
+      "aliases": {
+        "zh": [
+          "返回",
+          "后退"
+        ],
+        "en": [
+          "back",
+          "arrow-left",
+          "return"
+        ]
+      },
+      "d": "M5 12h14M5 12l6 6m-6-6l6-6"
+    },
+    "chevron-right": {
+      "aliases": {
+        "zh": [
+          "前进",
+          "展开",
+          "详情"
+        ],
+        "en": [
+          "forward",
+          "details",
+          "chevron-right"
+        ]
+      },
+      "d": "m9 6l6 6l-6 6"
+    },
+    "menu": {
+      "aliases": {
+        "zh": [
+          "菜单",
+          "导航"
+        ],
+        "en": [
+          "menu",
+          "navigation"
+        ]
+      },
+      "d": "M4 8h16M4 16h16"
+    },
+    "pencil": {
+      "aliases": {
+        "zh": [
+          "编辑",
+          "修改"
+        ],
+        "en": [
+          "edit",
+          "pencil"
+        ]
+      },
+      "d": "M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16zm9.5-13.5l4 4"
+    },
+    "trash": {
+      "aliases": {
+        "zh": [
+          "删除",
+          "回收站"
+        ],
+        "en": [
+          "delete",
+          "trash"
+        ]
+      },
+      "d": "M4 7h16m-10 4v6m4-6v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+    }
+  },
+  "viewBox": "0 0 24 24",
+  "strokeWidth": 2
+}

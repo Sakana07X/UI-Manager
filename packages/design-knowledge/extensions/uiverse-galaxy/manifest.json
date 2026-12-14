@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "uiverse-galaxy",
+    "name": "Uiverse Galaxy",
+    "url": "https://github.com/uiverse-io/galaxy",
+    "version": "adbd2adde0a2",
+    "ref": "adbd2adde0a299a3956ea288fb444ec01891ca41",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅选 AbanoubMagdy1 的翻面开关，转述状态与位移。未引入示例标记、样式、图标或字体。",
+      "en": "One flip switch by AbanoubMagdy1. Only the checked state and movement are described. No markup, stylesheets, icons or fonts."
+    }
+  },
+  "author": "Uiverse.io · AbanoubMagdy1",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "9ba53017977494b2a6efc86916c9f272d7592a3d1f1fa0f71443e46aed5283df"
+    },
+    {
+      "path": "Toggle-switches/AbanoubMagdy1_fluffy-octopus-90.html",
+      "sha256": "9b6f5481f69b6e1cf4c771abe5ee9c9475a93ec8a34a1783008e1f8fb2b3c1c1"
+    }
+  ],
+  "entries": [
+    {
+      "id": "uiverse-galaxy-face-switch",
+      "sourceId": "uiverse-galaxy",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Toggle switch",
+      "sourceCategoryLabel": {
+        "zh": "开关",
+        "en": "Toggle switch"
+      },
+      "sourceKey": "Toggle-switches/AbanoubMagdy1_fluffy-octopus-90.html#L40-L84",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Toggle-switches/AbanoubMagdy1_fluffy-octopus-90.html#L40-L84",
+      "title": {
+        "zh": "翻面与位移同步的开关",
+        "en": "Flip and slide a switch together"
+      },
+      "when": {
+        "zh": "想让开关的当前位置和选中状态同时可见时。",
+        "en": "When a switch needs to show both position and checked state."
+      },
+      "recommendation": {
+        "zh": "示例把两个圆面背靠背叠放，隐藏背面。选中时圆面沿轨道横移 1.5em，同时绕纵轴翻转半圈，轨道也随之变色。",
+        "en": "The example stacks two circular faces with their backs hidden. Checking the switch slides the thumb 1.5em and flips it half a turn as the track changes color."
+      },
+      "counterexample": {
+        "zh": "如果只换红绿两色，去掉颜色后就看不出状态。保留两端的不同位置。",
+        "en": "A red-to-green change alone loses its meaning without color. Keep distinct end positions."
+      },
+      "tags": [
+        "switch",
+        "toggle",
+        "开关",
+        "翻转"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "checked",
+        "duration": "400ms",
+        "easing": "ease"
+      }
+    }
+  ]
+}

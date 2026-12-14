@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "scrolltide-skill",
+    "name": "Scrolltide AI Studio Skill",
+    "url": "https://github.com/scrolltide/ai-studio-skill",
+    "version": "c8f31ea93ee2",
+    "ref": "c8f31ea93ee21ffc1531f7acdcc9a76d9775f062",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅采用根说明第 19–21 行的双端滚动验收方法，适用根许可第一部分 MIT。未访问、复制或转换模板目录、成品及其素材。",
+      "en": "Only the cross-device scroll review in README lines 19–21, under section 1 (MIT) of the root license. No template directory, builds or media were accessed, copied or adapted."
+    }
+  },
+  "author": "Scrolltide",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "b5850e8a332164c62dc1f7996270172732f86ec276077732d308a163013ab80c"
+    }
+  ],
+  "entries": [
+    {
+      "id": "scrolltide-skill-scroll-checkpoints",
+      "sourceId": "scrolltide-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Scroll checkpoints",
+      "sourceCategoryLabel": {
+        "zh": "滚动检查点",
+        "en": "Scroll checkpoints"
+      },
+      "sourceKey": "README.md#L19-L21",
+      "url": "https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/README.md#L19-L21",
+      "title": {
+        "zh": "在桌面和手机逐段核对滚动页面",
+        "en": "Review scrolling at five positions on desktop and phone"
+      },
+      "when": {
+        "zh": "页面内容随滚动逐段出现，单张首屏截图无法覆盖全程时。",
+        "en": "When scroll-driven content cannot be reviewed in a first-screen capture."
+      },
+      "recommendation": {
+        "zh": "上游流程在两类设备上分别检查进度 0%、25%、50%、75% 和 100% 的画面，并记录报错、横向溢出、字体、视频和外链资源问题。",
+        "en": "Capture each viewport at the start, quarter, midpoint, three-quarter mark and end. Record errors, lateral overflow, font and video issues, and remotely linked assets."
+      },
+      "counterexample": {
+        "zh": "只检查顶部和底部，会漏掉中间过渡时才出现的横向溢出。",
+        "en": "Checking only the top and bottom can miss overflow during a transition."
+      },
+      "tags": [
+        "scroll",
+        "mobile",
+        "QA",
+        "滚动",
+        "验收"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "reka-ui",
+    "name": "Reka UI",
+    "url": "https://github.com/unovue/reka-ui",
+    "version": "2.12.0",
+    "ref": "0259b2b67eeb664887d52924a0160a57a5ecaa95",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅收录组合框的焦点、键盘与虚拟化说明，不嵌入组件或外部示例。",
+      "en": "Combobox focus, keyboard and virtualization guidance only; no embedded components or external examples."
+    }
+  },
+  "author": "UnoVue",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "docs/content/docs/components/combobox.md",
+      "sha256": "0179d92a5f70bb93dd6ad871477634ca0926de82fe4ce37ef443a750bf334c90"
+    }
+  ],
+  "entries": [
+    {
+      "id": "reka-ui-focus",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Combobox focus",
+      "sourceCategoryLabel": {
+        "zh": "组合框焦点",
+        "en": "Combobox focus"
+      },
+      "sourceKey": "docs/content/docs/components/combobox.md#L643-L647",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/combobox.md#L643-L647",
+      "title": {
+        "zh": "打开选择器时控制焦点",
+        "en": "Control focus when opening a picker"
+      },
+      "when": {
+        "zh": "触屏使用者只想先浏览选项，输入框位于弹层内。",
+        "en": "Touch users may want to browse before typing into an input inside a popup."
+      },
+      "recommendation": {
+        "zh": "可用 focus-on-open=false 避免自动唤起软键盘。若触发器是唯一入口，确保能用 Tab 到达它，并能转到输入框。",
+        "en": "Set focus-on-open to false to avoid opening the soft keyboard immediately. When the trigger is the sole entry, keep it in the Tab order and preserve a route into the input."
+      },
+      "counterexample": {
+        "zh": "取消自动聚焦后再让唯一入口跳过 Tab，会阻断键盘操作。",
+        "en": "Suppressing automatic focus while skipping the only trigger in the Tab order blocks keyboard access."
+      },
+      "tags": [
+        "组合框",
+        "选择器",
+        "焦点",
+        "键盘",
+        "combobox",
+        "focus",
+        "touch"
+      ],
+      "appliesTo": [
+        "uupm-scenario-104",
+        "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "reka-ui-virtual",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Virtualized options",
+      "sourceCategoryLabel": {
+        "zh": "虚拟列表",
+        "en": "Virtualized options"
+      },
+      "sourceKey": "docs/content/docs/components/combobox.md#L268-L278",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/combobox.md#L268-L278",
+      "title": {
+        "zh": "先筛选，再虚拟化",
+        "en": "Filter before virtualization"
+      },
+      "when": {
+        "zh": "组合框需要检索数量较多的客户、库存或目录项。",
+        "en": "A combobox searches a large customer, inventory or directory list."
+      },
+      "recommendation": {
+        "zh": "先对候选集合应用搜索条件，再把筛选结果交给虚拟列表渲染。",
+        "en": "Apply the query to the option set first, then pass the filtered result to the virtualizer."
+      },
+      "counterexample": {
+        "zh": "只在已渲染行中搜索会漏掉视口之外的选项。",
+        "en": "Searching only the rendered rows misses options outside the viewport."
+      },
+      "tags": [
+        "组合框",
+        "虚拟列表",
+        "筛选",
+        "搜索",
+        "combobox",
+        "virtual",
+        "filter",
+        "search"
+      ],
+      "appliesTo": [
+        "uupm-scenario-101",
+        "uupm-scenario-102",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "reka-ui-keyboard",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Keyboard selection",
+      "sourceCategoryLabel": {
+        "zh": "键盘选择",
+        "en": "Keyboard selection"
+      },
+      "sourceKey": "docs/content/docs/components/combobox.md#L724-L744",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/combobox.md#L724-L744",
+      "title": {
+        "zh": "区分高亮、选中和取消",
+        "en": "Separate highlight, selection and cancellation"
+      },
+      "when": {
+        "zh": "用户通过键盘从候选列表选择一项。",
+        "en": "A user chooses from a list with the keyboard."
+      },
+      "recommendation": {
+        "zh": "方向键打开列表或移动焦点，Enter 确认当前项，Esc 收起并在输入框中恢复之前的选择。",
+        "en": "Arrow keys open the list or move focus. Enter selects the focused option. Escape closes the list and restores the previous selection in the input."
+      },
+      "counterexample": {
+        "zh": "不要把每次方向键导航都当作最终提交。",
+        "en": "Do not commit every option visited with the arrow keys."
+      },
+      "tags": [
+        "键盘",
+        "组合框",
+        "选择",
+        "取消",
+        "combobox",
+        "keyboard",
+        "escape",
+        "enter"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81",
+        "uupm-scenario-189"
+      ]
+    }
+  ]
+}

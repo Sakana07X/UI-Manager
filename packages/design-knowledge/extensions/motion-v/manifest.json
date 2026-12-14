@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "motion-v",
+    "name": "Motion for Vue",
+    "url": "https://github.com/motiondivision/motion-vue",
+    "version": "2.14.0",
+    "ref": "b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅收录 Vue 拖动控制语义，不包含运行库、代码示例或虚构的动画参数。",
+      "en": "Vue drag-control semantics only. No runtime, code samples or inferred timing values."
+    }
+  },
+  "author": "Rick Huang",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "packages/motion/src/features/gestures/drag/use-drag-controls.ts",
+      "sha256": "877a5c3878bd67ef25c86d6676e7b59baf11741df7ba4ec886e938feacdd481a"
+    }
+  ],
+  "entries": [
+    {
+      "id": "motion-v-handle",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Drag handles",
+      "sourceCategoryLabel": {
+        "zh": "拖动手柄",
+        "en": "Drag handles"
+      },
+      "sourceKey": "packages/motion/src/features/gestures/drag/use-drag-controls.ts#L100-L113",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/packages/motion/src/features/gestures/drag/use-drag-controls.ts#L100-L113",
+      "title": {
+        "zh": "从独立手柄发起拖动",
+        "en": "Start a drag from a separate handle"
+      },
+      "when": {
+        "zh": "卡片、日历项或编辑器区块既可点击又可拖动。",
+        "en": "Cards, calendar items or editor blocks support both activation and dragging."
+      },
+      "recommendation": {
+        "zh": "让独立的操作区通过指针事件启动与被拖对象关联的拖动控制器，区分拖动入口与移动对象。",
+        "en": "Start the target’s drag controller from a pointer event on a dedicated control. The interaction surface and moving element can be different."
+      },
+      "counterexample": {
+        "zh": "如果整块内容都有点击或选字操作，就不要让任意一次按下都触发拖动。",
+        "en": "When content also supports clicks or text selection, do not begin dragging from every press."
+      },
+      "tags": [
+        "拖动",
+        "拖拽",
+        "手柄",
+        "排序",
+        "drag",
+        "handle",
+        "pointer"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-110",
+        "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "motion-v-cancel",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Drag lifecycle",
+      "sourceCategoryLabel": {
+        "zh": "拖动生命周期",
+        "en": "Drag lifecycle"
+      },
+      "sourceKey": "packages/motion/src/features/gestures/drag/use-drag-controls.ts#L67-L95",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/packages/motion/src/features/gestures/drag/use-drag-controls.ts#L67-L95",
+      "title": {
+        "zh": "区分取消和停止拖动",
+        "en": "Distinguish cancelling from stopping a drag"
+      },
+      "when": {
+        "zh": "拖动中的区块或日程可被明确取消。",
+        "en": "A dragged block or event can be cancelled explicitly."
+      },
+      "recommendation": {
+        "zh": "区分控制器的 cancel 与 stop。在交互说明中分别记录取消手势和停止手势的入口。",
+        "en": "Distinguish the controller’s cancel and stop operations. Document separate paths for cancelling and stopping a gesture."
+      },
+      "counterexample": {
+        "zh": "不能根据手势取消就断言业务数据已回滚，数据提交规则需要单独验证。",
+        "en": "A cancelled gesture alone does not prove that saved data was rolled back. Verify persistence separately."
+      },
+      "tags": [
+        "拖动",
+        "取消",
+        "停止",
+        "手势",
+        "drag",
+        "cancel",
+        "stop"
+      ],
+      "appliesTo": [
+        "uupm-scenario-110",
+        "uupm-scenario-189"
+      ]
+    }
+  ]
+}

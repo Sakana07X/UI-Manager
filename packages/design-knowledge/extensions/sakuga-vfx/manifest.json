@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "sakuga-vfx",
+    "name": "Sakuga VFX",
+    "url": "https://github.com/finktheartist/sakuga-vfx",
+    "version": "7528b254aad2",
+    "ref": "7528b254aad27dbb60273ad37961457139da6680",
+    "license": "MIT",
+    "coverage": {
+      "zh": "仅选开关状态切换和特效层的交互说明，不含画帧、字效、绘制程序或图片。",
+      "en": "Switch behavior and effect layering notes only. No frames, lettering, renderer code or images."
+    }
+  },
+  "author": "Justin Finkelman",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "toggle/README.md",
+      "sha256": "b937992d372390aaffa0da61a68d2fa33c287a5eb54d9e2028a9118b5a68ece7"
+    },
+    {
+      "path": "README.md",
+      "sha256": "35bfbfe9765aeb9c32d0512173104cf21a207b24edbb6bc88c5b84e83e11dd87"
+    }
+  ],
+  "entries": [
+    {
+      "id": "sakuga-vfx-switch-origin",
+      "sourceId": "sakuga-vfx",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Switch activation",
+      "sourceCategoryLabel": {
+        "zh": "开关触发",
+        "en": "Switch activation"
+      },
+      "sourceKey": "toggle/README.md#L35-L37",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/toggle/README.md#L35-L37",
+      "title": {
+        "zh": "区分手动切换和程序回填",
+        "en": "Separate user toggles from programmatic updates"
+      },
+      "when": {
+        "zh": "开关既能手动切换，又会从已保存的偏好中恢复时。",
+        "en": "When switches can be toggled manually or restored from saved preferences."
+      },
+      "recommendation": {
+        "zh": "上游只有用户切换时才播放转场；代码写入选中值时直接显示终态。空格键和回车键也可切换，无障碍选中值同步更新。",
+        "en": "Only user actions play the transition. A programmatic checked value goes straight to its endpoint. Space and Enter also toggle the control and update its accessible state."
+      },
+      "counterexample": {
+        "zh": "初始化时批量播放开关动画，会让读取设置看起来像刚刚改过设置。",
+        "en": "Animating a batch of restored settings makes loading look like an edit."
+      },
+      "tags": [
+        "switch",
+        "keyboard",
+        "状态恢复",
+        "开关"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "sakuga-vfx-effect-overlay",
+      "sourceId": "sakuga-vfx",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Effect layers",
+      "sourceCategoryLabel": {
+        "zh": "特效分层",
+        "en": "Effect layers"
+      },
+      "sourceKey": "README.md#L118-L123",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/README.md#L118-L123",
+      "title": {
+        "zh": "检查装饰层的点击穿透和裁切",
+        "en": "Test pointer pass-through and clipping"
+      },
+      "when": {
+        "zh": "装饰特效超出控件边界时。",
+        "en": "When decorative effects extend past the control."
+      },
+      "recommendation": {
+        "zh": "上游顶层画布不接收指针操作；控件内部的背层效果则可能被祖先容器裁掉。验收时还要检查减弱动效：特效应关闭，状态变化仍然可见。",
+        "en": "The top canvas ignores pointer input, while effects behind a control may be clipped by its ancestors. With reduced motion, verify that effects stop but state changes remain visible."
+      },
+      "counterexample": {
+        "zh": "只在空页面里看播放效果，会漏掉弹层遮挡和滚动容器裁切。",
+        "en": "A bare-page demo can hide overlay interception or clipping inside a scroller."
+      },
+      "tags": [
+        "canvas",
+        "clipping",
+        "特效",
+        "裁切"
+      ],
+      "appliesTo": []
+    }
+  ]
+}
