@@ -78,15 +78,17 @@ const EXTENDED: &str = "packages/design-knowledge/extended.json";
 const NINETEEN_BYTES: u64 = 333771;
 const NINETEEN_SHA256: &str = "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764";
 const NOTICE: &str = "THIRD_PARTY_NOTICES.md";
+const NINETEEN_NOTICES: [(u64, &str); 2] = {
+    let lf = "be6f0f04214f139c4b00121e18367a41d22de490698cd90bc587c5476923a0e9";
+    let crlf = "e5afab848665dc0cc58f3821c0e12f950406b82c842c8eb17fa08927e005cc7c";
+    [(9350, lf), (9515, crlf)]
+};
 fn nineteen_notice(m: &Manifest) -> io::Result<(u64, String)> {
     let notice = m.files.iter().find(|f| f.path == NOTICE);
     let file = notice.ok_or_else(|| invalid("Missing release notice"))?;
-    let digest = match file.bytes {
-        9350 => "be6f0f04214f139c4b00121e18367a41d22de490698cd90bc587c5476923a0e9",
-        9515 => "e5afab848665dc0cc58f3821c0e12f950406b82c842c8eb17fa08927e005cc7c",
-        _ => return Err(invalid("Invalid release notice size")),
-    };
-    Ok((file.bytes, digest.into()))
+    let pair = NINETEEN_NOTICES.into_iter().find(|p| p.0 == file.bytes);
+    let (size, digest) = pair.ok_or_else(|| invalid("Invalid release notice size"))?;
+    Ok((size, digest.to_string()))
 }
 fn require(valid: bool, message: &str) -> io::Result<()> {
     valid.then_some(()).ok_or_else(|| invalid(message))
@@ -241,7 +243,7 @@ pub(super) fn verify_previous(root: &Path, m: &Manifest) -> io::Result<()> {
     }
     verify_files(root, m)
 }
-// Only the previous extended catalog shares the current registry and index format.
+// Both the current 20-source catalog and the signed 19-source catalog support reads and rollback.
 pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
     let previous = |f: &&FileSpec| f.path == EXTENDED && f.sha256 == NINETEEN_SHA256;
     check_inventory(m, m.files.iter().find(previous))?;
@@ -292,9 +294,7 @@ fn only_public_release_paths() {
         registry/core/shared/recipes/landing-page.recipe.json packages/design-knowledge/evidence.json
         packages/design-knowledge/extended-evidence.json packages/design-knowledge/catalog.json
         packages/design-knowledge/extensions/pixelfx/manifest.json gallery/../private Z:/outside
-        packages/design-knowledge/extensions/emil-design-skills/manifest.json user-registry/abc.json
-        registry/core/shared/icons/aux.json registry/core/shared/icons/secret.key
-        registry/core/shared/tokens/a.json:meta packs/pack-calm-motion/../../payload.json
-        gallery/index.js node_modules/x";
+        packages/design-knowledge/extensions/emil-design-skills/manifest.json user-registry/abc.json registry/core/shared/icons/aux.json
+        registry/core/shared/icons/secret.key registry/core/shared/tokens/a.json:meta packs/pack-calm-motion/../../payload.json gallery/index.js node_modules/x";
     assert!(!rejected.split_whitespace().any(allow));
 }

@@ -10,8 +10,6 @@ use std::path::PathBuf;
 
 const OLD: &str = "0.1.0";
 const NEW: &str = "0.1.1";
-const LF: &str = "be6f0f04214f139c4b00121e18367a41d22de490698cd90bc587c5476923a0e9";
-const CRLF: &str = "e5afab848665dc0cc58f3821c0e12f950406b82c842c8eb17fa08927e005cc7c";
 type Files = BTreeMap<&'static str, Vec<u8>>;
 
 fn current() -> Files {
@@ -136,9 +134,9 @@ impl Fixture {
     }
     fn assert_unreadable(&self) {
         let before = active(self.home()).unwrap();
-        assert_eq!(before["current"], NEW);
         assert_eq!(before["previous"], OLD);
         assert!(self.locked().is_err());
+        assert_eq!(active(self.home()).unwrap(), before);
         assert!(rollback(self.home(), &self.key).is_err());
         assert_eq!(active(self.home()).unwrap(), before);
     }
@@ -148,9 +146,12 @@ fn notices() -> [Vec<u8>; 2] {
     let text = String::from_utf8(current().remove(NOTICE).unwrap()).unwrap();
     let lf = text.replace("\r\n", "\n");
     let crlf = lf.replace('\n', "\r\n");
-    assert_eq!((lf.len(), hash(lf.as_bytes())), (9350, LF.into()));
-    assert_eq!((crlf.len(), hash(crlf.as_bytes())), (9515, CRLF.into()));
-    [lf.into_bytes(), crlf.into_bytes()]
+    let notices = [lf.into_bytes(), crlf.into_bytes()];
+    for (bytes, (size, digest)) in notices.iter().zip(NINETEEN_NOTICES) {
+        assert_eq!(bytes.len() as u64, size);
+        assert_eq!(hash(bytes), digest.to_string());
+    }
+    notices
 }
 
 #[test]
@@ -217,12 +218,10 @@ fn signed_notice_requires_a_matching_length_and_digest() {
     let f = Fixture::new();
     let dir = f.install(&previous());
     let mut manifest = signed(&dir, &f.key).unwrap().0;
-    for (size, digest) in [(9515, LF), (9350, CRLF), (9351, LF)] {
-        let spec = manifest
-            .files
-            .iter_mut()
-            .find(|v| v.path == NOTICE)
-            .unwrap();
+    let [(lf, lf_hash), (crlf, crlf_hash)] = NINETEEN_NOTICES;
+    for (size, digest) in [(crlf, lf_hash), (lf, crlf_hash), (lf + 1, lf_hash)] {
+        let files = &mut manifest.files;
+        let spec = files.iter_mut().find(|v| v.path == NOTICE).unwrap();
         manifest.expanded_bytes = manifest.expanded_bytes - spec.bytes + size;
         spec.bytes = size;
         spec.sha256 = digest.to_owned();
