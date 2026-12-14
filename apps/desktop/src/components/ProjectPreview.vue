@@ -1,20 +1,14 @@
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, ref, shallowRef, watch} from 'vue'
-import {UiButton} from '@ui-manager/components'
-import {bound,native,project,pageId,selectedPage,choosing} from '../host'
+import {UiButton,UiBadge} from '@ui-manager/components'
+import {native,project,pageId,selectedPage,choosing} from '../host'
 import {t} from '../preferences'
 import ToolIcon from './ToolIcon.vue'
+import {connectionError,labels,names,release,request,usePort,validLink,type State,type Link,type Screen} from '../review/previewLink'
 
 const props=defineProps<{viewport:string;slots:string[];editing:boolean}>()
 const emit=defineEmits<{select:[name:string]}>()
-const choices=['ideal','loading','empty','error','stress'] as const
-type State=typeof choices[number]
-type Link={status:'connected';previewId:string;port:number;pages:{id:string;states:State[]}[]}
-type Screen={status:'opening'|'loaded'|'mounted'|'closed';pageId:string;selection?:null|{slot:string|null;seq:number}}
-const names=computed<Record<State,string>>(()=>({
-  ideal:t('正常','Ideal'),loading:t('加载','Loading'),empty:t('空态','Empty'),error:t('异常','Error'),stress:t('长文本','Long text')
-}))
-const port=ref('')
+const {port,portValid,portBlurred,portError}=usePort()
 const panel=ref<HTMLDivElement>()
 const portField=ref<HTMLInputElement>()
 const link=shallowRef<Link>()
@@ -27,17 +21,6 @@ const suggestion=ref('')
 const offered=computed(()=>link.value?.pages.find(page=>page.id===pageId.value))
 const outdated=computed(()=>captured.value && (captured.value.page!==pageId.value ||
   captured.value.viewport!==props.viewport || captured.value.state!==state.value))
-// Keep the exact typed value: truncating even a single digit can target another service.
-const portValid=computed(()=>/^[1-9]\d{3,4}$/.test(port.value) && +port.value>=1024 && +port.value<=65535)
-const portBlurred=ref(false)
-const portError=computed(()=>!!port.value && !portValid.value && (portBlurred.value || port.value.length>=4 || /\D/.test(port.value)))
-const labels=computed(()=>({
-  idle:t('尚未打开页面','No page open'),
-  opening:t('等待预览窗口','Opening preview'),
-  loaded:t('页面已载入，尚未确认挂载','Loaded, awaiting mount'),
-  mounted:t('已确认页面挂载','Page mounted'),
-  closed:t('预览窗口已关闭','Preview window closed'),
-}))
 let generation=0
 let latest=-1
 let timer:number|undefined
@@ -55,11 +38,6 @@ function clear(){
   active.value='idle'
   captured.value=undefined
 }
-const request=<T,>(op:'connect'|'open'|'read'|'close',payload:Record<string,unknown>)=>
-  bound<T>('project_preview',{op,payload})
-function release(id:string|undefined){
-  if(id)void request('close',{previewId:id}).catch(()=>{})
-}
 function reset(){
   const id=link.value?.previewId
   clear()
@@ -76,14 +54,9 @@ watch(pageId,()=>{state.value=''})
 const viewKey=computed(()=>[pageId.value,props.viewport,state.value].join(':'))
 watch(viewKey,()=>{suggestion.value=''})
 function failed(error:unknown){
-  if(String(error).includes('cancelled')){
-    warning.value=t('连接已取消。','Connection cancelled.')
-    return
-  }
-  warning.value=String(error).includes('INVALID_SESSION') ?
-    t('预览会话已失效，请重新连接。','Preview session expired. Connect again.') :
-    t('无法验证预览。请检查端口、项目版本和预览适配器。','Could not verify the preview. Check the port, project version and adapter.')
-  reset()
+  const cancelled=String(error).includes('cancelled')
+  warning.value=cancelled?t('连接已取消。','Connection cancelled.'):connectionError(error)
+  if(!cancelled)reset()
 }
 async function connect(){
   if(!native || link.value || busy.value || choosing.value || !portValid.value)return
@@ -93,9 +66,7 @@ async function connect(){
   try{
     const result=await request<Link>('connect',{port:+port.value})
     if(generation!==run){ release(result.previewId);return }
-    if(result.status!=='connected'|| !result.previewId || result.port!==+port.value ||
-      !Array.isArray(result.pages) || result.pages.some(page=> !project.value?.pages.some(p=>p.id===page.id)
-        || !Array.isArray(page.states)||page.states.some(s=>!choices.includes(s)))) {
+    if(!validLink(result,+port.value)){
       release(result.previewId)
       throw Error('INVALID_SESSION')
     }
@@ -187,7 +158,7 @@ async function open(){
     </template>
     <template v-else>
       <div ref="panel" class="row" tabindex="-1">
-        <span>{{t('已连接','Connected')}} · 127.0.0.1:{{link.port}}</span>
+        <UiBadge tone="success">{{t('已连接','Connected')}}</UiBadge><code>127.0.0.1:{{link.port}}</code>
         <UiButton variant="quiet" data-preview-disconnect :disabled="busy" @click="disconnect">{{t('断开连接','Disconnect')}}</UiButton>
       </div>
       <div class="row" v-if="offered">
@@ -212,10 +183,10 @@ async function open(){
   </section>
 </template>
 <style scoped>
-.live {display:grid;gap:.55rem;min-inline-size:0;border-block:1px solid var(--rule);padding-block:.875rem}
+.live {display:grid;gap:.55rem;min-inline-size:0;border-top:1px solid var(--rule);padding-block-start:1rem}
 .live :is(header,form,.row,label) {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;min-width:0}
-.live code {overflow-wrap:anywhere}
-.live label,.live span {font-size:.875rem}
+.live small {color:var(--ui-text-secondary);overflow-wrap:anywhere}
+.live label,.live code {font-size:.875rem}
 .live input,.live select {min-block-size:2.5rem;max-inline-size:100%;color:var(--ui-text-primary);background:var(--ui-bg-surface);border:1px solid var(--ui-border-default);border-radius:var(--ui-control-radius);padding:.35rem .55rem}
 .live input {inline-size:7rem;font-variant-numeric:tabular-nums}
 .live input[aria-invalid=true] {border-color:var(--ui-danger)}
