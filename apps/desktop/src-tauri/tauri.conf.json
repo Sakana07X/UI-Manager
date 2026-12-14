@@ -1,0 +1,114 @@
+{
+  "productName": "UI Manager",
+  "version": "0.1.0",
+  "identifier": "local.ui-manager.desktop",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "UI Manager",
+        "width": 1160,
+        "height": 820,
+        "minWidth": 360,
+        "minHeight": 480
+      }
+    ],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "desktop-local",
+          "description": "Local diagnostics and user-selected project workflows for the main window only.",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "allow-workspace-doctor",
+            "allow-desktop-status",
+            "allow-studio",
+            "allow-project-choose",
+            "allow-project-pick",
+            "allow-project-setup",
+            "allow-preview-initial-layout",
+            "allow-confirm-initial-layout",
+            "allow-project-cli",
+            "allow-project-mcp",
+            "allow-project-skill-preview",
+            "allow-project-skill-install",
+            "allow-project-binding-scan",
+            "allow-project-binding-preview",
+            "allow-project-binding-apply",
+            "allow-project-binding-undo-preview",
+            "allow-project-binding-undo",
+            "allow-project-review",
+            "allow-intake-choose",
+            "allow-intake-copy",
+            "allow-intake-candidate",
+            "allow-intake-commit",
+            "allow-intake-cancel",
+            "allow-intake-list",
+            "allow-project-icon-search"
+          ]
+        },
+        {
+          "identifier": "windows-titlebar",
+          "description": "Window controls for the Windows main application bar only.",
+          "platforms": [
+            "windows"
+          ],
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:window:allow-minimize",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-close",
+            "core:window:allow-start-dragging",
+            "core:window:allow-is-maximized",
+            "core:window:allow-is-focused"
+          ]
+        },
+        {
+          "identifier": "windows-reviewed-preview",
+          "description": "Pair the main window with a confirmed project preview adapter.",
+          "platforms": ["windows"],
+          "windows": ["main"],
+          "permissions": ["allow-project-preview"]
+        }
+      ],
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "useLocalToolsDir": true,
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "SimpChinese"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "requireSignedVersion": true,
+      "endpoints": []
+    }
+  }
+}

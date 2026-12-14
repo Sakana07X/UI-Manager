@@ -1,0 +1,16 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "UI Manager",
+        "width": 1160,
+        "height": 820,
+        "minWidth": 360,
+        "minHeight": 480,
+        "decorations": false,
+        "resizable": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "id": "@ui-manager/target-vue3",
+    "version": "0.1.0"
+  },
+  "assets": [
+    {
+      "path": "icons/licenses/tabler.txt",
+      "version": "0.1.0",
+      "sha256": "b740a1d46122672da62833e97f7e7c8a13fa85cbc7445b584b297cc00dde93db"
+    },
+    {
+      "path": "icons/tabler.index.json",
+      "version": "0.1.0",
+      "sha256": "67422705f959a25eb363ebbf77289b4478036913ae7ebf11d8bc8ef12d25aa6d"
+    },
+    {
+      "path": "runtime/engine.json",
+      "version": "0.2.0",
+      "sha256": "38638bf2c0bac8ece1dd839fe12787d7fc1b95e5487c9a9b953960df12994566"
+    }
+  ]
+}

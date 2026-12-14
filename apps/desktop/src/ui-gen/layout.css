@@ -1,0 +1,11 @@
+/* ui-manager sha256:52ac7d83a8cb4e523ecafc4a3722dca6ae8af97d9f18f04be8445c4fc93ea392 */
+.ui-shell { min-block-size: 100vh; min-block-size: 100dvh; view-transition-name: ui-shell; }
+.ui-page, .ui-row { display:grid; gap:var(--ui-gap); min-inline-size:0; }
+.ui-row { grid-template-columns:repeat(12,minmax(0,1fr)); }
+.ui-block { min-inline-size:0; grid-column:span var(--phone); overflow-wrap:anywhere; }
+@media (min-width:640px) { .ui-block { grid-column:span var(--tablet); } }
+@media (min-width:1024px) { .ui-block { grid-column:span var(--desk); } }
+@media (max-width:639px) { [data-mobile="bottom-sheet"] dialog {
+  margin:auto 0 0; inline-size:100%; max-inline-size:100%; block-size:auto;
+  max-block-size:90dvh; padding-block-end:max(1.5rem, env(safe-area-inset-bottom));
+  border-radius:1.25rem 1.25rem 0 0; } }

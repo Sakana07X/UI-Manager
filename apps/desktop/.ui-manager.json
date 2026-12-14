@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "projectName": "ui-manager-desktop",
+  "target": "vue3",
+  "lang": "zh",
+  "targetDevices": "responsive",
+  "palette": {
+    "preset": "runtime-neutral",
+    "modes": [
+      "light",
+      "dark"
+    ]
+  },
+  "typographyScale": "tool-compact",
+  "density": "comfortable",
+  "motionLevel": "none",
+  "icons": {
+    "pack": "tabler",
+    "demo": false,
+    "strokeWidth": 2,
+    "size": "1em"
+  },
+  "enabledPacks": [
+    "core"
+  ],
+  "gateLevel": "L2",
+  "dataPreviewMode": "dev-fixture",
+  "appShell": {
+    "blueprint": "app-workspace",
+    "navigation": [
+      {
+        "id": "nav-connect",
+        "label": "连接中心",
+        "route": "/connect"
+      },
+      {
+        "id": "nav-studio",
+        "label": "页面编排",
+        "route": "/studio"
+      },
+      {
+        "id": "nav-library",
+        "label": "设计库",
+        "route": "/library"
+      },
+      {
+        "id": "nav-review",
+        "label": "实景批注",
+        "route": "/review"
+      }
+    ],
+    "persistentSlots": [
+      "topbar",
+      "navigation",
+      "current-view",
+      "settings"
+    ]
+  },
+  "pages": [
+    {
+      "id": "connect",
+      "route": "/connect",
+      "view": "src/views/ConnectView.vue",
+      "title": "连接中心",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "diagnostics",
+                "span": 12,
+                "component": "ui-card"
+              }
+            ]
+          },
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "clients",
+                "span": 12,
+                "component": "ui-card"
+              }
+            ]
+          },
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "activity",
+                "span": 12,
+                "component": "ui-card"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": []
+    },
+    {
+      "id": "studio",
+      "route": "/studio",
+      "view": "src/views/StudioView.vue",
+      "title": "页面编排",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "tree",
+                "span": 12,
+                "component": "ui-card"
+              }
+            ]
+          },
+          {
+            "grid": "8+4",
+            "blocks": [
+              {
+                "id": "stage",
+                "span": 8,
+                "component": "ui-card"
+              },
+              {
+                "id": "properties",
+                "span": 4,
+                "component": "ui-card"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": []
+    },
+    {
+      "id": "library",
+      "route": "/library",
+      "view": "src/views/LibraryView.vue",
+      "title": "设计库",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "knowledge-library",
+                "span": 12,
+                "component": "ui-card"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": []
+    },
+    {
+      "id": "review",
+      "route": "/review",
+      "view": "src/views/ReviewView.vue",
+      "title": "实景批注",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "8+4",
+            "blocks": [
+              {
+                "id": "preview-host",
+                "span": 8,
+                "component": "ui-card"
+              },
+              {
+                "id": "review-panel",
+                "span": 4,
+                "component": "ui-card"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": []
+    }
+  ],
+  "routeTransitions": {
+    "defaults": {
+      "sibling": "none",
+      "drillDown": "none",
+      "shellSwitch": "none"
+    },
+    "overrides": [],
+    "loadingBarDelayMs": 150,
+    "scrollRestore": true
+  }
+}

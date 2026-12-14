@@ -1,0 +1,24 @@
+import './preferences'
+import { createApp } from 'vue'
+import { createRouter, createWebHashHistory } from 'vue-router'
+import App from './App.vue'
+import { routes } from './shell'
+import './ui-gen/tokens.css'
+import './ui-gen/layout.css'
+import './ui-gen/transitions.css'
+import '@ui-manager/components/style.css'
+import './main.css'
+import './global.css'
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes: [
+    ...routes,
+    { path: '/', redirect: '/connect' },
+    { path: '/gallery', redirect: '/library' },
+    { path: '/preview', redirect: '/review' },
+    { path: '/:pathMatch(.*)*', redirect: '/connect' },
+  ],
+  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+})
+createApp(App).use(router).mount('#app')

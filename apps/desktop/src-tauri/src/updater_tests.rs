@@ -1,0 +1,109 @@
+//! Exercise the real Tauri updater against a synthetic, ephemeral Ed25519
+//! signature. No server, installation, private key file or production trust root.
+use base64::{Engine, engine::general_purpose::STANDARD as B64};
+use ring::{
+    rand::SystemRandom,
+    signature::{Ed25519KeyPair, KeyPair},
+};
+use serde_json::json;
+use tauri_plugin_updater::UpdaterExt;
+
+#[test]
+fn signed_payload_and_version_are_both_required() {
+    let bytes = b"offline update fixture";
+    let seed = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).unwrap();
+    let key = Ed25519KeyPair::from_pkcs8(seed.as_ref()).unwrap();
+    let header = b"Ed12345678";
+    let public = B64.encode(format!(
+        "untrusted comment: temporary\n{}\n",
+        B64.encode([header.as_slice(), key.public_key().as_ref()].concat())
+    ));
+    let signature = key.sign(bytes);
+    let trusted = "timestamp:1\tversion:9.0.0";
+    let global = key.sign(&[signature.as_ref(), trusted.as_bytes()].concat());
+    let signed = B64.encode(format!(
+        "untrusted comment: fixture\n{}\ntrusted comment: {trusted}\n{}\n",
+        B64.encode([header.as_slice(), signature.as_ref()].concat()),
+        B64.encode(global.as_ref())
+    ));
+    let mut context = tauri::test::mock_context(tauri::test::noop_assets());
+    context.config_mut().plugins.0.insert(
+        "updater".into(),
+        json!({"pubkey":"","requireSignedVersion":true}),
+    );
+    let app = tauri::test::mock_builder()
+        .plugin(tauri_plugin_updater::Builder::new().pubkey(public).build())
+        .build(context)
+        .unwrap();
+    let updater = app
+        .updater_builder()
+        .target("windows-x86_64")
+        .endpoints(vec!["https://example.invalid/update".parse().unwrap()])
+        .unwrap()
+        .build()
+        .unwrap();
+    let candidate = |version: &str| {
+        updater
+            .restore_update(json!({"version":version,"platforms":{
+        "windows-x86_64":{"url":"https://example.invalid/fixture","signature":signed}}}))
+            .unwrap()
+            .unwrap()
+    };
+    candidate("9.0.0").verify(bytes).unwrap();
+    assert!(candidate("9.0.0").verify(b"changed").is_err());
+    assert!(candidate("9.1.0").verify(bytes).is_err());
+}
+
+#[test]
+#[ignore = "sign the extracted and verified NSIS artifact via tools/windows/build.mjs"]
+fn installer_signature() {
+    let root = crate::diagnostics::base().unwrap();
+    assert!(
+        root.file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("windows-stage-")
+    );
+    let public = std::fs::read_to_string(root.join("update-fixture/key.pub")).unwrap();
+    let metadata: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(root.join("update-fixture/release.json")).unwrap())
+            .unwrap();
+    let version = metadata["version"].as_str().unwrap();
+    assert!(matches!(version, "0.1.0" | "0.0.9"));
+    let mut bytes =
+        std::fs::read(root.join(format!("UI-Manager_{version}_x64-setup.exe"))).unwrap();
+    let mut context = tauri::test::mock_context(tauri::test::noop_assets());
+    context.package_info_mut().version = if version == "0.1.0" { "0.0.9" } else { "0.0.8" }
+        .parse()
+        .unwrap();
+    context.config_mut().plugins.0.insert(
+        "updater".into(),
+        json!({"pubkey":"","requireSignedVersion":true}),
+    );
+    let app = tauri::test::mock_builder()
+        .plugin(tauri_plugin_updater::Builder::new().pubkey(public).build())
+        .build(context)
+        .unwrap();
+    let updater = app
+        .updater_builder()
+        .target("windows-x86_64")
+        .endpoints(vec!["https://example.invalid/update".parse().unwrap()])
+        .unwrap()
+        .build()
+        .unwrap();
+    let update = updater.restore_update(metadata.clone()).unwrap().unwrap();
+    update.verify(&bytes).unwrap();
+    bytes[0] ^= 1;
+    assert!(update.verify(&bytes).is_err());
+    bytes[0] ^= 1;
+    let mut tampered = metadata;
+    tampered["version"] = "9.1.0".into();
+    assert!(
+        updater
+            .restore_update(tampered)
+            .unwrap()
+            .unwrap()
+            .verify(&bytes)
+            .is_err()
+    );
+}

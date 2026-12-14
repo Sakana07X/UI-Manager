@@ -1,0 +1,61 @@
+/* ui-manager sha256:f03d30fcce093cf5f9f8eace9941a9da4654a5fe3b717598e7d8cbb3050ed74b */
+:root {
+  --ui-bg-canvas: Canvas;
+  --ui-bg-elevated: Canvas;
+  --ui-bg-subtle: Canvas;
+  --ui-bg-surface: Canvas;
+  --ui-border-default: ButtonBorder;
+  --ui-border-strong: ButtonBorder;
+  --ui-border-subtle: ButtonBorder;
+  --ui-brand: Highlight;
+  --ui-brand-hover: Highlight;
+  --ui-brand-subtle: Canvas;
+  --ui-danger: CanvasText;
+  --ui-danger-subtle: Canvas;
+  --ui-info: CanvasText;
+  --ui-info-subtle: Canvas;
+  --ui-success: CanvasText;
+  --ui-success-subtle: Canvas;
+  --ui-text-inverse: HighlightText;
+  --ui-text-muted: CanvasText;
+  --ui-text-primary: CanvasText;
+  --ui-text-secondary: CanvasText;
+  --ui-warning: CanvasText;
+  --ui-warning-subtle: Canvas;
+  --ui-spring-sm: 0ms;
+  --ui-spring-md: 0ms;
+  --ui-spring-lg: 0ms;
+  --ui-font: system-ui, sans-serif;
+  --ui-mono: ui-monospace, monospace;
+  --ui-body: 0.875rem;
+  --ui-leading: 1.5;
+  --ui-heading: 1.25rem;
+  --ui-caption: 0.75rem;
+  --ui-gap: 1rem;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ui-bg-canvas: Canvas;
+  --ui-bg-elevated: Canvas;
+  --ui-bg-subtle: Canvas;
+  --ui-bg-surface: Canvas;
+  --ui-border-default: ButtonBorder;
+  --ui-border-strong: ButtonBorder;
+  --ui-border-subtle: ButtonBorder;
+  --ui-brand: Highlight;
+  --ui-brand-hover: Highlight;
+  --ui-brand-subtle: Canvas;
+  --ui-danger: CanvasText;
+  --ui-danger-subtle: Canvas;
+  --ui-info: CanvasText;
+  --ui-info-subtle: Canvas;
+  --ui-success: CanvasText;
+  --ui-success-subtle: Canvas;
+  --ui-text-inverse: HighlightText;
+  --ui-text-muted: CanvasText;
+  --ui-text-primary: CanvasText;
+  --ui-text-secondary: CanvasText;
+  --ui-warning: CanvasText;
+  --ui-warning-subtle: Canvas;
+  color-scheme: dark;
+}

@@ -1,0 +1,129 @@
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+use ui_manager_core::workspace_checks::{self, WorkspaceChecks};
+
+use std::{collections::VecDeque, sync::Mutex, time::Instant};
+
+// Only known command names, never payloads or errors. This bounded log is
+// process-local; operation timing is not a token or account-usage estimate.
+static EVENTS: Mutex<VecDeque<Value>> = Mutex::new(VecDeque::new());
+pub fn record(command: &str, ok: bool, started: Instant) {
+    let page = match command {
+        "doctor"
+        | "show cli"
+        | "show mcp"
+        | "preview project skill"
+        | "install project skill"
+        | "choose project"
+        | "setup project"
+        | "initial layout"
+        | "preview initial layout" => "connect",
+        "studio read" | "studio preview" | "studio apply" | "studio save" | "studio undo" => {
+            "studio"
+        }
+        "review add" | "review pull" | "context" => "review",
+        "intake stage" | "intake copy" | "intake candidate" | "intake commit" | "intake cancel" => {
+            "settings"
+        }
+        "icon search" => "library",
+        _ => return,
+    };
+    if let Ok(mut log) = EVENTS.lock() {
+        log.push_front(json!({"entry":"desktop","command":command,"page":page,
+            "ok":ok,"duration":started.elapsed().as_millis().min(u64::MAX as u128) as u64}));
+        log.truncate(8);
+    }
+}
+fn activity() -> Value {
+    let events = EVENTS.lock().map(|log| log.clone()).unwrap_or_default();
+    json!({"events":events,"usage":null})
+}
+
+#[derive(Serialize)]
+pub struct Doctor {
+    kind: &'static str,
+    scope: &'static str,
+    checks: WorkspaceChecks,
+    #[serde(rename = "layoutDetail")]
+    layout_detail: workspace_checks::LayoutDetail,
+}
+
+pub fn base() -> Result<PathBuf, &'static str> {
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_owned))
+        .ok_or("desktop location unavailable")
+}
+
+pub fn no_args<R: tauri::Runtime>(
+    window: &tauri::WebviewWindow<R>,
+    request: &tauri::ipc::Request<'_>,
+) -> Result<(), &'static str> {
+    if window.label() != "main"
+        || !matches!(request.body(), tauri::ipc::InvokeBody::Json(data) if data.as_object().is_some_and(|args| args.is_empty()))
+    {
+        return Err("invalid request");
+    }
+    Ok(())
+}
+
+pub fn report(root: &Path, desktop: &Path) -> Doctor {
+    let (mut checks, layout_detail) =
+        workspace_checks::inspect_detailed(root, &desktop.join("ui-manager.exe"));
+    // A non-empty file is not evidence of the packaged CLI. Disclosure
+    // independently repeats this check after the user approves the request.
+    checks.cli = checks.cli && crate::project::verified(desktop, "ui-manager.exe").is_ok();
+    Doctor {
+        kind: "doctor",
+        scope: "selected-workspace",
+        checks,
+        layout_detail,
+    }
+}
+
+#[tauri::command]
+pub async fn desktop_status<R: tauri::Runtime>(
+    window: tauri::WebviewWindow<R>,
+    request: tauri::ipc::Request<'_>,
+) -> Result<Value, &'static str> {
+    no_args(&window, &request)?;
+    let source_id = option_env!("UIM_SOURCE_ID").filter(|id| {
+        id.len() == 12
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_digit() || matches!(b, b'A'..=b'F'))
+    });
+    let version = tauri::Manager::app_handle(&window)
+        .package_info()
+        .version
+        .to_string();
+    tauri::async_runtime::spawn_blocking(move || {
+        let root = base()?;
+        let ready = crate::project::manifest().is_ok_and(|files| {
+            files.contains_key("bin/node.exe") && root.join("bin/node.exe").is_file()
+        });
+        Ok(
+            json!({"appVersion":version,"sourceId":source_id,"usage":null,"activity":activity(),"updates":"unconfigured",
+        "studio":if ready {"available"} else {"missing"},"project":crate::project::current()?}),
+        )
+    })
+    .await
+    .map_err(|_| "OPERATION_FAILED")?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn logs_only_bounded_known_operations() {
+        for _ in 0..10 {
+            record("studio read", true, Instant::now());
+        }
+        record("private request", false, Instant::now());
+        let events = activity();
+        assert_eq!(events["events"].as_array().unwrap().len(), 8);
+        assert!(!events.to_string().contains("private"));
+        assert_eq!(events["usage"], Value::Null);
+    }
+}
