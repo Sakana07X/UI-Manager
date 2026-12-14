@@ -1,9 +1,9 @@
 //! Native, isolated acceptance. No client process, UI dialog or user preferences.
 use crate::project::{Project, skill::publish};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
 use ui_manager_core::commands::{apply_project_setup, prepare_project};
+use ui_manager_core::storage::hash;
 
 fn review(project: &mut Project, id: &str, expected: &str) -> Value {
     let data = project.skill_preview(id, "codex").unwrap();
@@ -66,10 +66,7 @@ pub(super) fn acceptance(temp: &Path, home: &Path) {
         assert_eq!(file["content"], manual["files"][i]["content"]);
         assert_eq!(file["state"], "new");
         let text = file["content"].as_str().unwrap();
-        assert_eq!(
-            file["sha256"],
-            format!("{:x}", Sha256::digest(text.as_bytes()))
-        );
+        assert_eq!(file["sha256"], hash(text.as_bytes()));
         assert!(!text.contains('\r'));
     }
     let entry = preview["files"][0]["content"].as_str().unwrap();
@@ -231,7 +228,7 @@ pub(super) fn acceptance(temp: &Path, home: &Path) {
             .join("resources/ui-manager")
             .join(name);
         assert_eq!(written, fs::read(shipped).unwrap());
-        assert_eq!(file["sha256"], format!("{:x}", Sha256::digest(written)));
+        assert_eq!(file["sha256"], hash(&written));
     }
     fs::write(&entry, "existing DSH custom skill").unwrap();
     let changed = project.skill_preview(id, "dsh").unwrap();
@@ -457,7 +454,7 @@ fn workspace_acceptance(temp: &Path, home: &Path) {
         let preview = &plan["files"][index];
         assert_eq!(preview["path"], format!(".dsh/skills/ui-manager/{doc}"));
         assert_eq!(preview["content"].as_str().unwrap().as_bytes(), bytes);
-        assert_eq!(preview["sha256"], format!("{:x}", Sha256::digest(bytes)));
+        assert_eq!(preview["sha256"], hash(&bytes));
     }
     for dir in [folder.clone(), folder.join("references")] {
         assert_eq!(

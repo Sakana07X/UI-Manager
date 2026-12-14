@@ -1,5 +1,5 @@
 use super::*;
-use quick_xml::{Reader, events::Event};
+use quick_xml::{Reader, escape::unescape, events::Event};
 use std::collections::BTreeMap;
 
 const MANIFEST: &str = ".ui-manager/generated.json";
@@ -47,7 +47,7 @@ fn bind_element(
     bound: &mut Vec<String>,
     err: &impl Fn() -> CommandError,
 ) -> Result<()> {
-    if depth == 0 && el.name().as_ref() != tag.as_bytes() {
+    if depth == 0 && el.name().as_ref() != tag {
         return Err(err());
     }
     if depth == 1 {
@@ -55,7 +55,7 @@ fn bind_element(
             .try_get_attribute("slot")
             .map_err(|_| err())?
             .ok_or_else(err)?;
-        bound.push(attr.unescape_value().map_err(|_| err())?.to_string());
+        bound.push(unescape(&attr.value).map_err(|_| err())?.into_owned());
     }
     Ok(())
 }
@@ -65,6 +65,8 @@ fn bindings(page: &Value, source: &str) -> Result<()> {
     let tag = format!("ui-{id}-layout");
     let err = || invalid(format!("Invalid HTML view bindings: {id}"));
     let mut reader = Reader::from_str(source);
+    // HTML text can contain bare ampersands. Slot values still require valid escapes.
+    reader.config_mut().allow_dangling_amp = true;
     let (mut depth, mut roots, mut bound) = (0usize, 0, vec![]);
     loop {
         let event = reader.read_event().map_err(|_| err())?;

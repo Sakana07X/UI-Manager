@@ -240,8 +240,8 @@ mod tests {
                     assert!(actual.as_chunks::<4>().0.iter().any(|px| px[3] > 200));
                     assert_eq!(Sha256::digest(&actual), Sha256::digest(image.rgba()));
                     eprintln!(
-                        "DPI {dpi} kind {kind}: {size}px WM_GETICON RGBA {:x}",
-                        Sha256::digest(&actual)
+                        "DPI {dpi} kind {kind}: {size}px WM_GETICON RGBA {}",
+                        ui_manager_core::storage::hash(&actual)
                     );
                 }
             }

@@ -21,7 +21,7 @@ static REVISION: LazyLock<String> = LazyLock::new(|| {
     ] {
         hash.update(module.as_bytes());
     }
-    format!("{:x}", hash.finalize())
+    crate::storage::hex(&hash.finalize())
 });
 const SCOPE: &[&str] = &[
     "project",
@@ -157,8 +157,8 @@ pub fn validate(v: &Value) -> Value {
                 .as_nanos()
                 .to_le_bytes(),
         );
-        let index = format!("{:X}", hash.finalize());
-        result["receipt"] = format!("UIM-PASS-{}", &index[..12]).into();
+        let index = crate::storage::hex(&hash.finalize()[..6]);
+        result["receipt"] = format!("UIM-PASS-{}", index.to_ascii_uppercase()).into();
     }
     result
 }

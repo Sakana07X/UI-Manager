@@ -68,8 +68,8 @@ fn notice(index: &Value) -> Result<String, String> {
     if &canonical != index
         || row["status"] != "verified"
         || src["verification"] != "verified"
-        || row["indexSha256"] != format!("{:x}", Sha256::digest(bytes))
-        || row["licenseSha256"] != format!("{:x}", Sha256::digest(license.as_bytes()))
+        || row["indexSha256"] != crate::storage::hash(bytes)
+        || row["licenseSha256"] != crate::storage::hash(license.as_bytes())
         || [
             "upstreamRef",
             "licenseSha256",

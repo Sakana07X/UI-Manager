@@ -117,8 +117,16 @@ pub fn wal(path: &Path) -> rusqlite::Result<Connection> {
     Ok(conn)
 }
 
-pub(crate) fn hash(data: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(data))
+pub fn hash(data: &[u8]) -> String {
+    hex(&Sha256::digest(data))
+}
+pub(crate) fn hex(bytes: &[u8]) -> String {
+    use std::fmt::Write;
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        write!(out, "{byte:02x}").unwrap();
+    }
+    out
 }
 pub(crate) fn invalid(msg: impl Into<String>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, msg.into())

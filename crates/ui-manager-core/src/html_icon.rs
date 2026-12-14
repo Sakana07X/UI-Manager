@@ -1,13 +1,16 @@
 //! Rebuild SVG geometry from a validated private import. Raw XML never enters
 //! the generated JS template or the output sprite, even after a manual edit.
 use super::*;
-use quick_xml::{Reader, events::Event};
+use quick_xml::{
+    Reader,
+    escape::unescape,
+    events::{BytesStart, Event},
+};
 
-fn geometry(key: &str, value: &str) -> bool {
-    if key == "xmlns" {
-        return value == "http://www.w3.org/2000/svg";
-    }
-    if !matches!(
+const ERR: &str = "Invalid private SVG";
+
+fn geometry_key(key: &str) -> bool {
+    matches!(
         key,
         "viewBox"
             | "fill"
@@ -34,7 +37,15 @@ fn geometry(key: &str, value: &str) -> bool {
             | "y2"
             | "width"
             | "height"
-    ) || value.is_empty()
+    )
+}
+
+fn geometry(key: &str, value: &str) -> bool {
+    if key == "xmlns" {
+        return value == "http://www.w3.org/2000/svg";
+    }
+    if !geometry_key(key)
+        || value.is_empty()
         || !value
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"_#., +-\r\n\t".contains(&b))
@@ -54,8 +65,8 @@ fn geometry(key: &str, value: &str) -> bool {
     }
     true
 }
+
 pub(super) fn symbol(id: &str, source: &str) -> Result<String, String> {
-    const ERR: &str = "Invalid private SVG";
     let short = id.strip_prefix("custom:").ok_or(ERR)?;
     slug(&json!(short))?;
     let (header, raw) = source.split_once('\n').ok_or(ERR)?;
@@ -90,65 +101,62 @@ pub(super) fn symbol(id: &str, source: &str) -> Result<String, String> {
         }
         _ => return Err(ERR.into()),
     }
+    render_symbol(id, raw, output)
+}
+
+fn attributes(el: &BytesStart<'_>, output: &mut String) -> Result<(), String> {
+    for attr in el.attributes() {
+        let attr = attr.map_err(|_| ERR)?;
+        let key = attr.key.as_ref();
+        let val = unescape(&attr.value).map_err(|_| ERR)?;
+        if !geometry(key, &val) {
+            return Err(ERR.into());
+        }
+        if key != "xmlns" {
+            write!(output, " {key}=\"{val}\"").unwrap()
+        }
+    }
+    output.push('>');
+    Ok(())
+}
+
+fn is_shape(name: &str) -> bool {
+    matches!(
+        name,
+        "path" | "circle" | "line" | "ellipse" | "rect" | "polyline" | "polygon"
+    )
+}
+
+fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, String> {
     let mut reader = Reader::from_str(raw);
-    let (mut depth, mut count, mut seen) = (0_usize, 0_usize, false);
+    let (mut depth, mut seen, mut has_shape) = (0_usize, false, false);
     loop {
         match reader.read_event().map_err(|_| ERR)? {
-            Event::Start(el) => {
-                let key = el.name();
-                let name = std::str::from_utf8(key.as_ref()).map_err(|_| ERR)?;
-                if depth == 0 && !seen && name == "svg" {
-                    write!(output, "<symbol id=\"{id}\"").unwrap();
-                    seen = true;
-                } else if (1..32).contains(&depth)
-                    && matches!(
-                        name,
-                        "path"
-                            | "circle"
-                            | "line"
-                            | "ellipse"
-                            | "rect"
-                            | "polyline"
-                            | "polygon"
-                            | "g"
-                    )
-                {
-                    write!(output, "<{name}").unwrap();
-                    if name != "g" {
-                        count += 1
-                    }
-                } else {
-                    return Err(ERR.into());
-                }
-                for attr in el.attributes() {
-                    let attr = attr.map_err(|_| ERR)?;
-                    let key = std::str::from_utf8(attr.key.as_ref()).map_err(|_| ERR)?;
-                    let val = attr.unescape_value().map_err(|_| ERR)?;
-                    if !geometry(key, &val) {
-                        return Err(ERR.into());
-                    }
-                    if key != "xmlns" {
-                        write!(output, " {key}=\"{val}\"").unwrap()
-                    }
-                }
-                output.push('>');
+            Event::Start(el) if !seen && el.name().as_ref() == "svg" => {
+                write!(output, "<symbol id=\"{id}\"").unwrap();
+                attributes(&el, &mut output)?;
+                seen = true;
+                depth = 1;
+            }
+            Event::Start(el)
+                if (1..32).contains(&depth) && (el.name().0 == "g" || is_shape(el.name().0)) =>
+            {
+                let name = el.name().0;
+                write!(output, "<{name}").unwrap();
+                attributes(&el, &mut output)?;
+                has_shape |= name != "g";
                 depth += 1;
             }
-            Event::End(el) => {
-                depth = depth.checked_sub(1).ok_or(ERR)?;
-                if depth == 0 {
-                    output.push_str("</symbol>")
-                } else {
-                    write!(
-                        output,
-                        "</{}>",
-                        std::str::from_utf8(el.name().as_ref()).map_err(|_| ERR)?
-                    )
-                    .unwrap()
-                }
+            Event::End(_) if depth == 1 => {
+                output.push_str("</symbol>");
+                depth = 0;
             }
-            Event::Text(text) if text.as_ref().iter().all(|c| c.is_ascii_whitespace()) => {}
-            Event::Eof if seen && depth == 0 && count > 0 => return Ok(output),
+            Event::End(el) if depth > 1 => {
+                write!(output, "</{}>", el.name().as_ref()).unwrap();
+                depth -= 1;
+            }
+            Event::Text(text) if text.bytes().all(|c| c.is_ascii_whitespace()) => {}
+            Event::Eof if seen && depth == 0 && has_shape => return Ok(output),
             _ => return Err(ERR.into()),
         }
     }

@@ -18,13 +18,13 @@ use crate::diagnostics::base;
 use crate::picker;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
 };
+use ui_manager_core::storage::hash;
 use ui_manager_core::{commands, storage};
 
 type Result<T> = std::result::Result<T, &'static str>;
@@ -67,9 +67,6 @@ fn no_links(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn hash(data: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(data))
-}
 pub fn verified(root: &Path, name: &str) -> Result<Vec<u8>> {
     let expected = manifest()?.get(name).ok_or(MISSING)?;
     let path = root.join(name);

@@ -1,9 +1,8 @@
 use super::*;
-use sha2::{Digest, Sha256};
 use std::path::Component;
 
 pub fn sha(input: impl AsRef<[u8]>) -> String {
-    format!("{:x}", Sha256::digest(input))
+    crate::storage::hash(input.as_ref())
 }
 pub fn short(value: &Value) -> String {
     sha(value.to_string())[..12].to_owned()

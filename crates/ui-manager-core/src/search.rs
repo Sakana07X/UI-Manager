@@ -2,7 +2,6 @@
 use crate::registry::text;
 use rusqlite::{Connection, TransactionBehavior, params};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, path::Path};
 
 pub struct SearchIndex(Connection);
@@ -116,7 +115,7 @@ impl SearchIndex {
     /// Readers keep seeing the previous complete generation until both data and digest commit.
     pub fn refresh(&mut self, assets: &[Value]) -> Result<(), String> {
         let bytes = serde_json::to_vec(assets).map_err(|e| e.to_string())?;
-        let digest = format!("v1:{:x}", Sha256::digest(bytes));
+        let digest = format!("v1:{}", crate::storage::hash(&bytes));
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)
@@ -216,7 +215,7 @@ impl SearchIndex {
             AND (?2 IS NULL OR kind=?2) ORDER BY bm25(asset_terms, 12.0, 8.0, 4.0, 1.0), id, rowid LIMIT ?3")
             .map_err(|e|e.to_string())?;
         let rows = stmt
-            .query_map(params![query, kind, limit.min(256)], |r| {
+            .query_map(params![query, kind, limit.min(256) as i64], |r| {
                 r.get::<_, String>(0)
             })
             .map_err(|e| e.to_string())?;
