@@ -29,8 +29,7 @@ const {project,draft,page,current,changed,loadedRevision,loadedAssets,evidence,e
 const localName = ref('')
 const plan=reactive({fresh:false,name:'',id:'',newBrief:''})
 const {imported,syncReason,syncLabel,canSync,canUndo}=useSyncGuide(project,draft,page,busy,changed)
-const appearance=useStudioTheme(project,draft)
-const {colors,canvasTheme,validSeeds}=appearance
+const {theme,canvasTheme,seeds,colors,validSeeds,swatches,download}=useStudioTheme(project,draft)
 const dialog=ref<InstanceType<typeof StudioReview>>()
 const guide=ref<HTMLElement>()
 const pageSearch=ref('')
@@ -151,10 +150,11 @@ function save(kind:'draft'|'recipe') {
     }
     const id = 'local-' + localName.value
     const trace=kind==='draft' && cited.value && evidence.value ? copy(evidence.value) : undefined
-    const body = {draft:draft.value,...(kind==='recipe' ? {id} : {}),...(trace?{evidence:trace}:{})}
+    const submitted = copy(draft.value!)
+    const body = {draft:submitted,...(kind==='recipe' ? {id} : {}),...(trace?{evidence:trace}:{})}
     await call('studio save',{base,kind,...body})
     if (kind==='draft') {
-      project.value!.saved = copy(draft.value!)
+      project.value!.saved = submitted
       project.value!.savedEvidence=trace
       project.value!.evidenceUnavailable=false
     }
@@ -165,7 +165,7 @@ function save(kind:'draft'|'recipe') {
 async function exportTokens() {
   if (!validSeeds.value) return
   const {tokens} = await inspect()
-  appearance.download(tokens)
+  download(tokens)
   status.value = t('已请求导出，不修改生成目录。','Export requested. No generated files changed.')
 }
 </script>
@@ -205,7 +205,8 @@ async function exportTokens() {
         <StudioStage :project="project" :draft="draft" :page="page" :colors="colors" :canvas-theme="canvasTheme" @status="status=$event"/>
       </template>
       <template #properties>
-        <StudioInspector v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy" :appearance="appearance"
+        <StudioInspector v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy"
+          v-model:theme="theme" v-model:seeds="seeds" :valid-seeds="validSeeds" :swatches="swatches"
           @save="save('recipe')" @export-tokens="run(exportTokens)"/>
         <DraftSources :cited="cited" :page-id="page.id" :evidence-stale="evidenceStale"/>
         <ProposalPanel :key="page.id" :plan="plan" :page="page" :base="project.revision"
@@ -225,6 +226,5 @@ async function exportTokens() {
 </template>
 
 <style scoped>
-.sync-guide {font-size:.85rem;line-height:1.55;display:grid;gap:.3rem;scroll-margin-top:4rem}
-.sync-guide {margin-block-end:.65rem}
+.sync-guide {font-size:.85rem;line-height:1.55;display:grid;gap:.3rem;scroll-margin-top:4rem;margin-block-end:.65rem}
 </style>

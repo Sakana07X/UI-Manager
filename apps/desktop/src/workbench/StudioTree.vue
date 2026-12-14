@@ -210,8 +210,10 @@ async function handoff(event:MouseEvent) {
 </template>
 
 <style scoped>
-.binding-guide {font-size:.85rem;line-height:1.55;display:grid;gap:.3rem;scroll-margin-top:4rem}
-.binding-guide {margin-block:.8rem;padding:.75rem 1rem;background:var(--ui-bg-subtle);border-inline-start:.2rem solid var(--ui-brand)}
+.binding-guide {
+  font-size:.85rem;line-height:1.55;display:grid;gap:.3rem;scroll-margin-top:4rem;
+  margin-block:.8rem;padding:.75rem 1rem;background:var(--ui-bg-subtle);border-inline-start:.2rem solid var(--ui-brand)
+}
 .active-path,.binding-guide pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
 .page-map :is(select,input) {max-inline-size:100%;min-inline-size:0}
 .page-map select {text-overflow:ellipsis}

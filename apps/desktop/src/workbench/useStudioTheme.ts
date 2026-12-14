@@ -17,10 +17,13 @@ export function useStudioTheme(project:Ref<DocumentState|undefined>,draft:Ref<Dr
       /^[a-z-]+$/.test(key) && /^#[a-f0-9]{6}$/i.test(color)).map(([key,value])=>['--ui-'+key,value]))
   }
   const colors = computed(() => modeColors(canvasTheme.value))
-  function ratio(mode:'light'|'dark') {
-    const c = modeColors(mode)
-    return contrast(c['--ui-brand']!, c['--ui-bg-surface']!)
-  }
+  const swatches = computed(() => {
+    if (!expert.value || !selected.value || draft.value?.palette==='runtime-neutral') return []
+    return (['light','dark'] as const).map(mode => {
+      const style = modeColors(mode)
+      return {mode,style,ratio:contrast(style['--ui-brand']!,style['--ui-bg-surface']!)}
+    })
+  })
   function download(tokens:string) {
     const overrides = seedValues.value.map((color,index) => '  --ui-'+seedKeys[index]+': '+color+';')
     const text = tokens + (overrides.length ? '\n:root, :root[data-theme="dark"] {\n'+overrides.join('\n')+'\n}\n' : '')
@@ -30,7 +33,5 @@ export function useStudioTheme(project:Ref<DocumentState|undefined>,draft:Ref<Dr
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
-  return {theme,canvasTheme,seeds,colors,selected,validSeeds,modeColors,ratio,download}
+  return {theme,canvasTheme,seeds,colors,validSeeds,swatches,download}
 }
-
-export type StudioTheme = ReturnType<typeof useStudioTheme>

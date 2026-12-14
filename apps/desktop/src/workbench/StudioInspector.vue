@@ -2,12 +2,15 @@
 import { UiButton, UiCard } from '@ui-manager/components'
 import { lang, expert, t } from '../preferences'
 import type { DocumentState, Draft, Page } from './model'
-import type { StudioTheme } from './useStudioTheme'
 
-const props=defineProps<{project:DocumentState;draft:Draft;page:Page;busy:boolean;appearance:StudioTheme}>()
+defineProps<{
+  project:DocumentState;draft:Draft;page:Page;busy:boolean;validSeeds:boolean
+  swatches:{mode:'light'|'dark';style:Record<string,string>;ratio:number}[]
+}>()
 const emit=defineEmits<{save:[];exportTokens:[]}>()
 const localName=defineModel<string>('name',{required:true})
-const {theme,seeds,selected,validSeeds,modeColors,ratio}=props.appearance
+const theme=defineModel<'host'|'light'|'dark'>('theme',{required:true})
+const seeds=defineModel<string>('seeds',{required:true})
 </script>
 
 <template>
@@ -36,14 +39,14 @@ const {theme,seeds,selected,validSeeds,modeColors,ratio}=props.appearance
       <select v-model="draft.iconPack"><option v-for="icon in project.library.icons" :key="icon.id" :value="icon.id">{{ icon.id }}</option></select>
     </label>
     <label>{{ t('描边','Stroke') }} · {{ draft.stroke }}<input v-model.number="draft.stroke" type="range" min=".5" max="4" step=".25"></label>
-    <details v-if="expert && selected && draft.palette!=='runtime-neutral'">
+    <details v-if="swatches.length">
       <summary>{{ t('种子色与对比度','Seed colors and contrast') }}</summary>
       <label>{{ t('1–4 个十六进制色值，限预览与导出','1–4 hex colors, preview and export only') }}
         <input v-model.trim="seeds" :aria-invalid="!validSeeds" placeholder="#RRGGBB">
       </label>
       <p v-if="!validSeeds" role="alert">{{ t('用空格分隔六位色值。','Use space-separated six-digit hex colors.') }}</p>
-      <p v-for="mode in (['light','dark'] as const)" :key="mode" :style="modeColors(mode)" class="studio-swatch">
-        {{ mode }} · {{ page.title }} · {{ ratio(mode).toFixed(2) }}:1 · {{ ratio(mode)>=4.5 ? 'AA' : t('需调整','Adjust') }}
+      <p v-for="{mode,style,ratio} in swatches" :key="mode" :style="style" class="studio-swatch">
+        {{ mode }} · {{ page.title }} · {{ ratio.toFixed(2) }}:1 · {{ ratio>=4.5 ? 'AA' : t('需调整','Adjust') }}
       </p>
     </details>
     <UiButton variant="secondary" v-if="expert" :disabled="busy || project.readOnly || !validSeeds" @click="emit('exportTokens')">{{ t('导出 tokens.css','Export tokens.css') }}</UiButton>

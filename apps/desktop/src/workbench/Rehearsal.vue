@@ -5,7 +5,7 @@ import { useStudioLanguage } from './language'
 import type { Draft, Library, Page, Row } from './model'
 const { lang,t } = useStudioLanguage()
 const props = defineProps<{
-  readOnly?:boolean; draft:Draft; page:Page; library:Library; colors:Record<string,string>; canvasTheme:'dark'|'light'
+  draft:Draft; page:Page; library:Library; colors:Record<string,string>; canvasTheme:'dark'|'light'
 }>()
 const frame = ref<HTMLElement>()
 const preset = ref(0)

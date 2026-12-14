@@ -57,8 +57,7 @@ async function copyEvidence(){
 </template>
 
 <style scoped>
-.draft-basis {border-inline-start:.2rem solid var(--ui-brand);background:var(--ui-bg-subtle);padding:.6rem .9rem;font-size:.875rem}
-.draft-basis {overflow-wrap:anywhere}
+.draft-basis {border-inline-start:.2rem solid var(--ui-brand);background:var(--ui-bg-subtle);padding:.6rem .9rem;font-size:.875rem;overflow-wrap:anywhere}
 .draft-basis summary {cursor:pointer;color:var(--ui-brand);padding-block:.4rem;font-weight:600}
 .draft-basis code {display:block;font-size:.8rem}
 .draft-basis pre {white-space:pre-wrap;overflow-wrap:anywhere;max-block-size:14rem;overflow:auto;padding:.75rem;background:var(--ui-bg-canvas)}
