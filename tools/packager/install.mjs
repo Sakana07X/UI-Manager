@@ -62,7 +62,7 @@ export function install(dir,full,native=false){
   const pkgFile=join(dir,'package.json')
   const pkg=existsSync(pkgFile)?read(pkgFile):{private:true,type:'module'}
   const fixture=full?{'@ui-manager/components':'file:../'+packageFile.components,
-    'vue':'3.5.45','vue-router':'4.6.5',...(native?{}:{'vite':'8.3.8','@vitejs/plugin-vue':'6.0.11'})}:{}
+    'vue':'3.5.47','vue-router':'4.6.5',...(native?{}:{'vite':'8.3.8','@vitejs/plugin-vue':'6.1.1'})}:{}
   pkg.devDependencies={...pkg.devDependencies,'@ui-manager/target-vue3':'file:../'+packageFile.vue3,
     'vue-tsc':'3.3.14','typescript':'6.0.3','postcss':'8.5.33','saxes':'6.0.0',...fixture}
   const base=dirname(dir)
