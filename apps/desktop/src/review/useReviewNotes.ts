@@ -133,9 +133,13 @@ export function useReviewNotes() {
     queue.busy = true
     queue.saved = queue.cancelled = false
     const request = ++queue.session
-    await readStatus()
-    if (queue.session !== request) return
-    await Promise.all([pull(), readContext()])
+    try {
+      await readStatus()
+      if (queue.session !== request) return
+      await Promise.all([pull(), readContext()])
+    } finally {
+      if (queue.session === request) queue.busy = false
+    }
   }
   const counts = computed(() => {
     const result = new Map<string, number>()

@@ -20,7 +20,7 @@ const devices = computed(() => [
 const device = computed(() => devices.value.find(item => item.id === viewport.value)!)
 const pages = shallowRef<Page[]>([])
 const layout = computed(() => Object.values(pages.value.find(page => page.id === pageId.value)?.regions ?? {}).flat())
-watch([() => project.value?.revision, () => project.value?.readOnly], async (_, _previous, cleanup) => {
+watch([() => project.value?.revision, () => project.value?.readOnly, () => project.value?.ready], async (_, _previous, cleanup) => {
   pages.value = []
   if (!project.value?.ready || project.value.readOnly) return
   let current = true
@@ -36,7 +36,7 @@ watch([() => project.value?.revision, () => project.value?.readOnly], async (_, 
 function spans(row?: Row) {
   if (!row) return
   if (viewport.value === 'desktop') return row.blocks.map(block => block.span)
-  const tablet = row.tabletGrid ?? (row.blocks.every(block => block.span <= 6) ? '6+6' : '12')
+  const tablet = row.tabletGrid ?? (row.grid.split('+').every(span => Number(span) <= 6) ? '6+6' : '12')
   const pattern = (viewport.value === 'tablet' ? tablet : row.mobileGrid ?? '12').split('+').map(Number)
   return row.blocks.map((_, i) => i === row.blocks.length - 1
     ? 12 - pattern.slice(0, i % pattern.length).reduce((sum, n) => sum + n, 0)
