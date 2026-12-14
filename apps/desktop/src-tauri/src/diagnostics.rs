@@ -7,6 +7,8 @@ use std::{collections::VecDeque, sync::Mutex, time::Instant};
 
 // Only known command names, never payloads or errors. This bounded log is
 // process-local; operation timing is not a token or account-usage estimate.
+// Usage is published only from a real measurement: a missing or unknown figure
+// stays `None` (JSON `null`) and never becomes a response byte count or a `0`.
 static EVENTS: Mutex<VecDeque<Value>> = Mutex::new(VecDeque::new());
 pub fn record(command: &str, ok: bool, started: Instant) {
     let page = match command {
@@ -37,6 +39,8 @@ pub fn record(command: &str, ok: bool, started: Instant) {
 }
 fn activity() -> Value {
     let events = EVENTS.lock().map(|log| log.clone()).unwrap_or_default();
+    // The key is always present and always null while no measurement exists, so
+    // a reader can tell "unknown" apart from "zero tokens used".
     json!({"events":events,"usage":null})
 }
 
@@ -98,6 +102,8 @@ pub async fn desktop_status<R: tauri::Runtime>(
         .package_info()
         .version
         .to_string();
+    // This host measures no model usage yet, so the field is reported as null
+    // instead of being filled in from activity counts or response sizes.
     tauri::async_runtime::spawn_blocking(move || {
         let root = base()?;
         let ready = crate::project::manifest().is_ok_and(|files| {
@@ -125,5 +131,17 @@ mod tests {
         assert_eq!(events["events"].as_array().unwrap().len(), 8);
         assert!(!events.to_string().contains("private"));
         assert_eq!(events["usage"], Value::Null);
+    }
+
+    #[test]
+    fn unknown_usage_stays_null_and_is_never_estimated() {
+        record("doctor", true, Instant::now());
+        let events = activity();
+        let usage = events.get("usage").expect("usage key is always published");
+        assert!(usage.is_null(), "unknown usage stays null: {usage}");
+        assert_ne!(usage, &json!(0), "an unknown figure is not zero tokens");
+        for event in events["events"].as_array().unwrap() {
+            assert!(event.get("usage").is_none() && event.get("bytes").is_none());
+        }
     }
 }

@@ -39,13 +39,15 @@ export function slug(value: unknown): asserts value is string {
 function unique(values: string[], label: string) {
   if (new Set(values).size !== values.length) throw new Error('Duplicate ' + label)
 }
+/** Every grid the published project schema accepts, in schema order. */
+export const grids = ['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'] as const
 function widths(grid: string) {
-  if (!['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'].includes(grid)) throw new Error('Invalid grid ' + grid)
+  if (!(grids as readonly string[]).includes(grid)) throw new Error('Invalid grid ' + grid)
   return grid.split('+').map(Number)
 }
 export function rowSpans(row: Pick<Row, 'grid'|'tabletGrid'|'mobileGrid'>, viewport: number) {
   const desktop = widths(row.grid)
-  const middle = ['4+4+4','3+6+3','6+6'].includes(row.grid) ? '6+6' : '12'
+  const middle = desktop.every(span => span <= 6) ? '6+6' : '12'
   const tablet = widths(row.tabletGrid === undefined ? middle : row.tabletGrid)
   const mobile = widths(row.mobileGrid === undefined ? '12' : row.mobileGrid)
   if (viewport >= 1024) return desktop

@@ -8,6 +8,18 @@ pub enum GridError {
     MismatchedBlocks,
 }
 
+/// Every grid the published project schema accepts, in schema order.
+///
+/// Validation, tablet defaults and the composition grammar all read this list,
+/// so a new pattern is added once here. `3+9` has no `9+3` mirror because the
+/// schema never published one; widening the set would break saved projects.
+pub const SUPPORTED_GRIDS: [&str; 7] = ["12", "6+6", "8+4", "4+8", "3+9", "4+4+4", "3+6+3"];
+
+/// True only for a pattern this engine can render at every breakpoint.
+pub fn supported_grid(grid: &str) -> bool {
+    SUPPORTED_GRIDS.contains(&grid)
+}
+
 fn parse(grid: &str) -> Result<Vec<u8>, GridError> {
     let mut result = Vec::with_capacity(3);
     let mut sum = 0;
@@ -28,10 +40,7 @@ fn parse(grid: &str) -> Result<Vec<u8>, GridError> {
     if sum != 12 {
         return Err(GridError::InvalidTotal);
     }
-    if !matches!(
-        grid,
-        "12" | "6+6" | "8+4" | "4+8" | "3+9" | "4+4+4" | "3+6+3"
-    ) {
+    if !supported_grid(grid) {
         return Err(GridError::InvalidSpan);
     }
     Ok(result)
@@ -50,9 +59,12 @@ pub fn row_spans(
     if spans != blocks {
         return Err(GridError::MismatchedBlocks);
     }
-    let middle = match desktop {
-        "4+4+4" | "3+6+3" | "6+6" => "6+6",
-        _ => "12",
+    // Rows whose widest column is at most half the track keep two halves at
+    // tablet width; wider rows stack into one full-width column instead.
+    let middle = if spans.iter().all(|&span| span <= 6) {
+        "6+6"
+    } else {
+        "12"
     };
     let tablet = parse(tablet.unwrap_or(middle))?;
     let mobile = parse(mobile.unwrap_or("12"))?;
@@ -101,8 +113,28 @@ mod tests {
     }
 
     #[test]
+    fn supported_grids_match_the_single_whitelist() {
+        for grid in SUPPORTED_GRIDS {
+            assert!(supported_grid(grid), "{grid}");
+            let spans = parse(grid).unwrap();
+            assert_eq!(spans.iter().sum::<u8>(), 12, "{grid}");
+            let joined = spans
+                .iter()
+                .map(u8::to_string)
+                .collect::<Vec<_>>()
+                .join("+");
+            assert_eq!(joined, grid);
+        }
+        for bad in ["9+3", "4+4", "2+4+6", ""] {
+            assert!(!supported_grid(bad), "{bad}");
+        }
+    }
+
+    #[test]
     fn invalid_rows_fail_before_rendering() {
-        for bad in ["1+11", "0+12", "12+", "13", "4+4", "8+6", "06+6", "1.5", ""] {
+        for bad in [
+            "1+11", "0+12", "12+", "13", "4+4", "8+6", "06+6", "1.5", "9+3", "",
+        ] {
             assert!(parse(bad).is_err(), "{bad:?}");
         }
         let mismatch = row_spans("8+4", &[4, 8], None, None, 375);

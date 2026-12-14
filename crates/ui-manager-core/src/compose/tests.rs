@@ -96,6 +96,16 @@ fn precedence_and_constrained_fallback() {
 }
 
 #[test]
+fn grammar_quotes_every_supported_grid_once() {
+    let listed = GRAMMAR
+        .split("grid ")
+        .nth(1)
+        .and_then(|tail| tail.split(',').next())
+        .unwrap();
+    assert_eq!(listed, crate::SUPPORTED_GRIDS.join("|"));
+}
+
+#[test]
 fn only_safe_matching_tracks() {
     let mut row = json!({"grid":"3+6+3","columns":["240px","minmax(0,1fr)","17.5rem"],"blocks":[{"span":3},{"span":6},{"span":3}]});
     assert_eq!(spans(&row, 768).unwrap(), [6, 6, 12]);

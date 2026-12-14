@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync, mkdirSync, readdirSync, rmSync} from 'node:fs'
+import {existsSync, mkdirSync, readFileSync, readdirSync, rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {build, check, inspect, lock, repair, rowSpans, validate} from '../dist/index.js'
 import {validateProject} from '../../../schemas/validate.mjs'
@@ -167,4 +167,23 @@ test('custom symbol, duplicate names, malformed SVG and unknown icon diagnostics
   write(root,component,'<template><UiIcon name="lucide:missing-symbol"/></template>')
   assert.throws(() => build(root),/Missing offline icon/)
   assert.ok(existsSync(join(root,layout)))
+})
+
+const gridLiteral = quote => new RegExp(`${quote}(?:1[0-2]|[1-9])(?:\\+(?:1[0-2]|[1-9]))*${quote}`,'g')
+const gridValues = (body,quote) => [...body.matchAll(gridLiteral(quote))].map(([match]) => match.slice(1,-1))
+const declaredGrids = (file,name,quote) => gridValues(
+  readFileSync(file,'utf8').match(new RegExp(`${name}\\s*(?::[^=]*)?=\\s*\\[([^\\]]*)\\]`))?.[1] ?? '',quote)
+test('grid whitelist matches the published schema and the core crate', () => {
+  const here = import.meta.dirname
+  const schema = readFileSync(join(here,'../../../schemas/project.schema.json'),'utf8')
+  const row = JSON.parse(schema).$defs.row.properties
+  const published = row.grid.enum
+  for (const key of ['tabletGrid','mobileGrid']) assert.deepEqual(row[key].enum,published)
+  const model = join(here,'../src/model.ts')
+  assert.deepEqual(declaredGrids(model,'grids',"'"),published)
+  const core = join(here,'../../../crates/ui-manager-core/src/lib.rs')
+  assert.deepEqual(declaredGrids(core,'SUPPORTED_GRIDS','"'),published)
+  const stray = gridValues(readFileSync(model,'utf8'),"'").filter(grid => !published.includes(grid))
+  assert.deepEqual(stray,[],'model.ts lists no grid outside the schema')
+  for (const grid of published) assert.deepEqual(rowSpans({grid},1024),grid.split('+').map(Number))
 })
