@@ -1,0 +1,12 @@
+[package]
+name = "ui-manager-mcp"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ui-manager-core = { path = "../ui-manager-core" }
+serde_json = "1"
+httparse = "1.10"
+subtle = "2.6"
+getrandom = "0.3"
