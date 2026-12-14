@@ -25,7 +25,7 @@ fn legacy_allow(path: &str) -> bool {
     if path.len() >= 100 || !path.split('/').all(segment) {
         return false;
     }
-    if matches!(path, "THIRD_PARTY_NOTICES.md" | "gallery/index.html") {
+    if matches!(path, NOTICE | "gallery/index.html") {
         return true;
     }
     let Some(rest) = path.strip_prefix("registry/core/shared/") else {
@@ -77,6 +77,17 @@ const CATALOG: &str = "packages/design-knowledge/catalog.json";
 const EXTENDED: &str = "packages/design-knowledge/extended.json";
 const NINETEEN_BYTES: u64 = 333771;
 const NINETEEN_SHA256: &str = "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764";
+const NOTICE: &str = "THIRD_PARTY_NOTICES.md";
+fn nineteen_notice(m: &Manifest) -> io::Result<(u64, String)> {
+    let notice = m.files.iter().find(|f| f.path == NOTICE);
+    let file = notice.ok_or_else(|| invalid("Missing release notice"))?;
+    let digest = match file.bytes {
+        9350 => "be6f0f04214f139c4b00121e18367a41d22de490698cd90bc587c5476923a0e9",
+        9515 => "e5afab848665dc0cc58f3821c0e12f950406b82c842c8eb17fa08927e005cc7c",
+        _ => return Err(invalid("Invalid release notice size")),
+    };
+    Ok((file.bytes, digest.into()))
+}
 fn require(valid: bool, message: &str) -> io::Result<()> {
     valid.then_some(()).ok_or_else(|| invalid(message))
 }
@@ -102,6 +113,7 @@ fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::Result<()> 
             let prefix = "packages/design-knowledge/extensions/emil-design-skills/";
             expected.retain(|p, _| !p.starts_with(prefix));
             expected.insert(EXTENDED, (NINETEEN_BYTES, NINETEEN_SHA256.into()));
+            expected.insert(NOTICE, nineteen_notice(m)?);
         }
         Some(_) => return Err(invalid("Invalid previous catalog")),
         None => {}
@@ -114,10 +126,7 @@ fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::Result<()> 
         require(valid, "Unapproved release asset digest")?;
         total += f.bytes;
     }
-    require(
-        expected.is_empty(),
-        "Missing required release asset or notice",
-    )?;
+    require(expected.is_empty(), "Missing release asset or notice")?;
     let valid = total == m.expanded_bytes && total <= LIMIT;
     require(valid, "Expanded asset budget exceeded")
 }
@@ -215,7 +224,8 @@ fn verify_files(root: &Path, m: &Manifest) -> io::Result<()> {
     for spec in &m.files {
         require(actual.remove(&spec.path), "Installed asset mismatch")?;
         let bytes = capped(&root.join(&spec.path), spec.bytes)?;
-        require(hash(&bytes) == spec.sha256, "Installed asset mismatch")?;
+        let valid = bytes.len() as u64 == spec.bytes && hash(&bytes) == spec.sha256;
+        require(valid, "Installed asset mismatch")?;
     }
     actual.remove("manifest.sig");
     actual.remove("manifest.json");
@@ -233,11 +243,8 @@ pub(super) fn verify_previous(root: &Path, m: &Manifest) -> io::Result<()> {
 }
 // Only the previous extended catalog shares the current registry and index format.
 pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
-    let extended = m
-        .files
-        .iter()
-        .find(|f| f.path == EXTENDED && f.sha256 == NINETEEN_SHA256);
-    check_inventory(m, extended)?;
+    let previous = |f: &&FileSpec| f.path == EXTENDED && f.sha256 == NINETEEN_SHA256;
+    check_inventory(m, m.files.iter().find(previous))?;
     preflight(root, m)
 }
 pub fn verify(root: &Path, m: &Manifest) -> io::Result<()> {
@@ -267,10 +274,8 @@ fn verify_source(asset: &serde_json::Value, m: &Manifest) -> io::Result<()> {
         let path = src["licensePath"].as_str();
         let path = path.ok_or_else(|| invalid("Missing icon notice"))?;
         let same_license = |f: &FileSpec| path == f.path && f.sha256 == src["licenseSha256"];
-        require(
-            m.files.iter().any(same_license),
-            "License checksum mismatch",
-        )?;
+        let approved = m.files.iter().any(same_license);
+        require(approved, "License checksum mismatch")?;
     }
     Ok(())
 }

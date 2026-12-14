@@ -1,4 +1,5 @@
 # Preserve the bytes checked by the asset and generation manifests.
+THIRD_PARTY_NOTICES.md text eol=lf
 registry/core/shared/**/*.json text eol=lf
 registry/core/shared/icons/licenses/*.txt text eol=lf
 # This upstream license was published with CRLF; its digest covers the original bytes.

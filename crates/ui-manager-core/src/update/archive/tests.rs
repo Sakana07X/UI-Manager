@@ -10,6 +10,8 @@ use std::path::PathBuf;
 
 const OLD: &str = "0.1.0";
 const NEW: &str = "0.1.1";
+const LF: &str = "be6f0f04214f139c4b00121e18367a41d22de490698cd90bc587c5476923a0e9";
+const CRLF: &str = "e5afab848665dc0cc58f3821c0e12f950406b82c842c8eb17fa08927e005cc7c";
 type Files = BTreeMap<&'static str, Vec<u8>>;
 
 fn current() -> Files {
@@ -141,31 +143,51 @@ impl Fixture {
     }
 }
 
-#[test]
-fn signed_upgrade_can_roll_back_to_nineteen_sources() {
-    let f = Fixture::new();
-    f.install(&previous());
-    assert_eq!(f.upgrade().unwrap()["current"], NEW);
-    assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], OLD);
-    assert_eq!(active(f.home()).unwrap()["previous"], NEW);
-    let (registry, id) = registry_at(f.home(), f.home(), |_| Ok(f.key))
-        .unwrap()
-        .unwrap();
-    assert_eq!(id, OLD);
-    assert!(registry.join("runtime/engine.json").is_file());
-    assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], NEW);
+fn notices() -> [Vec<u8>; 2] {
+    let text = String::from_utf8(current().remove(NOTICE).unwrap()).unwrap();
+    let lf = text.replace("\r\n", "\n");
+    let crlf = lf.replace('\n', "\r\n");
+    assert_eq!((lf.len(), hash(lf.as_bytes())), (9350, LF.into()));
+    assert_eq!((crlf.len(), hash(crlf.as_bytes())), (9515, CRLF.into()));
+    [lf.into_bytes(), crlf.into_bytes()]
 }
 
 #[test]
-fn project_lock_reads_signed_previous_release_after_upgrade() {
+fn current_release_requires_lf_notices() {
+    let mut files = current();
+    let [lf, crlf] = notices();
+    assert_eq!(files[NOTICE], lf);
+    files.insert(NOTICE, crlf);
     let f = Fixture::new();
-    let dir = f.install(&previous());
-    f.upgrade().unwrap();
-    let (registry, version) = f.locked().unwrap().unwrap();
-    assert_eq!(version, OLD);
-    assert_eq!(registry, dir.join("registry/core/shared"));
-    assert!(!crate::registry::load(&registry).unwrap().is_empty());
-    assert_eq!(active(f.home()).unwrap()["current"], NEW);
+    let dir = f.install(&files);
+    let manifest = signed(&dir, &f.key).unwrap().0;
+    assert!(budget(&manifest).is_err());
+    assert!(verify(&dir, &manifest).is_err());
+    assert!(verify_readable(&dir, &manifest).is_err());
+    assert!(f.apply_package(&files).is_err());
+}
+
+#[test]
+fn signed_nineteen_source_notices_support_upgrade_lock_and_rollback() {
+    for notice in notices() {
+        let f = Fixture::new();
+        let mut files = previous();
+        files.insert(NOTICE, notice);
+        let dir = f.install(&files);
+        assert_eq!(f.upgrade().unwrap()["current"], NEW);
+        let (registry, version) = f.locked().unwrap().unwrap();
+        assert_eq!(version, OLD);
+        assert_eq!(registry, dir.join("registry/core/shared"));
+        assert!(!crate::registry::load(&registry).unwrap().is_empty());
+        assert_eq!(active(f.home()).unwrap()["current"], NEW);
+        assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], OLD);
+        assert_eq!(active(f.home()).unwrap()["previous"], NEW);
+        let unlocked = registry_at(f.home(), f.home(), |_| Ok(f.key))
+            .unwrap()
+            .unwrap();
+        assert_eq!(unlocked, (registry, version));
+        assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], NEW);
+    }
 }
 
 #[test]
@@ -176,6 +198,33 @@ fn signed_nineteen_source_package_is_not_an_install_target() {
     assert_eq!(error.to_string(), "Unapproved release asset digest");
     assert!(active(f.home()).unwrap().is_null());
     assert!(!f.home().join("releases").join(NEW).exists());
+}
+
+#[test]
+fn signed_notice_requires_a_matching_length_and_digest() {
+    for mut notice in notices() {
+        let mut files = previous();
+        notice[0] ^= 1;
+        files.insert(NOTICE, notice);
+        reject_mixed(&files);
+        files.get_mut(NOTICE).unwrap().pop();
+        reject_mixed(&files);
+    }
+    let f = Fixture::new();
+    let dir = f.install(&previous());
+    let mut manifest = signed(&dir, &f.key).unwrap().0;
+    for (size, digest) in [(9515, LF), (9350, CRLF), (9351, LF)] {
+        let spec = manifest
+            .files
+            .iter_mut()
+            .find(|v| v.path == NOTICE)
+            .unwrap();
+        manifest.expanded_bytes = manifest.expanded_bytes - spec.bytes + size;
+        spec.bytes = size;
+        spec.sha256 = digest.to_owned();
+        let extended = manifest.files.iter().find(|f| f.path == EXTENDED);
+        assert!(check_inventory(&manifest, extended).is_err());
+    }
 }
 
 fn reject_mixed(files: &Files) {
@@ -230,7 +279,7 @@ fn signed_gallery_can_only_migrate_forward() {
 
 #[test]
 fn changed_signature_file_or_extra_path_blocks_reads_and_rollback() {
-    for name in ["manifest.sig", EXTENDED, "extra.json"] {
+    for name in ["manifest.sig", EXTENDED, NOTICE, "extra.json"] {
         let f = Fixture::new();
         let dir = f.install(&previous());
         f.point_to(NEW, json!(OLD));
