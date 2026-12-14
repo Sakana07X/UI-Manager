@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync, mkdirSync, readFileSync, readdirSync, rmSync} from 'node:fs'
 import {join} from 'node:path'
+import ts from 'typescript'
 import {build, check, inspect, lock, repair, rowSpans, validate} from '../dist/index.js'
 import {validateProject} from '../../../schemas/validate.mjs'
 import {copy, fixture, lockFile, read, save, settings, state, sum, write} from './compiler.support.mjs'
@@ -169,22 +170,109 @@ test('custom symbol, duplicate names, malformed SVG and unknown icon diagnostics
   assert.ok(existsSync(join(root,layout)))
 })
 
-const stripComments = body => body.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'')
-const arrayValues = body => {
-  const trimmed = stripComments(body).trim().replace(/,$/,'').trim()
-  if (!trimmed) return []
-  return trimmed.split(',').map(item => {
-    const match = item.trim().match(/^(['"])([^'"]*)\1$/)
-    assert.ok(match,`unparseable grid array item: ${item.trim()}`)
-    return match[2]
+const parseTs = file => ts.createSourceFile(file,readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true)
+const unwrapExpression = node => {
+  while (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node)) node = node.expression
+  return node
+}
+const variableDeclarations = (node,name,found = []) => {
+  if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name) found.push(node)
+  ts.forEachChild(node,child => { variableDeclarations(child,name,found) })
+  return found
+}
+const declaredGrids = file => {
+  const found = variableDeclarations(parseTs(file),'grids')
+  assert.equal(found.length,1,`expected one grids declaration in ${file}`)
+  assert.ok(found[0].initializer,`grids declaration in ${file} has no initializer`)
+  const literal = unwrapExpression(found[0].initializer)
+  assert.ok(ts.isArrayLiteralExpression(literal),`grids in ${file} must be an array literal`)
+  return literal.elements.map(element => {
+    assert.ok(ts.isStringLiteral(element),`grids in ${file} must contain only string literals`)
+    return element.text
   })
 }
-const declaredGrids = (file,name) => {
-  const declaration = readFileSync(file,'utf8').match(new RegExp(`${name}\\s*(?::[^=]*)?=\\s*\\[([^\\]]*)\\]`))
-  assert.ok(declaration,`no ${name} declaration in ${file}`)
-  return arrayValues(declaration[1])
+const gridLiterals = file => {
+  const found = []
+  const visit = node => {
+    if (ts.isStringLiteral(node) && /^\d+(?:\+\d+)*$/.test(node.text)) found.push(node.text)
+    ts.forEachChild(node,visit)
+  }
+  ts.forEachChild(parseTs(file),visit)
+  return found
 }
-const gridValues = source => [...source.matchAll(/(['"])((?:\d+\+)*\d+)\1/g)].map(([, ,value]) => value)
+
+const skipLineComment = (source,start) => {
+  const end = source.indexOf('\n',start)
+  return end < 0 ? source.length : end
+}
+const skipBlockComment = (source,start) => {
+  let depth = 1
+  for (let i = start + 2; i < source.length; i++) {
+    if (source.startsWith('/*',i)) { depth++; i++ }
+    else if (source.startsWith('*/',i)) { depth--; i++ }
+    else continue
+    if (depth === 0) return i + 1
+  }
+  return source.length
+}
+const skipString = (source,start) => {
+  for (let i = start + 1; i < source.length; i++) {
+    if (source[i] === '\\') { i++; continue }
+    if (source[i] === '"') return i + 1
+  }
+  return source.length
+}
+const skipIdent = (source,start) => {
+  let i = start
+  while (i < source.length && /[A-Za-z0-9_]/.test(source[i])) i++
+  return i
+}
+const rustTokens = source => {
+  const tokens = []
+  for (let i = 0; i < source.length;) {
+    const c = source[i]
+    if (/\s/.test(c)) { i++; continue }
+    if (source.startsWith('//',i)) { i = skipLineComment(source,i); continue }
+    if (source.startsWith('/*',i)) { i = skipBlockComment(source,i); continue }
+    if (c === '"') {
+      const end = skipString(source,i)
+      tokens.push(['string',source.slice(i + 1,end - 1)])
+      i = end
+      continue
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      const end = skipIdent(source,i)
+      tokens.push(['ident',source.slice(i,end)])
+      i = end
+      continue
+    }
+    tokens.push(['punct',c])
+    i++
+  }
+  return tokens
+}
+const isPunct = (token,text) => token?.[0] === 'punct' && token[1] === text
+const rustGrids = source => {
+  const tokens = rustTokens(source)
+  const declarations = tokens.map(([kind,text],index) =>
+    kind === 'ident' && text === 'const' && tokens[index + 1]?.[0] === 'ident' &&
+    tokens[index + 1]?.[1] === 'SUPPORTED_GRIDS' ? index : -1).filter(index => index >= 0)
+  assert.equal(declarations.length,1,'expected one SUPPORTED_GRIDS declaration')
+  const start = declarations[0]
+  const equal = tokens.findIndex((token,index) => index > start && isPunct(token,'='))
+  assert.ok(equal > start,'no SUPPORTED_GRIDS initializer')
+  const open = tokens.findIndex((token,index) => index > equal && isPunct(token,'['))
+  assert.ok(open > equal,'no SUPPORTED_GRIDS array')
+  const values = []
+  let i = open + 1
+  for (; i < tokens.length && !isPunct(tokens[i],']'); i++) {
+    if (isPunct(tokens[i],',')) continue
+    assert.equal(tokens[i][0],'string','SUPPORTED_GRIDS must contain only string literals')
+    values.push(tokens[i][1])
+  }
+  assert.ok(i < tokens.length,'unterminated SUPPORTED_GRIDS array')
+  return values
+}
 test('grid whitelist matches the published schema and the core crate', () => {
   const here = import.meta.dirname
   const schema = readFileSync(join(here,'../../../schemas/project.schema.json'),'utf8')
@@ -192,14 +280,14 @@ test('grid whitelist matches the published schema and the core crate', () => {
   const published = row.grid.enum
   for (const key of ['tabletGrid','mobileGrid']) assert.deepEqual(row[key].enum,published)
   const model = join(here,'../src/model.ts')
-  assert.deepEqual(declaredGrids(model,'grids'),published)
+  assert.deepEqual(declaredGrids(model),published)
   const core = join(here,'../../../crates/ui-manager-core/src/lib.rs')
-  assert.deepEqual(declaredGrids(core,'SUPPORTED_GRIDS'),published)
-  const stray = gridValues(readFileSync(model,'utf8')).filter(grid => !published.includes(grid))
+  assert.deepEqual(rustGrids(readFileSync(core,'utf8')),published)
+  const stray = gridLiterals(model).filter(grid => !published.includes(grid))
   assert.deepEqual(stray,[],'model.ts lists no grid outside the schema')
   const desktop = join(here,'../../../apps/desktop/src/workbench/model.ts')
-  assert.deepEqual(declaredGrids(desktop,'grids'),published)
-  const desktopStray = gridValues(readFileSync(desktop,'utf8')).filter(grid => !published.includes(grid))
+  assert.deepEqual(declaredGrids(desktop),published)
+  const desktopStray = gridLiterals(desktop).filter(grid => !published.includes(grid))
   assert.deepEqual(desktopStray,[],'desktop model.ts lists no grid outside the schema')
   for (const grid of published) assert.deepEqual(rowSpans({grid},1024),grid.split('+').map(Number))
 })
