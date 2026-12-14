@@ -29,6 +29,15 @@ function publicOnly(content,label){
     assert(!content.includes(marker),'Private content in '+label)
   }
 }
+function registryEntry(path,raw,ids,shapes){
+  if(path===engine||!path.endsWith('.json'))return
+  const {id,title,summary,tags,provenance,...structure}=JSON.parse(raw)
+  assert(id&&!ids.has(id),'Duplicate registry id: '+id)
+  ids.add(id)
+  assert(provenance?.length&&provenance.every(p=>p.author&&p.sourceId),'Missing provenance: '+id)
+  const key=sha(JSON.stringify(structure))
+  shapes.set(key,[...(shapes.get(key)??[]),id])
+}
 function candidate(){
   const base=join(root,'target/packages/local')
   const portable=join(root,'target/packages/portable')
@@ -51,14 +60,7 @@ function candidate(){
     payload.push([path,raw])
     if(path.startsWith('registry/core/')){
       core+=raw.length
-      if(path!==engine&&path.endsWith('.json')){
-        const {id,title,summary,tags,provenance,...structure}=JSON.parse(raw)
-        assert(id&&!ids.has(id),'Duplicate registry id: '+id)
-        ids.add(id)
-        assert(provenance?.length&&provenance.every(p=>p.author&&p.sourceId),'Missing provenance: '+id)
-        const key=sha(JSON.stringify(structure))
-        shapes.set(key,[...(shapes.get(key)??[]),id])
-      }
+      registryEntry(path,raw,ids,shapes)
     }
     if(path.startsWith(design))knowledge+=raw.length
     expanded+=raw.length
@@ -66,6 +68,11 @@ function candidate(){
   assert(core>0&&core<500000&&knowledge>0&&ids.size===4)
   assertExactInputs(payload,expected)
   assert.equal(expanded,manifest.expandedBytes)
+  verifyArtifacts(base,manifest)
+  console.log({core,knowledge,...rendererSizes(),expanded,ids:ids.size,similar:[...shapes.values()].filter(v=>v.length>1),
+    artifacts:manifest.artifacts.map(a=>[a.kind,a.bytes])})
+}
+function verifyArtifacts(base,manifest){
   assert.deepEqual(manifest.artifacts.map(a=>a.kind).sort(),['cli','components','core','vue3'])
   for(const artifact of manifest.artifacts){
     assert.equal(artifact.file,basename(artifact.file))
@@ -75,6 +82,8 @@ function candidate(){
     publicOnly(artifact.kind==='cli'?raw:gunzipSync(raw,{maxOutputLength:32*1024*1024}),artifact.file)
   }
   assert.throws(()=>publicOnly(Buffer.from('locally-minted-teal'),'probe'),/Private content/)
+}
+function rendererSizes(){
   const desktop=join(root,'apps/desktop/dist')
   const renderer=[]
   let desktopBytes=0, iconBytes=0
@@ -91,8 +100,7 @@ function candidate(){
   }
   assert(desktopBytes>0)
   verifyRendererFiles(renderer)
-  console.log({core,knowledge,desktopBytes,iconBytes,expanded,ids:ids.size,similar:[...shapes.values()].filter(v=>v.length>1),
-    artifacts:manifest.artifacts.map(a=>[a.kind,a.bytes])})
+  return {desktopBytes,iconBytes}
 }
 
 const jobs={
@@ -137,6 +145,7 @@ const jobs={
     node('--test','tests/phase4/dsh-discovery.test.mjs','tests/phase4/branding.test.mjs')
     node('--test','tests/phase4/expert.browser.mjs')
     node('--test','tests/phase4/workbench.browser.test.mjs')
+    node('--test','tests/phase4/dogfood.m3.test.mjs')
     node('tests/phase4/proposal.browser.mjs')
     node('tests/phase4/upstream.browser.mjs')
     node('tests/phase4/motion-compare.browser.mjs')

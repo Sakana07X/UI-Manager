@@ -459,6 +459,7 @@
   "tests/phase4/binding-batch.browser.mjs",
   "tests/phase4/branding.test.mjs",
   "tests/phase4/browser-cli.mjs",
+  "tests/phase4/dogfood.m3.test.mjs",
   "tests/phase4/dsh-discovery.test.mjs",
   "tests/phase4/expert.browser.mjs",
   "tests/phase4/expert.test.mjs",
