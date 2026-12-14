@@ -1,9 +1,9 @@
-/* The generated palette remains the system and forced-colors fallback. */
 :root {
   --ui-control-radius: .5rem;
   --rule: var(--ui-border-subtle);
   --paper: var(--ui-bg-surface);
   --wash: var(--ui-bg-subtle);
+  --ink: var(--ui-brand);
   --accent-wash: var(--ui-brand-subtle);
   --bar-height: 52px;
   --gutter: clamp(1rem, 3vw, 3rem);
@@ -11,83 +11,27 @@
   --panel-radius: calc(var(--ui-control-radius) * 1.5);
   --focus: var(--ui-border-strong);
   --ease: 150ms ease-out;
-  accent-color: var(--ui-brand);
+  accent-color: var(--ink);
   scroll-padding-block-start: calc(var(--bar-height) + .75rem);
 }
 
-/* Map the 22 runtime roles in one place until the desktop palette ships. */
 @media (forced-colors: none) {
-  :root[data-theme="light"] {
-    --ui-bg-canvas: #f5f7fa;
-    --ui-bg-surface: #ffffff;
-    --ui-bg-elevated: #fdfefe;
-    --ui-bg-subtle: #edf1f6;
-    --ui-text-primary: #172338;
-    --ui-text-secondary: #425169;
-    --ui-text-muted: #596981;
-    --ui-text-inverse: #ffffff;
-    --ui-border-subtle: #d9e0e9;
-    --ui-border-default: #808da0;
-    --ui-brand: #2457b8;
-    --ui-brand-hover: #194495;
-    --ui-success: #087048;
-    --ui-success-subtle: #e1f6eb;
-    --ui-warning: #8b5108;
-    --ui-warning-subtle: #fff1d8;
-    --ui-danger: #b22f44;
-    --ui-danger-subtle: #ffe9eb;
-    --ui-info: #07647e;
-    --ui-info-subtle: #dff5fb;
-  }
-
-  :root[data-theme="dark"] {
-    --ui-bg-canvas: #10151e;
-    --ui-bg-surface: #191f2b;
-    --ui-bg-elevated: #242d3c;
-    --ui-bg-subtle: #202836;
-    --ui-text-primary: #f1f5fc;
-    --ui-text-secondary: #c6d0df;
-    --ui-text-muted: #a2afc4;
-    --ui-text-inverse: #0e192b;
-    --ui-border-subtle: #323e50;
-    --ui-border-default: #74859d;
-    --ui-brand: #91b9ff;
-    --ui-brand-hover: #b4d1ff;
-    --ui-success: #6fe1b3;
-    --ui-success-subtle: #12392f;
-    --ui-warning: #ffce82;
-    --ui-warning-subtle: #422f19;
-    --ui-danger: #ff9da8;
-    --ui-danger-subtle: #46232f;
-    --ui-info: #7edcf4;
-    --ui-info-subtle: #133443;
-  }
-
-  :root[data-theme] {
-    --ui-brand-subtle: color-mix(in oklab, var(--ui-brand) 13%, var(--ui-bg-surface));
-    --ui-border-strong: var(--ui-brand);
-    scrollbar-color: var(--ui-border-default) transparent;
-  }
-
   :root[data-ink="swiss-ink"] {
-    --ui-brand: var(--ui-text-primary);
-    --ui-brand-hover: var(--ui-text-secondary);
-    --ui-text-inverse: var(--ui-bg-surface);
+    --ink: var(--ui-text-primary);
+    --accent-wash: var(--ui-bg-subtle);
     --ui-control-radius: .375rem;
   }
 }
 
 @media (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root { scrollbar-color: var(--ui-border-default) transparent }
   :where(html, .workspace-rail, .options, .setup-list ul, pre) { scrollbar-width: thin }
 }
 @media (prefers-contrast: more) {
-  :root[data-theme] {
-    --ui-border-subtle: var(--ui-border-default);
-    scrollbar-color: auto;
-  }
+  :root { --rule: var(--ui-border-default) }
 }
 @media (forced-colors: active) {
-  :root { --focus: Highlight }
+  :root { --focus: var(--ui-brand) }
   :is(a[aria-current], button[aria-pressed="true"]) {
     text-decoration: underline 2px;
     text-underline-offset: .2em;

@@ -62,7 +62,7 @@ onMounted(readStatus)
 </script>
 
 <template>
-  <AppShell :class="{ compact: collapsed, 'native-frame': available }">
+  <AppShell :class="{ compact: collapsed }">
     <template #topbar>
       <header class="workspace-bar" :data-focused="focused">
         <div class="brand">

@@ -92,7 +92,7 @@
   text-align: start;
 }
 .workspace-rail a[aria-current="page"] {
-  color: var(--ui-brand);
+  color: var(--ink);
   background: var(--accent-wash);
   font-weight: 650;
 }
@@ -154,10 +154,10 @@
   .compact .brand strong, .compact .rail-label { display: none }
 }
 @media (max-width: 85rem) {
-  .workspace-tools:has(.sync-explain) .project-checks-link span { display: none }
+  .project-checks-link span { display: none }
 }
 @media (max-width: 76rem) {
-  .workspace-id > span, .project-checks-link span { display: none }
+  .workspace-id > span { display: none }
 }
 @media (max-width: 66rem) {
   .workspace-tools > button { display: none }
