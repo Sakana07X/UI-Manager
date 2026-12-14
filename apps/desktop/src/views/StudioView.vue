@@ -142,23 +142,25 @@ function apply(proof:Review & {pageId?:string},opener?:HTMLElement) {
   },opener)
 }
 function save(kind:'draft'|'recipe') {
-  if (project.value?.readOnly) return
+  const active = project.value
+  const model = draft.value
+  if (!active || active.readOnly || !model) return
   return run(async () => {
-    const base = project.value!.revision
+    const base = active.revision
     if (kind !== 'draft' && !/^[a-z][a-z0-9-]{0,47}$/.test(localName.value)) {
       throw Error(t('请先填写本地名称，用小写字母、数字和连字符。','Enter a local name using lowercase letters, numbers and hyphens.'))
     }
     const id = 'local-' + localName.value
     const trace=kind==='draft' && cited.value && evidence.value ? copy(evidence.value) : undefined
-    const submitted = copy(draft.value!)
+    const submitted = copy(model)
     const body = {draft:submitted,...(kind==='recipe' ? {id} : {}),...(trace?{evidence:trace}:{})}
     await call('studio save',{base,kind,...body})
     if (kind==='draft') {
-      project.value!.saved = submitted
-      project.value!.savedEvidence=trace
-      project.value!.evidenceUnavailable=false
+      active.saved = submitted
+      active.savedEvidence=trace
+      active.evidenceUnavailable=false
     }
-    if (kind==='recipe') project.value!.library = (await call('studio read',{}) as DocumentState).library
+    if (kind==='recipe') active.library = (await call('studio read',{}) as DocumentState).library
     status.value = t('已在本机保存，未同步到项目。','Saved locally. The project is unchanged.')
   })
 }

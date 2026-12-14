@@ -2,6 +2,8 @@ import { computed, ref, type Ref } from 'vue'
 import { dark, expert } from '../preferences'
 import { contrast, type DocumentState, type Draft } from './model'
 
+export type Swatch = {mode:'light'|'dark';style:Record<string,string>;ratio:number}
+
 export function useStudioTheme(project:Ref<DocumentState|undefined>,draft:Ref<Draft|undefined>) {
   const theme = ref<'host'|'light'|'dark'>('host')
   const canvasTheme = computed(() => theme.value==='host' ? (dark.value ? 'dark' : 'light') : theme.value)
@@ -17,7 +19,7 @@ export function useStudioTheme(project:Ref<DocumentState|undefined>,draft:Ref<Dr
       /^[a-z-]+$/.test(key) && /^#[a-f0-9]{6}$/i.test(color)).map(([key,value])=>['--ui-'+key,value]))
   }
   const colors = computed(() => modeColors(canvasTheme.value))
-  const swatches = computed(() => {
+  const swatches = computed<Swatch[]>(() => {
     if (!expert.value || !selected.value || draft.value?.palette==='runtime-neutral') return []
     return (['light','dark'] as const).map(mode => {
       const style = modeColors(mode)

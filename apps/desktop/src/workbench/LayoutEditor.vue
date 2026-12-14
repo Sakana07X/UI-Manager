@@ -88,7 +88,7 @@ function value(event:Event) {return (event.target as HTMLSelectElement).value}
 <template>
   <section ref="panel" class="studio-panel">
     <h2>{{ t('积木编排','Layout') }} · {{ page.title }}</h2>
-    <p>{{ t('拖动一行，或在行标题上用 Alt + ↑ / ↓。','Drag rows, or press Alt + ↑ / ↓ on a row heading.') }}</p>
+    <p>{{ t('拖动一行，或在行标题上用','Drag rows, or press') }} <span class="shortcut">Alt + ↑ / ↓</span>{{ t('。',' on a row heading.') }}</p>
     <section v-for="(rows,region) in page.regions" :key="page.id + ':' + region">
       <h3>{{ region }} · {{ rows.length }}</h3>
       <ol class="studio-rows">
@@ -154,3 +154,7 @@ function value(event:Event) {return (event.target as HTMLSelectElement).value}
     <button type="button" data-add-overlay :disabled="!planning" @click="insert('overlay')">{{ t('添加浮层槽','Add overlay slot') }}</button>
   </section>
 </template>
+
+<style scoped>
+.shortcut {white-space:nowrap}
+</style>

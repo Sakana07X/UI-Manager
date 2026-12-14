@@ -2,10 +2,11 @@
 import { UiButton, UiCard } from '@ui-manager/components'
 import { lang, expert, t } from '../preferences'
 import type { DocumentState, Draft, Page } from './model'
+import type { Swatch } from './useStudioTheme'
 
 defineProps<{
   project:DocumentState;draft:Draft;page:Page;busy:boolean;validSeeds:boolean
-  swatches:{mode:'light'|'dark';style:Record<string,string>;ratio:number}[]
+  swatches:Swatch[]
 }>()
 const emit=defineEmits<{save:[];exportTokens:[]}>()
 const localName=defineModel<string>('name',{required:true})
