@@ -1,0 +1,27 @@
+[package]
+name = "ui-manager-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+flate2 = "1"
+regex = "1"
+rusqlite = { version = "0.32.1", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+tempfile = "3"
+quick-xml = "0.37.5"
+
+ring = "0.17.14"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version = "=0.61.2", features = [
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Threading",
+]}
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = {version = "=0.61.2", features = ["Win32_UI_WindowsAndMessaging"]}

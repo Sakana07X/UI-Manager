@@ -1,0 +1,108 @@
+use super::*;
+
+fn inspect(file: &str, code: &str) -> Vec<Diagnostic> {
+    scan(file, code, &["lucide:plus".into(), "custom:logo".into()])
+}
+
+#[test]
+fn each_blocker_has_a_minimal_counterexample() {
+    for (rule, code) in [
+        ("UI001", r##"<div style="color:#12ABef">OK</div>"##),
+        (
+            "UI001",
+            r#"<style scoped>.cta {background:rgba(1, 2, 3, .8)}</style>"#,
+        ),
+        ("UI001", r##"<p :style="{ color: '#abc' }"/>"##),
+        ("UI001", r##"<div class="text-[#aabbee]"/>"##),
+        ("UI002", r#"<style>.title {font-weight: bold}</style>"#),
+        (
+            "UI003",
+            r#"<style scoped>.bell{transform:scale(1.1)}</style>"#,
+        ),
+        (
+            "UI003",
+            r#"<style scoped>.bell{translate:2px}@media(prefers-reduced-motion:reduce){.other{transform:none}}</style>"#,
+        ),
+        ("UI004", r#"<div @click.stop="go">Go</div>"#),
+        ("UI004", r#"<button><UiIcon name="custom:logo"/></button>"#),
+        ("UI004", r#"<img src="cover.png">"#),
+        ("UI004", r#"<button><img alt=""/></button>"#),
+        ("UI005", r#"<p style="z-index:71"/>"#),
+        ("UI005", r#"<aside style="width:960px"/>"#),
+        ("UI005", r#"<main style="height:100vh"/>"#),
+        ("UI005", r#"<main style="height:100vh; width:100dvh"/>"#),
+        ("UI006", r#"<svg style="width:32px;height:24px"/>"#),
+        ("UI006", r#"<svg width="48px" height="32"/>"#),
+        ("UI006", r#"<UiIcon name="tabler:plus"/>"#),
+        (
+            "UI006",
+            r#"<UiIcon :name="ready ? 'lucide:plus' : 'custom:missing'"/>"#,
+        ),
+    ] {
+        let result = inspect("src/views/Orders.vue", code);
+        assert_eq!(result.len(), 1, "{code}: {result:?}");
+        assert_eq!(
+            (result[0].rule, result[0].severity),
+            (rule, "blocker"),
+            "{code}"
+        );
+        assert!(!result[0].fix.is_empty());
+    }
+}
+
+#[test]
+fn scoped_exceptions_and_real_fallbacks() {
+    let code = r##"
+        <!-- <div @click="oops"><img></div> -->
+        <script setup>const example = '<img>'</script>
+        <style module>
+          .card {--ui-bg:#123; color: var(--ui-bg,#fff); background:url(#abc); z-index:70;
+                 width:960px;max-width:100%;height:100vh;height:100dvh}
+          .card:hover {transform:translateY(2px)}
+          @media (prefers-reduced-motion: reduce) { .card:hover {transform:none} }
+          @media (prefers-reduced-motion: no-preference) { .card { scale: 1.1 } }
+        </style>
+        <button aria-label="Add"><UiIcon name="lucide:plus"/></button>
+        <UiIcon :name="ready ? 'lucide:plus' : 'custom:logo'"/>
+        <div @click="go" role="button" tabindex="0" @keydown.enter="go">Go</div>
+        <button><img alt="Open" /></button>
+        <a :href="url" @click="track">Track</a>
+        <svg data-ui-brand width="32"/>
+        <div data-ui-chart><svg width="24"/></div>
+        <img alt=""><img :alt="desc"><svg width="49"/>
+    "##;
+    let result = inspect("src/views/Test.vue", code);
+    assert!(result.is_empty(), "{result:?}");
+    let result = scan_with_css(
+        "src/views/Test.vue",
+        "<style scoped>.a {transform:scale(2)}</style>",
+        &[],
+        "@media (prefers-reduced-motion: reduce){.a{transform:none}}",
+    );
+    assert!(result.is_empty(), "{result:?}");
+}
+
+#[test]
+fn review_notes_and_source_locations_are_distinct() {
+    let d = inspect(
+        "src/views/Orders.vue",
+        "<!-- 你好 -->\n订单 <UiIcon :name=\"item.icon\"/>",
+    );
+    assert_eq!(
+        (d[0].severity, d[0].rule, d[0].line, d[0].column),
+        ("review", "UI006", 2, 4)
+    );
+    assert!(inspect("src/views/page.module.css", ".a {color: var(--ui-action)}").is_empty());
+    assert_eq!(
+        inspect("src/views/page.css", ".a {color: var(--ui-action)}")[0].rule,
+        "UI002"
+    );
+    assert_eq!(
+        inspect("src/theme.ts", "const color = '#234'")[0].rule,
+        "UI001"
+    );
+    assert_eq!(
+        inspect("src/index.html", "<span onclick=\"go()\">Go</span>")[0].rule,
+        "UI004"
+    );
+}

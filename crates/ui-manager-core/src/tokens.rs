@@ -1,0 +1,170 @@
+//! A deterministic CSS target shared by standalone HTML previews and builds.
+use crate::{
+    color::validate_mode,
+    registry::{find, slug, text},
+};
+use serde_json::Value;
+use std::fmt::Write;
+
+fn css_text(value: &Value) -> Result<&str, String> {
+    let s = text(value)?;
+    if !s
+        .chars()
+        .all(|c| c.is_alphanumeric() || " \"',.-()%".contains(c))
+        || s.to_ascii_lowercase().replace(' ', "").contains("url(")
+    {
+        return Err("invalid font token".into());
+    }
+    Ok(s)
+}
+fn positive(value: &Value) -> Result<f64, String> {
+    value
+        .as_f64()
+        .filter(|x| *x > 0. && *x < 1000.)
+        .ok_or_else(|| "invalid typography metric".into())
+}
+
+pub fn spring(t: f64) -> f64 {
+    let position = |x: f64| 1. - (1. + x) * (-x).exp();
+    position(t.clamp(0., 1.) * 8.) / position(8.)
+}
+
+pub fn timing(
+    asset: &Value,
+    level: &str,
+    size: &str,
+    reduced: bool,
+    leave: bool,
+    index: u32,
+) -> Result<(u64, u64), String> {
+    let profile = &asset["levels"][level];
+    let duration = asset["scales"][size]["durationMs"]
+        .as_u64()
+        .ok_or("unknown spring")?;
+    if !profile.is_object() {
+        return Err("unknown motion level".into());
+    }
+    if reduced || level == "none" {
+        return Ok((0, 0));
+    }
+    let factor = if leave {
+        profile["leaveFactor"].as_f64().unwrap_or(1.)
+    } else {
+        1.
+    };
+    let stagger = profile["staggerMs"].as_u64().unwrap_or(0);
+    let delay = stagger
+        .saturating_mul(u64::from(index))
+        .min(profile["maxStaggerMs"].as_u64().unwrap_or(0))
+        .min(300);
+    Ok((((duration as f64 * factor).round() as u64).min(450), delay))
+}
+
+pub(crate) const ENGINE: &str = include_str!("../../../registry/core/shared/runtime/engine.json");
+fn system_color(slot: &str) -> &'static str {
+    match slot {
+        "text-inverse" => "HighlightText",
+        "brand" | "brand-hover" => "Highlight",
+        s if s.starts_with("border-") => "ButtonBorder",
+        s if s.starts_with("bg-") || s.ends_with("-subtle") => "Canvas",
+        _ => "CanvasText",
+    }
+}
+
+pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
+    let id = text(&project["palette"]["preset"])?;
+    let palette = if id == "runtime-neutral" {
+        None
+    } else {
+        Some(find(assets, "palette", id)?)
+    };
+    let engine: Value = serde_json::from_str(ENGINE).map_err(|e| e.to_string())?;
+    let spec = &engine["colors"];
+    let ty = &engine["typography"];
+    let motion = &engine["motion"];
+    let scale = &ty["scales"][project["typographyScale"]
+        .as_str()
+        .unwrap_or("app-balanced")];
+    let density = positive(&ty["density"][project["density"].as_str().unwrap_or("comfortable")])?;
+    let mut css = String::new();
+    for (mode, selector) in [("light", ":root"), ("dark", ":root[data-theme=\"dark\"]")] {
+        if let Some(item) = palette {
+            validate_mode(&item["modes"][mode], spec, item["achromatic"] == true)?;
+        }
+        writeln!(css, "{selector} {{").unwrap();
+        let mut keys = spec["slots"]
+            .as_array()
+            .ok_or("Invalid runtime slots")?
+            .iter()
+            .map(slug)
+            .collect::<Result<Vec<_>, _>>()?;
+        keys.sort();
+        for name in keys {
+            let value = match palette {
+                Some(item) => text(&item["modes"][mode][name])?,
+                None => system_color(name),
+            };
+            writeln!(css, "  --ui-{name}: {value};").unwrap();
+        }
+        if mode == "light" {
+            for key in ["sm", "md", "lg"] {
+                let level = project["motionLevel"].as_str().unwrap_or("subtle");
+                let (ms, _) = timing(motion, level, key, false, false, 0)?;
+                writeln!(css, "  --ui-spring-{key}: {ms}ms;").unwrap();
+            }
+            writeln!(
+                css,
+                "  --ui-font: {};\n  --ui-mono: {};",
+                css_text(&ty["fonts"]["sans"])?,
+                css_text(&ty["fonts"]["mono"])?
+            )
+            .unwrap();
+            writeln!(
+                css,
+                "  --ui-body: {}rem;\n  --ui-leading: {};",
+                positive(&scale["bodyPx"])? / 16.,
+                positive(&scale["lineHeight"])?
+            )
+            .unwrap();
+            writeln!(
+                css,
+                "  --ui-heading: {};\n  --ui-caption: {}rem;\n  --ui-gap: {density}rem;",
+                css_text(&scale["heading"])?,
+                positive(&scale["auxiliaryPx"])? / 16.
+            )
+            .unwrap();
+        }
+        writeln!(css, "  color-scheme: {mode};\n}}").unwrap();
+    }
+    Ok(css)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn byte_equivalent_vue_tokens_and_motion_samples() {
+        let assets = crate::registry::fixture();
+        let project = crate::registry::orders();
+        let expected = include_str!("../../../packages/target-vue3/example/src/ui-gen/tokens.css");
+        assert_eq!(
+            css(&project, &assets).unwrap().trim(),
+            expected.split_once('\n').unwrap().1.trim()
+        );
+        let engine: Value = serde_json::from_str(ENGINE).unwrap();
+        for size in ["sm", "md", "lg"] {
+            assert_eq!(
+                timing(&engine["motion"], "none", size, false, false, 0).unwrap(),
+                (0, 0)
+            );
+        }
+        assert!(
+            css(&project, &assets)
+                .unwrap()
+                .contains("--ui-bg-canvas: Canvas;")
+        );
+        let mut missing = project;
+        missing["palette"]["preset"] = "unavailable".into();
+        assert!(css(&missing, &assets).is_err());
+    }
+}
