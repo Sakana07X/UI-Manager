@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, onMounted, reactive, ref, type Component } from 'vue'
-import { UiButton, UiIcon } from '@ui-manager/components'
+import { UiButton, UiIcon, UiInput, UiToolbar } from '@ui-manager/components'
 import { createComponentMap } from '@ui-manager/components/catalog'
 import '@ui-manager/components/style.css'
 import '../../target-vue3/example/src/ui-gen/tokens.css'
@@ -22,6 +22,7 @@ onMounted(() => {
   }
 })
 const clicks = ref(0)
+const query = ref('draft')
 const decisions = ref('')
 function demo(item: typeof entries[number], props: Trigger['props']) {
   for (const key of Object.keys(item.state)) delete item.state[key]
@@ -58,8 +59,16 @@ if (!rejected) throw new Error('Module paths must not be accepted as components'
           @click="entry.id === 'ui-button' && clicks++">
           <template v-if="entry.id === 'ui-toolbar'" #default>
             <UiButton>Save changes</UiButton>
+            <UiInput v-model="query" label="Filter" />
             <UiButton disabled>Discard changes</UiButton>
             <a href="#ui-disclosure">See details</a>
+          </template>
+          <template v-else-if="entry.id === 'ui-disclosure'" #default>
+            {{ entry.text }}
+            <UiToolbar label="Details actions">
+              <UiButton v-show="false">Hidden action</UiButton>
+              <UiButton>Copy details</UiButton>
+            </UiToolbar>
           </template>
           <template v-else-if="entry.text" #default>{{ entry.text }}</template>
           <template v-if="entry.id === 'ui-split-pane'" #start>Pages</template>

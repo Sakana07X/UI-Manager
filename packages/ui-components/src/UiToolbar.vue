@@ -6,12 +6,19 @@ const { orientation = 'horizontal' } = defineProps<{ label: string; orientation?
 const bar = useTemplateRef('bar')
 let current: HTMLElement | undefined
 let observer: MutationObserver
+let resize: ResizeObserver
+
+function available(item: HTMLElement) {
+  if (item.matches(':disabled, [aria-disabled=true]') || item.closest('[hidden], [inert], [aria-hidden=true]')) return false
+  const style = getComputedStyle(item)
+  return style.display !== 'none' && style.visibility === 'visible'
+}
 
 function sync() {
   const visible = bar.value!.getClientRects().length > 0
-  const items = [...bar.value!.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]')]
-  const enabled = items.filter(item => !item.matches(':disabled, [aria-disabled=true], [type=hidden]') &&
-    !item.closest('[hidden], [inert]') && (!visible || item.getClientRects().length))
+  const items = [...bar.value!.querySelectorAll<HTMLElement>('button, a[href], [role="button"], [data-toolbar-item]')]
+    .filter(item => !item.isContentEditable && !item.matches('input, select, textarea'))
+  const enabled = items.filter(item => available(item) && (!visible || item.getClientRects().length))
   current = enabled.find(item => item === document.activeElement) ??
     enabled.find(item => item === current) ?? enabled[0]
   for (const item of items) {
@@ -22,9 +29,12 @@ function sync() {
 }
 
 function move(event: KeyboardEvent) {
+  const active = current
+  if (!active || event.target !== active) return
   const items = sync()
-  if (!current || event.target !== current) return
-  const index = rovingIndex(event, items.length, items.indexOf(current), orientation === 'vertical')
+  const at = items.indexOf(active)
+  if (at < 0) return
+  const index = rovingIndex(event, items.length, at, orientation === 'vertical')
   if (index !== undefined) items[index]!.focus()
 }
 
@@ -32,9 +42,14 @@ onMounted(() => {
   sync()
   observer = new MutationObserver(sync)
   observer.observe(bar.value!, { childList: true, subtree: true,
-    attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert', 'style', 'class'] })
+    attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'aria-hidden', 'inert', 'style', 'class'] })
+  resize = new ResizeObserver(sync)
+  resize.observe(bar.value!)
 })
-onBeforeUnmount(() => observer.disconnect())
+onBeforeUnmount(() => {
+  observer.disconnect()
+  resize.disconnect()
+})
 </script>
 
 <template>
