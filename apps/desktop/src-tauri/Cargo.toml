@@ -16,7 +16,7 @@ ui-manager-core = { path = "../../../crates/ui-manager-core" }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.157"
 
-sha2 = "=0.10.9"
+sha2 = "=0.11.3"
 getrandom = "=0.3.4"
 
 [target.'cfg(windows)'.dependencies]
