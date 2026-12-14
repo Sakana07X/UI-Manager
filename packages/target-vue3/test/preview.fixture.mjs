@@ -84,7 +84,8 @@ export function fixture(t, routing, mode='dev-fixture', single=false) {
     config:{
       root, configFile:false, envFile:false, publicDir:false, logLevel:'error', cacheDir:join(tmp.path,'cache'),
       server:{host:'127.0.0.1',port:0,cors:false,watch:null,ws:false,hmr:false},
-      optimizeDeps:{noDiscovery:true,include:[]},
+      // Only the known runtime dependency is pre-bundled; discovery stays off and no scan runs.
+      optimizeDeps:{noDiscovery:true,include:['vue']},
       plugins:[uiManagerPreview({routing,fixtures:{inbox:states}}),vue()],
     },
   }

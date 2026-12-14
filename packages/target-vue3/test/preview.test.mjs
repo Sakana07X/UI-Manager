@@ -49,19 +49,23 @@ for (const routing of ['hash','history']) {
       const page=await browser.newPage({serviceWorkers:'block'})
       const errors=[]
       page.setDefaultTimeout(5000)
+      // The first document of each routing variant compiles the whole development module graph
+      // on a cold checkout, so only that navigation gets a wider budget.
+      const coldStart=30000
       page.on('pageerror',e=>errors.push(e.message))
       await page.route('**/*',route=>{
         if (new URL(route.request().url()).origin === origin) return route.continue()
         errors.push('Unexpected external request')
         return route.abort()
       })
-      const open = (pageId,client,state) => {
+      const open = (pageId,client,state,timeout=5000) => {
         const route = '/'+pageId
         const query = '?ui-preview-client='+client + (state?'&ui-preview='+state:'')
-        return page.goto(origin + (routing==='hash' ? '/'+query+'#'+route : route+query))
+        const destination = origin + (routing==='hash' ? '/'+query+'#'+route : route+query)
+        return page.goto(destination,{timeout})
       }
-      const nextSelection = async action => {
-        const sent = page.waitForResponse(r=>r.url()===url && r.request().method()==='POST')
+      const nextSelection = async (action,timeout=5000) => {
+        const sent = page.waitForResponse(r=>r.url()===url && r.request().method()==='POST',{timeout})
         await action()
         assert.equal((await sent).status(),200)
         return (await read()).selection
@@ -69,7 +73,8 @@ for (const routing of ['hash','history']) {
       let seq=0
       for (const state of states) {
         const client=randomBytes(16).toString('hex')
-        const ready=await nextSelection(()=>open('inbox',client,state))
+        const budget=seq===0?coldStart:undefined
+        const ready=await nextSelection(()=>open('inbox',client,state,budget),budget)
         assert.deepEqual(ready,{client,pageId:'inbox',slot:null,seq:++seq})
         assert.equal(await page.getByRole('button').innerText(),state)
         const clicked=await nextSelection(()=>page.getByRole('button').click())

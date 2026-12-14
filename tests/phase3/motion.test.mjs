@@ -98,6 +98,8 @@ test('private test matrix covers six categories, three scales, bilingual timing 
 })
 
 function sandbox(t) {
+  // A gate that only compiles the Vue target never runs cargo, so the build directory may be absent.
+  mkdirSync(target, {recursive:true})
   const temp = mkdtempDisposableSync(join(target, 'motion-test-'))
   t.after(() => {
     assert.equal(dirname(realpathSync(temp.path)), realpathSync(target))
