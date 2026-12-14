@@ -57,6 +57,7 @@ function removeBlock(rows:Row[],row:Row,block:Block) {
     row.blocks.splice(row.blocks.indexOf(block),1)
     row.grid = row.blocks.length === 2 ? '6+6' : '12'
     for (const entry of row.blocks) entry.span = 12 / row.blocks.length
+    delete row.columns
     delete row.tabletGrid
     delete row.mobileGrid
   }

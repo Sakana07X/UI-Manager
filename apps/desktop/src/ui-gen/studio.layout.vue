@@ -1,15 +1,13 @@
-<!-- ui-manager sha256:1f1b0e80ca37964ebc0684a9c3791c206987df3123650ef5637077dc1a719b7c -->
+<!-- ui-manager sha256:3e475b59743cc79e0c539fa9a9f4f93cc2f8f6e47355ae3c02ff521c13a5cdae -->
 <script setup lang="ts">
 defineProps<{slotClass?: Record<string,string>}>()
 </script>
 <template>
   <div class="ui-page" data-page="studio">
-    <div class="ui-row">
-      <div class="ui-block" data-slot="tree" style="--desk:12;--tablet:12;--phone:12" :class="slotClass?.['tree']"><slot name="tree" /></div>
-    </div>
-    <div class="ui-row">
-      <div class="ui-block" data-slot="stage" style="--desk:8;--tablet:12;--phone:12" :class="slotClass?.['stage']"><slot name="stage" /></div>
-      <div class="ui-block" data-slot="properties" style="--desk:4;--tablet:12;--phone:12" :class="slotClass?.['properties']"><slot name="properties" /></div>
+    <div class="ui-row ui-row--tracks" style="--ui-cols:13.5rem minmax(0,1fr) 15.5rem">
+      <div class="ui-block" data-slot="tree" style="--desk:3;--tablet:6;--phone:12" :class="slotClass?.['tree']"><slot name="tree" /></div>
+      <div class="ui-block" data-slot="stage" style="--desk:6;--tablet:6;--phone:12" :class="slotClass?.['stage']"><slot name="stage" /></div>
+      <div class="ui-block" data-slot="properties" style="--desk:3;--tablet:12;--phone:12" :class="slotClass?.['properties']"><slot name="properties" /></div>
     </div>
   </div>
 </template>

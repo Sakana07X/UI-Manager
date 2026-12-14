@@ -1,4 +1,4 @@
-/* ui-manager sha256:52ac7d83a8cb4e523ecafc4a3722dca6ae8af97d9f18f04be8445c4fc93ea392 */
+/* ui-manager sha256:9fc7e7925185d3eea08f2d073aa0c79a8bcf589f1b04945df60e8fb6947f2999 */
 .ui-shell { min-block-size: 100vh; min-block-size: 100dvh; view-transition-name: ui-shell; }
 .ui-page, .ui-row { display:grid; gap:var(--ui-gap); min-inline-size:0; }
 .ui-row { grid-template-columns:repeat(12,minmax(0,1fr)); }
@@ -9,3 +9,4 @@
   margin:auto 0 0; inline-size:100%; max-inline-size:100%; block-size:auto;
   max-block-size:90dvh; padding-block-end:max(1.5rem, env(safe-area-inset-bottom));
   border-radius:1.25rem 1.25rem 0 0; } }
+@media (min-width:1024px) { .ui-row--tracks { grid-template-columns:var(--ui-cols); } .ui-row--tracks > .ui-block { grid-column:auto; } }

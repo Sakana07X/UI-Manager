@@ -2,7 +2,7 @@ export type Text = {zh:string; en:string}
 export type Item = {id:string; title:Text; tags:string[]}
 export type Interaction = {trigger:string; target:string; feedback?:string; params?:Record<string,string>}
 export type Block = {id:string; icon?:string; component?:string; span:number; interactions?:Interaction[]}
-export type Row = {grid:string; blocks:Block[]; tabletGrid?:string; mobileGrid?:string}
+export type Row = {grid:string; columns?:string[]; blocks:Block[]; tabletGrid?:string; mobileGrid?:string}
 export type Page = {
   id:string; title:string; parentPageId?:string; regions:Record<string,Row[]>
   overlays:{id:string;component?:string}[]
@@ -29,7 +29,7 @@ export type Review = {
   outputs:string[]; pending:string[]; lockChanged:boolean
 }
 export type Playback = {enter:number;leave:number;distance:number;scale:number}
-export const grids = ['12','6+6','8+4','4+4+4'] as const
+export const grids = ['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'] as const
 export const copy = <T>(v:T):T => JSON.parse(JSON.stringify(v))
 export function unique(prefix:string, names:string[]) {
   if (!names.includes(prefix)) return prefix
@@ -68,12 +68,9 @@ export function addRecipe(draft:Draft, pages:Page[]) {
   for (const page of additions) {
     page.id = redirects.get(page.id)!
     if (page.parentPageId) page.parentPageId = redirects.get(page.parentPageId)
-    for (const block of slots(page)) {
-      for (const action of block.interactions ?? []) {
-        if (!action.target.startsWith('route:')) continue
-        const other = redirects.get(action.target.slice(6))
-        if (other) action.target = 'route:' + other
-      }
+    for (const action of slots(page).flatMap(block => block.interactions ?? [])) {
+      const other = action.target.startsWith('route:') && redirects.get(action.target.slice(6))
+      action.target = other ? 'route:' + other : action.target
     }
   }
   draft.pages.push(...additions)

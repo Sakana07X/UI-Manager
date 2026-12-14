@@ -113,26 +113,22 @@
       "regions": {
         "main": [
           {
-            "grid": "12",
+            "grid": "3+6+3",
+            "columns": ["13.5rem", "minmax(0,1fr)", "15.5rem"],
             "blocks": [
               {
                 "id": "tree",
-                "span": 12,
+                "span": 3,
                 "component": "ui-card"
-              }
-            ]
-          },
-          {
-            "grid": "8+4",
-            "blocks": [
+              },
               {
                 "id": "stage",
-                "span": 8,
+                "span": 6,
                 "component": "ui-card"
               },
               {
                 "id": "properties",
-                "span": 4,
+                "span": 3,
                 "component": "ui-card"
               }
             ]
