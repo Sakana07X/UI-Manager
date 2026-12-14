@@ -151,6 +151,7 @@
   "crates/ui-manager-core/src/commands/studio/scoped.rs",
   "crates/ui-manager-core/src/commands/task.rs",
   "crates/ui-manager-core/src/commands/verify.rs",
+  "crates/ui-manager-core/src/commands/verify/tests.rs",
   "crates/ui-manager-core/src/commands/web.rs",
   "crates/ui-manager-core/src/commands/web/inputs.rs",
   "crates/ui-manager-core/src/commands/workspace.rs",

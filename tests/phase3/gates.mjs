@@ -83,6 +83,7 @@ function candidate(){
     if(!entry.isFile())continue
     const content=readFileSync(join(entry.parentPath,entry.name))
     assert(!entry.name.endsWith('.map'),'Debug source map in production')
+    if(entry.name.endsWith('.js'))assert(content.length<500*1024,'Oversized desktop chunk: '+entry.name)
     publicOnly(content,entry.name)
     renderer.push([join(entry.parentPath,entry.name).slice(desktop.length+1).replaceAll('\\','/'),content])
     desktopBytes+=content.length

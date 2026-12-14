@@ -1,5 +1,7 @@
 use super::*;
 use crate::{hooks, rules};
+#[cfg(test)]
+mod tests;
 
 fn hashes(root: &Path, b: &Value) -> Result<(Value, Value)> {
     let mut sources = vec![];
@@ -104,12 +106,21 @@ fn shared_styles(root: &Path, allowed: &[String]) -> Result<String> {
 }
 fn inspect(s: &Store, b: &Value, request: &mut Value, only: Option<&str>) -> Result<()> {
     let icons = icon_names(s, b)?;
+    inspect_with(&s.root, b, &icons, request, only)
+}
+fn inspect_with(
+    root: &Path,
+    b: &Value,
+    icons: &[String],
+    request: &mut Value,
+    only: Option<&str>,
+) -> Result<()> {
     let mut files = Vec::new();
-    collect(&s.root, "src", &mut files)?;
-    workspace::outside_views(&s.root, b, &mut files)?;
+    collect(root, "src", &mut files)?;
+    workspace::outside_views(root, b, &mut files)?;
     files.sort();
     let allowed = rules::shared_paths(b).map_err(invalid)?;
-    let css = shared_styles(&s.root, &allowed)?;
+    let css = shared_styles(root, &allowed)?;
     let mut diagnostics = vec![];
     for path in files
         .iter()
@@ -122,8 +133,8 @@ fn inspect(s: &Store, b: &Value, request: &mut Value, only: Option<&str>) -> Res
         ) {
             continue;
         }
-        let body = fs::read_to_string(under(&s.root, path)?)?;
-        let findings = rules::scan_with_options(path, &body, &icons, &css, &allowed);
+        let body = fs::read_to_string(under(root, path)?)?;
+        let findings = rules::scan_with_options(path, &body, icons, &css, &allowed);
         diagnostics.extend(findings.into_iter().map(|d| json!(d)));
     }
     request["general"] = true.into();
@@ -154,21 +165,25 @@ fn run(s: &Store, b: &Value, req: &mut Value, only: Option<&str>) -> Result<()> 
     Ok(())
 }
 fn complete(out: Value) -> Result<Value> {
-    match out["exitCode"].as_i64() {
-        Some(0) => Ok(out),
-        code => Err(CommandError {
-            code: if code == Some(2) {
-                "BLOCKED"
-            } else {
-                "INCOMPLETE"
-            }
-            .into(),
-            message: out["status"]
-                .as_str()
-                .unwrap_or("check not completed")
-                .to_owned(),
-            details: out,
-        }),
+    let code = match out["exitCode"].as_i64() {
+        Some(0) => return Ok(out),
+        Some(2) => "BLOCKED",
+        _ => "INCOMPLETE",
+    };
+    Err(CommandError {
+        code: code.into(),
+        message: out["status"]
+            .as_str()
+            .unwrap_or("check not completed")
+            .to_owned(),
+        details: out,
+    })
+}
+fn copy_paging(out: &mut Value, page: &Value) {
+    for key in ["complete", "remaining", "cursor"] {
+        if let Some(value) = page.get(key).cloned() {
+            out[key] = value;
+        }
     }
 }
 fn summary(s: &Store, b: &Value, a: &Value, r: Value) -> Result<Value> {
@@ -186,12 +201,7 @@ fn summary(s: &Store, b: &Value, a: &Value, r: Value) -> Result<Value> {
     if !rows.is_empty() || a.get("cursor").is_some() {
         let page = paginate(a, &rows, &json!([s.id, r["scope"], r["snapshot"]]), 8)?;
         out["diagnostics"] = page["items"].clone();
-        for key in ["complete", "remaining", "cursor"]
-            .into_iter()
-            .filter(|key| page.get(*key).is_some())
-        {
-            out[key] = page[key].clone();
-        }
+        copy_paging(&mut out, &page);
     }
     Ok(out)
 }
@@ -254,30 +264,4 @@ pub fn hook(s: &Store, b: &Value, a: &Value) -> Result<Value> {
         }
     }
     complete(hooks::run_hook(&s.state, &req)?)
-}
-
-#[test]
-fn declared_styles_supply_motion_fallbacks() {
-    let tmp = tempfile::tempdir().unwrap();
-    let root = tmp.path();
-    fs::create_dir_all(root.join("src/shell")).unwrap();
-    fs::write(
-        root.join("src/shell/chrome.css"),
-        "@media (prefers-reduced-motion: reduce){.a{transform:none}}",
-    )
-    .unwrap();
-    let paths =
-        rules::shared_paths(&json!({"sharedStyles":["src/shell/chrome.css","src/missing.less"]}))
-            .unwrap();
-    let css = shared_styles(root, &paths).unwrap();
-    assert!(
-        rules::scan_with_css(
-            "src/App.vue",
-            "<style scoped>.a{transform:scale(2)}</style>",
-            &[],
-            &css
-        )
-        .is_empty()
-    );
-    assert!(shared_styles(root, &[]).unwrap().is_empty());
 }

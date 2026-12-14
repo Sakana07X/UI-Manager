@@ -51,6 +51,25 @@ test('invalid slots, CSS expressions and low contrast fail before rendering', ()
   }
 })
 
+test('custom palettes zero springs on request and keep the forced color fallback', () => {
+  const base = JSON.parse(engine)
+  const springs = {sm:120, md:240, lg:360}
+  const scales = Object.fromEntries(Object.entries(springs)
+    .map(([size,durationMs]) => [size, {...base.motion.scales[size], durationMs}]))
+  const runtime = {...base, motion:{...base.motion, scales}}
+  const palette = {schemaVersion:1, id:'brand-custom', modes:base.colors.presets['workbench-slate'].modes}
+  const project = {...brief(example), palette:{preset:'brand-custom', modes:['light','dark']}}
+  const render = level => tokens({...project, motionLevel:level},
+    file => file === 'runtime/engine.json' ? runtime : palette)
+  const none = render('none')
+  const subtle = render('subtle')
+  assert.match(none, /@media \(forced-colors: active\) \{/)
+  for (const [size,durationMs] of Object.entries(springs)) {
+    assert.match(none, new RegExp(`--ui-spring-${size}: 0ms;`))
+    assert.match(subtle, new RegExp(`--ui-spring-${size}: ${durationMs}ms;`))
+  }
+})
+
 test('one pinned runtime supports both presets and rejects stale builds', t => {
   const tmp = mkdtempDisposableSync(join(here,'../.test-'))
   t.after(()=>tmp.remove())

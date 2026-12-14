@@ -84,8 +84,8 @@ fn settings(css: &mut String, project: &Value, engine: &Value) -> Result<(), Str
         .as_str()
         .unwrap_or("app-balanced")];
     let density = positive(&ty["density"][project["density"].as_str().unwrap_or("comfortable")])?;
+    let level = project["motionLevel"].as_str().unwrap_or("subtle");
     for key in ["sm", "md", "lg"] {
-        let level = project["motionLevel"].as_str().unwrap_or("subtle");
         let (ms, _) = timing(motion, level, key, false, false, 0)?;
         writeln!(css, "  --ui-spring-{key}: {ms}ms;").unwrap();
     }
