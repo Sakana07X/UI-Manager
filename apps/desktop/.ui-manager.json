@@ -5,7 +5,7 @@
   "lang": "zh",
   "targetDevices": "responsive",
   "palette": {
-    "preset": "runtime-neutral",
+    "preset": "workbench-slate",
     "modes": [
       "light",
       "dark"

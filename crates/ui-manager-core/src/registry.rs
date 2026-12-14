@@ -1,6 +1,10 @@
 //! Read only the caller-selected asset root. Pack/override precedence belongs to the caller.
 use serde_json::Value;
-use std::{collections::BTreeSet, fs, path::Path};
+use std::{
+    collections::BTreeSet,
+    fs,
+    path::{Path, PathBuf},
+};
 
 pub(crate) fn text(value: &Value) -> Result<&str, String> {
     value
@@ -27,6 +31,11 @@ pub(crate) fn array(value: &Value) -> Result<&[Value], String> {
         .ok_or_else(|| "expected array".into())
 }
 pub fn find<'a>(assets: &'a [Value], kind: &str, id: &str) -> Result<&'a Value, String> {
+    if kind == "palette"
+        && let Some(preset) = crate::tokens::runtime()?["colors"]["presets"].get(id)
+    {
+        return Ok(preset);
+    }
     let mut hits = assets.iter().filter(|a| a["kind"] == kind && a["id"] == id);
     let asset = hits.next().ok_or_else(|| format!("missing {kind}: {id}"))?;
     if hits.next().is_some() {
@@ -35,23 +44,32 @@ pub fn find<'a>(assets: &'a [Value], kind: &str, id: &str) -> Result<&'a Value, 
     Ok(asset)
 }
 
+fn collect_paths(
+    dir: &Path,
+    dirs: &mut Vec<PathBuf>,
+    paths: &mut Vec<PathBuf>,
+) -> Result<(), String> {
+    for item in fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let entry = item.map_err(|e| e.to_string())?;
+        let ty = entry.file_type().map_err(|e| e.to_string())?;
+        let path = entry.path();
+        // Reject Windows junctions as well as ordinary symlinks before descending.
+        crate::storage::check_path(&path).map_err(|e| e.to_string())?;
+        if ty.is_dir() {
+            dirs.push(path);
+        } else if ty.is_file() && path.extension().is_some_and(|x| x == "json") {
+            paths.push(path);
+        }
+    }
+    Ok(())
+}
+
 pub fn load(shared: &Path) -> Result<Vec<Value>, String> {
     crate::storage::check_path(shared).map_err(|e| e.to_string())?;
     let mut paths = Vec::new();
     let mut dirs = vec![shared.to_owned()];
     while let Some(dir) = dirs.pop() {
-        for item in fs::read_dir(&dir).map_err(|e| e.to_string())? {
-            let entry = item.map_err(|e| e.to_string())?;
-            let ty = entry.file_type().map_err(|e| e.to_string())?;
-            let path = entry.path();
-            // Reject Windows junctions as well as ordinary symlinks before descending.
-            crate::storage::check_path(&path).map_err(|e| e.to_string())?;
-            if ty.is_dir() {
-                dirs.push(path);
-            } else if ty.is_file() && path.extension().is_some_and(|x| x == "json") {
-                paths.push(path);
-            }
-        }
+        collect_paths(&dir, &mut dirs, &mut paths)?;
     }
     paths.sort();
     let mut seen = BTreeSet::new();

@@ -4,23 +4,7 @@ import { join } from 'node:path'
 import { readdirSync } from 'node:fs'
 import { fixture, changed, apply, corruptView } from './workbench.fixture.mjs'
 
-test('review on a disposable workspace: immutable business bytes, explicit approval, stale input and undo', t => {
-  const {run,workspace,home,digest} = fixture(t)
-  const before = digest()
-  const sources = digest(true)
-  const state = run('read')
-  assert.deepEqual(state.library.recipes,[])
-  assert.ok(state.library.palettes.every(p=>p.id==='runtime-neutral'))
-  assert.equal(state.draft.palette,'runtime-neutral')
-  assert.equal(state.draft.transition,'none')
-  assert.equal(state.undoDepth, 0)
-  const candidate = changed(state)
-  const proof = run('preview',candidate)
-  assert.deepEqual(digest(),before)
-  assert.ok(proof.changes.some(entry => entry.key === 'connect'))
-  assert.ok(proof.outputs.some(file => file.endsWith('connect.layout.vue')))
-  assert.ok(proof.tokens.includes('--ui-brand'))
-  const request = {...candidate,review:proof.review}
+function rejectInvalidChanges(run,candidate,request) {
   run('apply',request,false)
   run('apply',{...request,approved:true,review:'unknown'},false)
   run('apply',{...request,approved:true,draft:{...request.draft,density:'compact'}},false)
@@ -31,6 +15,41 @@ test('review on a disposable workspace: immutable business bytes, explicit appro
   const invalid = structuredClone(candidate)
   invalid.draft.pages[0].regions.main[0].grid = '1+11'
   run('preview',invalid,false)
+}
+
+test('switch to neutral system colors and undo without changing the runtime lock', t => {
+  const {run,digest} = fixture(t)
+  const before = digest()
+  const state = run('read')
+  const candidate = {base:state.revision,draft:{...state.draft,palette:'runtime-neutral'}}
+  const proof = run('preview',candidate)
+  assert.equal(proof.lockChanged,false)
+  assert.match(proof.tokens,/--ui-brand: Highlight;/)
+  assert.doesNotMatch(proof.tokens,/#[0-9a-f]{6}/i)
+  const applied = apply(run,candidate)
+  assert.equal(run('read').draft.palette,'runtime-neutral')
+  apply(run,{base:applied.revision,undo:true},true)
+  assert.deepEqual(digest(),before)
+})
+
+test('review on a disposable workspace: immutable business bytes, explicit approval, stale input and undo', t => {
+  const {run,workspace,home,digest} = fixture(t)
+  const before = digest()
+  const sources = digest(true)
+  const state = run('read')
+  assert.deepEqual(state.library.recipes,[])
+  assert.ok(state.library.palettes.every(p=>p.id==='runtime-neutral'))
+  assert.equal(state.draft.palette,'workbench-slate')
+  assert.equal(state.draft.transition,'none')
+  assert.equal(state.undoDepth, 0)
+  const candidate = changed(state)
+  const proof = run('preview',candidate)
+  assert.deepEqual(digest(),before)
+  assert.ok(proof.changes.some(entry => entry.key === 'connect'))
+  assert.ok(proof.outputs.some(file => file.endsWith('connect.layout.vue')))
+  assert.ok(proof.tokens.includes('--ui-brand'))
+  const request = {...candidate,review:proof.review}
+  rejectInvalidChanges(run,candidate,request)
   assert.deepEqual(digest(),before)
   run('save',{...candidate,kind:'draft'})
   assert.deepEqual(run('read').saved,candidate.draft)

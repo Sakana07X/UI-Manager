@@ -44,6 +44,7 @@ export function source(root: string, registry: string = defaultRegistry) {
 
 type Colors = Record<string, string>
 type Palette = {modes: {light: Colors; dark: Colors}}
+type ColorSpec = {slots:string[]; presets?:Record<string,Palette>}
 type Scale = {bodyPx: number; lineHeight: number; auxiliaryPx: number; heading: string}
 type Typography = {fonts:{sans:string;mono:string}; scales:Record<string,Scale>; density:Record<string,number>}
 type Springs = {scales:Record<string,{variable:string;durationMs:number}>}
@@ -55,20 +56,51 @@ function neutral(role:string) {
   if (role.startsWith('bg-') || role.endsWith('-subtle')) return 'Canvas'
   return 'CanvasText'
 }
-function colors(entries: Colors, system:boolean) {
-  if (Object.keys(entries).length !== 22) throw new Error('Expected 22 color slots')
-  return Object.keys(entries).sort().map(k => {
+function luminance(hex: string) {
+  const channel = (i:number) => {
+    const v = parseInt(hex.slice(i,i+2),16) / 255
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
+  }
+  return .2126 * channel(1) + .7152 * channel(3) + .0722 * channel(5)
+}
+
+function validateContrast(entries: Colors) {
+  const pair = (fg:string, bg:string, minimum:number) => {
+    const a = luminance(entries[fg]!) + .05
+    const b = luminance(entries[bg]!) + .05
+    if (Math.max(a,b) / Math.min(a,b) < minimum) throw new Error('Insufficient contrast: ' + fg + ' on ' + bg)
+  }
+  for (const bg of ['bg-canvas','bg-surface','bg-elevated','bg-subtle','brand-subtle']) {
+    for (const fg of ['text-primary','text-secondary','text-muted']) pair(fg,bg,4.5)
+    for (const fg of ['border-default','border-strong']) pair(fg,bg,3)
+  }
+  for (const role of ['success','warning','danger','info']) pair(role,role+'-subtle',4.5)
+  for (const bg of ['brand','brand-hover']) pair('text-inverse',bg,4.5)
+}
+
+function colors(entries: Colors, slots:string[], system:boolean) {
+  if (Object.keys(entries).length !== 22 || new Set(slots).size !== 22 || slots.length !== 22)
+    throw new Error('Expected 22 color slots')
+  return slots.toSorted().map(k => {
     slug(k)
     const hex = entries[k]!
-    if (!system && !/^#[a-f0-9]{6}$/i.test(hex)) throw new Error('Invalid palette value for ' + k)
+    if (typeof hex !== 'string' || (!system && !/^#[a-f0-9]{6}$/i.test(hex))) throw new Error('Invalid palette value for ' + k)
     return '  --ui-' + k + ': ' + hex + ';'
   }).join('\n')
 }
 export function tokens(project: Project, json: ReadAsset) {
-  const engine=json<{colors:{slots:string[]};typography:Typography;motion:Springs}>('runtime/engine.json')
-  const system=project.palette.preset==='runtime-neutral'
-  const builtin=Object.fromEntries(engine.colors.slots.map(key=>[key,neutral(key)]))
-  const modes=system ? {light:builtin,dark:builtin} : json<Palette>('palettes/' + project.palette.preset + '.palette.json').modes
+  const engine=json<{colors:ColorSpec;typography:Typography;motion:Springs}>('runtime/engine.json')
+  const {slots,presets} = engine.colors
+  const id = project.palette.preset
+  const system = id === 'runtime-neutral'
+  const preset = presets && Object.hasOwn(presets,id) ? presets[id] : undefined
+  const fallback = Object.fromEntries(slots.map(key=>[key,neutral(key)]))
+  const modes = system ? {light:fallback,dark:fallback} : (preset ?? json<Palette>('palettes/'+id+'.palette.json')).modes
+  const mode = (entries:Colors) => {
+    const declarations = colors(entries,slots,system)
+    if (preset) validateContrast(entries)
+    return declarations
+  }
   const type=engine.typography
   const {scales}=engine.motion
   const t = type.scales[project.typographyScale]
@@ -81,12 +113,14 @@ export function tokens(project: Project, json: ReadAsset) {
     return '  ' + v.variable + ': ' + v.durationMs + 'ms;'
   })
   return [
-    ':root {', colors(modes.light,system), ...springs,
+    ':root {', mode(modes.light), ...springs,
     '  --ui-font: ' + type.fonts.sans + ';', '  --ui-mono: ' + type.fonts.mono + ';',
     '  --ui-body: ' + t.bodyPx / 16 + 'rem;', '  --ui-leading: ' + Number(t.lineHeight) + ';',
     '  --ui-heading: ' + t.heading + ';', '  --ui-caption: ' + t.auxiliaryPx / 16 + 'rem;',
     '  --ui-gap: ' + density + 'rem;', '  color-scheme: light;', '}',
-    ':root[data-theme="dark"] {', colors(modes.dark,system), '  color-scheme: dark;', '}',
+    ':root[data-theme="dark"] {', mode(modes.dark), '  color-scheme: dark;', '}',
+    ...(preset ? ['@media (forced-colors: active) {', ':root, :root[data-theme="dark"] {',
+      colors(fallback,slots,true), '}', '}'] : []),
   ].join('\n')
 }
 

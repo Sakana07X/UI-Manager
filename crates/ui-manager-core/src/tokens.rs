@@ -71,70 +71,88 @@ fn system_color(slot: &str) -> &'static str {
     }
 }
 
-pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
-    let id = text(&project["palette"]["preset"])?;
-    let palette = if id == "runtime-neutral" {
-        None
-    } else {
-        Some(find(assets, "palette", id)?)
-    };
-    let engine: Value = serde_json::from_str(ENGINE).map_err(|e| e.to_string())?;
-    let spec = &engine["colors"];
+pub(crate) fn runtime() -> Result<&'static Value, String> {
+    static DATA: std::sync::LazyLock<Result<Value, String>> =
+        std::sync::LazyLock::new(|| serde_json::from_str(ENGINE).map_err(|e| e.to_string()));
+    DATA.as_ref().map_err(Clone::clone)
+}
+
+fn settings(css: &mut String, project: &Value, engine: &Value) -> Result<(), String> {
     let ty = &engine["typography"];
     let motion = &engine["motion"];
     let scale = &ty["scales"][project["typographyScale"]
         .as_str()
         .unwrap_or("app-balanced")];
     let density = positive(&ty["density"][project["density"].as_str().unwrap_or("comfortable")])?;
+    for key in ["sm", "md", "lg"] {
+        let level = project["motionLevel"].as_str().unwrap_or("subtle");
+        let (ms, _) = timing(motion, level, key, false, false, 0)?;
+        writeln!(css, "  --ui-spring-{key}: {ms}ms;").unwrap();
+    }
+    writeln!(
+        css,
+        "  --ui-font: {};\n  --ui-mono: {};",
+        css_text(&ty["fonts"]["sans"])?,
+        css_text(&ty["fonts"]["mono"])?
+    )
+    .unwrap();
+    writeln!(
+        css,
+        "  --ui-body: {}rem;\n  --ui-leading: {};",
+        positive(&scale["bodyPx"])? / 16.,
+        positive(&scale["lineHeight"])?
+    )
+    .unwrap();
+    writeln!(
+        css,
+        "  --ui-heading: {};\n  --ui-caption: {}rem;\n  --ui-gap: {density}rem;",
+        css_text(&scale["heading"])?,
+        positive(&scale["auxiliaryPx"])? / 16.
+    )
+    .unwrap();
+    Ok(())
+}
+
+fn colors(css: &mut String, keys: &[&str], mode: Option<&Value>) -> Result<(), String> {
+    for &name in keys {
+        let value = match mode {
+            Some(entries) => text(&entries[name])?,
+            None => system_color(name),
+        };
+        writeln!(css, "  --ui-{name}: {value};").unwrap();
+    }
+    Ok(())
+}
+
+pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
+    let id = text(&project["palette"]["preset"])?;
+    let palette = match id {
+        "runtime-neutral" => None,
+        _ => Some(find(assets, "palette", id)?),
+    };
+    let engine = runtime()?;
+    let spec = &engine["colors"];
+    let mut keys = crate::registry::array(&spec["slots"])?
+        .iter()
+        .map(slug)
+        .collect::<Result<Vec<_>, _>>()?;
+    keys.sort();
     let mut css = String::new();
     for (mode, selector) in [("light", ":root"), ("dark", ":root[data-theme=\"dark\"]")] {
         if let Some(item) = palette {
             validate_mode(&item["modes"][mode], spec, item["achromatic"] == true)?;
         }
         writeln!(css, "{selector} {{").unwrap();
-        let mut keys = spec["slots"]
-            .as_array()
-            .ok_or("Invalid runtime slots")?
-            .iter()
-            .map(slug)
-            .collect::<Result<Vec<_>, _>>()?;
-        keys.sort();
-        for name in keys {
-            let value = match palette {
-                Some(item) => text(&item["modes"][mode][name])?,
-                None => system_color(name),
-            };
-            writeln!(css, "  --ui-{name}: {value};").unwrap();
-        }
+        colors(&mut css, &keys, palette.map(|p| &p["modes"][mode]))?;
         if mode == "light" {
-            for key in ["sm", "md", "lg"] {
-                let level = project["motionLevel"].as_str().unwrap_or("subtle");
-                let (ms, _) = timing(motion, level, key, false, false, 0)?;
-                writeln!(css, "  --ui-spring-{key}: {ms}ms;").unwrap();
-            }
-            writeln!(
-                css,
-                "  --ui-font: {};\n  --ui-mono: {};",
-                css_text(&ty["fonts"]["sans"])?,
-                css_text(&ty["fonts"]["mono"])?
-            )
-            .unwrap();
-            writeln!(
-                css,
-                "  --ui-body: {}rem;\n  --ui-leading: {};",
-                positive(&scale["bodyPx"])? / 16.,
-                positive(&scale["lineHeight"])?
-            )
-            .unwrap();
-            writeln!(
-                css,
-                "  --ui-heading: {};\n  --ui-caption: {}rem;\n  --ui-gap: {density}rem;",
-                css_text(&scale["heading"])?,
-                positive(&scale["auxiliaryPx"])? / 16.
-            )
-            .unwrap();
+            settings(&mut css, project, engine)?;
         }
         writeln!(css, "  color-scheme: {mode};\n}}").unwrap();
+    }
+    if spec["presets"].get(id).is_some() {
+        css.push_str("@media (forced-colors: active) {\n:root, :root[data-theme=\"dark\"] {\n");
+        colors(&mut css, &keys, None)?;
+        css.push_str("}\n}\n");
     }
     Ok(css)
 }
@@ -166,5 +184,28 @@ mod tests {
         let mut missing = project;
         missing["palette"]["preset"] = "unavailable".into();
         assert!(css(&missing, &assets).is_err());
+    }
+
+    #[test]
+    fn workbench_matches_vue_and_passes_contrast_in_both_modes() {
+        let project: Value =
+            serde_json::from_str(include_str!("../../../apps/desktop/.ui-manager.json")).unwrap();
+        assert_eq!(project["palette"]["preset"], "workbench-slate");
+        let expected = include_str!("../../../apps/desktop/src/ui-gen/tokens.css");
+        let output = css(&project, &[]).unwrap();
+        assert_eq!(output, expected.split_once('\n').unwrap().1);
+        let spec = &runtime().unwrap()["colors"];
+        for mode in ["light", "dark"] {
+            let entries = &spec["presets"]["workbench-slate"]["modes"][mode];
+            validate_mode(entries, spec, false).unwrap();
+            for key in crate::registry::array(&spec["slots"]).unwrap() {
+                let name = text(key).unwrap();
+                let hex = text(&entries[name]).unwrap();
+                assert!(output.contains(&format!("--ui-{name}: {hex};")));
+            }
+            let mut invalid = entries.clone();
+            invalid["border-default"] = entries["bg-canvas"].clone();
+            assert!(validate_mode(&invalid, spec, false).is_err());
+        }
     }
 }

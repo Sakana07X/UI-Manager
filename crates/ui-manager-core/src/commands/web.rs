@@ -4,70 +4,11 @@ use std::collections::BTreeMap;
 
 const MANIFEST: &str = ".ui-manager/generated.json";
 type Files = BTreeMap<String, String>;
-fn private_icons(root: &Path, b: &Value) -> Result<Files> {
-    let mut icons = Files::new();
-    let mut total = 0usize;
-    for name in crate::target_html::icon_names(b).map_err(invalid)? {
-        if let Some(id) = name.strip_prefix("custom:") {
-            if !slug(id)
-                || id.len() > 96
-                || !id
-                    .bytes()
-                    .all(|v| v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-')
-            {
-                return Err(invalid("Invalid custom icon name"));
-            }
-            let raw = workspace::bounded(
-                root,
-                &format!(".ui-manager/overrides/icons/{id}.svg"),
-                2097152,
-            )?;
-            total += raw.len();
-            if total > 8_388_608 {
-                return Err(invalid("Private icon budget exceeded"));
-            }
-            icons.insert(
-                name,
-                String::from_utf8(raw).map_err(|_| invalid("Invalid private SVG"))?,
-            );
-        }
-    }
-    Ok(icons)
-}
 
-fn selected(b: &Value, assets: &[Value], custom: &Files) -> Result<Value> {
-    let mut ids = vec![required(&b["icons"], "pack")?];
-    let preset = required(&b["palette"], "preset")?;
-    if preset != "runtime-neutral" {
-        ids.push(preset);
-    }
-    let mut inputs = vec![
-        json!({"path":"runtime/engine.json","version":"0.2.0","sha256":sha(crate::tokens::ENGINE)}),
-    ];
-    for (name, data) in custom {
-        let id = name
-            .strip_prefix("custom:")
-            .ok_or_else(|| invalid("Invalid private icon"))?;
-        inputs.push(json!({"path":format!("overrides/icons/{id}.svg"),"version":"0.0.0-local","sha256":sha(data)}));
-    }
-    for id in ids {
-        let data = assets
-            .iter()
-            .find(|v| v["id"] == id)
-            .ok_or_else(|| invalid(format!("Missing asset {id}")))?;
-        inputs.push(json!({"path":format!("{}/{id}",required(data,"kind")?), "version":data["version"],"sha256":sha(data.to_string())}));
-    }
-    Ok(
-        json!({"schemaVersion":1,"target":{"id":"@ui-manager/target-html","version":"0.1.0"},"assets":inputs}),
-    )
-}
-pub fn lock(store: &Store, b: &Value) -> Result<Value> {
-    let mut lock = selected(b, &assets(store, b)?, &private_icons(&store.root, b)?)?;
-    if let Some((_, id)) = crate::update::registry(&store.root)? {
-        lock["release"] = id.into()
-    }
-    Ok(lock)
-}
+mod inputs;
+pub use inputs::lock;
+use inputs::{private_icons, selected};
+
 fn slots(page: &Value) -> Result<Vec<String>> {
     let rows = page["regions"]
         .as_object()
@@ -99,6 +40,26 @@ pub fn seed(page: &Value) -> Result<String> {
     Ok(html + &format!("</ui-{id}-layout>\n"))
 }
 
+fn bind_element(
+    el: &quick_xml::events::BytesStart<'_>,
+    depth: usize,
+    tag: &str,
+    bound: &mut Vec<String>,
+    err: &impl Fn() -> CommandError,
+) -> Result<()> {
+    if depth == 0 && el.name().as_ref() != tag.as_bytes() {
+        return Err(err());
+    }
+    if depth == 1 {
+        let attr = el
+            .try_get_attribute("slot")
+            .map_err(|_| err())?
+            .ok_or_else(err)?;
+        bound.push(attr.unescape_value().map_err(|_| err())?.to_string());
+    }
+    Ok(())
+}
+
 fn bindings(page: &Value, source: &str) -> Result<()> {
     let id = required(page, "id")?;
     let tag = format!("ui-{id}-layout");
@@ -109,21 +70,9 @@ fn bindings(page: &Value, source: &str) -> Result<()> {
         let event = reader.read_event().map_err(|_| err())?;
         match &event {
             Event::Start(el) | Event::Empty(el) => {
-                if depth == 0 {
-                    if el.name().as_ref() != tag.as_bytes() {
-                        return Err(err());
-                    }
-                    roots += 1;
-                } else if depth == 1 {
-                    let attr = el
-                        .try_get_attribute("slot")
-                        .map_err(|_| err())?
-                        .ok_or_else(err)?;
-                    bound.push(attr.unescape_value().map_err(|_| err())?.to_string());
-                }
-                if matches!(event, Event::Start(_)) {
-                    depth += 1;
-                }
+                bind_element(el, depth, &tag, &mut bound, &err)?;
+                roots += usize::from(depth == 0);
+                depth += usize::from(matches!(event, Event::Start(_)));
             }
             Event::End(_) => depth = depth.checked_sub(1).ok_or_else(err)?,
             Event::Eof => break,
@@ -140,7 +89,7 @@ fn bindings(page: &Value, source: &str) -> Result<()> {
     }
     Ok(())
 }
-fn stamped(file: &str, body: String) -> String {
+fn stamped(file: &str, body: &str) -> String {
     let text = body.replace("\r\n", "\n").trim_end().to_owned() + "\n";
     let mark = format!("ui-manager sha256:{}", sha(&text));
     if file.ends_with(".svg") || file.ends_with(".html") {
@@ -164,6 +113,25 @@ struct Change {
     old: Option<Vec<u8>>,
     new: Option<Vec<u8>>,
 }
+fn conflict(dest: &Path, name: &str, before: Option<&[u8]>, backup: bool) -> Result<CommandError> {
+    let mut note = format!("Modified or unmanaged: {name}");
+    if backup && let Some(content) = before {
+        use std::io::Write;
+        let mut backup = tempfile::Builder::new()
+            .prefix(&(name.to_owned() + "."))
+            .suffix(".bak")
+            .tempfile_in(dest.parent().unwrap())?;
+        backup.write_all(content)?;
+        backup.as_file().sync_all()?;
+        note += &format!(
+            "; backup: {}",
+            backup.path().file_name().unwrap().to_string_lossy()
+        );
+        let _ = backup.keep().map_err(|e| e.error)?;
+    }
+    Ok(CommandError::new("CONFLICT", note))
+}
+
 fn compare(root: &Path, files: Files, strict: bool) -> Result<Vec<Change>> {
     let path = under(root, MANIFEST)?;
     let manifest = crate::storage::optional(&path)?;
@@ -181,25 +149,8 @@ fn compare(root: &Path, files: Files, strict: bool) -> Result<Vec<Change>> {
         let before = crate::storage::optional(&dest)?;
         let actual = before.as_deref().map(sha);
         if before.is_some() && actual.as_ref() != old.get(name) {
-            let mut note = format!("Modified or unmanaged: {name}");
-            if !strict
-                && old.contains_key(name)
-                && let Some(content) = before.as_ref()
-            {
-                use std::io::Write;
-                let mut backup = tempfile::Builder::new()
-                    .prefix(&(name.clone() + "."))
-                    .suffix(".bak")
-                    .tempfile_in(dest.parent().unwrap())?;
-                backup.write_all(content)?;
-                backup.as_file().sync_all()?;
-                note += &format!(
-                    "; backup: {}",
-                    backup.path().file_name().unwrap().to_string_lossy()
-                );
-                let _ = backup.keep().map_err(|e| e.error)?;
-            }
-            return Err(CommandError::new("CONFLICT", note));
+            let backup = !strict && old.contains_key(name);
+            return Err(conflict(&dest, name, before.as_deref(), backup)?);
         }
         if actual.as_ref() != next.get(name) {
             plan.push(Change {
@@ -218,6 +169,20 @@ fn compare(root: &Path, files: Files, strict: bool) -> Result<Vec<Change>> {
         })
     }
     Ok(plan)
+}
+
+fn rollback(plan: &[Change]) -> Result<()> {
+    for done in plan.iter().rev() {
+        if crate::storage::optional(&done.path)? != done.new {
+            return Err(invalid("Rollback conflict"));
+        }
+        if let Some(bytes) = &done.old {
+            atomic_write(&done.path, bytes)?
+        } else {
+            fs::remove_file(&done.path)?
+        }
+    }
+    Ok(())
 }
 
 fn publish(plan: &[Change]) -> Result<()> {
@@ -239,20 +204,25 @@ fn publish(plan: &[Change]) -> Result<()> {
             fs::remove_file(&file.path)
         };
         if let Err(error) = result {
-            for done in plan[..i].iter().rev() {
-                if crate::storage::optional(&done.path)? != done.new {
-                    return Err(invalid("Rollback conflict"));
-                }
-                if let Some(bytes) = &done.old {
-                    atomic_write(&done.path, bytes)?
-                } else {
-                    fs::remove_file(&done.path)?
-                }
-            }
+            rollback(&plan[..i])?;
             return Err(error.into());
         }
     }
     Ok(())
+}
+
+fn check_views<'a>(root: &Path, b: &'a Value, strict: bool) -> Result<Vec<&'a str>> {
+    let mut pending = vec![];
+    for page in array(&b["pages"]) {
+        let name = required(page, "view")?;
+        let path = under(root, name)?;
+        if !strict && !path.try_exists()? {
+            pending.push(name);
+            continue;
+        }
+        bindings(page, &fs::read_to_string(path)?)?;
+    }
+    Ok(pending)
 }
 
 pub fn compile(s: &Store, b: &Value, strict: bool) -> Result<Value> {
@@ -267,24 +237,11 @@ pub fn compile(s: &Store, b: &Value, strict: bool) -> Result<Value> {
     if expected != lock {
         return Err(invalid("HTML asset lock mismatch"));
     }
-    let source = crate::target_html::compile_with(b, &data, &custom).map_err(invalid)?;
-    let files = source
-        .into_iter()
-        .map(|(k, v)| {
-            let body = stamped(&k, v);
-            (k, body)
-        })
-        .collect();
-    let mut pending = vec![];
-    for page in array(&b["pages"]) {
-        let name = required(page, "view")?;
-        let path = under(root, name)?;
-        if !strict && !path.try_exists()? {
-            pending.push(name);
-            continue;
-        }
-        bindings(page, &fs::read_to_string(path)?)?;
+    let mut files = crate::target_html::compile_with(b, &data, &custom).map_err(invalid)?;
+    for (name, body) in &mut files {
+        *body = stamped(name, body);
     }
+    let pending = check_views(root, b, strict)?;
     let changes = compare(root, files, strict)?;
     if strict && !changes.is_empty() {
         return Err(invalid("HTML generated drift"));

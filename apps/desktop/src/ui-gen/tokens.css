@@ -1,27 +1,27 @@
-/* ui-manager sha256:f03d30fcce093cf5f9f8eace9941a9da4654a5fe3b717598e7d8cbb3050ed74b */
+/* ui-manager sha256:f4def5b35c629a3c0103633c2d0d4ae5780e1c6cff2373b1dcfaeb9e0b1c5460 */
 :root {
-  --ui-bg-canvas: Canvas;
-  --ui-bg-elevated: Canvas;
-  --ui-bg-subtle: Canvas;
-  --ui-bg-surface: Canvas;
-  --ui-border-default: ButtonBorder;
-  --ui-border-strong: ButtonBorder;
-  --ui-border-subtle: ButtonBorder;
-  --ui-brand: Highlight;
-  --ui-brand-hover: Highlight;
-  --ui-brand-subtle: Canvas;
-  --ui-danger: CanvasText;
-  --ui-danger-subtle: Canvas;
-  --ui-info: CanvasText;
-  --ui-info-subtle: Canvas;
-  --ui-success: CanvasText;
-  --ui-success-subtle: Canvas;
-  --ui-text-inverse: HighlightText;
-  --ui-text-muted: CanvasText;
-  --ui-text-primary: CanvasText;
-  --ui-text-secondary: CanvasText;
-  --ui-warning: CanvasText;
-  --ui-warning-subtle: Canvas;
+  --ui-bg-canvas: #F5F7FA;
+  --ui-bg-elevated: #FDFEFE;
+  --ui-bg-subtle: #EDF1F6;
+  --ui-bg-surface: #FFFFFF;
+  --ui-border-default: #798699;
+  --ui-border-strong: #2457B8;
+  --ui-border-subtle: #D9E0E9;
+  --ui-brand: #2457B8;
+  --ui-brand-hover: #194495;
+  --ui-brand-subtle: #E1E9F7;
+  --ui-danger: #B22F44;
+  --ui-danger-subtle: #FFE9EB;
+  --ui-info: #07647E;
+  --ui-info-subtle: #DFF5FB;
+  --ui-success: #087048;
+  --ui-success-subtle: #E1F6EB;
+  --ui-text-inverse: #FFFFFF;
+  --ui-text-muted: #596981;
+  --ui-text-primary: #172338;
+  --ui-text-secondary: #425169;
+  --ui-warning: #8B5108;
+  --ui-warning-subtle: #FFF1D8;
   --ui-spring-sm: 0ms;
   --ui-spring-md: 0ms;
   --ui-spring-lg: 0ms;
@@ -35,6 +35,32 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
+  --ui-bg-canvas: #10151E;
+  --ui-bg-elevated: #242D3C;
+  --ui-bg-subtle: #202836;
+  --ui-bg-surface: #191F2B;
+  --ui-border-default: #74859D;
+  --ui-border-strong: #91B9FF;
+  --ui-border-subtle: #323E50;
+  --ui-brand: #91B9FF;
+  --ui-brand-hover: #B4D1FF;
+  --ui-brand-subtle: #273043;
+  --ui-danger: #FF9DA8;
+  --ui-danger-subtle: #46232F;
+  --ui-info: #7EDCF4;
+  --ui-info-subtle: #133443;
+  --ui-success: #6FE1B3;
+  --ui-success-subtle: #12392F;
+  --ui-text-inverse: #0E192B;
+  --ui-text-muted: #A2AFC4;
+  --ui-text-primary: #F1F5FC;
+  --ui-text-secondary: #C6D0DF;
+  --ui-warning: #FFCE82;
+  --ui-warning-subtle: #422F19;
+  color-scheme: dark;
+}
+@media (forced-colors: active) {
+:root, :root[data-theme="dark"] {
   --ui-bg-canvas: Canvas;
   --ui-bg-elevated: Canvas;
   --ui-bg-subtle: Canvas;
@@ -57,5 +83,5 @@
   --ui-text-secondary: CanvasText;
   --ui-warning: CanvasText;
   --ui-warning-subtle: Canvas;
-  color-scheme: dark;
+}
 }

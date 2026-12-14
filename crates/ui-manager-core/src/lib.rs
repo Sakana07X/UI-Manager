@@ -151,7 +151,8 @@ fn hidden_host_keeps_helpers_windowless() {
         command.creation_flags(CREATE_NO_WINDOW);
     }
     let output = command
-        .args(["--exact", "hidden_host_keeps_helpers_windowless", "--nocapture"])
+        .args(["--exact", "hidden_host_keeps_helpers_windowless"])
+        .arg("--nocapture")
         .env(ROLE, if role.is_empty() { "host" } else { "helper" })
         .output()
         .unwrap();

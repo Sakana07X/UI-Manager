@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "colors": {
     "slots": [
       "bg-canvas",
@@ -25,7 +25,61 @@
       "danger-subtle",
       "info",
       "info-subtle"
-    ]
+    ],
+    "presets": {
+      "workbench-slate": {
+        "modes": {
+          "light": {
+            "bg-canvas": "#F5F7FA",
+            "bg-surface": "#FFFFFF",
+            "bg-elevated": "#FDFEFE",
+            "bg-subtle": "#EDF1F6",
+            "text-primary": "#172338",
+            "text-secondary": "#425169",
+            "text-muted": "#596981",
+            "text-inverse": "#FFFFFF",
+            "border-subtle": "#D9E0E9",
+            "border-default": "#798699",
+            "border-strong": "#2457B8",
+            "brand": "#2457B8",
+            "brand-hover": "#194495",
+            "brand-subtle": "#E1E9F7",
+            "success": "#087048",
+            "success-subtle": "#E1F6EB",
+            "warning": "#8B5108",
+            "warning-subtle": "#FFF1D8",
+            "danger": "#B22F44",
+            "danger-subtle": "#FFE9EB",
+            "info": "#07647E",
+            "info-subtle": "#DFF5FB"
+          },
+          "dark": {
+            "bg-canvas": "#10151E",
+            "bg-surface": "#191F2B",
+            "bg-elevated": "#242D3C",
+            "bg-subtle": "#202836",
+            "text-primary": "#F1F5FC",
+            "text-secondary": "#C6D0DF",
+            "text-muted": "#A2AFC4",
+            "text-inverse": "#0E192B",
+            "border-subtle": "#323E50",
+            "border-default": "#74859D",
+            "border-strong": "#91B9FF",
+            "brand": "#91B9FF",
+            "brand-hover": "#B4D1FF",
+            "brand-subtle": "#273043",
+            "success": "#6FE1B3",
+            "success-subtle": "#12392F",
+            "warning": "#FFCE82",
+            "warning-subtle": "#422F19",
+            "danger": "#FF9DA8",
+            "danger-subtle": "#46232F",
+            "info": "#7EDCF4",
+            "info-subtle": "#133443"
+          }
+        }
+      }
+    }
   },
   "typography": {
     "fonts": {

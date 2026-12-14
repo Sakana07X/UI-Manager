@@ -36,11 +36,21 @@ test("the public core contains only upstream icon data, license text and runtime
   ].sort());
 });
 
-test("runtime metadata declares slots, local fonts and disabled motion, not palette or design cards", () => {
+test("runtime metadata declares a dual theme, local fonts and disabled motion", () => {
   const engine = read("runtime/engine.json");
   assert.deepEqual(Object.keys(engine).sort(),["colors","motion","schemaVersion","typography","version"]);
   assert.equal(engine.schemaVersion,1);
-  assert.deepEqual(engine.colors,{slots});
+  const {presets} = engine.colors;
+  assert.deepEqual(engine.colors,{slots,presets});
+  assert.deepEqual(Object.keys(presets),["workbench-slate"]);
+  const {modes} = presets["workbench-slate"];
+  assert.deepEqual(presets["workbench-slate"],{modes});
+  assert.deepEqual(Object.keys(modes).sort(),["dark","light"]);
+  for (const entries of Object.values(modes)) {
+    assert.deepEqual(Object.keys(entries).sort(),slots.toSorted());
+    for (const hex of Object.values(entries)) assert.match(hex,/^#[A-F0-9]{6}$/);
+    assert.equal(entries["border-strong"],entries.brand);
+  }
   assert.deepEqual(engine.typography.fonts,{sans:"system-ui, sans-serif",mono:"ui-monospace, monospace"});
   for (const scale of Object.values(engine.typography.scales)) {
     assert.ok(scale.bodyPx >= 12 && scale.auxiliaryPx >= 10 && scale.lineHeight >= 1);
@@ -67,6 +77,25 @@ function checkAliasMap(index) {
   return aliases;
 }
 
+function checkProvenance(index, id, sourceId) {
+  const upstream = index.provenance.find(item => item.sourceId === sourceId);
+  assert.equal(upstream.upstreamRef, index.source.upstreamRef);
+  assert.equal(upstream.license, index.source.licenseHint);
+  assert.equal(upstream.sourceUrl, index.source.url);
+  assert.ok(upstream.modifications.length > 0);
+  assert.equal(index.source.licensePath, "registry/core/shared/icons/licenses/" + id + ".txt");
+  const notice = readFileSync(new URL("icons/licenses/" + id + ".txt", base));
+  assert.equal(createHash("sha256").update(notice).digest("hex"), index.source.licenseSha256);
+  assert.match(notice.toString(), /MIT License/);
+  assert.match(notice.toString(), /Permission is hereby granted/);
+  if (id === "lucide") {
+    assert.match(notice.toString(), /ISC License/);
+    assert.match(notice.toString(), /Cole Bemis/);
+    assert.match(index.icons.search.d, /M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z$/);
+  }
+  assert.equal(index.source.licenseHint, id === "lucide" ? "ISC AND MIT" : "MIT");
+}
+
 test("four L1 indexes resolve bilingual aliases to real offline paths, independent of demo drawings", () => {
   for (const [id, [sourceId, searchName]] of Object.entries(packs)) {
     const index = read("icons/" + id + ".index.json");
@@ -90,22 +119,7 @@ test("four L1 indexes resolve bilingual aliases to real offline paths, independe
     for (const key of ["iconsSha256", "tarballSha256", "licenseSha256"]) {
       assert.match(index.source[key], /^[0-9a-f]{64}$/);
     }
-    const upstream = index.provenance.find(item => item.sourceId === sourceId);
-    assert.equal(upstream.upstreamRef, index.source.upstreamRef);
-    assert.equal(upstream.license, index.source.licenseHint);
-    assert.equal(upstream.sourceUrl, index.source.url);
-    assert.ok(upstream.modifications.length > 0);
-    assert.equal(index.source.licensePath, "registry/core/shared/icons/licenses/" + id + ".txt");
-    const notice = readFileSync(new URL("icons/licenses/" + id + ".txt", base));
-    assert.equal(createHash("sha256").update(notice).digest("hex"), index.source.licenseSha256);
-    assert.match(notice.toString(), /MIT License/);
-    assert.match(notice.toString(), /Permission is hereby granted/);
-    if (id === "lucide") {
-      assert.match(notice.toString(), /ISC License/);
-      assert.match(notice.toString(), /Cole Bemis/);
-      assert.match(index.icons.search.d, /M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z$/);
-    }
-    assert.equal(index.source.licenseHint, id === "lucide" ? "ISC AND MIT" : "MIT");
+    checkProvenance(index, id, sourceId);
     const aliases = checkAliasMap(index);
     assert.equal(aliases.get("查找"), searchName);
     assert.equal(aliases.get("search"), searchName);
