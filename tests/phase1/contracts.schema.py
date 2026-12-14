@@ -27,7 +27,7 @@ def check_layout(schema):
     row["columns"] = ["minmax(0,1fr)"]
     doc["sharedStyles"] = ["src/shell/chrome.css", "src/footer.less"]
     check(schema, doc, "shared styles and tracks")
-    for paths in [None, ["src/a.css", "src/a.css"], ["src/ui-gen/a.css"], ["src/../a.css"]]:
+    for paths in [None, ["src/a.css", "src/a.css"], ["src/ui-gen/a.css"], ["src/../a.css"], ["src/a.css\n"]]:
         check(schema, {**doc, "sharedStyles": paths}, "invalid shared styles", False)
     for columns in [None, [], ["fr"], ["minmax(0,fr)"], ["1fr", "2fr"], ["1fr;"], ["1fr\n"], [1]]:
         row["columns"] = columns
@@ -40,7 +40,7 @@ def check_regions(schema):
     page["regions"] = {"a" * 120: rows}
     check(schema, doc, "maximum region name")
     for regions in [None, [], {}, {"main": []}, {"main": rows, "side": []}, {"main": {}},
-                    {"Main": rows}, {"side_bar": rows}, {"a" * 121: rows}]:
+                    {"Main": rows}, {"main\n": rows}, {"side_bar": rows}, {"a" * 121: rows}]:
         page["regions"] = regions
         check(schema, doc, "invalid regions", False)
 
