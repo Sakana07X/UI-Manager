@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="380" viewBox="0 0 1024 380" role="img" aria-labelledby="title desc">
+  <title id="title">Moving the toolbar on an orders page</title>
+  <desc id="desc">The same toolbar slot moves from above the three summary cards to just above the order list. The New order button stays in that slot.</desc>
+  <defs>
+    <style>
+      .frame { fill: url(#frame) }
+      .ui { font-family: "Segoe UI", Arial, sans-serif }
+    </style>
+    <linearGradient id="frame" x1="0%" x2="0%" y1="0%" y2="100%">
+      <stop stop-color="#E7F0FD"/>
+      <stop offset="1" stop-color="#ACCBEE"/>
+    </linearGradient>
+    <g id="page">
+      <rect width="442" height="328" rx="16" fill="#FBFDFF" stroke="#94B4D9"/>
+      <text x="22" y="43" font-size="24" font-weight="700">Orders</text>
+      <path d="M22 225H420M22 269H420" stroke="#D6E2EF"/>
+      <text x="22" y="253">#1042</text>
+      <text x="22" y="298">#1041</text>
+      <g fill="#475E7B">
+        <text x="161" y="253">Pending</text>
+        <text x="161" y="298">Paid</text>
+      </g>
+      <g font-family="monospace" font-weight="600">
+        <text x="352" y="253">$120.00</text>
+        <text x="362" y="298">$85.00</text>
+      </g>
+    </g>
+    <g id="toolbar">
+      <rect width="398" height="58" rx="9" fill="#E7F0FD" stroke="#2558A8" stroke-dasharray="5 3"/>
+      <text x="15" y="35" fill="#2558A8" font-family="monospace">#toolbar</text>
+      <rect x="253" y="10" width="134" height="38" rx="7" fill="#2558A8"/>
+      <path d="M269 29h12m-6-6v12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      <text x="291" y="35" fill="white" font-weight="600">New order</text>
+    </g>
+    <g id="metrics">
+      <g fill="white" stroke="#CCDCEC">
+        <rect width="126" height="76" rx="9"/>
+        <rect x="136" width="126" height="76" rx="9"/>
+        <rect x="272" width="126" height="76" rx="9"/>
+      </g>
+      <g fill="#475E7B" font-size="15">
+        <text x="14" y="26">Total</text>
+        <text x="150" y="26">Revenue</text>
+        <text x="286" y="26">Pending</text>
+      </g>
+      <g font-size="23" font-weight="600">
+        <text x="14" y="57">128</text>
+        <text x="150" y="57">$8,420</text>
+        <text x="286" y="57">12</text>
+      </g>
+    </g>
+  </defs>
+  <rect class="frame" width="1024" height="380" rx="18" fill="#CADFF8"/>
+  <g class="ui" fill="#142136" font-family="sans-serif" font-size="16">
+    <g transform="translate(30 26)">
+      <use xlink:href="#page"/>
+      <use xlink:href="#toolbar" x="22" y="63"/>
+      <use xlink:href="#metrics" x="22" y="134"/>
+    </g>
+    <g transform="translate(552 26)">
+      <use xlink:href="#page"/>
+      <use xlink:href="#metrics" x="22" y="63"/>
+      <use xlink:href="#toolbar" x="22" y="152"/>
+    </g>
+    <g font-size="14" font-weight="600" letter-spacing="1.5" fill="#475E7B">
+      <text x="387" y="66">BEFORE</text>
+      <text x="920" y="66">AFTER</text>
+    </g>
+  </g>
+  <path d="M495 190h34m-13-13 13 13-13 13" fill="none" stroke="#2558A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

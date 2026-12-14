@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/ui-manager-core", "crates/ui-manager-cli", "crates/ui-manager-mcp"]
+resolver = "3"

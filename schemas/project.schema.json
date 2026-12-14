@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ui-manager.invalid/schemas/project.schema.json",
+  "title": "UI-Manager project v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "projectName": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "target": {
+      "enum": [
+        "vue3",
+        "html"
+      ]
+    },
+    "lang": {
+      "enum": [
+        "zh",
+        "en"
+      ]
+    },
+    "targetDevices": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "palette": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "preset",
+        "modes"
+      ]
+    },
+    "typographyScale": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "density": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "motionLevel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "icons": {
+      "type": "object",
+      "properties": {
+        "pack": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "size": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "pack"
+      ]
+    },
+    "enabledPacks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "gateLevel": {
+      "enum": [
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "dataPreviewMode": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "appShell": {
+      "type": "object",
+      "properties": {
+        "blueprint": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "navigation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "route": {
+                "type": "string",
+                "pattern": "^/"
+              }
+            },
+            "required": [
+              "id",
+              "route"
+            ]
+          }
+        },
+        "persistentSlots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "blueprint"
+      ]
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      },
+      "minItems": 1
+    },
+    "routeTransitions": {
+      "type": "object",
+      "properties": {
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "sibling": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "drillDown": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "shellSwitch": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            }
+          },
+          "required": [
+            "sibling",
+            "drillDown",
+            "shellSwitch"
+          ]
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "preset": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "preset"
+            ]
+          }
+        },
+        "loadingBarDelayMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scrollRestore": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "defaults"
+      ]
+    }
+  },
+  "if": {"properties":{"target":{"const":"vue3"}}},
+  "then": {
+    "properties": {
+      "pages": {
+        "items": {
+          "properties": {
+            "view": {
+              "pattern": "^(?:src/(?!ui-gen/)(?!.*\\.\\.)(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*|(?:app/)?(?:[Aa]pp|pages/(?:[A-Za-z0-9_-]+/){0,4}[A-Za-z0-9_-]+))\\.vue$"
+            },
+            "bindingPending": {"type":"boolean"}
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "projectName",
+    "target",
+    "lang",
+    "targetDevices",
+    "palette",
+    "typographyScale",
+    "density",
+    "motionLevel",
+    "icons",
+    "enabledPacks",
+    "gateLevel",
+    "dataPreviewMode",
+    "appShell",
+    "pages",
+    "routeTransitions"
+  ],
+  "$defs": {
+    "block": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Decorative icon before this named slot. Use the selected pack or a project-scoped custom SVG.",
+          "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]{0,95}$"
+        },
+        "mobileFallback": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "trigger": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "feedback": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "params": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "trigger",
+              "target"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "span"
+      ]
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "grid": {
+          "type": "string",
+          "pattern": "^(?:[1-9]|1[0-2])(?:\\+(?:[1-9]|1[0-2]))*$"
+        },
+        "tabletGrid": {
+          "type": "string",
+          "pattern": "^(?:[1-9]|1[0-2])(?:\\+(?:[1-9]|1[0-2]))*$"
+        },
+        "mobileGrid": {
+          "type": "string",
+          "pattern": "^(?:[1-9]|1[0-2])(?:\\+(?:[1-9]|1[0-2]))*$"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "grid",
+        "blocks"
+      ]
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "route": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "view": {
+          "type": "string",
+          "pattern": "^(?![A-Za-z]:|/|\\.\\.(?:/|$)|.*(?:/\\.\\.(?:/|$)|\\\\|\\u0000)).+"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "shellMode": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "parentPageId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "regions": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/row"
+            },
+            "minItems": 1
+          }
+        },
+        "overlays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "component": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "route",
+        "view",
+        "regions"
+      ]
+    },
+    "lock": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+].+)?$"
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ]
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?![A-Za-z]:|/|\\.\\.(?:/|$)|.*(?:/\\.\\.(?:/|$)|\\\\|\\u0000)).+"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+].+)?$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "version",
+              "sha256"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "target",
+        "assets"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

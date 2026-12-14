@@ -1,0 +1,14 @@
+# Local toolchain output and caches
+node_modules/
+dist/
+/target/
+*.tsbuildinfo
+npm-debug.log*
+.vite/
+*.bak
+*.tmp
+.ui-manager/build.lock
+.ui-manager/transaction.json
+
+# Local source review queue
+/staging/

@@ -1,0 +1,13 @@
+# Preserve the bytes checked by the asset and generation manifests.
+registry/core/shared/**/*.json text eol=lf
+registry/core/shared/icons/licenses/*.txt text eol=lf
+# This upstream license was published with CRLF; its digest covers the original bytes.
+registry/core/shared/icons/licenses/ph.txt text eol=crlf
+**/src/ui-gen/** text eol=lf
+**/.ui-manager/lock.json text eol=lf
+**/.ui-manager/generated.json text eol=lf
+sync-lock.json text eol=lf
+
+tools/packager/licenses/*.txt text eol=lf
+packages/design-knowledge/** text eol=lf
+apps/desktop/src-tauri/resources/ui-manager/** text eol=lf

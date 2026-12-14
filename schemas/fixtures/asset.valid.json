@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "minimal-asset",
+  "pack": "core",
+  "kind": "token",
+  "version": "0.1.0",
+  "title": {
+    "zh": "演示",
+    "en": "Demo"
+  },
+  "summary": {
+    "zh": "最小示例",
+    "en": "Minimal example"
+  },
+  "tags": [
+    "示例",
+    "demo"
+  ],
+  "targets": [
+    "vue3"
+  ],
+  "dependencies": [],
+  "fallback": "static",
+  "provenance": [
+    {
+      "sourceId": "original",
+      "license": null,
+      "sourceUrl": null,
+      "upstreamRef": null,
+      "author": "UI-Manager",
+      "modifications": []
+    }
+  ],
+  "slots": [
+    "bg-canvas"
+  ]
+}

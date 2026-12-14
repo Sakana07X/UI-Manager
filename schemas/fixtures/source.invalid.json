@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "number": 35,
+      "id": "remix-icon",
+      "name": "Remix Icon",
+      "url": "https://github.com/Remix-Design/RemixIcon",
+      "adapter": "none",
+      "level": "L4",
+      "targetPack": null,
+      "spdx": "LicenseRef-Remix-Icon-1.0",
+      "verification": "excluded",
+      "fetch": true,
+      "excludePaths": [],
+      "notes": "不纳入官方发行。原稿记录其已改为非标准自定义协议，含禁止独立图标包再分发及禁止作 Logo 等限制"
+    }
+  ]
+}

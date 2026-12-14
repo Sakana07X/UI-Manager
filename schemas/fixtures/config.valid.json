@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "lang": "system",
+  "appearance": "system",
+  "channel": "stable",
+  "network": "offline",
+  "tray": false,
+  "gateLevel": "L1",
+  "connection": "stdio"
+}

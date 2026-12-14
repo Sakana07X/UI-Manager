@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ui-manager.invalid/schemas/config.schema.json",
+  "title": "UI-Manager config v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "lang": {
+      "enum": [
+        "zh",
+        "en",
+        "system"
+      ]
+    },
+    "appearance": {
+      "enum": [
+        "light",
+        "dark",
+        "system"
+      ]
+    },
+    "channel": {
+      "enum": [
+        "stable",
+        "beta"
+      ]
+    },
+    "network": {
+      "enum": [
+        "offline",
+        "system",
+        "direct"
+      ]
+    },
+    "tray": {
+      "type": "boolean"
+    },
+    "gateLevel": {
+      "enum": [
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "connection": {
+      "enum": [
+        "stdio",
+        "disabled",
+        "loopback"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "lang",
+    "appearance",
+    "channel",
+    "network",
+    "tray",
+    "gateLevel",
+    "connection"
+  ],
+  "additionalProperties": false
+}

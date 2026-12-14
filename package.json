@@ -1,0 +1,49 @@
+{
+  "name": "ui-manager-workspace",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:vue": "npm run build -w @ui-manager/target-vue3",
+    "typecheck:vue": "npm run typecheck -w @ui-manager/target-vue3",
+    "production:vue": "npm run production -w @ui-manager/target-vue3",
+    "test:vue": "npm test -w @ui-manager/target-vue3",
+    "generate:vue": "npm run generate -w @ui-manager/target-vue3",
+    "demo:vue": "npm run dev -w @ui-manager/target-vue3",
+    "test:assets": "node --test tests/phase1/assets.test.mjs",
+    "test:recipes": "node --test tests/phase1/recipes.test.mjs",
+    "check:runtime": "node tools/quality/runtime.mjs",
+    "check:public": "node tools/quality/check.mjs",
+    "check:checkout": "node tools/quality/checkout.mjs",
+    "phase1:check": "node tests/phase4/baseline.mjs",
+    "dev:desktop": "vite --config apps/desktop/vite.config.mjs",
+    "build:desktop": "vite build --config apps/desktop/vite.config.mjs",
+    "test:connect": "node --test tests/phase2/connect.test.mjs",
+    "schema:selfcheck": "node --test tests/phase1/contracts.test.mjs",
+    "test:knowledge": "node --test tests/phase3/gates.knowledge.test.mjs",
+    "phase3:check": "node tests/phase3/gates.mjs",
+    "source:add": "node tools/sync/cli.mjs add",
+    "test:sync": "node --test tests/phase3/sync.test.mjs",
+    "pack:local": "node tools/packager/build.mjs",
+    "test:pack": "node tools/packager/test.mjs",
+    "desktop:build": "node tools/windows/build.mjs",
+    "desktop:dev": "node tools/windows/build.mjs --dev",
+    "desktop:test": "node tools/windows/test.mjs",
+    "pack:phase4": "node tools/packager/build.mjs --phase4",
+    "test:pack:phase4": "node tools/packager/test.mjs --phase4",
+    "phase4:test:mcp": "node tests/phase4/packaged-mcp.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "reka-ui": "2.12.0",
+    "saxes": "6.0.0",
+    "postcss": "8.5.33",
+    "@vue/compiler-dom": "3.5.45"
+  }
+}

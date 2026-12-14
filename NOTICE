@@ -1,0 +1,16 @@
+UI-Manager
+Copyright 2026 Sakana07X and UI-Manager contributors
+
+This product includes software developed for the UI-Manager project
+(https://github.com/Sakana07X/UI-Manager).
+
+The UI-Manager engine, CLI, MCP server, compiler tooling, desktop host, and
+original specifications are licensed under the Apache License, Version 2.0
+(see LICENSE).
+
+Third-party icons, curated design guidance projections, and packaged runtime
+dependencies remain under their respective licenses. See:
+- THIRD_PARTY_NOTICES.md (bundled icon indexes and license texts)
+- packages/design-knowledge/NOTICE.md (upstream design guidance attributions)
+- apps/desktop/src/components/upstream/NOTICES.txt (interactive preview notices)
+- tools/packager/licenses/ and tools/windows/licenses/ (packaging notices)
