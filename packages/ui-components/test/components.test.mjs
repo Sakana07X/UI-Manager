@@ -14,7 +14,7 @@ const catalog = source('packages/ui-components/src/catalog.ts')
 test('unique standard IDs in eight groups, excluding icons and motion primitives', () => {
   const ids = new Set(cases.map(c => c.id))
   assert.equal(ids.size, cases.length)
-  assert.equal(ids.size, 22)
+  assert.equal(ids.size, 26)
   assert.equal(new Set(cases.map(c => c.group)).size, 8)
   const keys = [...catalog.matchAll(/'(ui-[a-z-]+)': controls\.(Ui\w+),/g)]
   assert.deepEqual(keys.map(m => m[1]).sort(), [...ids].sort())

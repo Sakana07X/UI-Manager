@@ -1,3 +1,7 @@
+export { default as UiBadge } from './UiBadge.vue'
+export { default as UiToolbar } from './UiToolbar.vue'
+export { default as UiDisclosure } from './UiDisclosure.vue'
+export { default as UiSplitPane } from './UiSplitPane.vue'
 export { default as UiButton } from './UiButton.vue'
 export { default as UiButtonGroup } from './UiButtonGroup.vue'
 export { default as UiTabs } from './UiTabs.vue'

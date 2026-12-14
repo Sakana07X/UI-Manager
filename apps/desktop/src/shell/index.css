@@ -39,7 +39,16 @@
   font-size: 1rem;
   letter-spacing: -.03em;
 }
-.brand img { inline-size: 46px; block-size: 46px }
+.brand img {
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: var(--panel-radius);
+  background: color-mix(in oklab, var(--ui-text-primary) 70%, var(--ui-brand));
+}
+:root[data-theme=dark] .brand img { background: var(--ui-bg-subtle) }
+@media (forced-colors: active) {
+  .brand img { outline: 1px solid ButtonBorder }
+}
 .workspace-id, .workspace-tools { font-size: var(--small); color: var(--ui-text-secondary) }
 .workspace-id { padding-inline: .75rem; gap: .5rem }
 .workspace-id strong {

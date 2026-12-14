@@ -23,6 +23,14 @@ const overlay = ['update:open']
 const messages = [{ id: 'a', message: 'First' }, { id: 'b', message: 'Second' }]
 
 export const cases = [
+  fixture('badge', 'feedback', 'span[data-tone]', { label: 'Ready' },
+    { success: { tone: 'success' }, long: { label: long, tone: 'warning' } }),
+  fixture('toolbar', 'action', '[role="toolbar"][aria-label]', { label: 'Actions' },
+    { vertical: { orientation: 'vertical' }, horizontal: { orientation: 'horizontal' } }),
+  fixture('disclosure', 'disclosure', 'button[aria-controls]', { label: 'Details', open: false },
+    { open: { open: true }, long: { label: long } }, overlay, 'More information'),
+  fixture('split-pane', 'data', '[role="separator"][aria-label]', { label: 'Workspace', modelValue: 35 },
+    { minimum: { modelValue: -1, min: 25 }, maximum: { modelValue: 110, max: 75 } }, model),
   fixture('button', 'action', 'button', {}, { loading: { loading: true }, success: { success: true } }, ['click'], 'Submit'),
   fixture('button-group', 'action', '[role="radiogroup"][aria-label]', { label: 'State', options: choices, modelValue: 'open' },
     { disabled: { options: disabled }, selected: { modelValue: 'done' } }, model),

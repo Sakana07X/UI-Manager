@@ -32,7 +32,18 @@
 }
 @media (forced-colors: active) {
   :root { --focus: var(--ui-brand) }
-  :is(a[aria-current], button[aria-pressed="true"]) {
+  .workspace-rail :is(a, button), .window-controls button, .project-starter a { border: 1px solid ButtonText }
+  :root[data-ink] .ui-shell :is(.workspace-rail nav a[aria-current=page], button[aria-pressed=true], button[aria-current=page], .uic-button[data-variant=primary]) {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  :root[data-ink] .ui-shell .uic-button[data-variant=primary]:disabled {
+    color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+  }
+  :is(a[aria-current], button[aria-pressed="true"], button[aria-current=page]) {
     text-decoration: underline 2px;
     text-underline-offset: .2em;
   }

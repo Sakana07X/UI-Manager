@@ -48,7 +48,9 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
 }
 @media (pointer: fine) and (forced-colors: none) {
   @supports (appearance: base-select) and selector(select::picker(select)) {
-    :where(.review-area, .queue, .studio) select, :where(.review-area, .queue, .studio) select::picker(select) {
+    /* Keep native arrow-key selection in the recipe picker. */
+    :where(.review-area, .queue, .studio) select:not(:where(.page-map select)),
+    :where(.review-area, .queue, .studio) select:not(:where(.page-map select))::picker(select) {
       appearance: base-select;
     }
     :where(.review-area, .queue, .studio) select::picker(select) {
@@ -65,12 +67,47 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
   }
 }
 
+@media (forced-colors: none) {
+  :root[data-theme=dark] :is(.uic-modal, .studio-dialog, .batch-window)::backdrop {
+    background: color-mix(in oklab, var(--ui-text-inverse) 68%, transparent);
+  }
+  :root[data-theme=dark] .studio-dialog { background: var(--ui-bg-elevated) }
+}
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .ui-shell {
+    --flow-enter: 180ms cubic-bezier(.2,.7,.2,1);
+    --flow-detail: 140ms cubic-bezier(.22,.8,.32,1);
+  }
+  @keyframes route-arrive { from { opacity: .86; transform: translateY(3px) } }
+  @keyframes field-unfold { from { opacity: .65; transform: translateY(-2px) } }
+  @keyframes inspect-open { from { opacity: .8; transform: translateY(5px) scale(.995) } }
+  @keyframes review-enter { from { opacity: .86; transform: translateX(4px) } }
+  @keyframes review-return { from { opacity: .86; transform: translateX(-4px) } }
+  .route-surface > :is(.project-home, .intro, .ui-page, .studio, .review-head, .library) {
+    animation: route-arrive var(--flow-enter);
+  }
+  .ui-shell :is(.lab, .studio-panel, .setup-review, .copy-sample, .review-area) details[open]:not([data-batch-file], [data-batch-help]) > :not(summary),
+  .ui-shell .batch-window [data-batch-help][open] > div { animation: field-unfold var(--flow-detail) }
+  .ui-shell :is(.batch-window, .studio-dialog):modal { animation: inspect-open var(--flow-enter) }
+  .ui-shell .batch-window [data-batch-review="bind"],
+  .ui-shell :is(.review-compare, [data-source-result]) { animation: review-enter var(--flow-enter) }
+  .ui-shell .batch-window [data-batch-review="undo"] { animation: review-return var(--flow-enter) }
+  .ui-shell .batch-window [data-batch-review="recover"] { animation: none }
+  .ui-shell .batch-window li { transition: background-color var(--flow-detail) }
+  .ui-shell .batch-window .groups button[aria-pressed=true] { transition: none }
+  .ui-shell .batch-window .groups button:not([aria-pressed=true]) { transition: border-color var(--flow-detail) }
+  .ui-shell .workspace-rail nav a { transition: background-color var(--flow-detail), color var(--flow-detail) }
   @keyframes appear { from { opacity: .75 } }
-  :is(.setup-review, .copy-sample, .review-compare, [data-source-result], .studio-dialog:modal) {
+  :is(.setup-review, .copy-sample) {
     animation: appear var(--ease);
   }
   :where(.workspace-bar, .workspace-rail, .options) :where(a, button:not(.uic)) {
     transition: background-color var(--ease), color var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .ui-shell :is(.route-surface, .workspace-rail) :is(.uic-button, button, summary, details, a, .change, .review-compare, .batch-window, .studio-dialog) {
+    transition: none;
+    animation: none;
   }
 }

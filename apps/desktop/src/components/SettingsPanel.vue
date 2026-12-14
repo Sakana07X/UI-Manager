@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import SourceCatalog from './SourceCatalog.vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import PrivateAssets from './PrivateAssets.vue'
 import { UiButton, UiDialog, UiRadioGroup, UiToggle } from '@ui-manager/components'
 import { lang, expert, ink, appearance, dark, t, persisted } from '../preferences'
 import { native, status, statusBusy, statusUnavailable, readStatus } from '../host'
 
+const SourceCatalog = defineAsyncComponent(() => import('./SourceCatalog.vue'))
 const open = defineModel<boolean>('open', { required: true })
 const panel=ref<'display'|'private'|'sources'>('display')
 defineExpose({ openPrivate(){ panel.value='private'; open.value=true } })

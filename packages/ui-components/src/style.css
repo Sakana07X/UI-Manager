@@ -169,15 +169,55 @@ html:has(dialog.uic-modal:modal) { overflow: hidden }
 .uic-accordion button { inline-size: 100%; text-align: start; padding: .6rem .25rem }
 .uic-accordion button:focus-visible { outline-offset: -2px }
 .uic-accordion > div > div { padding: .25rem .25rem .85rem }
+.uic-badge {
+  display: inline-block; vertical-align: middle;
+  padding: .125em .625em; border-radius: var(--uc-radius);
+  background: var(--ui-bg-subtle); color: var(--ui-text-secondary);
+  font-size: var(--ui-caption); font-weight: 600;
+}
+.uic-badge[data-tone="brand"] { background: var(--ui-brand-subtle); color: var(--ui-brand) }
+.uic-badge[data-tone="info"] { background: var(--ui-info-subtle); color: var(--ui-info) }
+.uic-badge[data-tone="success"] { background: var(--ui-success-subtle); color: var(--ui-success) }
+.uic-badge[data-tone="warning"] { background: var(--ui-warning-subtle); color: var(--ui-warning) }
+.uic-badge[data-tone="danger"] { background: var(--ui-danger-subtle); color: var(--ui-danger) }
+.uic-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--ui-gap) / 2) }
+.uic-toolbar[aria-orientation="vertical"] { flex-direction: column; align-items: start }
+.uic-toolbar > * { max-inline-size: 100% }
+.uic-disclosure > button {
+  display: flex; align-items: center; gap: .5em;
+  inline-size: 100%; text-align: start; font-weight: 600;
+  background: var(--ui-bg-subtle);
+}
+.uic-disclosure > button > svg { flex: none }
+.uic-disclosure > button[aria-expanded="true"] > svg { transform: rotate(180deg) }
+.uic-disclosure > div { padding: var(--uc-pad) }
+.uic-split-pane {
+  display: grid;
+  grid-template-columns: minmax(0, var(--uc-start)) auto minmax(0, var(--uc-end));
+}
+.uic-split-pane > div { min-inline-size: 0; overflow: auto }
+.uic-split-pane > [role="separator"] {
+  display: grid; justify-items: center; inline-size: 1.5rem; min-block-size: 2.75rem;
+  touch-action: none; cursor: col-resize; user-select: none;
+  outline-offset: -2px;
+}
+.uic-split-pane > [role="separator"]::before { content: ""; border-inline-start: 2px solid var(--ui-border-default) }
+.uic-split-pane > [role="separator"]:is(:hover,:focus-visible)::before { border-color: var(--ui-brand) }
+@media (max-width: 767px) {
+  .uic-split-pane { grid-template-columns: minmax(0, 1fr); gap: var(--ui-gap) }
+  .uic-split-pane > [role="separator"] { display: none }
+}
 .uic-tip { display: inline-grid; gap: .25rem }
 .uic-tip button { text-decoration: underline dotted; text-underline-offset: .25em }
 .uic-tip [role="tooltip"] { max-inline-size: 30ch; padding: .6rem; background: var(--uc-muted); border-radius: var(--uc-radius) }
 @media (pointer:coarse) {
+  .uic-split-pane > [role="separator"] { inline-size: 44px }
   :where(.uic button, button.uic, .uic-check, .uic-field input, .uic-field select, .uic-progress input) { min-block-size: 44px }
   :where(.uic button, button.uic) { min-inline-size: 44px }
   .uic-field :where(input,select,textarea) { font-size: max(1rem, var(--ui-body, 1rem)) }
 }
 @media (forced-colors: active) {
+  .uic-badge, .uic-disclosure > button { border: 1px solid ButtonBorder }
   .uic-toggle input { appearance: auto }
   .uic-toggle input::before { display: none }
   .uic-indicator { background: Highlight }

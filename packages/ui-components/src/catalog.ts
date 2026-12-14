@@ -2,6 +2,10 @@ import type { Component } from 'vue'
 import * as controls from './index'
 
 const standard: Readonly<Record<string, Component>> = Object.freeze({
+  'ui-badge': controls.UiBadge,
+  'ui-toolbar': controls.UiToolbar,
+  'ui-disclosure': controls.UiDisclosure,
+  'ui-split-pane': controls.UiSplitPane,
   'ui-button': controls.UiButton,
   'ui-button-group': controls.UiButtonGroup,
   'ui-tabs': controls.UiTabs,

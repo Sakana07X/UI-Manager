@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, onMounted, reactive, ref, type Component } from 'vue'
-import { UiIcon } from '@ui-manager/components'
+import { UiButton, UiIcon } from '@ui-manager/components'
 import { createComponentMap } from '@ui-manager/components/catalog'
 import '@ui-manager/components/style.css'
 import '../../target-vue3/example/src/ui-gen/tokens.css'
@@ -11,8 +11,8 @@ const controls = createComponentMap()
 const entries = cases.map(item => ({ ...item, state: reactive({ ...item.props }) }))
 onMounted(() => {
   const roots = document.querySelectorAll('main > section > .host > .uic')
-  if (roots.length !== 22 || Object.keys(controls).length !== 22) {
-    throw new Error('Expected 22 mounted controls, received ' + roots.length)
+  if (roots.length !== 26 || Object.keys(controls).length !== 26) {
+    throw new Error('Expected 26 mounted controls, received ' + roots.length)
   }
   for (const entry of entries) {
     const host = document.querySelector('#' + entry.id + ' > .host')
@@ -56,7 +56,14 @@ if (!rejected) throw new Error('Module paths must not be accepted as components'
           @update:model-value="entry.state.modelValue = $event" @update:open="entry.state.open = $event"
           @update:items="entry.state.items = $event" @cancel="decisions = 'cancel'" @confirm="decisions = 'confirm'"
           @click="entry.id === 'ui-button' && clicks++">
-          <template v-if="entry.text" #default>{{ entry.text }}</template>
+          <template v-if="entry.id === 'ui-toolbar'" #default>
+            <UiButton>Save changes</UiButton>
+            <UiButton disabled>Discard changes</UiButton>
+            <a href="#ui-disclosure">See details</a>
+          </template>
+          <template v-else-if="entry.text" #default>{{ entry.text }}</template>
+          <template v-if="entry.id === 'ui-split-pane'" #start>Pages</template>
+          <template v-if="entry.id === 'ui-split-pane'" #end>Layout preview</template>
         </component>
       </div>
     </section>
