@@ -155,7 +155,7 @@ async function handoff(event:MouseEvent) {
         <span v-else>{{t('没有匹配页，当前编辑页未变。','No match. Your active page is unchanged.')}}</span>
         <button type="button" v-if="pageSearch" @click="pageSearch='';siteSearch?.focus()">{{t('清空筛选','Clear filter')}}</button>
       </template>
-      <UiToolbar v-else orientation="vertical" :label="t('选择页面','Choose a page')">
+      <UiToolbar v-else class="studio-line" orientation="vertical" :label="t('选择页面','Choose a page')">
         <button v-for="entry in draft.pages" :key="entry.id" type="button"
           :aria-current="page.id===entry.id ? 'page':undefined" @click="current=entry.id">
           {{ entry.parentPageId ? '↳ ' : '' }}{{ pageLabel(entry) }}
