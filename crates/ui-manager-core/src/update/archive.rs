@@ -2,15 +2,10 @@
 use super::{FileSpec, Manifest, capped};
 use crate::storage::{hash, invalid};
 use flate2::bufread::GzDecoder;
-use std::{
-    collections::BTreeSet,
-    fs,
-    io::{self, Read, Write},
-    path::Path,
-};
-
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::{self, Read, Write};
+use std::{fs, path::Path};
 pub const LIMIT: u64 = 16 * 1024 * 1024;
-
 fn segment(s: &str) -> bool {
     let base = s.split('.').next().unwrap_or_default().to_ascii_lowercase();
     !s.is_empty()
@@ -23,8 +18,7 @@ fn segment(s: &str) -> bool {
             && base.len() == 4
             && base.as_bytes()[3].is_ascii_digit())
 }
-// Only installed, previously signed releases may use the old schema. No
-// extraction, CLI replacement or activation ever admits these retired paths.
+// Only previously installed releases may use the legacy layout.
 fn legacy_allow(path: &str) -> bool {
     if path.len() >= 100 || !path.split('/').all(segment) {
         return false;
@@ -32,188 +26,106 @@ fn legacy_allow(path: &str) -> bool {
     if matches!(path, "THIRD_PARTY_NOTICES.md" | "gallery/index.html") {
         return true;
     }
-    if let Some(path) = path.strip_prefix("registry/core/shared/") {
-        if let Some(name) = path.strip_prefix("icons/licenses/") {
-            return matches!(
-                name,
-                "lucide.txt" | "ph.txt" | "tabler.txt" | "heroicons.txt"
-            );
-        }
-        if let Some(file) = path.strip_prefix("motions/recipes/") {
-            return !file.contains('/') && file.ends_with(".motion.json");
-        }
-        return path.ends_with(".json")
-            && path.split_once('/').is_some_and(|(dir, file)| {
-                !file.contains('/')
-                    && matches!(
-                        dir,
-                        "palettes"
-                            | "motions"
-                            | "transitions"
-                            | "tokens"
-                            | "icons"
-                            | "decisions"
-                            | "recipes"
-                            | "shells"
-                            | "components"
-                            | "audits"
-                    )
-            });
+    let Some(rest) = path.strip_prefix("registry/core/shared/") else {
+        return path.starts_with("packs/pack-calm-motion/") && path.ends_with(".json");
+    };
+    if rest.starts_with("icons/licenses/") {
+        return CURRENT.iter().any(|(name, _)| *name == path);
     }
-    path.starts_with("packs/pack-calm-motion/") && path.ends_with(".json")
+    if let Some(file) = rest.strip_prefix("motions/recipes/") {
+        return !file.contains('/') && file.ends_with(".motion.json");
+    }
+    let Some((dir, file)) = rest.split_once('/') else {
+        return false;
+    };
+    let dirs =
+        "palettes motions transitions tokens icons decisions recipes shells components audits";
+    file.ends_with(".json") && !file.contains('/') && dirs.split_whitespace().any(|v| v == dir)
 }
-
-// The runtime consumes exactly this set. A release with different data must
-// ship a matching verifier; a signed manifest alone cannot add source files.
+macro_rules! asset {
+    ($($part:literal),+) => {
+        (concat!($($part),+), include_bytes!(concat!("../../../../", $($part),+)) as &[u8])
+    };
+}
 macro_rules! inputs {
-    ($($path:literal),+ $(,)?) => {
-        &[$(($path,include_bytes!(concat!("../../../../",$path)) as &[u8])),+]
+    ($($path:literal),+ ; $($id:literal),+) => {
+        &[$(asset!($path),)+ $(
+            asset!("packages/design-knowledge/extensions/", $id, "/LICENSE.txt"),
+            asset!("packages/design-knowledge/extensions/", $id, "/NOTICE.md"),
+        )+]
     };
 }
 const CURRENT: &[(&str, &[u8])] = inputs!(
-    "THIRD_PARTY_NOTICES.md",
-    "registry/core/shared/runtime/engine.json",
-    "registry/core/shared/icons/lucide.index.json",
-    "registry/core/shared/icons/tabler.index.json",
-    "registry/core/shared/icons/ph.index.json",
-    "registry/core/shared/icons/heroicons.index.json",
-    "registry/core/shared/icons/licenses/lucide.txt",
-    "registry/core/shared/icons/licenses/tabler.txt",
-    "registry/core/shared/icons/licenses/ph.txt",
-    "registry/core/shared/icons/licenses/heroicons.txt",
-    "packages/design-knowledge/NOTICE.md",
-    "packages/design-knowledge/extended.json",
-    "packages/design-knowledge/extensions/ui-ux-pro-max/LICENSE.txt",
-    "packages/design-knowledge/extensions/ui-ux-pro-max/NOTICE.md",
-    "packages/design-knowledge/extensions/modern-web-guidance/LICENSE.txt",
-    "packages/design-knowledge/extensions/modern-web-guidance/NOTICE.md",
-    "packages/design-knowledge/extensions/meta-astryx/LICENSE.txt",
-    "packages/design-knowledge/extensions/meta-astryx/NOTICE.md",
-    "packages/design-knowledge/extensions/stitch-skills/LICENSE.txt",
-    "packages/design-knowledge/extensions/stitch-skills/NOTICE.md",
-    "packages/design-knowledge/extensions/unslop/LICENSE.txt",
-    "packages/design-knowledge/extensions/unslop/NOTICE.md",
-    "packages/design-knowledge/extensions/ui-polish/LICENSE.txt",
-    "packages/design-knowledge/extensions/ui-polish/NOTICE.md",
-    "packages/design-knowledge/extensions/apple-design-skill/LICENSE.txt",
-    "packages/design-knowledge/extensions/apple-design-skill/NOTICE.md",
-    "packages/design-knowledge/extensions/apple-design-skill/UPSTREAM-NOTICE.txt",
-    "packages/design-knowledge/extensions/kubai-icons-vue/LICENSE.txt",
-    "packages/design-knowledge/extensions/kubai-icons-vue/NOTICE.md",
-    "packages/design-knowledge/extensions/reka-ui/LICENSE.txt",
-    "packages/design-knowledge/extensions/reka-ui/NOTICE.md",
-    "packages/design-knowledge/extensions/motion-v/LICENSE.txt",
-    "packages/design-knowledge/extensions/motion-v/NOTICE.md",
-    "packages/design-knowledge/extensions/uiverse-galaxy/LICENSE.txt",
-    "packages/design-knowledge/extensions/uiverse-galaxy/NOTICE.md",
-    "packages/design-knowledge/extensions/ui-moments/LICENSE.txt",
-    "packages/design-knowledge/extensions/ui-moments/NOTICE.md",
-    "packages/design-knowledge/extensions/animation-handbook/LICENSE.txt",
-    "packages/design-knowledge/extensions/animation-handbook/NOTICE.md",
-    "packages/design-knowledge/extensions/sakuga-vfx/LICENSE.txt",
-    "packages/design-knowledge/extensions/sakuga-vfx/NOTICE.md",
-    "packages/design-knowledge/extensions/pixelfx/LICENSE.txt",
-    "packages/design-knowledge/extensions/pixelfx/NOTICE.md",
-    "packages/design-knowledge/extensions/pixelfx/UPSTREAM-NOTICE.txt",
-    "packages/design-knowledge/extensions/bilal-liquid-glass/LICENSE.txt",
-    "packages/design-knowledge/extensions/bilal-liquid-glass/NOTICE.md",
-    "packages/design-knowledge/extensions/glisse/LICENSE.txt",
-    "packages/design-knowledge/extensions/glisse/NOTICE.md",
-    "packages/design-knowledge/extensions/scrolltide-skill/LICENSE.txt",
-    "packages/design-knowledge/extensions/scrolltide-skill/NOTICE.md",
-    "packages/design-knowledge/extensions/lucian-uxui/LICENSE.txt",
-    "packages/design-knowledge/extensions/lucian-uxui/NOTICE.md",
+    "THIRD_PARTY_NOTICES.md", "registry/core/shared/runtime/engine.json",
+    "registry/core/shared/icons/lucide.index.json", "registry/core/shared/icons/tabler.index.json",
+    "registry/core/shared/icons/ph.index.json", "registry/core/shared/icons/heroicons.index.json",
+    "registry/core/shared/icons/licenses/lucide.txt", "registry/core/shared/icons/licenses/tabler.txt",
+    "registry/core/shared/icons/licenses/ph.txt", "registry/core/shared/icons/licenses/heroicons.txt",
+    "packages/design-knowledge/NOTICE.md", "packages/design-knowledge/extended.json",
     "packages/design-knowledge/licenses/ui-ux-pro-max.txt",
     "packages/design-knowledge/licenses/modern-web-guidance.txt",
+    "packages/design-knowledge/extensions/apple-design-skill/UPSTREAM-NOTICE.txt",
+    "packages/design-knowledge/extensions/pixelfx/UPSTREAM-NOTICE.txt";
+    "ui-ux-pro-max", "modern-web-guidance", "meta-astryx", "stitch-skills", "unslop",
+    "ui-polish", "apple-design-skill", "kubai-icons-vue", "reka-ui", "motion-v",
+    "uiverse-galaxy", "ui-moments", "animation-handbook", "sakuga-vfx", "pixelfx",
+    "bilal-liquid-glass", "glisse", "scrolltide-skill", "lucian-uxui", "emil-design-skills"
 );
-fn allow(path: &str) -> bool {
-    CURRENT.iter().any(|(p, _)| path == *p)
+const CATALOG: &str = "packages/design-knowledge/catalog.json";
+const EXTENDED: &str = "packages/design-knowledge/extended.json";
+const PREVIOUS: &str = "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764";
+fn require(valid: bool, message: &str) -> io::Result<()> {
+    valid.then_some(()).ok_or_else(|| invalid(message))
 }
-
 pub fn budget(m: &Manifest) -> io::Result<()> {
-    let mut seen = BTreeSet::new();
-    let mut total = 0;
-    for file in &m.files {
-        if !allow(&file.path) || !seen.insert(&file.path) {
-            return Err(invalid("Invalid release path or duplicate"));
-        }
-        let (_, expected) = CURRENT
-            .iter()
-            .find(|(path, _)| *path == file.path)
-            .ok_or_else(|| invalid("Invalid release path"))?;
-        if file.bytes == 0 || file.bytes != expected.len() as u64 || file.sha256 != hash(expected) {
-            return Err(invalid("Unapproved release asset digest"));
-        }
-        total += file.bytes;
-    }
-    if seen.len() != CURRENT.len() {
-        return Err(invalid("Missing required release asset or notice"));
-    }
-    if total != m.expanded_bytes || total > LIMIT {
-        return Err(invalid("Expanded asset budget exceeded"));
-    }
-    Ok(())
+    check_inventory(m, None)
 }
-// Never embed the retired two-source catalog. Its approved hashes are only
-// eligible as the *previous* already-installed release, never as new inputs.
-fn previous_catalog_budget(m: &Manifest) -> io::Result<()> {
-    let mut expected: BTreeSet<_> = CURRENT
-        .iter()
-        .map(|(name, _)| *name)
-        .filter(|name| {
-            !name.starts_with("packages/design-knowledge/extensions/")
-                && *name != "packages/design-knowledge/extended.json"
-        })
-        .collect();
-    let catalog = "packages/design-knowledge/catalog.json";
-    expected.insert(catalog);
+// Historical catalog digests only apply to an already signed and installed release.
+fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::Result<()> {
+    let rows = CURRENT.iter().map(|&(p, b)| (p, (b.len() as u64, hash(b))));
+    let mut expected: BTreeMap<_, _> = rows.collect();
+    match previous.map(|f| (f.path.as_str(), f.bytes)) {
+        Some((CATALOG, size)) => {
+            let digest = match size {
+                155341 => "55c2507941184387db385ac2248fd521f5bd0e062ef25693c1efbf58f40d9a73",
+                152941 => "49190fde2101f26777b3414d312db1aad1d4d385fa0272d8c491efdd42048eef",
+                _ => return Err(invalid("Invalid previous catalog size")),
+            };
+            expected.retain(|p, _| !p.starts_with("packages/design-knowledge/extensions/"));
+            expected.remove(EXTENDED);
+            expected.insert(CATALOG, (size, digest.into()));
+        }
+        Some((EXTENDED, 333771)) => {
+            let prefix = "packages/design-knowledge/extensions/emil-design-skills/";
+            expected.retain(|p, _| !p.starts_with(prefix));
+            expected.insert(EXTENDED, (333771, PREVIOUS.into()));
+        }
+        Some(_) => return Err(invalid("Invalid previous catalog")),
+        None => {}
+    }
     let mut total = 0;
-    for file in &m.files {
-        if !expected.remove(file.path.as_str()) {
-            return Err(invalid("Unexpected previous asset"));
-        }
-        let valid = if file.path == catalog {
-            matches!(
-                (file.bytes, file.sha256.as_str()),
-                (
-                    155341,
-                    "55c2507941184387db385ac2248fd521f5bd0e062ef25693c1efbf58f40d9a73"
-                ) | (
-                    152941,
-                    "49190fde2101f26777b3414d312db1aad1d4d385fa0272d8c491efdd42048eef"
-                )
-            )
-        } else {
-            CURRENT.iter().any(|(path, bytes)| {
-                *path == file.path && file.bytes == bytes.len() as u64 && file.sha256 == hash(bytes)
-            })
-        };
-        if !valid {
-            return Err(invalid("Unexpected previous asset digest"));
-        }
-        total += file.bytes;
+    for f in &m.files {
+        let item = expected.remove(f.path.as_str());
+        let (len, digest) = item.ok_or_else(|| invalid("Invalid release path or duplicate"))?;
+        let valid = f.bytes != 0 && f.bytes == len && f.sha256 == digest;
+        require(valid, "Unapproved release asset digest")?;
+        total += f.bytes;
     }
-    if !expected.is_empty() || total != m.expanded_bytes || total > LIMIT {
-        return Err(invalid("Invalid previous asset inventory"));
-    }
-    Ok(())
+    require(expected.is_empty(), "Incomplete inventory")?;
+    let valid = total == m.expanded_bytes && total <= LIMIT;
+    require(valid, "Expanded asset budget exceeded")
 }
 fn legacy_budget(m: &Manifest) -> io::Result<()> {
     let mut seen = BTreeSet::new();
     let (mut total, mut core, mut packs) = (0, 0, 0);
-    if m.files.is_empty() || m.files.len() > 2048 {
-        return Err(invalid("Invalid inventory length"));
-    }
+    let count = m.files.len();
+    require((1..=2048).contains(&count), "Invalid inventory length")?;
     for file in &m.files {
-        if !legacy_allow(&file.path) || !seen.insert(file.path.to_ascii_lowercase()) {
-            return Err(invalid("Invalid release path or duplicate"));
-        }
-        if file.bytes == 0
-            || file.bytes > LIMIT
-            || (file.path.ends_with(".json") && file.bytes > 30 * 1024)
-        {
-            return Err(invalid("Individual asset limit"));
-        }
+        let valid = legacy_allow(&file.path) && seen.insert(file.path.to_ascii_lowercase());
+        require(valid, "Invalid release path or duplicate")?;
+        let oversized = file.path.ends_with(".json") && file.bytes > 30 * 1024;
+        let size_ok = !oversized && (1..=LIMIT).contains(&file.bytes);
+        require(size_ok, "Individual asset limit")?;
         total += file.bytes;
         if file.path.starts_with("packs/") {
             packs += file.bytes
@@ -225,19 +137,11 @@ fn legacy_budget(m: &Manifest) -> io::Result<()> {
     if total != m.expanded_bytes || total > LIMIT || core >= 1_500_000 || packs > 1_500_000 {
         return Err(invalid("Expanded asset budget exceeded"));
     }
-    for file in [
-        "THIRD_PARTY_NOTICES.md",
-        "registry/core/shared/tokens/typography.json",
-        "registry/core/shared/icons/licenses/heroicons.txt",
-        "registry/core/shared/icons/licenses/tabler.txt",
-        "registry/core/shared/icons/licenses/ph.txt",
-        "registry/core/shared/icons/licenses/lucide.txt",
-    ] {
-        if !seen.contains(&file.to_ascii_lowercase()) {
-            return Err(invalid("Missing required release asset or notice"));
-        }
-    }
-    Ok(())
+    let required = "third_party_notices.md registry/core/shared/tokens/typography.json
+        registry/core/shared/icons/licenses/heroicons.txt registry/core/shared/icons/licenses/tabler.txt
+        registry/core/shared/icons/licenses/ph.txt registry/core/shared/icons/licenses/lucide.txt";
+    let complete = required.split_whitespace().all(|file| seen.contains(file));
+    require(complete, "Missing required release asset or notice")
 }
 fn octal(bytes: &[u8]) -> io::Result<u64> {
     let bytes = std::str::from_utf8(bytes).map_err(|_| invalid("Invalid archive number"))?;
@@ -245,17 +149,9 @@ fn octal(bytes: &[u8]) -> io::Result<u64> {
         .map_err(|_| invalid("Invalid archive number"))
 }
 fn header(bytes: &[u8; 512], spec: &FileSpec) -> io::Result<()> {
-    let checksum = bytes
-        .iter()
-        .enumerate()
-        .map(|(i, &b)| {
-            if (148..156).contains(&i) {
-                32
-            } else {
-                u64::from(b)
-            }
-        })
-        .sum::<u64>();
+    let mut block = *bytes;
+    block[148..156].fill(b' ');
+    let checksum: u64 = block.iter().copied().map(u64::from).sum();
     let len = spec.path.len();
     if bytes[156] != b'0'
         || bytes[157..257].iter().chain(&bytes[345..]).any(|&n| n != 0)
@@ -278,14 +174,11 @@ pub fn extract(bytes: &[u8], m: &Manifest, root: &Path) -> io::Result<()> {
         header(&block, spec)?;
         let mut data = vec![0; spec.bytes as usize];
         decoder.read_exact(&mut data)?;
-        if hash(&data) != spec.sha256 {
-            return Err(invalid("Asset digest mismatch"));
-        }
+        require(hash(&data) == spec.sha256, "Asset digest mismatch")?;
         let pad = (512 - data.len() % 512) % 512;
         decoder.read_exact(&mut block[..pad])?;
-        if block[..pad].iter().any(|&n| n != 0) {
-            return Err(invalid("Non-zero archive padding"));
-        }
+        let zeros = block[..pad].iter().all(|&n| n == 0);
+        require(zeros, "Non-zero archive padding")?;
         let file = root.join(&spec.path);
         fs::create_dir_all(file.parent().unwrap())?;
         let mut output = fs::File::create_new(file)?;
@@ -294,13 +187,8 @@ pub fn extract(bytes: &[u8], m: &Manifest, root: &Path) -> io::Result<()> {
     }
     let mut end = [0u8; 1024];
     decoder.read_exact(&mut end)?;
-    if end.iter().any(|&n| n != 0)
-        || decoder.read(&mut block)? != 0
-        || !decoder.into_inner().is_empty()
-    {
-        return Err(invalid("Unexpected trailing archive data"));
-    }
-    Ok(())
+    let eof = end == [0; 1024] && decoder.read(&mut block)? == 0 && decoder.into_inner().is_empty();
+    require(eof, "Unexpected trailing archive data")
 }
 fn scan(root: &Path, dir: &Path, files: &mut BTreeSet<String>) -> io::Result<()> {
     for entry in fs::read_dir(dir)? {
@@ -309,12 +197,8 @@ fn scan(root: &Path, dir: &Path, files: &mut BTreeSet<String>) -> io::Result<()>
         if path.is_dir() {
             scan(root, &path, files)?
         } else {
-            files.insert(
-                path.strip_prefix(root)
-                    .unwrap()
-                    .to_string_lossy()
-                    .replace('\\', "/"),
-            );
+            let relative = path.strip_prefix(root).unwrap();
+            files.insert(relative.to_string_lossy().replace('\\', "/"));
         }
     }
     Ok(())
@@ -323,33 +207,24 @@ fn verify_files(root: &Path, m: &Manifest) -> io::Result<()> {
     let mut actual = BTreeSet::new();
     scan(root, root, &mut actual)?;
     for spec in &m.files {
-        if !actual.remove(&spec.path)
-            || hash(&capped(&root.join(&spec.path), spec.bytes)?) != spec.sha256
-        {
-            return Err(invalid("Installed asset mismatch"));
-        }
+        require(actual.remove(&spec.path), "Installed asset mismatch")?;
+        let bytes = capped(&root.join(&spec.path), spec.bytes)?;
+        require(hash(&bytes) == spec.sha256, "Installed asset mismatch")?;
     }
-    for meta in ["manifest.sig", "manifest.json"] {
-        actual.remove(meta);
-    }
-    if !actual.is_empty() {
-        return Err(invalid("Unlisted release file"));
-    }
-    Ok(())
+    actual.remove("manifest.sig");
+    actual.remove("manifest.json");
+    require(actual.is_empty(), "Unlisted release file")
 }
 pub(super) fn verify_previous(root: &Path, m: &Manifest) -> io::Result<()> {
+    let old = |f: &&FileSpec| f.path == CATALOG || (f.path == EXTENDED && f.sha256 == PREVIOUS);
     if m.files.iter().any(|spec| spec.path == "gallery/index.html") {
         legacy_budget(m)?;
-        return verify_files(root, m);
+    } else if let Some(file) = m.files.iter().find(old) {
+        check_inventory(m, Some(file))?;
+    } else {
+        return verify(root, m);
     }
-    if m.files
-        .iter()
-        .any(|spec| spec.path == "packages/design-knowledge/catalog.json")
-    {
-        previous_catalog_budget(m)?;
-        return verify_files(root, m);
-    }
-    verify(root, m)
+    verify_files(root, m)
 }
 pub fn verify(root: &Path, m: &Manifest) -> io::Result<()> {
     budget(m)?;
@@ -357,71 +232,68 @@ pub fn verify(root: &Path, m: &Manifest) -> io::Result<()> {
     let assets = crate::registry::load(&root.join("registry/core/shared")).map_err(invalid)?;
     let mut index = crate::search::SearchIndex::memory(&assets).map_err(invalid)?;
     index.refresh(&assets).map_err(invalid)?;
-    if index
-        .query("搜索", Some("icon"), 1)
-        .map_err(invalid)?
-        .is_empty()
-    {
-        return Err(invalid("Index preflight failed"));
+    let hits = index.query("搜索", Some("icon"), 1).map_err(invalid)?;
+    require(!hits.is_empty(), "Index preflight failed")?;
+    assets.iter().try_for_each(|asset| verify_source(asset, m))
+}
+fn verify_source(asset: &serde_json::Value, m: &Manifest) -> io::Result<()> {
+    let rows = asset["provenance"].as_array();
+    let origins = rows.ok_or_else(|| invalid("Missing attribution"))?;
+    require(!origins.is_empty(), "Missing attribution")?;
+    for o in origins {
+        let licensed = o["license"].is_string() && o["author"].is_string();
+        let original = o["sourceId"] == "original";
+        require(original || licensed, "Missing source license")?;
     }
-    for asset in &assets {
-        let origins = asset["provenance"]
-            .as_array()
-            .filter(|items| !items.is_empty())
-            .ok_or_else(|| invalid("Missing attribution"))?;
-        for origin in origins {
-            if origin["sourceId"] != "original"
-                && (!origin["license"].is_string() || !origin["author"].is_string())
-            {
-                return Err(invalid("Missing source license"));
-            }
-        }
-        if asset["kind"] == "icon" && asset["prefix"] != "demo" {
-            let license = asset["source"]["licensePath"]
-                .as_str()
-                .ok_or_else(|| invalid("Missing icon notice"))?;
-            if !m
-                .files
-                .iter()
-                .any(|f| f.path == license && f.sha256 == asset["source"]["licenseSha256"])
-            {
-                return Err(invalid("License checksum mismatch"));
-            }
-        }
+    if asset["kind"] == "icon" && asset["prefix"] != "demo" {
+        let src = &asset["source"];
+        let path = src["licensePath"].as_str();
+        let path = path.ok_or_else(|| invalid("Missing icon notice"))?;
+        let matches = |f: &FileSpec| path == f.path && f.sha256 == src["licenseSha256"];
+        require(m.files.iter().any(matches), "License checksum mismatch")?;
     }
     Ok(())
 }
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn only_public_release_paths() {
-        assert!(allow("registry/core/shared/runtime/engine.json"));
-        assert!(allow("packages/design-knowledge/extended.json"));
-        assert!(allow(
-            "packages/design-knowledge/extensions/pixelfx/UPSTREAM-NOTICE.txt"
-        ));
-        for p in [
-            "../current.json",
-            "gallery/index.html",
-            "registry/core/shared/decisions/retired.decision.json",
-            "registry/core/shared/recipes/landing-page.recipe.json",
-            "packages/design-knowledge/evidence.json",
-            "packages/design-knowledge/extended-evidence.json",
-            "packages/design-knowledge/extensions/pixelfx/manifest.json",
-            "packages/design-knowledge/catalog.json",
-            "gallery/../private",
-            "C:/users/a",
-            "registry/core/shared/icons/aux.json",
-            "registry/core/shared/icons/secret.key",
-            "registry/core/shared/tokens/a.json:meta",
-            "user-registry/abc.json",
-            "packs/pack-calm-motion/../../payload.json",
-            "gallery/index.js",
-            "plan-v35/notes.md",
-            "node_modules/x",
-        ] {
-            assert!(!allow(p), "{p}");
-        }
+#[test]
+fn only_public_release_paths() {
+    let allow = |p: &str| CURRENT.iter().any(|(path, _)| *path == p);
+    assert!(allow("registry/core/shared/runtime/engine.json"));
+    assert!(allow(EXTENDED));
+    let ext = "packages/design-knowledge/extensions";
+    assert!(allow(&format!("{ext}/pixelfx/UPSTREAM-NOTICE.txt")));
+    assert!(allow(&format!("{ext}/emil-design-skills/LICENSE.txt")));
+    assert!(allow(&format!("{ext}/emil-design-skills/NOTICE.md")));
+    let rejected = "../current.json gallery/index.html registry/core/shared/decisions/retired.decision.json
+        registry/core/shared/recipes/landing-page.recipe.json packages/design-knowledge/evidence.json
+        packages/design-knowledge/extended-evidence.json packages/design-knowledge/catalog.json
+        packages/design-knowledge/extensions/pixelfx/manifest.json gallery/../private Z:/outside
+        packages/design-knowledge/extensions/emil-design-skills/manifest.json user-registry/abc.json
+        registry/core/shared/icons/aux.json registry/core/shared/icons/secret.key
+        registry/core/shared/tokens/a.json:meta packs/pack-calm-motion/../../payload.json
+        gallery/index.js node_modules/x";
+    assert!(!rejected.split_whitespace().any(allow));
+}
+#[test]
+fn installed_catalog_cannot_be_reinstalled() {
+    use serde_json::json;
+    let mut m: Manifest = serde_json::from_value(json!({
+        "schemaVersion":1, "version":"0.1.0", "channel":"stable", "compatibility":{},
+        "artifacts":[], "expandedBytes":0, "files":[]
+    }))
+    .unwrap();
+    let added = "/emil-design-skills/";
+    for &(path, data) in CURRENT.iter().filter(|(p, _)| !p.contains(added)) {
+        let (bytes, sha256) = match path {
+            EXTENDED => (333771, PREVIOUS.into()),
+            _ => (data.len() as u64, hash(data)),
+        };
+        let row = json!({"path": path, "bytes": bytes, "sha256": sha256});
+        m.expanded_bytes += bytes;
+        m.files.push(serde_json::from_value(row).unwrap());
     }
+    let catalog = m.files.iter().find(|f| f.path == EXTENDED);
+    check_inventory(&m, catalog).unwrap();
+    assert!(budget(&m).is_err());
+    m.files[0].sha256.clear();
+    assert!(check_inventory(&m, m.files.iter().find(|f| f.path == EXTENDED)).is_err());
 }

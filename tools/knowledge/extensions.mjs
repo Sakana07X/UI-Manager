@@ -28,6 +28,7 @@ const origin = [
   ["glisse","0kzh/glisse","91ea5e93786588b57c952ba28add1a4192caecc0","MIT"],
   ["scrolltide-skill","scrolltide/ai-studio-skill","c8f31ea93ee21ffc1531f7acdcc9a76d9775f062","MIT"],
   ["lucian-uxui","Seokwoooo/lucian-uxui-prompt","8749838ddc0987a0f7356ba9e2968fe419e7e06a","MIT"],
+  ["emil-design-skills","emilkowalski/skills","8660acef2380863cd8a6f40febd208e4f396d0d2","MIT"],
 ]
 const kinds = {
   layout: ['页面布局', 'Screen layouts'], motion: ['动效', 'Motion'],
@@ -68,6 +69,13 @@ function pathAllowed(path, id) {
   if (id==='kubai-icons-vue') assert(/^(packages\/vue\/|licenses\/LICENSE-ICONS$|LICENSING\.md$)/.test(path),'Disallowed path')
   if (id==='apple-design-skill') assert(!path.startsWith('references/hig/'),'Disallowed path')
   if (id==='lucian-uxui') assert(['api/v1/en/catalog.tsv','README.md','LICENSE'].includes(path),'Disallowed path')
+  if (id==='emil-design-skills') assert([
+    'LICENSE','ui-cheatsheet.md','performance-cheatsheet.md','skills/review-animations/STANDARDS.md',
+    'skills/remove-animations/SKILL.md','skills/interrupt-ui/SKILL.md','skills/gestures/SKILL.md',
+    'skills/fix-layout-shift/SKILL.md','skills/fix-layout-shift/CATALOG.md',
+    'skills/animation-performance/SKILL.md','skills/break-ui/SKILL.md','skills/break-ui/CATALOG.md',
+    'skills/emil-design-eng/SKILL.md'
+  ].includes(path),'Disallowed path')
 }
 const baseline = file(base+'catalog.json')
 assert.equal(hash(baseline),'55c2507941184387db385ac2248fd521f5bd0e062ef25693c1efbf58f40d9a73')
@@ -91,6 +99,16 @@ export function validateExtension(id, data, raw = false) {
   assert.equal(data.licensePath,id==='kubai-icons-vue'?'licenses/LICENSE-ICONS':'LICENSE')
   pathAllowed(data.licensePath,id)
   if (data.noticePath) pathAllowed(data.noticePath,id)
+  const paths = evidencePaths(id,data,raw)
+  const ids = new Set()
+  assert(Array.isArray(data.entries) && data.entries.length>0)
+  for (const entry of data.entries) {
+    validateEntry(entry,id,paths,url+'/blob/'+ref+'/')
+    assert(!ids.has(entry.id),'Duplicate ID '+entry.id)
+    ids.add(entry.id)
+  }
+}
+function evidencePaths(id,data,raw) {
   assert(Array.isArray(data.files) && data.files.length>0)
   const paths = new Map()
   for (const f of data.files) {
@@ -106,44 +124,41 @@ export function validateExtension(id, data, raw = false) {
     }
     paths.set(f.path,lines)
   }
-  const ids = new Set()
-  assert(Array.isArray(data.entries) && data.entries.length>0)
-  for (const entry of data.entries) {
-    keys(entry,'id sourceId kind topicId sourceCategory sourceCategoryLabel sourceKey url title when recommendation counterexample tags appliesTo','sections timing geometry')
-    assert.match(entry.id,/^[a-z][a-z0-9-]{1,95}$/)
-    assert(!ids.has(entry.id),'Duplicate ID '+entry.id)
-    ids.add(entry.id)
-    assert.equal(entry.sourceId,id)
-    assert(Object.hasOwn(kinds,entry.kind) && entry.topicId===entry.kind,'Unexpected category')
-    for (const key of ['sourceCategoryLabel','title','when','recommendation','counterexample']) translated(entry[key])
-    line(entry.sourceCategory)
-    line(entry.sourceKey)
-    const prefix = url+'/blob/'+ref+'/'
-    assert(entry.url.startsWith(prefix),'Unpinned locator')
-    const match = /^([^#]+)#L([1-9][0-9]*)(?:-L([1-9][0-9]*))?$/.exec(entry.url.slice(prefix.length))
-    assert(match && paths.has(match[1]),'Unknown file locator '+entry.url)
-    const end=Number(match[3]||match[2])
-    assert(Number(match[2])<=end && end<=paths.get(match[1]),'Invalid source line: '+entry.url)
-    assert(Array.isArray(entry.tags) && entry.tags.length>0)
-    entry.tags.forEach(line)
-    assert(Array.isArray(entry.appliesTo) && entry.appliesTo.every(id=>scenarios.has(id)),'Unknown scenario in '+entry.id)
-    if (entry.sections) {
-      assert(entry.kind==='layout' && Array.isArray(entry.sections) && entry.sections.length>0)
-      entry.sections.forEach(translated)
-    }
-    if (entry.geometry) {
-      assert(Array.isArray(entry.geometry) && entry.geometry.length===entry.sections?.length)
-      for (const box of entry.geometry) {
-        keys(box,'key cols rows')
-        line(box.key)
-        for (const v of [box.cols,box.rows]) assert(Number.isInteger(v) && v>=1 && v<=12)
-      }
-    }
-    if (entry.timing) {
-      assert.equal(entry.kind,'motion')
-      keys(entry.timing,'trigger duration easing')
-      Object.values(entry.timing).forEach(line)
-    }
+  return paths
+}
+function validateEntry(entry,id,paths,prefix) {
+  keys(entry,'id sourceId kind topicId sourceCategory sourceCategoryLabel sourceKey url title when recommendation counterexample tags appliesTo','sections timing geometry')
+  assert.match(entry.id,/^[a-z][a-z0-9-]{1,95}$/)
+  assert.equal(entry.sourceId,id)
+  assert(Object.hasOwn(kinds,entry.kind) && entry.topicId===entry.kind,'Unexpected category')
+  for (const key of ['sourceCategoryLabel','title','when','recommendation','counterexample']) translated(entry[key])
+  line(entry.sourceCategory)
+  line(entry.sourceKey)
+  assert(entry.url.startsWith(prefix),'Unpinned locator')
+  const match = /^([^#]+)#L([1-9][0-9]*)(?:-L([1-9][0-9]*))?$/.exec(entry.url.slice(prefix.length))
+  assert(match && paths.has(match[1]),'Unknown file locator '+entry.url)
+  const end=Number(match[3]||match[2])
+  assert(Number(match[2])<=end && end<=paths.get(match[1]),'Invalid source line: '+entry.url)
+  assert(Array.isArray(entry.tags) && entry.tags.length>0)
+  entry.tags.forEach(line)
+  assert(Array.isArray(entry.appliesTo) && entry.appliesTo.every(id=>scenarios.has(id)),'Unknown scenario in '+entry.id)
+  if (entry.sections) {
+    assert(entry.kind==='layout' && Array.isArray(entry.sections) && entry.sections.length>0)
+    entry.sections.forEach(translated)
+  }
+  if (entry.geometry) validateGeometry(entry)
+  if (entry.timing) {
+    assert.equal(entry.kind,'motion')
+    keys(entry.timing,'trigger duration easing')
+    Object.values(entry.timing).forEach(line)
+  }
+}
+function validateGeometry(entry) {
+  assert(Array.isArray(entry.geometry) && entry.geometry.length===entry.sections?.length)
+  for (const box of entry.geometry) {
+    keys(box,'key cols rows')
+    line(box.key)
+    for (const v of [box.cols,box.rows]) assert(Number.isInteger(v) && v>=1 && v<=12)
   }
 }
 
@@ -168,6 +183,21 @@ function extension(id, raw) {
     ...(noticePath?{noticePath,upstreamNoticeSha256:hash(original)}:{}),files}
   return {source,entries,proof,assets}
 }
+function mergeSource(catalog,id,extra) {
+  const src = catalog.sources.find(v=>v.id===id)
+  if (src) {
+    // The original description remains intact for the baseline release.
+    for (const key of ['name','url','ref','version','license']) assert.equal(src[key],extra.source[key])
+    assert.equal(extra.proof.licenseSha256,hash(file(base+'licenses/'+id+'.txt')))
+    for (const lang of ['zh','en']) {
+      src.coverage[lang] = src.coverage[lang].split(/。|\.(?: |$)/u)[0] +
+        (lang==='zh'?'。扩展：':'. Additional coverage: ') + extra.source.coverage[lang]
+    }
+  } else catalog.sources.push(extra.source)
+  const merged = src ?? extra.source
+  merged.author = extra.proof.author
+  merged.licensePath = extra.proof.licensePath
+}
 function combined(raw) {
   const catalog = JSON.parse(baseline)
   const ids = new Set(catalog.entries.map(v=>v.id))
@@ -177,19 +207,7 @@ function combined(raw) {
   assert.deepEqual(readdirSync(path).sort(),origin.map(([id])=>id).sort(),'Unexpected or missing source')
   for (const [id] of origin) {
     const extra = extension(id,raw)
-    const src = catalog.sources.find(v=>v.id===id)
-    if (src) {
-      // The original description remains intact for the baseline release.
-      for (const key of ['name','url','ref','version','license']) assert.equal(src[key],extra.source[key])
-      assert.equal(extra.proof.licenseSha256,hash(file(base+'licenses/'+id+'.txt')))
-      for (const lang of ['zh','en']) {
-        src.coverage[lang] = src.coverage[lang].split(/。|\.(?: |$)/u)[0] +
-          (lang==='zh'?'。扩展：':'. Additional coverage: ') + extra.source.coverage[lang]
-      }
-    } else catalog.sources.push(extra.source)
-    const merged = src ?? extra.source
-    merged.author = extra.proof.author
-    merged.licensePath = extra.proof.licensePath
+    mergeSource(catalog,id,extra)
     for (const row of extra.entries) {
       assert(!ids.has(row.id),'Duplicate ID '+row.id)
       ids.add(row.id)
@@ -210,7 +228,7 @@ function combined(raw) {
   return {bytes,proof,assets}
 }
 
-const reviewed = 'b39938a57598342813017e60c1034f16c2fa01a924cba3f5196601661b3da5c0'
+const reviewed = '059e786bcafb04ee7a815a302b0f5770f735dc1793cb0153f667df052a84af70'
 export function verifiedExtensions() {
   const proof = file(base+'extended-evidence.json')
   assert.equal(hash(proof),reviewed,'Extension evidence was not reviewed')
@@ -221,19 +239,20 @@ export function verifiedExtensions() {
   return [[base+'extended.json',bytes], ...result.assets]
 }
 
-if (import.meta.main) {
-  const mode = process.argv[2]
-  if (mode==='--inspect') {
-    for (const id of readdirSync(join(root,base,'extensions'))) {
-      try {
-        const {entries,proof} = extension(id,true)
-        console.log(id,entries.length,proof.manifestSha256)
-      } catch (error) {
-        console.error(id,error.message)
-        process.exitCode=1
-      }
+function inspect() {
+  for (const id of readdirSync(join(root,base,'extensions'))) {
+    try {
+      const {entries,proof} = extension(id,true)
+      console.log(id,entries.length,proof.manifestSha256)
+    } catch (error) {
+      console.error(id,error.message)
+      process.exitCode=1
     }
-  } else if (mode==='--lock') {
+  }
+}
+function run(mode) {
+  if (mode==='--inspect') return inspect()
+  if (mode==='--lock') {
     const {bytes,proof} = combined(true)
     for (const [name,data] of [['extended.json',bytes],['extended-evidence.json',proof]]) {
       writeFileSync(join(root,base,name),data,{flag:'wx'})
@@ -245,3 +264,4 @@ if (import.meta.main) {
     console.log(verifiedExtensions().length,'reviewed files')
   }
 }
+if (import.meta.main) run(process.argv[2])

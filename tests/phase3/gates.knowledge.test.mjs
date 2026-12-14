@@ -7,7 +7,7 @@ import {checkEmbeddedDesign,design,designInputs,assertExactInputs,verifyKnowledg
 
 test('closed release set: no retired gallery, cards, maintainer ledger or extra folder',()=>{
   const expected=tree()
-  assert.equal(expected.length,54)
+  assert.equal(expected.length,56)
   for(const name of ['gallery/index.html','registry/core/shared/decisions/a.decision.json',
     'packages/design-knowledge/evidence.json','private/old.json','packs/old/pack.json']){
     assert.throws(()=>assertExactInputs([...expected,[name,Buffer.from('fixture')]],expected),/Unapproved/)
@@ -33,8 +33,9 @@ test('the consolidated catalog carries only the reviewed source attributions',()
   const inputs=designInputs(),data=new Map(inputs)
   const combined=data.get(design+'extended.json')
   const approved=JSON.parse(combined)
-  assert.equal(approved.sources.length,19)
-  assert.equal(new Set(approved.entries.map(row=>row.sourceId)).size,19)
+  assert.equal(approved.sources.length,20)
+  assert.equal(new Set(approved.entries.map(row=>row.sourceId)).size,20)
+  assert(!data.has(design+'extensions/emil-design-skills/manifest.json'))
   assert(!approved.entries.some(row=>row.id==='responsive-table'||row.sourceId==='original'))
   for(const source of approved.sources){
     for(const file of ['LICENSE.txt','NOTICE.md'])assert(data.has(design+'extensions/'+source.id+'/'+file))

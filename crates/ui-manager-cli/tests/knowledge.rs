@@ -16,6 +16,11 @@ impl Project {
         p.call(&["new", "--target", target], 0);
         p
     }
+    fn context(&self, task: &str, lang: &str, extra: &[&str]) -> Value {
+        let mut args = vec!["context", "--task", task, "--lang", lang];
+        args.extend_from_slice(extra);
+        self.call(&args, 0)
+    }
     fn call(&self, args: &[&str], status: i32) -> Value {
         let out = ui_manager_core::captured_command(EXE)
             .args(args)
@@ -57,56 +62,27 @@ fn search_to_detail_is_on_demand_and_scoped() {
         let stats = || p.call(&["stats", "--task", task, "--lang", lang], 0);
         let before = stats();
         assert!(base.get("items").is_none() && base.get("source").is_none());
-        let hits = p.call(
-            &["context", "--task", task, "--lang", lang, "--query", query],
-            0,
-        );
+        let hits = p.context(task, lang, &["--query", query]);
         let row = &hits["items"][0];
         assert_eq!(row["id"], "uupm-ux-71");
         assert_eq!(row["title"], expected);
         assert_eq!(row["source"], "ui-ux-pro-max");
         assert!(row["matchedBy"].is_string());
-        let detail = p.call(
-            &[
-                "context",
-                "--task",
-                task,
-                "--lang",
-                lang,
-                "--asset",
-                row["id"].as_str().unwrap(),
-            ],
-            0,
-        );
+        let id = row["id"].as_str().unwrap();
+        let detail = p.context(task, lang, &["--asset", id]);
         assert_eq!(detail["source"], "ui-ux-pro-max");
         assert!(detail["when"].is_string());
         assert_eq!(detail["when"], row["when"]);
-        for k in [
-            "recommendation",
-            "license",
-            "counterexample",
-            "url",
-            "ref",
-            "sourceKey",
-        ] {
+        let fields = "recommendation license counterexample url ref sourceKey";
+        for k in fields.split_whitespace() {
             assert!(detail[k].is_string());
         }
         let after = stats();
         assert_eq!(before["context"], after["context"]);
         assert!(after["results"].as_u64().unwrap() > before["results"].as_u64().unwrap());
+        let rev = base["rev"].as_str().unwrap();
         assert_eq!(
-            p.call(
-                &[
-                    "context",
-                    "--task",
-                    task,
-                    "--lang",
-                    lang,
-                    "--since",
-                    base["rev"].as_str().unwrap()
-                ],
-                0
-            )["mode"],
+            p.context(task, lang, &["--since", rev])["mode"],
             "unchanged"
         );
     }
@@ -133,21 +109,13 @@ fn search_validates_parameters_and_cursor() {
         ],
         0,
     );
+    let task = first["task"].as_str().unwrap();
+    let cursor = first["cursor"].as_str().unwrap();
     let next = |query, status| {
-        p.call(
-            &[
-                "context",
-                "--task",
-                first["task"].as_str().unwrap(),
-                "--query",
-                query,
-                "--cursor",
-                first["cursor"].as_str().unwrap(),
-                "--limit",
-                "1",
-            ],
-            status,
-        )
+        let args = [
+            "context", "--task", task, "--query", query, "--cursor", cursor, "--limit", "1",
+        ];
+        p.call(&args, status)
     };
     assert_ne!(first["items"][0]["id"], next("导航", 0)["items"][0]["id"]);
     assert_eq!(next("表格", 2)["code"], "STALE_CURSOR");
@@ -160,32 +128,13 @@ fn search_validates_parameters_and_cursor() {
     }
 }
 #[test]
-fn removed_ids_and_local_overrides_never_supply_upstream_guidance() {
+fn removed_ids_never_supply_upstream_guidance() {
     let p = Project::new("html");
-    for id in [
-        "bottom-tabs",
-        "confirm-action",
-        "disclosure",
-        "empty-results",
-        "field-help",
-        "interrupt-motion",
-        "metric-wrap",
-        "missing-values",
-        "partial-failure",
-        "press-state",
-        "reading-width",
-        "responsive-table",
-        "return-to-list",
-        "row-menu",
-        "save-feedback",
-        "search-select",
-        "side-editor",
-        "step-navigation",
-        "submit-once",
-        "tab-indicator",
-        "unsaved-edits",
-        "validation",
-    ] {
+    let ids = "bottom-tabs confirm-action disclosure empty-results field-help interrupt-motion
+        metric-wrap missing-values partial-failure press-state reading-width responsive-table
+        return-to-list row-menu save-feedback search-select side-editor step-navigation
+        submit-once tab-indicator unsaved-edits validation";
+    for id in ids.split_whitespace() {
         let removed = p.call(&["context", "--page", "home", "--asset", id], 1);
         assert_eq!(removed["code"], "ASSET_REMOVED");
         assert!(removed.get("recommendation").is_none());
@@ -200,6 +149,11 @@ fn removed_ids_and_local_overrides_never_supply_upstream_guidance() {
             .unwrap()
             .contains("/ui-components/skeleton.md#L1")
     );
+}
+
+#[test]
+fn local_overrides_remain_unverified() {
+    let p = Project::new("html");
     let path = p.0.path().join("app/.ui-manager/overrides/decisions");
     fs::create_dir_all(&path).unwrap();
     let forged = json!({"id":"responsive-table","kind":"decision","schemaVersion":1,"pack":"personal","version":"0.1.0",
@@ -229,31 +183,17 @@ fn skill_brief_returns_scoped_evidence_without_writing_the_project() {
     let before = fs::read(&path).unwrap();
     let base = p.call(&["context", "--page", "home"], 0);
     let task = base["task"].as_str().unwrap();
-    let propose = |text| {
-        p.call(
-            &["context", "--page", "home", "--task", task, "--brief", text],
-            0,
-        )
+    let propose = |text, extra: &[&str]| {
+        let mut args = vec!["context", "--page", "home", "--task", task, "--brief", text];
+        args.extend_from_slice(extra);
+        p.call(&args, 0)
     };
-    let choices = propose("数据分析看板");
+    let choices = propose("数据分析看板", &[]);
     assert_eq!(choices["status"], "needs-input");
     assert!(choices["patch"].is_null());
     let scenario = choices["candidates"][0]["scenarioId"].as_str().unwrap();
     assert_eq!(scenario, "uupm-scenario-7");
-    let plan = p.call(
-        &[
-            "context",
-            "--page",
-            "home",
-            "--task",
-            task,
-            "--brief",
-            "数据分析看板",
-            "--scenario",
-            scenario,
-        ],
-        0,
-    );
+    let plan = propose("数据分析看板", &["--scenario", scenario]);
     assert_eq!(plan["status"], "ready");
     assert_eq!(plan["scenarioId"], "uupm-scenario-7");
     for field in ["layout", "color", "style", "interaction", "typography"] {
@@ -262,7 +202,16 @@ fn skill_brief_returns_scoped_evidence_without_writing_the_project() {
             "{field}"
         );
     }
-    let references = plan["upstreamEvidence"].as_array().unwrap();
+    assert_evidence(&plan["upstreamEvidence"]);
+    assert_eq!(
+        propose("uncategorized-request-987654", &[])["status"],
+        "needs-input"
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+}
+
+fn assert_evidence(rows: &Value) {
+    let references = rows.as_array().unwrap();
     for id in ["ui-ux-pro-max", "modern-web-guidance"] {
         assert!(references.iter().any(|v| {
             v["source"] == id
@@ -272,11 +221,6 @@ fn skill_brief_returns_scoped_evidence_without_writing_the_project() {
                     .is_some_and(|s| s.contains(v["ref"].as_str().unwrap()))
         }));
     }
-    assert_eq!(
-        propose("uncategorized-request-987654")["status"],
-        "needs-input"
-    );
-    assert_eq!(fs::read(&path).unwrap(), before);
 }
 
 #[test]
@@ -289,7 +233,7 @@ fn every_extension_is_queryable_and_includes_its_pinned_evidence() {
     let start = p.call(&["context", "--page", "home", "--lang", "en"], 0);
     let task = start["task"].as_str().unwrap();
     let sources = catalog["sources"].as_array().unwrap();
-    assert_eq!(sources.len(), 19);
+    assert_eq!(sources.len(), 20);
     for source in sources {
         let expected = catalog["entries"]
             .as_array()
@@ -298,43 +242,56 @@ fn every_extension_is_queryable_and_includes_its_pinned_evidence() {
             .find(|e| e["sourceId"] == source["id"] && e.get("appliesTo").is_some())
             .unwrap();
         let id = expected["id"].as_str().unwrap();
-        let result = p.call(
-            &[
-                "context",
-                "--task",
-                task,
-                "--lang",
-                "en",
-                "--query",
-                expected["title"]["en"].as_str().unwrap(),
-                "--limit",
-                "5",
-            ],
-            0,
-        );
-        assert!(
-            result["items"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|item| item["id"] == id),
-            "{id}"
-        );
-        let detail = p.call(
-            &["context", "--task", task, "--lang", "en", "--asset", id],
-            0,
-        );
-        assert_eq!(detail["source"], source["id"]);
-        assert_eq!(detail["author"], source["author"]);
-        assert_eq!(detail["categoryType"], "topic");
-        assert_eq!(detail["license"], source["license"]);
-        assert_eq!(detail["ref"], source["ref"]);
-        assert_eq!(detail["url"], expected["url"]);
-        assert_eq!(detail["recommendation"], expected["recommendation"]["en"]);
-        assert_eq!(detail["appliesTo"], expected["appliesTo"]);
-        assert_eq!(detail["timing"], expected["timing"]);
-        if let Some(sections) = expected["sections"].as_array() {
-            assert_eq!(detail["sections"][0], sections[0]["en"]);
-        }
+        let query = expected["title"]["en"].as_str().unwrap();
+        let result = p.context(task, "en", &["--query", query, "--limit", "5"]);
+        let hits = result["items"].as_array().unwrap();
+        assert!(hits.iter().any(|item| item["id"] == id), "{id}");
+        let detail = p.context(task, "en", &["--asset", id]);
+        assert_details(&detail, source, expected);
     }
+}
+
+fn assert_details(detail: &Value, source: &Value, expected: &Value) {
+    assert_eq!(detail["source"], source["id"]);
+    assert_eq!(detail["author"], source["author"]);
+    assert_eq!(detail["categoryType"], "topic");
+    assert_eq!(detail["license"], source["license"]);
+    assert_eq!(detail["ref"], source["ref"]);
+    assert_eq!(detail["url"], expected["url"]);
+    assert_eq!(detail["recommendation"], expected["recommendation"]["en"]);
+    assert_eq!(detail["appliesTo"], expected["appliesTo"]);
+    assert_eq!(detail["timing"], expected["timing"]);
+    if let Some(sections) = expected["sections"].as_array() {
+        assert_eq!(detail["sections"][0], sections[0]["en"]);
+    }
+}
+#[test]
+fn emil_pointer_capture_links_to_the_reviewed_lines() {
+    let p = Project::new("html");
+    let args = [
+        "context",
+        "--page",
+        "home",
+        "--lang",
+        "zh",
+        "--query",
+        "指针捕获",
+    ];
+    let hits = p.call(&args, 0);
+    let row = &hits["items"][0];
+    assert_eq!(row["id"], "emil-drag-pointer");
+    assert_eq!(row["title"], "拖动期间保持同一指针");
+    let task = hits["task"].as_str().unwrap();
+    let detail = p.context(task, "zh", &["--asset", row["id"].as_str().unwrap()]);
+    let pin = "8660acef2380863cd8a6f40febd208e4f396d0d2";
+    let key = "skills/emil-design-eng/SKILL.md#L450-L456";
+    assert_eq!(detail["source"], "emil-design-skills");
+    assert_eq!(detail["author"], "Emil Kowalski");
+    assert_eq!(detail["license"], "MIT");
+    assert_eq!(detail["ref"], pin);
+    assert_eq!(detail["sourceKey"], key);
+    assert_eq!(
+        detail["url"],
+        format!("https://github.com/emilkowalski/skills/blob/{pin}/{key}")
+    );
 }

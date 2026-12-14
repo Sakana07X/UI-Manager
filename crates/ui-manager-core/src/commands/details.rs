@@ -129,7 +129,7 @@ pub(super) fn catalog() -> Result<&'static Value> {
         let bytes = include_bytes!("../../../../packages/design-knowledge/extended.json");
         // Only the combined public projection enters the binary. The build verifies
         // per-file/permission evidence separately, before freezing this digest.
-        if sha(bytes) != "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764" {
+        if sha(bytes) != "ef0256eda4a58d68d39ab5028d2d7bad3adce15ae0a798938950d6ba51a86676" {
             return Err("Knowledge digest mismatch".into());
         }
         let data: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;

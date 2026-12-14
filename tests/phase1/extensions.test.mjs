@@ -15,7 +15,7 @@ test('every accepted source contributes traceable, non-executable records to one
   assert.equal(entries.filter(([p])=>p.endsWith('extended.json')).length,1)
   assert(!entries.some(([p])=>/(?:manifest|evidence)\.json|\.m?js$|\.csv$|\.tsv$/.test(p)))
   assert.deepEqual(all.entries.slice(0,base.entries.length),base.entries)
-  assert.equal(all.sources.length,19)
+  assert.equal(all.sources.length,20)
   assert.equal(new Set(all.sources.map(v=>v.id)).size,all.sources.length)
   const extras=all.entries.slice(base.entries.length)
   for (const {id} of all.sources) {
@@ -60,4 +60,21 @@ test('reject unverifiable sources, locators, scope and non-data fields',()=>{
   const restricted=manifest('scrolltide-skill')
   restricted.files[0].path='skills/scrolltide-ai-studio/library/INDEX.md'
   assert.throws(()=>validateExtension('scrolltide-skill',restricted),/Disallowed/)
+})
+
+test('Emil design guidance accepts only reviewed Web files',()=>{
+  const id='emil-design-skills'
+  const m=manifest(id)
+  validateExtension(id,m)
+  assert.equal(m.entries.length,20)
+  assert(m.entries.every(e=>e.appliesTo.length && (e.kind!=='motion'||e.timing)))
+  for(const path of [
+    '.plugin/icon.png','.plugin/plugin.json','skills/write-swift/SKILL.md',
+    'skills/animate-expo/SKILL.md','skills/mobile-native/SKILL.md','skills/ask-sonner/SKILL.md',
+    'skills/ask-emil/SKILL.md','skills/prototype/SKILL.md','skills/gestures/example.tsx',
+    'skills/review-animations/SKILL.md','skills/break-ui/OTHER.md','README.md'
+  ]){
+    const files=[...m.files,{path,sha256:'0'.repeat(64)}]
+    assert.throws(()=>validateExtension(id,{...m,files}),/Disallowed path|Unsafe relative path/,path)
+  }
 })

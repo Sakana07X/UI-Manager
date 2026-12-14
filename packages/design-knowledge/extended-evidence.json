@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "baselineSha256": "55c2507941184387db385ac2248fd521f5bd0e062ef25693c1efbf58f40d9a73",
-  "catalogSha256": "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764",
+  "catalogSha256": "ef0256eda4a58d68d39ab5028d2d7bad3adce15ae0a798938950d6ba51a86676",
   "sources": [
     {
       "id": "ui-ux-pro-max",
@@ -375,6 +375,67 @@
         {
           "path": "README.md",
           "sha256": "a1f974d0f91ed871a4844030b7e2a911eaaca9a421f572ed482d96461befbba2"
+        }
+      ]
+    },
+    {
+      "id": "emil-design-skills",
+      "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "version": "8660acef2380",
+      "license": "MIT",
+      "author": "Emil Kowalski",
+      "manifestSha256": "86caf4501c24cafeb889e2288b43f8f7f732bc7819c1a90713493302e9a29145",
+      "licensePath": "LICENSE",
+      "licenseSha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "noticeSha256": "e49494571f756e0cfffc0cfad3d0e49a849108dcfde909b6c996fcffe7094496",
+      "files": [
+        {
+          "path": "ui-cheatsheet.md",
+          "sha256": "d5a23c3fa6e5f8b0ab5a44df406780112b8bd494b45c47e82ad72855a4d6b004"
+        },
+        {
+          "path": "performance-cheatsheet.md",
+          "sha256": "814de0807d55bb2f21944eb5be33fafbc776817e4c1bed5503ab5243f0bc6cc0"
+        },
+        {
+          "path": "skills/review-animations/STANDARDS.md",
+          "sha256": "2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e"
+        },
+        {
+          "path": "skills/remove-animations/SKILL.md",
+          "sha256": "92604ae1de1f390253b9ddf8287e761df2408d66b458cae3d7a1ecf7a6816792"
+        },
+        {
+          "path": "skills/interrupt-ui/SKILL.md",
+          "sha256": "b59edeb59f36e892500a279f3cc51f5b5ef4ed227ebfc3e63b223ac97eecc906"
+        },
+        {
+          "path": "skills/gestures/SKILL.md",
+          "sha256": "7fc38441b4ee9b1cb23c19f57ea879c26c043a247d289979ac91368b1787a6ea"
+        },
+        {
+          "path": "skills/fix-layout-shift/SKILL.md",
+          "sha256": "b94972d62d55869c9ca6c69bcc24f5f00f5d8bd21051f6f76fab54cf46c39d87"
+        },
+        {
+          "path": "skills/fix-layout-shift/CATALOG.md",
+          "sha256": "f283431a0660940023155c79b1d09257567083a3ad64cc8be68e98d2972ffd05"
+        },
+        {
+          "path": "skills/animation-performance/SKILL.md",
+          "sha256": "dbe7b3e2291ca5aeab851f846d5de8a10792e8f191f77c64e9b2c957c529fea0"
+        },
+        {
+          "path": "skills/break-ui/SKILL.md",
+          "sha256": "350dec2a6b65dfa36d247e2d7091cb8a9fd121254b0a9a6f11f54c04f3de0683"
+        },
+        {
+          "path": "skills/break-ui/CATALOG.md",
+          "sha256": "80522dcc81039bf317bce5adcb7b499e9d9da3c98952abb4dfb34ba6c1c32360"
+        },
+        {
+          "path": "skills/emil-design-eng/SKILL.md",
+          "sha256": "4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8"
         }
       ]
     }

@@ -1,0 +1,872 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "emil-design-skills",
+    "name": "Emil Kowalski’s Design Engineering Skills",
+    "url": "https://github.com/emilkowalski/skills",
+    "version": "8660acef2380",
+    "ref": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+    "license": "MIT",
+    "coverage": {
+      "zh": "精选 20 条跨框架 Web 设计工程建议，涵盖动效中断、手势、布局稳定性、渲染性能及边界数据检查。",
+      "en": "20 cross-framework Web design notes on interruptible motion, gestures, layout stability, rendering performance and edge cases."
+    }
+  },
+  "author": "Emil Kowalski",
+  "licensePath": "LICENSE",
+  "files": [
+    {
+      "path": "ui-cheatsheet.md",
+      "sha256": "d5a23c3fa6e5f8b0ab5a44df406780112b8bd494b45c47e82ad72855a4d6b004"
+    },
+    {
+      "path": "performance-cheatsheet.md",
+      "sha256": "814de0807d55bb2f21944eb5be33fafbc776817e4c1bed5503ab5243f0bc6cc0"
+    },
+    {
+      "path": "skills/review-animations/STANDARDS.md",
+      "sha256": "2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e"
+    },
+    {
+      "path": "skills/remove-animations/SKILL.md",
+      "sha256": "92604ae1de1f390253b9ddf8287e761df2408d66b458cae3d7a1ecf7a6816792"
+    },
+    {
+      "path": "skills/interrupt-ui/SKILL.md",
+      "sha256": "b59edeb59f36e892500a279f3cc51f5b5ef4ed227ebfc3e63b223ac97eecc906"
+    },
+    {
+      "path": "skills/gestures/SKILL.md",
+      "sha256": "7fc38441b4ee9b1cb23c19f57ea879c26c043a247d289979ac91368b1787a6ea"
+    },
+    {
+      "path": "skills/fix-layout-shift/SKILL.md",
+      "sha256": "b94972d62d55869c9ca6c69bcc24f5f00f5d8bd21051f6f76fab54cf46c39d87"
+    },
+    {
+      "path": "skills/fix-layout-shift/CATALOG.md",
+      "sha256": "f283431a0660940023155c79b1d09257567083a3ad64cc8be68e98d2972ffd05"
+    },
+    {
+      "path": "skills/animation-performance/SKILL.md",
+      "sha256": "dbe7b3e2291ca5aeab851f846d5de8a10792e8f191f77c64e9b2c957c529fea0"
+    },
+    {
+      "path": "skills/break-ui/SKILL.md",
+      "sha256": "350dec2a6b65dfa36d247e2d7091cb8a9fd121254b0a9a6f11f54c04f3de0683"
+    },
+    {
+      "path": "skills/break-ui/CATALOG.md",
+      "sha256": "80522dcc81039bf317bce5adcb7b499e9d9da3c98952abb4dfb34ba6c1c32360"
+    },
+    {
+      "path": "skills/emil-design-eng/SKILL.md",
+      "sha256": "4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8"
+    }
+  ],
+  "entries": [
+    {
+      "id": "emil-absolute-date",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "dates",
+      "sourceCategoryLabel": {
+        "zh": "日期显示",
+        "en": "Date display"
+      },
+      "sourceKey": "ui-cheatsheet.md#L5-L5",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/ui-cheatsheet.md#L5-L5",
+      "title": {
+        "zh": "让旧记录显示具体日期",
+        "en": "Show calendar dates for older activity"
+      },
+      "when": {
+        "zh": "活动记录跨越数周，读者需要对照日期。",
+        "en": "Readers compare events across several weeks."
+      },
+      "recommendation": {
+        "zh": "近期活动可显示相对时间，超过一周的记录改用具体日期。",
+        "en": "Keep relative times for recent events and switch to calendar dates after a week."
+      },
+      "counterexample": {
+        "zh": "几个月前的记录仍显示相隔天数，读者得自己倒推日期。",
+        "en": "A months-old entry gives a day count that readers must subtract from today."
+      },
+      "tags": [
+        "时间戳",
+        "归档",
+        "timestamp",
+        "archive"
+      ],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-92",
+        "uupm-scenario-93"
+      ]
+    },
+    {
+      "id": "emil-transition-scope",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "transitions",
+      "sourceCategoryLabel": {
+        "zh": "过渡范围",
+        "en": "Transition scope"
+      },
+      "sourceKey": "performance-cheatsheet.md#L9-L9",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/performance-cheatsheet.md#L9-L9",
+      "title": {
+        "zh": "只让预期属性参与过渡",
+        "en": "Limit transitions to intended properties"
+      },
+      "when": {
+        "zh": "控件在悬停时变色，也会随容器调整尺寸。",
+        "en": "A control changes color on hover and resizes with its container."
+      },
+      "recommendation": {
+        "zh": "明确列出需要过渡的属性，调整容器大小时检查控件能否立即对齐。",
+        "en": "List the properties that should transition. Resize the container to check that the control realigns immediately."
+      },
+      "counterexample": {
+        "zh": "全属性过渡让宽度跟着变色一起缓动，拖动边栏时控件落在后面。",
+        "en": "A catch-all transition eases width along with color, so the control trails a moving sidebar."
+      },
+      "tags": [
+        "过渡",
+        "属性",
+        "transition",
+        "properties"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "emil-shortcut-frequency",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "animation-standards",
+      "sourceCategoryLabel": {
+        "zh": "动效标准",
+        "en": "Animation standards"
+      },
+      "sourceKey": "skills/review-animations/STANDARDS.md#L7-L14",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/review-animations/STANDARDS.md#L7-L14",
+      "title": {
+        "zh": "高频快捷键立即响应",
+        "en": "Make frequent keyboard shortcuts immediate"
+      },
+      "when": {
+        "zh": "用户反复用键盘开关命令面板。",
+        "en": "People repeatedly toggle a command palette from the keyboard."
+      },
+      "recommendation": {
+        "zh": "按日常使用频率评估动效。高频键盘入口直接显示结果，让用户马上输入。",
+        "en": "Review motion against daily usage. Show a frequent keyboard command’s result immediately so typing can start at once."
+      },
+      "counterexample": {
+        "zh": "每次按快捷键都先播放完整入场动画。",
+        "en": "Every shortcut invocation waits through a full entrance sequence."
+      },
+      "tags": [
+        "快捷键",
+        "频率",
+        "keyboard",
+        "shortcut"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81",
+        "uupm-scenario-93"
+      ]
+    },
+    {
+      "id": "emil-dropdown-timing",
+      "sourceId": "emil-design-skills",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "animation-standards",
+      "sourceCategoryLabel": {
+        "zh": "动效标准",
+        "en": "Animation standards"
+      },
+      "sourceKey": "skills/review-animations/STANDARDS.md#L21-L49",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/review-animations/STANDARDS.md#L21-L49",
+      "title": {
+        "zh": "缩短下拉菜单的展开时间",
+        "en": "Keep dropdown openings brief"
+      },
+      "when": {
+        "zh": "点击选择框后需要快速浏览选项。",
+        "en": "A selection control opens a list for quick scanning."
+      },
+      "recommendation": {
+        "zh": "展开时采用 150–250 毫秒的短过渡，让选项尽早可读。",
+        "en": "Use a short opening transition of 150–250 ms so the options become readable quickly."
+      },
+      "counterexample": {
+        "zh": "把大抽屉的 500 毫秒入场时长套用到小菜单。",
+        "en": "A small menu inherits a large drawer’s 500 ms entrance."
+      },
+      "tags": [
+        "下拉菜单",
+        "时长",
+        "dropdown",
+        "duration"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-101",
+        "uupm-scenario-189"
+      ],
+      "timing": {
+        "trigger": "open",
+        "duration": "150–250ms",
+        "easing": "ease-out"
+      }
+    },
+    {
+      "id": "emil-hidden-start",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "motion-removal",
+      "sourceCategoryLabel": {
+        "zh": "移除动效",
+        "en": "Removing motion"
+      },
+      "sourceKey": "skills/remove-animations/SKILL.md#L108-L109",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/remove-animations/SKILL.md#L108-L109",
+      "title": {
+        "zh": "移除入场动效时恢复内容可见性",
+        "en": "Keep content visible when removing an entrance"
+      },
+      "when": {
+        "zh": "页面取消滚动显现或淡入效果。",
+        "en": "A page drops a scroll reveal or fade-in."
+      },
+      "recommendation": {
+        "zh": "同时清除隐藏的初始样式和等待动画结束的逻辑，检查首次渲染就能读到内容。",
+        "en": "Remove hidden starting styles and waits for animation completion. Check that the first render is readable."
+      },
+      "counterexample": {
+        "zh": "删掉淡入动画后，标题仍以完全透明的状态加载。",
+        "en": "The heading still loads fully transparent after its fade-in is removed."
+      },
+      "tags": [
+        "初始状态",
+        "隐藏",
+        "reveal",
+        "visibility"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "emil-focus-after-removal",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "motion-removal",
+      "sourceCategoryLabel": {
+        "zh": "移除动效",
+        "en": "Removing motion"
+      },
+      "sourceKey": "skills/remove-animations/SKILL.md#L110-L113",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/remove-animations/SKILL.md#L110-L113",
+      "title": {
+        "zh": "取消退出动画后及时归还焦点",
+        "en": "Restore focus when an exit effect is removed"
+      },
+      "when": {
+        "zh": "对话框关闭时已不再播放退场效果。",
+        "en": "A dialog now closes without an exit effect."
+      },
+      "recommendation": {
+        "zh": "把焦点恢复移到关闭动作本身，并检查键盘操作能否从触发控件继续。",
+        "en": "Restore focus as part of closing and check that keyboard navigation resumes at the trigger."
+      },
+      "counterexample": {
+        "zh": "焦点恢复仍依赖一个永远不会发生的动画结束事件。",
+        "en": "Focus restoration still depends on an animation completion event that never fires."
+      },
+      "tags": [
+        "焦点",
+        "退出",
+        "focus",
+        "exit"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-189",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "emil-midflight-reversal",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "interruption",
+      "sourceCategoryLabel": {
+        "zh": "中断动效",
+        "en": "Interrupting motion"
+      },
+      "sourceKey": "skills/interrupt-ui/SKILL.md#L34-L39",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/interrupt-ui/SKILL.md#L34-L39",
+      "title": {
+        "zh": "在展开早期和晚期反向操作",
+        "en": "Reverse an opening transition at two points"
+      },
+      "when": {
+        "zh": "菜单在快速开关时偶尔跳到终点。",
+        "en": "A menu sometimes jumps to an endpoint on repeated toggles."
+      },
+      "recommendation": {
+        "zh": "在进度约三成和七成时分别反向操作，逐帧比较位移和透明度，确认最终状态与最后一次输入一致。",
+        "en": "Reverse at roughly 30% and 70% progress. Compare position and opacity across adjacent frames and verify that the last input wins."
+      },
+      "counterexample": {
+        "zh": "只等菜单完全展开后才关闭，漏掉中途回跳。",
+        "en": "Closing only fully open menus misses a mid-transition jump."
+      },
+      "tags": [
+        "中断",
+        "反向",
+        "interruption",
+        "reversal"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "emil-stale-exit",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "interruption",
+      "sourceCategoryLabel": {
+        "zh": "中断动效",
+        "en": "Interrupting motion"
+      },
+      "sourceKey": "skills/interrupt-ui/SKILL.md#L51-L52",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/interrupt-ui/SKILL.md#L51-L52",
+      "title": {
+        "zh": "重开弹层时取消过期的关闭回调",
+        "en": "Cancel stale dismissal callbacks on reopen"
+      },
+      "when": {
+        "zh": "用户在弹层淡出结束前再次打开它。",
+        "en": "A popover reopens before its fade-out finishes."
+      },
+      "recommendation": {
+        "zh": "重新打开时取消旧的退出计时，在移除节点前再次确认弹层仍处于关闭状态。",
+        "en": "Cancel pending exit timers on reopen and check that the popover is still closed before removing it."
+      },
+      "counterexample": {
+        "zh": "上一次关闭的延迟回调移除了刚打开的弹层。",
+        "en": "A delayed callback from the previous dismissal removes the newly opened popover."
+      },
+      "tags": [
+        "过期回调",
+        "弹层",
+        "reopen",
+        "timeout"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-16",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "emil-flick-dismissal",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "gestures",
+      "sourceCategoryLabel": {
+        "zh": "手势",
+        "en": "Gestures"
+      },
+      "sourceKey": "skills/gestures/SKILL.md#L34-L39",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/gestures/SKILL.md#L34-L39",
+      "title": {
+        "zh": "用距离和速度判断轻扫关闭",
+        "en": "Consider both distance and speed for swipe dismissal"
+      },
+      "when": {
+        "zh": "用户拖动可收起的筛选抽屉后松手。",
+        "en": "A user releases a draggable filter drawer."
+      },
+      "recommendation": {
+        "zh": "沿关闭方向拖得足够远或短促快速地轻扫都可收起抽屉。未达条件时让抽屉迅速归位。",
+        "en": "Dismiss on either a long drag or a short fast flick toward the closed position. Snap back promptly if neither qualifies."
+      },
+      "counterexample": {
+        "zh": "只看位移比例会把快速轻扫误判成取消。",
+        "en": "A distance-only threshold treats a quick flick as a canceled gesture."
+      },
+      "tags": [
+        "轻扫",
+        "速度",
+        "flick",
+        "velocity"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-16",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "emil-linked-overlay",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "gestures",
+      "sourceCategoryLabel": {
+        "zh": "手势",
+        "en": "Gestures"
+      },
+      "sourceKey": "skills/gestures/SKILL.md#L45-L47",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/gestures/SKILL.md#L45-L47",
+      "title": {
+        "zh": "让遮罩透明度跟随拖动进度",
+        "en": "Tie backdrop opacity to drag progress"
+      },
+      "when": {
+        "zh": "抽屉可拖动关闭，背景带遮罩。",
+        "en": "A draggable drawer dims the page behind it."
+      },
+      "recommendation": {
+        "zh": "用抽屉当前位移占行程的比例控制遮罩，让停顿和反向拖动同步反映在背景上。",
+        "en": "Derive backdrop opacity from the fraction of drawer travel so the dimming follows pauses and reversals."
+      },
+      "counterexample": {
+        "zh": "手指停在半途，独立播放的遮罩动画却已结束。",
+        "en": "An independent backdrop animation finishes while the finger pauses halfway."
+      },
+      "tags": [
+        "遮罩",
+        "拖动",
+        "overlay",
+        "drag"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-17",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "emil-post-load-shift",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "shift-review",
+      "sourceCategoryLabel": {
+        "zh": "布局偏移检查",
+        "en": "Layout shift checks"
+      },
+      "sourceKey": "skills/fix-layout-shift/SKILL.md#L99-L105",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/fix-layout-shift/SKILL.md#L99-L105",
+      "title": {
+        "zh": "检查加载结束后的布局偏移",
+        "en": "Check for layout shifts after load"
+      },
+      "when": {
+        "zh": "首屏稳定后仍有校验、计数更新或延迟通知。",
+        "en": "Validation, counters or delayed notices update after the first screen settles."
+      },
+      "recommendation": {
+        "zh": "提交有误的表单，观察计数变化并等待延迟通知，核对操作目标和阅读位置是否移动。",
+        "en": "Submit invalid input, watch counters change and wait for delayed notices. Check whether click targets or reading positions move."
+      },
+      "counterexample": {
+        "zh": "只记录首屏加载，遗漏错误提示把提交按钮挤走的问题。",
+        "en": "A load-only recording misses an error message displacing the submit button."
+      },
+      "tags": [
+        "布局偏移",
+        "异步",
+        "layout",
+        "shift"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-92",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "emil-skeleton-line-box",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "layout-shift",
+      "sourceCategoryLabel": {
+        "zh": "布局稳定性",
+        "en": "Layout stability"
+      },
+      "sourceKey": "skills/fix-layout-shift/CATALOG.md#L69-L72",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/fix-layout-shift/CATALOG.md#L69-L72",
+      "title": {
+        "zh": "按实际行高为骨架屏留位",
+        "en": "Reserve full line height in skeleton rows"
+      },
+      "when": {
+        "zh": "多行列表切换到真实数据时逐行增高。",
+        "en": "A list gains height row by row when real data arrives."
+      },
+      "recommendation": {
+        "zh": "按正文行高预留每行空间，沿用正式行的内边距和间距。",
+        "en": "Reserve the full text line height and reuse the loaded row’s padding and gaps."
+      },
+      "counterexample": {
+        "zh": "按字号预留 14 像素，实际行高却是 20 像素，每行相差 6 像素。",
+        "en": "A 14 px placeholder for a 20 px line leaves a 6 px shortfall on every line."
+      },
+      "tags": [
+        "骨架屏",
+        "行高",
+        "skeleton",
+        "line-height"
+      ],
+      "appliesTo": [
+        "uupm-scenario-165",
+        "uupm-scenario-3",
+        "uupm-scenario-92"
+      ]
+    },
+    {
+      "id": "emil-button-footprint",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "layout-shift",
+      "sourceCategoryLabel": {
+        "zh": "布局稳定性",
+        "en": "Layout stability"
+      },
+      "sourceKey": "skills/fix-layout-shift/CATALOG.md#L80-L81",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/fix-layout-shift/CATALOG.md#L80-L81",
+      "title": {
+        "zh": "切换提交状态时保持按钮宽度",
+        "en": "Preserve button width across submit states"
+      },
+      "when": {
+        "zh": "提交按钮在操作文字、等待提示和加载图标之间切换。",
+        "en": "A submit button cycles through action text, a pending label and a spinner."
+      },
+      "recommendation": {
+        "zh": "将不同文案放在同一格内，由最长文案撑开宽度。保留隐藏文字的占位，在其上显示加载图标。",
+        "en": "Stack labels in one cell sized by the widest label. Keep hidden text in layout beneath the spinner."
+      },
+      "counterexample": {
+        "zh": "用一个小图标直接替换整段按钮文字，旁边的取消按钮随之移位。",
+        "en": "Replacing the entire label with a small spinner shifts the adjacent cancel button."
+      },
+      "tags": [
+        "按钮宽度",
+        "加载",
+        "spinner",
+        "width"
+      ],
+      "appliesTo": [
+        "uupm-scenario-104",
+        "uupm-scenario-175",
+        "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "emil-prepend-history",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "layout-shift",
+      "sourceCategoryLabel": {
+        "zh": "布局稳定性",
+        "en": "Layout stability"
+      },
+      "sourceKey": "skills/fix-layout-shift/CATALOG.md#L162-L163",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/fix-layout-shift/CATALOG.md#L162-L163",
+      "title": {
+        "zh": "加载更早消息时保持阅读位置",
+        "en": "Keep the reading position when prepending messages"
+      },
+      "when": {
+        "zh": "聊天列表顶部插入更早的消息。",
+        "en": "Older messages are inserted above the visible conversation."
+      },
+      "recommendation": {
+        "zh": "记录插入前后的内容高度差，在浏览器未自动保持位置时按差值补偿滚动偏移，核对原消息仍在原处。",
+        "en": "Measure the change in content height. If the browser has not anchored the view, adjust the scroll offset by that difference and check the same message stays in place."
+      },
+      "counterexample": {
+        "zh": "插入一页消息后沿用旧偏移，读者突然跳到更早的一段对话。",
+        "en": "Keeping an unadjusted offset after prepending a page drops the reader into an earlier exchange."
+      },
+      "tags": [
+        "聊天记录",
+        "滚动锚点",
+        "chat",
+        "prepend"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-21"
+      ]
+    },
+    {
+      "id": "emil-refresh-budget",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "performance",
+      "sourceCategoryLabel": {
+        "zh": "动效性能",
+        "en": "Animation performance"
+      },
+      "sourceKey": "skills/animation-performance/SKILL.md#L55-L64",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/animation-performance/SKILL.md#L55-L64",
+      "title": {
+        "zh": "按目标刷新率核算帧预算",
+        "en": "Budget frame time for the target refresh rate"
+      },
+      "when": {
+        "zh": "拖动或滚动在高刷新率屏幕上不够流畅。",
+        "en": "Dragging or scrolling feels uneven on high refresh displays."
+      },
+      "recommendation": {
+        "zh": "以刷新间隔为预算，分别核对每帧工作量和主线程阻塞。60 Hz 约有 16.7 毫秒，120 Hz 只有约 8.3 毫秒。",
+        "en": "Check per-frame work and main thread contention against the refresh interval. Allow about 16.7 ms at 60 Hz and 8.3 ms at 120 Hz."
+      },
+      "counterexample": {
+        "zh": "在 120 Hz 屏幕上仍以 16 毫秒为每帧达标线。",
+        "en": "A 16 ms threshold hides missed frames on a 120 Hz screen."
+      },
+      "tags": [
+        "帧预算",
+        "刷新率",
+        "frame",
+        "budget"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-7",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "emil-drag-inheritance",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "performance",
+      "sourceCategoryLabel": {
+        "zh": "动效性能",
+        "en": "Animation performance"
+      },
+      "sourceKey": "skills/animation-performance/SKILL.md#L144-L156",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/animation-performance/SKILL.md#L144-L156",
+      "title": {
+        "zh": "检查拖动时子树的样式重算",
+        "en": "Check descendant style work during drag"
+      },
+      "when": {
+        "zh": "抽屉内列表越长，拖动就越卡。",
+        "en": "A drawer slows down as its list grows."
+      },
+      "recommendation": {
+        "zh": "对比短列表和长列表的样式重算开销。若位移通过继承变量传递，尝试直接更新移动元素的变换。",
+        "en": "Compare style recalculation with short and long lists. If an inherited variable carries the offset, update the moving element’s transform directly."
+      },
+      "counterexample": {
+        "zh": "每帧都改父级的继承变量，静止的列表项也随之重算样式。",
+        "en": "Changing an inherited variable on every frame triggers style work in stationary rows."
+      },
+      "tags": [
+        "样式重算",
+        "拖动",
+        "inheritance",
+        "transform"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-102",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "emil-filename-suffix",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "text-overflow",
+      "sourceCategoryLabel": {
+        "zh": "文本溢出",
+        "en": "Text overflow"
+      },
+      "sourceKey": "skills/break-ui/SKILL.md#L123-L127",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/break-ui/SKILL.md#L123-L127",
+      "title": {
+        "zh": "截断文件名时保留版本和扩展名",
+        "en": "Keep version and extension visible in shortened filenames"
+      },
+      "when": {
+        "zh": "文件列表中多份文档只有末尾的版本号不同。",
+        "en": "Several documents in a list differ only by a version suffix."
+      },
+      "recommendation": {
+        "zh": "空间有限时省略中间部分，同时保留开头和能区分版本的末尾，并提供完整名称。",
+        "en": "Elide the middle to preserve both the opening text and the distinguishing suffix. Keep the full name accessible."
+      },
+      "counterexample": {
+        "zh": "所有文件都只显示相同前缀，用户无法判断将签署哪个版本。",
+        "en": "Identical visible prefixes leave the signer unable to tell which version is selected."
+      },
+      "tags": [
+        "文件名",
+        "截断",
+        "filename",
+        "truncation"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-93",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "emil-page-boundary",
+      "sourceId": "emil-design-skills",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "collection-limits",
+      "sourceCategoryLabel": {
+        "zh": "列表边界",
+        "en": "Collection boundaries"
+      },
+      "sourceKey": "skills/break-ui/CATALOG.md#L81-L84",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/break-ui/CATALOG.md#L81-L84",
+      "title": {
+        "zh": "用刚好满页和多一条的数据检查分页",
+        "en": "Test pagination at the page boundary"
+      },
+      "when": {
+        "zh": "分页列表同时显示总数、当前范围和翻页入口。",
+        "en": "A paginated list shows a total, a visible range and navigation controls."
+      },
+      "recommendation": {
+        "zh": "分别测试零条、一条、刚好一页和多一条。核对显示范围及下一页是否确有记录。",
+        "en": "Try zero rows, one row, a full page and one extra row. Verify the displayed range and that each available next page has records."
+      },
+      "counterexample": {
+        "zh": "每页 20 条时总共 20 条也能进入空白第二页。",
+        "en": "Exactly 20 records at 20 per page still expose a blank second page."
+      },
+      "tags": [
+        "分页",
+        "边界",
+        "pagination",
+        "boundary"
+      ],
+      "appliesTo": [
+        "uupm-scenario-101",
+        "uupm-scenario-102",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "emil-tooltip-group",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "design-engineering",
+      "sourceCategoryLabel": {
+        "zh": "设计工程",
+        "en": "Design engineering"
+      },
+      "sourceKey": "skills/emil-design-eng/SKILL.md#L239-L241",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/emil-design-eng/SKILL.md#L239-L241",
+      "title": {
+        "zh": "连续浏览工具提示时跳过重复等待",
+        "en": "Skip repeated delays between toolbar tooltips"
+      },
+      "when": {
+        "zh": "用户在同一工具栏中逐个查看图标含义。",
+        "en": "Someone scans adjacent icons in a toolbar to learn their meanings."
+      },
+      "recommendation": {
+        "zh": "首次悬停稍作等待以避免误触。提示出现后移到相邻按钮时立即切换提示，省去重复入场。",
+        "en": "Delay the first hover to avoid accidental activation. Once a tip is open, show adjacent tips immediately without replaying the entrance."
+      },
+      "counterexample": {
+        "zh": "每换一个图标都要重新等候，连续浏览被迫停顿。",
+        "en": "Restarting the delay on every icon interrupts the scan."
+      },
+      "tags": [
+        "工具提示",
+        "连续悬停",
+        "tooltip",
+        "toolbar"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "emil-drag-pointer",
+      "sourceId": "emil-design-skills",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "design-engineering",
+      "sourceCategoryLabel": {
+        "zh": "设计工程",
+        "en": "Design engineering"
+      },
+      "sourceKey": "skills/emil-design-eng/SKILL.md#L450-L456",
+      "url": "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/emil-design-eng/SKILL.md#L450-L456",
+      "title": {
+        "zh": "拖动期间保持同一指针",
+        "en": "Keep the initiating pointer throughout a drag"
+      },
+      "when": {
+        "zh": "拖动日历事件或表单项时指针可能越界，或有第二根手指触屏。",
+        "en": "A pointer may leave a calendar event or form item during drag, or another finger may touch the screen."
+      },
+      "recommendation": {
+        "zh": "拖动开始时捕获发起操作的指针，跟踪该指针直到结束或取消，忽略新增触点。",
+        "en": "Capture the initiating pointer and follow it until release or cancellation. Ignore additional contacts during that drag."
+      },
+      "counterexample": {
+        "zh": "第二根手指落下时，拖动项突然跳到新触点。",
+        "en": "A second touch makes the item jump to the new contact."
+      },
+      "tags": [
+        "指针捕获",
+        "多点触控",
+        "pointer",
+        "capture"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-110",
+        "uupm-scenario-189"
+      ]
+    }
+  ]
+}
