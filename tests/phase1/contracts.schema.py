@@ -21,14 +21,28 @@ def check(schema, doc, name, valid=True):
 def check_layout(schema):
     doc = load(SCHEMAS / "fixtures/project.valid.json")
     row = doc["pages"][0]["regions"]["main"][0]
+    for track in ["240px", "1fr", "2fr", "300px"]:
+        row["columns"] = [track]
+        check(schema, doc, "valid track")
     row["columns"] = ["minmax(0,1fr)"]
     doc["sharedStyles"] = ["src/shell/chrome.css", "src/footer.less"]
     check(schema, doc, "shared styles and tracks")
     for paths in [None, ["src/a.css", "src/a.css"], ["src/ui-gen/a.css"], ["src/../a.css"]]:
         check(schema, {**doc, "sharedStyles": paths}, "invalid shared styles", False)
-    for columns in [None, [], ["1fr", "2fr"], ["1fr;"], ["1fr\n"], [1]]:
+    for columns in [None, [], ["fr"], ["minmax(0,fr)"], ["1fr", "2fr"], ["1fr;"], ["1fr\n"], [1]]:
         row["columns"] = columns
         check(schema, doc, "invalid tracks", False)
+
+def check_regions(schema):
+    doc = load(SCHEMAS / "fixtures/project.valid.json")
+    page = doc["pages"][0]
+    rows = page["regions"]["main"]
+    page["regions"] = {"a" * 120: rows}
+    check(schema, doc, "maximum region name")
+    for regions in [None, [], {}, {"main": []}, {"main": rows, "side": []}, {"main": {}},
+                    {"Main": rows}, {"side_bar": rows}, {"a" * 121: rows}]:
+        page["regions"] = regions
+        check(schema, doc, "invalid regions", False)
 
 def main():
     schemas = {}
@@ -40,6 +54,7 @@ def main():
             fixture = SCHEMAS / "fixtures" / f"{kind}.{sample}.json"
             check(schema, load(fixture), fixture.name, sample == "valid")
     check_layout(schemas["project"])
+    check_regions(schemas["project"])
     internal = os.getenv("UI_MANAGER_PUBLIC_CHECK") != "1" and any((ROOT / n).exists() for n in ("sources.yaml", "sync-lock.json"))
     if internal:
         check(schemas["source"], load(ROOT / "sources.yaml"), "sources.yaml")

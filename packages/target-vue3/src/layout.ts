@@ -1,4 +1,4 @@
-import { checkColumns, slug, rowSpans, type Page, type Project, type Row } from './model.js'
+import { checkColumns, regionEntries, rowSpans, type Page, type Project, type Row } from './model.js'
 
 function renderRow(row: Row) {
   checkColumns(row)
@@ -21,9 +21,9 @@ function marked(page:Page) {
 }
 
 export function pageLayout(page: Page) {
+  const entries = regionEntries(page)
   const wrap = marked(page)
-  const regions = Object.entries(page.regions).flatMap(([name,rows]) => {
-    slug(name)
+  const regions = entries.flatMap(([name,rows]) => {
     const body = rows.map(renderRow)
     if (!wrap) return body
     return ['    <section class="ui-region" data-region="' + name + '">', ...body, '    </section>']

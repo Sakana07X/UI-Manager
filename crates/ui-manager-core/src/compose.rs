@@ -14,7 +14,7 @@ pub use recipes::{propose, resolve};
 fn check_columns(values: &Value, count: usize) -> Result<(), String> {
     static TRACK: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(
- r"(?-u)^(?:\d+(?:\.\d+)?(?:px|rem)|(?:[1-9]\d*)?fr|minmax\((?:0|\d+(?:\.\d+)?(?:px|rem)),(?:1fr|\d+(?:\.\d+)?(?:px|rem))\))$").unwrap()
+ r"(?-u)^(?:\d+(?:\.\d+)?(?:px|rem)|[1-9]\d*fr|minmax\((?:0|\d+(?:\.\d+)?(?:px|rem)),(?:1fr|\d+(?:\.\d+)?(?:px|rem))\))$").unwrap()
     });
     let columns = array(values)?;
     if !(1..=4).contains(&count)

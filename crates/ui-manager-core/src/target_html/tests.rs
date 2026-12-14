@@ -156,6 +156,15 @@ fn tracks_and_regions_preserve_declaration_order() {
     assert!(markup.contains("--desk:3;--tablet:12;--phone:12"));
     let output = component("demo", &markup);
     assert!(output.contains(TRACKS) && output.contains(REGION));
-    page["regions"]["main"][0]["columns"][0] = json!("1fr;display:none");
+    page["regions"]["main"][0]["columns"][1] = json!("2fr");
+    assert!(
+        page_markup(page)
+            .unwrap()
+            .0
+            .contains("--ui-cols:240px 2fr 300px")
+    );
+    page["regions"]["main"][0]["columns"][1] = json!("fr");
+    assert!(page_markup(page).is_err());
+    page["regions"]["main"][0]["columns"][1] = json!("1fr;display:none");
     assert!(page_markup(page).is_err());
 }

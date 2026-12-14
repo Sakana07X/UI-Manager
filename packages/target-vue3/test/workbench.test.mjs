@@ -75,7 +75,9 @@ test('fixed and fluid desktop tracks retain responsive spans and region order', 
   page.regions = {header:[header],main:[row],aside:[aside]}
   row.grid = '3+6+3'
   row.blocks.forEach((b,i) => b.span = [3,6,3][i])
-  row.columns = ['240px','1fr','300px']
+  row.columns = ['240px','2fr','300px']
+  assert.ok(pageLayout(page).includes('--ui-cols:240px 2fr 300px'))
+  row.columns[1] = '1fr'
   save(root,project)
   build(root)
   const layout = read(root,'src/ui-gen/orders-list.layout.vue')
@@ -99,9 +101,25 @@ test('column syntax and shared paths are checked before emission', () => {
   validate(fixture,project)
   for (const sharedStyles of [null,['src/../a.css'],['src/ui-gen/a.css'],['src/a.css','src/a.css']])
     assert.throws(() => validate(fixture,{...project,sharedStyles}),/sharedStyles/)
-  for (const columns of [[],null,'1fr',['2fr'],...[1,'0fr','url(x)','1fr;','1fr\n','1fr{}','minmax(0,2fr)','1fr"'].map(v => [v,'2fr','3fr'])]) {
+  for (const columns of [[],null,'1fr',['2fr'],...[1,'fr','minmax(0,fr)','0fr','url(x)','1fr;','1fr\n','1fr{}','minmax(0,2fr)','1fr"'].map(v => [v,'2fr','3fr'])]) {
     row.columns = columns
     assert.throws(() => validate(fixture,project),/columns/)
     assert.throws(() => pageLayout(page),/columns/)
+  }
+})
+
+test('regions require a nonempty record of named, nonempty row arrays', () => {
+  const project = settings(fixture)
+  const page = project.pages[0]
+  const {main} = page.regions
+  const longest = 'a'.repeat(120)
+  page.regions = {[longest]:main}
+  validate(fixture,project)
+  assert.ok(pageLayout(page).includes('data-region="' + longest + '"'))
+  for (const regions of [null,[],{},'main',{main:[]},{main,side:[]},{main:null},{main:{}},
+    {Main:main},{'side_bar':main},{[longest+'a']:main},Object.assign(new Date(),{main})]) {
+    page.regions = regions
+    assert.throws(() => validate(fixture,project),/region|identifier/i)
+    assert.throws(() => pageLayout(page),/region|identifier/i)
   }
 })

@@ -102,6 +102,8 @@ fn only_safe_matching_tracks() {
     for bad in [
         "url(x)",
         "1fr;",
+        "fr",
+        "minmax(0,fr)",
         "0fr",
         "-2px",
         "1fr\n",

@@ -32,7 +32,7 @@ export type Project = {
 }
 
 export function slug(value: unknown): asserts value is string {
-  if (typeof value !== 'string' || !/^[a-z][a-z0-9-]*$/.test(value)) {
+  if (typeof value !== 'string' || value.length > 120 || !/^[a-z][a-z0-9-]*$/.test(value)) {
     throw new Error('Invalid identifier: ' + String(value))
   }
 }
@@ -113,6 +113,7 @@ function checkPage(root: string, page: Page, project: Project) {
     if (!stat?.isFile() || stat.size > 4 * 1024 * 1024) throw new Error('Missing or oversized Vue entry: ' + page.view)
   }
   if (!/^\/[\w:/-]*$/.test(page.route)) throw new Error('Invalid route: ' + page.route)
+  const regions = regionEntries(page)
   const slots = slotIds(page)
   slots.forEach(slug)
   unique(slots, 'slot ID in ' + page.id)
@@ -124,12 +125,22 @@ function checkPage(root: string, page: Page, project: Project) {
     path.add(ancestor)
     ancestor = parent.parentPageId
   }
-  for (const [id, rows] of Object.entries(page.regions)) {
-    slug(id)
-    rows.forEach(row => checkRow(page, project, row))
-  }
+  for (const [,rows] of regions) rows.forEach(row => checkRow(page, project, row))
 }
-const track = /^(?:\d+(?:\.\d+)?(?:px|rem)|(?:[1-9]\d*)?fr|minmax\((?:0|\d+(?:\.\d+)?(?:px|rem)),(?:1fr|\d+(?:\.\d+)?(?:px|rem))\))$/
+
+export function regionEntries({regions}:Page) {
+  if (!regions || typeof regions !== 'object' || Array.isArray(regions)
+    || ![Object.prototype,null].includes(Object.getPrototypeOf(regions))) throw new Error('Invalid page regions')
+  const entries = Object.entries(regions)
+  if (!entries.length) throw new Error('Missing page regions')
+  for (const [name,rows] of entries) {
+    slug(name)
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Invalid region rows: ' + name)
+  }
+  return entries
+}
+
+const track = /^(?:\d+(?:\.\d+)?(?:px|rem)|[1-9]\d*fr|minmax\((?:0|\d+(?:\.\d+)?(?:px|rem)),(?:1fr|\d+(?:\.\d+)?(?:px|rem))\))$/
 export function checkColumns({columns,blocks}:Row) {
   if (columns === undefined) return
   if (!Array.isArray(columns) || columns.length < 1 || columns.length > 4 || columns.length !== blocks.length
