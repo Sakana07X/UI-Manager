@@ -23,6 +23,8 @@ You might find a dashboard layout in a Skill, a way to adapt tables for mobile i
 
 ## Quick start
 
+Pick a starting point based on what you want to do:
+
 **I’m planning a page.** Start with the [orders demo](#orders-demo). The same data can call for different layouts depending on whether you’re checking sales or processing shipments. No installation required.
 
 **I’m building a Vue app.** Jump to [layout and application code](#layout-and-application-code) to see which files should change when you move a toolbar and which code should stay untouched.
@@ -49,10 +51,10 @@ Here are three ways to arrange the same page.
 
 ## What it does
 
-- **Find design ideas.** Compare recommendations from multiple sources, group overlapping advice, and keep track of when each option applies and where it came from.
-- **Arrange pages.** Share navigation and a common frame across pages. Reposition grids, filters, lists, and drawers while keeping your existing components.
+- **Find design ideas.** Compare recommendations from multiple sources, group overlapping advice, and keep track of when each option applies and where it came from. The design library includes 213 design references from 20 vetted sources covering structure, motion, interaction, and accessibility, plus three offline interactive pilots: a list-and-detail layout that adapts to wide and narrow widths, a sortable table with keyboard semantics, and a numeric transition with a reduced-motion comparison.
+- **Arrange pages.** Share navigation and a common frame across pages. Reposition grids, filters, lists, and drawers while keeping your existing components. The three-pane page studio brings together a page tree, a proportional canvas with desktop, tablet, and phone width switching, and a theme and proposal inspector. Changes stay in a draft; review the differences and confirm before anything is written.
 - **Keep styles consistent.** Use design tokens for colors, typography, spacing, and motion. Changing the primary button color in one place can update both the orders list and the detail page.
-- **Review the page structure.** Choose a project and page, inspect block order and grouping, then attach a note to a block. This view does not run the project’s code.
+- **Review the page structure.** Choose a project and page to inspect block order and grouping, and attach notes to blocks. By default this uses a safe structure view that does not run project code. When you need the rendered page, start Vite with the preview adapter in a trusted copy and explicitly connect to its local port; the desktop app opens the page in a separate preview window, where you can inspect it and click a section to select it for annotation.
 - **Reproduce a layout.** The `.ui-manager/lock.json` file records asset versions and content hashes. Teammates using the same inputs and tool versions should get identical layout files.
 
 **Standard mode** covers project and page selection, a design brief you can copy to your coding assistant, layout review, notes, sync and undo. Copying does not send the brief. In either mode, choose **Connect agent** in the workspace for CLI + Skill instructions or, without a terminal, approve a single-project MCP stdio configuration. Enable it manually in the client. Generating a configuration does not verify an external connection. **Expert mode** adds the asset lock and its SHA-256, compiler version, diagnostic details, page decisions in JSON, and CLI checks. Studio also exposes seed colors, contrast and token export. Switching modes does not grant additional permissions or bypass confirmation.
@@ -116,9 +118,9 @@ For a local Windows x64 build, start with the [source instructions](#build-from-
 
 A design Skill can suggest layouts and color palettes. A guide can explain when to use them. An open-source project can show how an interaction works. UI-Manager will organize those contributions into design guidance, page templates, review checks, and optional assets, with links back to the authors’ original work.
 
-**Of 35 sources cataloged so far, 22 are candidates for further review and 13 are reference-only or excluded.** The table lists examples under consideration. Each release will identify the resources it actually ships.
+**Earlier review registered 35 sources, with 22 candidates and 13 reference-only or excluded. The repository now provides 20 vetted source projections (213 design references, including `emil-design-skills`) and four icon snapshots.** Each design source records its pinned commit, author, and license; each icon snapshot records its version, author, and license. The actual distributed contents and required notices are listed in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) and the notices shipped with each source. The table below lists examples from the library.
 
-| Category | Examples under consideration | Questions they can help answer |
+| Category | Examples in the library | Questions they can help answer |
 | --- | --- | --- |
 | Design planning and inspiration | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Which combinations of layout, color, and typography suit different uses? |
 | Frontend guidance | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) | Which native browser features help with responsive layouts and popovers? |
@@ -229,7 +231,7 @@ Those tools are for building from source. A packaged desktop installer won’t r
 <details>
 <summary><strong>Why does page review show a wireframe?</strong></summary>
 
-Review shows the layout declared by the selected project, not a running Vue app. Start your project separately to check rendered styles and behavior. The orders demo is a source example available via `npm run demo:vue`, not a preloaded desktop project.
+Page review shows the page as a safe structure canvas from the selected project’s configuration and does not start your Vue app automatically. To check the real rendering, start Vite with the preview adapter in a trusted copy, enter its local port on the page review screen to connect explicitly, then inspect the page in the separate preview window and click a section to add a note. The orders demo is still a source example available via `npm run demo:vue`, not a preloaded desktop project.
 
 </details>
 
