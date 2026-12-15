@@ -51,6 +51,9 @@ fn bind_element(
         return Err(err());
     }
     if depth == 1 {
+        if let Some(data) = el.try_get_attribute("data-ui-slot").map_err(|_| err())? {
+            unescape(&data.value).map_err(|_| err())?;
+        }
         let attr = el
             .try_get_attribute("slot")
             .map_err(|_| err())?
@@ -264,4 +267,25 @@ pub fn compile(s: &Store, b: &Value, strict: bool) -> Result<Value> {
         publish(&changes)?;
     }
     Ok(json!({"changed":changed,"pending":pending}))
+}
+
+#[test]
+fn html_text_and_slot_entities() {
+    let page = json!({"id":"home","regions":{},"overlays":[{"id":"main"}]});
+    let check = |attrs: &str| {
+        let html = format!("<ui-home-layout><p {attrs}>R&D & more</p></ui-home-layout>");
+        bindings(&page, &html)
+    };
+    check("slot='ma&#105;n' data-ui-slot='a&amp;b'").unwrap();
+    for bad in ["&bogus;", "&"] {
+        for attrs in [
+            format!("slot='{bad}'"),
+            format!("slot='main' data-ui-slot='{bad}'"),
+        ] {
+            let error = check(&attrs).unwrap_err();
+            assert_eq!(error.message, "Invalid HTML view bindings: home");
+        }
+    }
+    let error = check("slot='a&amp;b'").unwrap_err();
+    assert!(error.message.contains(r#"bound ["a&b"]"#));
 }

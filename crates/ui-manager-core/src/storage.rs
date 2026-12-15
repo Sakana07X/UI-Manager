@@ -32,13 +32,14 @@ pub fn home() -> io::Result<PathBuf> {
         ("XDG_DATA_HOME", "UI-Manager-Data"),
         ("HOME", ".local/share/UI-Manager-Data"),
     ] {
-        if let Some(dir) = env::var_os(key).filter(|s| !s.is_empty()) {
-            let path = PathBuf::from(dir).join(name);
-            if !path.is_absolute() {
-                return Err(invalid("Data home must be absolute"));
-            }
-            return Ok(path);
+        let Some(dir) = env::var_os(key).filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let path = PathBuf::from(dir).join(name);
+        if !path.is_absolute() {
+            return Err(invalid("Data home must be absolute"));
         }
+        return Ok(path);
     }
     Err(invalid("Set UI_MANAGER_HOME to an absolute local path"))
 }
@@ -228,3 +229,18 @@ thread_local! {
 #[cfg(test)]
 #[path = "storage_tests.rs"]
 mod tests;
+
+#[test]
+fn sha256_known_vectors_and_receipt_prefix() {
+    assert_eq!(
+        hash(b""),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    assert_eq!(
+        hash(b"abc"),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
+    assert_eq!(hex(&[0xab, 0x01, 0xff]), "ab01ff");
+    let prefix = hex(&Sha256::digest(b"abc")[..6]).to_ascii_uppercase();
+    assert_eq!(format!("UIM-PASS-{prefix}"), "UIM-PASS-BA7816BF8F01");
+}

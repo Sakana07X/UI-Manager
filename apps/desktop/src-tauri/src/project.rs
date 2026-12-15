@@ -24,8 +24,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
 };
-use ui_manager_core::storage::hash;
-use ui_manager_core::{commands, storage};
+use ui_manager_core::{commands, storage, storage::hash};
 
 type Result<T> = std::result::Result<T, &'static str>;
 const INDEX: &str = include_str!(concat!(env!("OUT_DIR"), "/runtime.json"));

@@ -16,18 +16,15 @@ fn words(input: &str) -> Vec<String> {
         if (cjk || !ch.is_alphanumeric() || (ch.is_uppercase() && lower)) && !word.is_empty() {
             out.push(std::mem::take(&mut word));
         }
-        if cjk {
-            if let Some(prev) = han {
-                out.push(format!("{prev}{ch}"));
-            }
-            out.push(ch.to_string());
-            han = Some(ch);
-        } else {
-            han = None;
-            if ch.is_alphanumeric() {
-                word.extend(ch.to_lowercase());
-            }
+        if cjk && let Some(prev) = han {
+            out.push(format!("{prev}{ch}"));
         }
+        if cjk {
+            out.push(ch.to_string());
+        } else if ch.is_alphanumeric() {
+            word.extend(ch.to_lowercase());
+        }
+        han = cjk.then_some(ch);
         lower = ch.is_lowercase();
     }
     out
@@ -97,6 +94,44 @@ fn documents(asset: &Value) -> Result<Vec<Value>, String> {
     Ok(docs)
 }
 
+fn insert_asset(insert: &mut rusqlite::Statement<'_>, asset: &Value) -> Result<(), String> {
+    let docs = documents(asset)?;
+    let mut body = String::new();
+    for field in [
+        "recommendation",
+        "counterexample",
+        "pages",
+        "levels",
+        "checks",
+        "entry",
+        "usage",
+        "body",
+        "content",
+    ] {
+        body.push(' ');
+        body.push_str(&flatten(&asset[field]));
+    }
+    let body = expand(&body);
+    for doc in docs {
+        let kind = text(&doc["kind"])?;
+        let id = text(&doc["id"])?;
+        let tags = flatten(&doc["tags"]);
+        let aliases = flatten(&doc["aliases"]);
+        insert
+            .execute(params![
+                expand(&format!("{tags} {aliases} {kind} {id}")),
+                expand(&flatten(&doc["title"])),
+                expand(&flatten(&doc["summary"])),
+                body,
+                kind,
+                id,
+                doc.to_string()
+            ])
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 impl SearchIndex {
     pub fn memory(assets: &[Value]) -> Result<Self, String> {
         let mut index = Self(Connection::open_in_memory().map_err(|e| e.to_string())?);
@@ -138,41 +173,7 @@ impl SearchIndex {
                 .prepare("INSERT INTO asset_terms VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)")
                 .map_err(|e| e.to_string())?;
             for asset in assets {
-                for doc in documents(asset)? {
-                    let kind = text(&doc["kind"])?;
-                    let id = text(&doc["id"])?;
-                    let tags = format!(
-                        "{} {} {kind} {id}",
-                        flatten(&doc["tags"]),
-                        flatten(&doc["aliases"])
-                    );
-                    let mut body = String::new();
-                    for field in [
-                        "recommendation",
-                        "counterexample",
-                        "pages",
-                        "levels",
-                        "checks",
-                        "entry",
-                        "usage",
-                        "body",
-                        "content",
-                    ] {
-                        body.push(' ');
-                        body.push_str(&flatten(&asset[field]));
-                    }
-                    insert
-                        .execute(params![
-                            expand(&tags),
-                            expand(&flatten(&doc["title"])),
-                            expand(&flatten(&doc["summary"])),
-                            expand(&body),
-                            kind,
-                            id,
-                            doc.to_string()
-                        ])
-                        .map_err(|e| e.to_string())?;
-                }
+                insert_asset(&mut insert, asset)?;
             }
             tx.execute("INSERT INTO search_revision VALUES (?1)", [digest])
                 .map_err(|e| e.to_string())?;
@@ -193,22 +194,8 @@ impl SearchIndex {
             return Ok(Vec::new());
         }
         let query = terms
-            .into_iter()
-            .map(|term| {
-                // Across a word boundary, e.g. 订单|筛选, the middle bigram may not be present.
-                // Keep its BM25 bonus where available but never require it to cross fields.
-                let mut chars = term.chars();
-                if let (
-                    Some(a @ '\u{3400}'..='\u{9fff}'),
-                    Some(b @ '\u{3400}'..='\u{9fff}'),
-                    None,
-                ) = (chars.next(), chars.next(), chars.next())
-                {
-                    format!("(\"{term}\" OR (\"{a}\" AND \"{b}\"))")
-                } else {
-                    format!("\"{term}\"")
-                }
-            })
+            .iter()
+            .map(|s| fts_term(s))
             .collect::<Vec<_>>()
             .join(" AND ");
         let mut stmt=self.0.prepare("SELECT hit FROM asset_terms WHERE asset_terms MATCH ?1
@@ -226,9 +213,36 @@ impl SearchIndex {
     }
 }
 
+// Keep a bigram's BM25 bonus without requiring it to cross fields, e.g. 订单|筛选.
+fn fts_term(term: &str) -> String {
+    let mut chars = term.chars();
+    let han = '\u{3400}'..='\u{9fff}';
+    if let (Some(a), Some(b), None) = (chars.next(), chars.next(), chars.next())
+        && han.contains(&a)
+        && han.contains(&b)
+    {
+        return format!("(\"{term}\" OR (\"{a}\" AND \"{b}\"))");
+    }
+    format!("\"{term}\"")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn limits_preserve_stable_order() {
+        let assets: Vec<_> = (0..257)
+            .rev()
+            .map(|id| json!({"kind":"recipe","id":format!("item{id:03}"),"title":"sample"}))
+            .collect();
+        let index = SearchIndex::memory(&assets).unwrap();
+        let query = |limit| index.query("sample", None, limit).unwrap();
+        assert!(query(0).is_empty());
+        let hits = query(usize::MAX);
+        assert_eq!(hits.len(), 256);
+        assert_eq!(hits, query(256));
+        assert_eq!(hits[255]["id"], "item255");
+    }
     #[test]
     fn actual_fts_unicode_aliases_and_separate_kinds() {
         let mut assets = crate::registry::fixture();
@@ -258,12 +272,8 @@ mod tests {
             assert!(hits.iter().any(|a| a["id"] == id), "{q}: {hits:?}");
         }
         assert!(index.query("\"*()", None, 10).unwrap().is_empty());
-        assert!(
-            index
-                .query("订单不存在", Some("recipe"), 10)
-                .unwrap()
-                .is_empty()
-        );
+        let missing = index.query("订单不存在", Some("recipe"), 10).unwrap();
+        assert!(missing.is_empty());
     }
     #[test]
     fn wal_refresh_rolls_back_and_reopens() {

@@ -129,10 +129,11 @@ fn is_shape(name: &str) -> bool {
 
 fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, String> {
     let mut reader = Reader::from_str(raw);
+    reader.config_mut().expand_empty_elements = true;
     let (mut depth, mut seen, mut has_shape) = (0_usize, false, false);
     loop {
         match reader.read_event().map_err(|_| ERR)? {
-            Event::Start(el) if !seen && el.name().as_ref() == "svg" => {
+            Event::Start(el) if depth == 0 && !seen && el.name().as_ref() == "svg" => {
                 write!(output, "<symbol id=\"{id}\"").unwrap();
                 attributes(&el, &mut output)?;
                 seen = true;
@@ -159,5 +160,23 @@ fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, Stri
             Event::Eof if seen && depth == 0 && has_shape => return Ok(output),
             _ => return Err(ERR.into()),
         }
+    }
+}
+
+#[test]
+fn private_symbol_allows_geometry_and_rejects_unsafe_xml() {
+    let render = |xml| render_symbol("custom:mark", xml, String::new());
+    assert_eq!(
+        render(r#"<svg><path d="M0 0L1 1"/></svg>"#).unwrap(),
+        r#"<symbol id="custom:mark"><path d="M0 0L1 1"></path></symbol>"#
+    );
+    for xml in [
+        r#"<svg onload="run"><path/></svg>"#,
+        r#"<svg><path href="link"/></svg>"#,
+        "<svg><path/><script></script></svg>",
+        "<svg><path/><foreignObject/></svg>",
+        r#"<svg><path d="M0&bogus;1"/></svg>"#,
+    ] {
+        assert_eq!(render(xml).unwrap_err(), ERR, "{xml}");
     }
 }
