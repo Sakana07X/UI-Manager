@@ -152,13 +152,15 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
         <div><dt>{{ t('MCP 项目配置','MCP project config') }}</dt>
           <dd data-agent-config>{{ approved ? t('已生成，未写入客户端','Generated, not applied') : t('未生成','Not generated') }}</dd></div>
       </dl>
+      <h3 class="step">{{t('步骤 1 · 确认 Agent 能否使用终端','Step 1 · Check whether your agent has a terminal')}}</h3>
       <UiRadioGroup v-model="mode" :options="methods" :label="t('选择一种接入方式','Choose one method')" />
+      <p v-if="mode==='cli'">{{t('有终端时优先使用 UI-Manager CLI + Skill。Skill 提供工作步骤，CLI 负责读取项目和执行检查。两者可以分别核对。','With a terminal, prefer UI-Manager CLI + Skill. The Skill guides the workflow. The CLI reads the project and runs checks. Verify each separately.')}}</p>
+      <p v-else>{{t('让可信客户端以 stdio 启动随包服务。只注册当前项目，不要同时启用两种方式。','Let a trusted client start the bundled server over stdio. Register only this project and use one method at a time.')}}</p>
+      <h3 class="step">{{mode==='cli' ? t('步骤 2 · 准备本机 CLI 或项目 Skill','Step 2 · Prepare the local CLI or project Skill') : t('步骤 2 · 准备项目配置','Step 2 · Prepare the project configuration')}}</h3>
       <template v-if="mode==='cli'">
-        <p>{{t('有终端时优先使用 UI-Manager CLI + Skill。Skill 提供工作步骤，CLI 负责读取项目和执行检查。两者可以分别核对。','With a terminal, prefer UI-Manager CLI + Skill. The Skill guides the workflow. The CLI reads the project and runs checks. Verify each separately.')}}</p>
         <ProjectSkill @change="clear" />
         <h3>{{t('验证本机 CLI','Verify the local CLI')}}</h3>
       </template>
-      <p v-else>{{t('让可信客户端以 stdio 启动随包服务。只注册当前项目，不要同时启用两种方式。','Let a trusted client start the bundled server over stdio. Register only this project and use one method at a time.')}}</p>
       <div class="authorization" ref="controls" :aria-busy="pending">
         <UiButton v-if="!grant" :data-load-cli="mode==='cli'?'':undefined" :data-load-mcp="mode==='mcp'?'':undefined" :disabled="pending" @click="reveal">
           {{ pending ? t('等待确认…','Awaiting confirmation…') : mode==='cli' ? t('生成完整路径命令','Get full-path commands') : t('生成项目配置','Generate project configuration') }}
@@ -168,7 +170,7 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
       </div>
       <p v-if="failure" data-path-error :role="failure==='cancelled'?'status':'alert'">{{ failureText }}</p>
       <section v-if="mode==='cli'">
-        <h3>{{t('让 Agent 核对当前页','Ask the agent to verify this page')}}</h3>
+        <h3 class="step">{{t('步骤 3 · 让 Agent 只读核对当前页','Step 3 · Ask the agent to verify this page without edits')}}</h3>
         <p v-if="!commands && !failure && !pending">{{t('以下是手动模板。请从项目根目录运行，将 ui-manager 换成已确认的程序路径。安装版不设置 PATH。','Manual template: run from the project root and replace ui-manager with the confirmed executable path. Setup does not change PATH.')}}</p>
         <p v-if="!commands && !failure && !pending && cli!==true">{{t('请先检查 CLI 安装文件并重新诊断，确认核验通过后再使用。','Check the installed CLI files and rerun workspace checks. Verify the CLI before using it.')}}</p>
         <p v-else-if="commands">{{t('让 Agent 在 PowerShell 执行下方 context 命令，核对返回的 page、view 和 rows 是否对应本页。','Have the agent run this context command in PowerShell. Check page, view and rows against this page.')}}</p>
@@ -195,12 +197,15 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
       <section v-else>
         <h3>{{t('仅在没有终端时：MCP stdio','Only without a terminal: MCP stdio')}}</h3>
         <p>{{t('注册后，Agent 可在本项目执行写入。build 会写入生成文件，刷新时还会更新锁；check(fix=true) 可修复源码，review_resolve 可关闭批注。桌面端不会逐次弹窗，请在客户端设置写入确认。','Once registered, the agent can write to this project. build writes generated files and can refresh the lock, check(fix=true) can edit sources, and review_resolve can close notes. Require confirmation in your client. The desktop app will not prompt for each tool call.')}}</p>
-        <p>{{t('在客户端重新加载服务，用 tools/list 查找 context。仅调用 context 核对页面，不要用写入测试连接。','Reload the server in your client and find context in tools/list. Verify the page using context only, not a write operation.')}}</p>
         <template v-if="approved">
           <p data-mcp-approved>{{ t('仅将下方内容合并到可信客户端的对应配置，不要覆盖整个文件。','Merge into the matching settings of a trusted client. Do not replace its whole configuration.') }}</p>
           <UiRadioGroup v-model="format" :options="formats" :label="t('配置格式','Format')" @update:model-value="copied=undefined" />
           <pre data-agent-settings>{{ config }}</pre>
           <UiButton variant="secondary" @click="copy('settings')">{{ t('复制项目配置','Copy project configuration') }}</UiButton>
+        </template>
+        <h3 class="step">{{t('步骤 3 · 让 Agent 只读核对当前页','Step 3 · Ask the agent to verify this page without edits')}}</h3>
+        <p>{{t('在客户端重新加载服务，用 tools/list 查找 context。仅调用 context 核对页面，不要用写入测试连接。','Reload the server in your client and find context in tools/list. Verify the page using context only, not a write operation.')}}</p>
+        <template v-if="approved">
           <pre data-agent-workflow>{{ workflow }}</pre>
           <UiButton variant="secondary" @click="copy('workflow')">{{ t('复制 MCP 工作流','Copy MCP workflow') }}</UiButton>
         </template>
@@ -229,7 +234,8 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
   background: var(--ui-warning-subtle);
   color: var(--ui-warning);
 }
-.copy-sample > section { border-block-start: 1px solid var(--rule); padding-block-start: 1rem }
+.step { margin-block:1rem .625rem; padding-block-start:.875rem; border-block-start:1px solid var(--rule); color:var(--ui-brand) }
+.copy-sample > p:not([data-path-error]) { font-size:var(--small); color:var(--ui-text-secondary) }
 .local-state {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));

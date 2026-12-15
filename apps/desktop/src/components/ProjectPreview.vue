@@ -154,7 +154,7 @@ async function open(){
         </UiButton>
       </form>
       <p v-if="portError" id="port-error" data-preview-port-error role="alert">{{t('请输入 1024 至 65535 的端口号，不含前导零、空格或其他字符。','Enter a port from 1024 to 65535, without leading zeros, spaces or other characters.')}}</p>
-      <p id="port-hint">{{t('需先在受信任副本中启动 Vite 并启用预览适配器。填写端口（1024–65535），确认后核对项目版本。仅生成布局或绑定源码不等于实景已运行。','Start Vite with the preview adapter in a trusted copy first. Enter its port (1024–65535) to verify the project revision. Generated layouts and source bindings do not verify the running app.')}}</p>
+      <p id="port-hint">{{t('先在受信任副本中启动 Vite（如 npm run dev，常见端口 5173）并启用预览适配器。填写实际端口（1024–65535），确认后核对项目版本。仅生成布局或绑定源码不等于实景已运行。','Start Vite with the preview adapter in a trusted copy (e.g. npm run dev, often on port 5173). Enter the actual port (1024–65535) to verify the project revision. Generated layouts and source bindings do not verify the running app.')}}</p>
     </template>
     <template v-else>
       <div ref="panel" class="row" tabindex="-1">

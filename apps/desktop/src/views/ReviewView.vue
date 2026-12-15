@@ -44,6 +44,7 @@ const pageChoices = computed(() => {
         </div>
         <p v-if="selectedPage?.imported" id="imported-note" data-preview-imported>
           <strong>{{t('导入页仅支持结构批注。','Imported pages support structure review only.')}}</strong>
+          {{t('完成源码绑定并构建后，可在受管页连接本机实景预览。','After binding the source and building, you can connect a local preview on managed pages.')}}
           {{t('查看运行效果，请在你已启动且信任的 Vue 或 Nuxt 应用中打开实际路由，不要使用简报推断的路径。','To check the result, open the actual route in your trusted running Vue or Nuxt app, not the path inferred in the brief.')}}
         </p>
         <ReviewCanvas v-model="viewport" :notes="notes" @annotate="timeline?.focusNote()"/>

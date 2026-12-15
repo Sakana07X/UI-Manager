@@ -194,7 +194,7 @@ async function exportTokens() {
     </div>
     <div ref="guide" tabindex="-1" class="sync-guide">
       <strong id="sync-reason" data-sync-reason>{{syncReason}}</strong>
-      <p v-if="draft">{{t('保存草稿只保存在本机；同步布局先打开差异，最后点「确认同步」并在系统窗口批准。','Save draft keeps a local copy. Sync layout opens a comparison. Confirm sync and approve the system prompt to write.')}}</p>
+      <p v-if="draft && !project?.readOnly">{{t('「保存草稿」只存本机。「审阅差异」和宽屏顶栏的「同步布局」都会先打开变更对照。点「确认同步」并在系统窗口批准后，才会写入项目。','Save draft keeps a local copy. Review changes and Sync layout in the wide-screen top bar both open a comparison. To write to the project, select Confirm sync and approve the system prompt.')}}</p>
     </div>
 
     <p v-if="project?.historyConflict">{{ t('项目已被外部修改，不能直接撤回。','External edits prevent undo.') }}</p>

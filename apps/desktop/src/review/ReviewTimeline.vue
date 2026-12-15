@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {UiBadge, UiButton} from '@ui-manager/components'
 import {expert, t} from '../preferences'
-import {project, writing} from '../host'
+import {pageId, project, writing} from '../host'
 import ReviewChecks from '../components/ReviewChecks.vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import type {ReviewNotes} from './useReviewNotes'
@@ -14,6 +14,34 @@ const editor = ref<HTMLTextAreaElement>()
 defineExpose({focusNote: () => editor.value?.focus()})
 function current(item: Note) {
   return item.resolutionCurrent && !queue.disconnected && !queue.expandedQueue
+}
+
+function redactPaths(text: string) {
+  // A path can include spaces. Omit the rest of that line rather than guessing its end.
+  return text.replace(/(?:file:|[a-z]:[\\/]|[\\/]{2}|(?<![\w.-])[\\/]).*/gi, t('[路径已隐藏]','[path hidden]'))
+}
+const handoff = computed(() => {
+  const id = pageId.value
+  const open = queue.items.filter(item => item.status === 'open' && item.pageId === id).slice(0, 5)
+  if (!open.length || !project.value || !/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,119}$/.test(id)) return ''
+  return [
+    redactPaths(project.value.name) + ' · ' + id,
+    ...open.map((item, index) => (index + 1) + '. ' + redactPaths(item.message)),
+    'ui-manager review pull --page ' + id + ' --json',
+    'ui-manager check --page ' + id + ' --json',
+  ].join('\n')
+})
+const feedback = ref<'copied'|'manual'>()
+watch(handoff, () => { feedback.value = undefined })
+async function copyHandoff() {
+  const text = handoff.value
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+    if (handoff.value === text) feedback.value = 'copied'
+  } catch {
+    if (handoff.value === text) feedback.value = 'manual'
+  }
 }
 </script>
 
@@ -58,6 +86,16 @@ function current(item: Note) {
     </header>
     <p v-if="queue.disconnected" role="status" class="warning">{{t('记录可能已过期，请刷新。','These records may be stale. Refresh to check.')}}</p>
     <p v-else-if="queue.expandedQueue">{{t('已展开历史，刷新后回到最新状态。','History expanded. Refresh for the latest status.')}}</p>
+    <div v-if="handoff" class="handoff">
+      <UiButton variant="secondary" data-copy-review-handoff @click="copyHandoff">
+        {{t('复制待处理批注给 Agent','Copy open notes for agent')}}
+      </UiButton>
+      <small role="status">{{ feedback==='manual' ? t('请手动复制下方内容。','Copy the text below manually.')
+        : feedback==='copied' ? t('已复制，未发送。','Copied. Nothing sent.')
+        : t('最多复制前 5 条和复查命令，不自动发送。','Copies up to 5 notes and check commands. Nothing is sent.') }}</small>
+      <textarea v-if="feedback==='manual'" readonly rows="6" :aria-label="t('待处理批注和复查命令','Open notes and check commands')"
+        :value="handoff" @focus="($event.target as HTMLTextAreaElement).select()"></textarea>
+    </div>
     <ol v-if="queue.items.length">
       <li v-for="item in queue.items" :key="item.reviewId" :data-review-status="item.status">
         <div class="bar">
@@ -81,6 +119,8 @@ function current(item: Note) {
 <style scoped>
 .queue,form,label,li {display:grid;grid-template-columns:minmax(0,1fr);gap:.625rem}
 .queue {font-size:.875rem;gap:.75rem}
+.handoff {display:grid;gap:.375rem;min-inline-size:0}
+.handoff button {white-space:normal}
 form,li,.empty {padding:.75rem;border:1px solid var(--rule);border-radius:var(--panel-radius);background:var(--paper)}
 select,textarea {padding:.5rem .625rem;border:1px solid var(--ui-border-default);border-radius:var(--ui-control-radius);background:var(--ui-bg-canvas);min-height:2.5rem}
 textarea {resize:vertical;inline-size:100%}

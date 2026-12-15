@@ -78,6 +78,7 @@
   "apps/desktop/src/components/TaskUsage.vue",
   "apps/desktop/src/components/ToolIcon.vue",
   "apps/desktop/src/components/UiIcon.vue",
+  "apps/desktop/src/components/WorkspaceGuide.vue",
   "apps/desktop/src/components/binding/BatchApproval.vue",
   "apps/desktop/src/components/binding/BatchHelp.vue",
   "apps/desktop/src/components/binding/BatchReview.vue",

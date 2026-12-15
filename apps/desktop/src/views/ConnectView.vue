@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onDeactivated, ref, watch } from 'vue'
 import McpHelp from '../components/McpHelp.vue'
+import WorkspaceGuide from '../components/WorkspaceGuide.vue'
 import { useRoute } from 'vue-router'
 import { UiButton, UiCard } from '@ui-manager/components'
 import ToolIcon from '../components/ToolIcon.vue'
@@ -38,6 +39,7 @@ onDeactivated(() => {agentOpen.value = false})
         <ToolIcon name="connect" size="1rem" />{{ t('连接 Agent','Connect agent') }}
         <ToolIcon :name="agentOpen ? 'chevron-down' : 'chevron-right'" size=".875rem" />
       </button>
+      <WorkspaceGuide v-if="project?.ready && !project.readOnly" />
     </header>
     <McpHelp v-if="agentOpen" @close="closeAgent" />
     <p v-if="!project?.ready && (route.name==='studio' || route.name==='review')" data-project-next role="status" class="studio-note">
@@ -69,7 +71,12 @@ onDeactivated(() => {agentOpen.value = false})
           </g>
         </svg>
         <h2>{{ t('打开本地项目','Open a local project') }}</h2>
-        <p>{{ t('选择 Vue 3 项目的根目录，查看页面、编排布局或添加批注。','Choose a Vue 3 project folder to review pages, arrange layouts and leave notes.') }}</p>
+        <ol class="starter-steps">
+          <li>{{ t('选择 Vue 3 项目','Choose a Vue 3 project') }}</li>
+          <li>{{ t('确认接入并生成初始布局','Confirm setup and create layouts') }}</li>
+          <li>{{ t('编排布局或接入 Agent','Arrange layouts or connect an agent') }}</li>
+          <li>{{ t('预览、批注与校验同步','Preview, annotate, check and sync') }}</li>
+        </ol>
         <div class="actions">
           <UiButton data-choose-project :aria-disabled="!native || choosing" :disabled="!native" @click="chooseProject()">
             <ToolIcon name="folder" />{{ choosing ? t('等待选择…','Selecting…') : t('选择项目文件夹','Choose project folder') }}
@@ -77,6 +84,7 @@ onDeactivated(() => {agentOpen.value = false})
           <RouterLink to="/library"><ToolIcon name="library" size="1rem"/>{{ t('浏览设计库','Design library') }}</RouterLink>
         </div>
         <p v-if="!native">{{ t('浏览器不能打开本机工作区，请使用桌面应用。','Use the desktop app to open a local workspace.') }}</p>
+        <p class="starter-demo">{{ t('还没有本地项目？点「浏览设计库」查看参考与交互试点，或在 UI-Manager 源码根目录运行 ','No local project? Open Design library for references and interactive demos, or run ') }}<code>npm run demo:vue</code>{{ t(' 试用订单示例。',' from the UI-Manager source root to try the orders demo.') }}</p>
       </div>
       <details class="starter-help">
         <summary>{{t('首次接入会改动哪些文件？','What changes on first setup?')}}</summary>
@@ -137,7 +145,7 @@ onDeactivated(() => {agentOpen.value = false})
 
 <style scoped>
 .project-starter {
-  margin: clamp(2rem, 11dvh, 7rem) auto 0;
+  margin: clamp(1rem, 6dvh, 4rem) auto 0;
   max-inline-size: 36rem;
   text-align: center;
 }
@@ -149,7 +157,13 @@ onDeactivated(() => {agentOpen.value = false})
 .project-starter h2 { font-size: clamp(1.375rem, 1rem + 1vw, 1.75rem); margin-block: 1rem .5rem }
 .project-starter p { color: var(--ui-text-secondary); line-height: 1.7; text-wrap: balance }
 .project-starter .actions { margin-block: 1.5rem .625rem; justify-content: center }
-.project-starter .actions + p { font-size: var(--small) }
+.starter-steps {
+  display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.625rem 1rem;
+  text-align:start; padding-inline-start:1.75rem; font-size:.875rem; line-height:1.5;
+}
+.starter-steps li::marker { color:var(--ui-brand); font-weight:700 }
+.project-starter .actions + p, .starter-demo { font-size: var(--small) }
+.starter-demo code { color:var(--ui-text-primary); white-space:nowrap }
 .project-starter a {
   display: inline-flex;
   gap: .5rem;
@@ -180,7 +194,9 @@ onDeactivated(() => {agentOpen.value = false})
 .setup-list ul { max-block-size: min(32dvh, 18rem); overflow-y: auto; font-size: var(--small) }
 .setup-plan code, .starter-help code { white-space: normal; overflow-wrap: anywhere }
 @media (max-width: 40rem) {
-  .project-starter { margin-block-start: clamp(1rem, 6dvh, 3rem) }
+  .intro { gap:.5rem }
+  .project-starter { margin-block-start: 1rem }
+  .starter-steps { grid-template-columns:1fr; inline-size:fit-content; margin-inline:auto; gap:.25rem }
   .project-starter .actions { display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: auto; max-inline-size: 17rem }
 }
 @media (pointer: coarse) {

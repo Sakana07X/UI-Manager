@@ -17,6 +17,7 @@ const seeds=defineModel<string>('seeds',{required:true})
 <template>
   <UiCard class="studio-panel studio-properties">
     <h2>{{ t('主题工坊','Theme workshop') }}</h2>
+    <small>{{ t('这里调整全项目配色、字号和密度。下方「项目设计方案」按设计目标生成结构建议。','Set project colors, type and density here. Project design proposal below suggests a structure based on your goals.') }}</small>
     <label v-if="project.library.palettes.some(p=>p.id!=='runtime-neutral')">{{ t('配色','Palette') }}
       <select v-model="draft.palette"><option value="runtime-neutral">{{ t('无预设','No preset') }}</option><option v-for="p in project.library.palettes.filter(p=>p.id!=='runtime-neutral')" :key="p.id" :value="p.id">{{ p.title[lang] }}</option></select>
     </label>
