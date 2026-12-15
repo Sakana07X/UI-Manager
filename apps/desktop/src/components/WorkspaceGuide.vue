@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { checkKeys } from '../expert'
 import { diagnostics, project } from '../host'
 import { t } from '../preferences'
 
@@ -8,7 +9,7 @@ const state = computed(() => {
   if (!report) return 'waiting'
   if (report.checks.layout === false && report.layoutDetail?.reason === 'manifest-missing') return 'missing'
   if (Object.values(report.checks).includes(false)) return 'failed'
-  if (report.checks.layout !== true) return 'waiting'
+  if (!checkKeys.every(key => report.checks[key] === true)) return 'incomplete'
   return project.value?.bindingStatus ?? 'confirmed'
 })
 const pending = computed(() => project.value?.bindingPending?.length)
@@ -26,6 +27,9 @@ const expanded = ref(false)
     <template v-else-if="state==='failed'">
       <strong>{{ t('工作区诊断未通过','Workspace checks failed') }}</strong>
       {{ t('请先在下方「工作区诊断」核查并处理异常项。','Review and resolve the issues in Workspace checks below.') }}
+    </template>
+    <template v-else-if="state==='incomplete'">
+      {{ t('请在下方「工作区诊断」核对未确认项。','Review the unknown results in Workspace checks below.') }}
     </template>
     <template v-else-if="state==='pending'">
       <strong>{{ pending ? t(pending+' 页待核实插槽绑定','Pending slot checks · '+pending) : t('待核实插槽绑定','Pending slot checks') }}</strong>

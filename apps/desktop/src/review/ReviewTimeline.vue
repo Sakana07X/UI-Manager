@@ -19,7 +19,8 @@ function current(item: Note) {
 function redactPaths(text: string) {
   // A path can include spaces. Omit the rest of that line rather than guessing its end.
   const path = /(?:file:\/\/|[a-z]:[\\/]|\\\\|\.\.[\\/]|(?<![\w.-])[\\/]).*/gi
-  return text.split(/(https?:\/\/[^\s<>“”，。；]+)/i)
+  const link = /(https?:\/\/(?:(?!file:\/\/|[a-z]:[\\/]|\/\/|\.\.[\\/])[^\s\\,;|<>“”，。；])+)/i
+  return text.split(link)
     .map((part, index) => index % 2 ? part : part.replace(path, t('[路径已隐藏]','[path hidden]')))
     .join('')
 }
