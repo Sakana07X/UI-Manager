@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue'
+import {computed, onBeforeUnmount, onDeactivated, ref, watch} from 'vue'
 import {UiBadge, UiButton} from '@ui-manager/components'
 import {expert, t} from '../preferences'
 import {pageId, project, writing} from '../host'
@@ -18,7 +18,10 @@ function current(item: Note) {
 
 function redactPaths(text: string) {
   // A path can include spaces. Omit the rest of that line rather than guessing its end.
-  return text.replace(/(?:file:|[a-z]:[\\/]|[\\/]{2}|(?<![\w.-])[\\/]).*/gi, t('[路径已隐藏]','[path hidden]'))
+  const path = /(?:file:\/\/|[a-z]:[\\/]|\\\\|\.\.[\\/]|(?<![\w.-])[\\/]).*/gi
+  return text.split(/(https?:\/\/[^\s<>“”，。；]+)/i)
+    .map((part, index) => index % 2 ? part : part.replace(path, t('[路径已隐藏]','[path hidden]')))
+    .join('')
 }
 const handoff = computed(() => {
   const id = pageId.value
@@ -32,15 +35,25 @@ const handoff = computed(() => {
   ].join('\n')
 })
 const feedback = ref<'copied'|'manual'>()
-watch(handoff, () => { feedback.value = undefined })
+let copyToken = 0
+function clearCopy() {
+  copyToken++
+  feedback.value = undefined
+}
+watch([() => project.value?.id, () => project.value?.revision, pageId, () => queue.items,
+  () => queue.cancelled, handoff], clearCopy, {flush:'sync', deep:true})
+onDeactivated(clearCopy)
+onBeforeUnmount(clearCopy)
 async function copyHandoff() {
   const text = handoff.value
   if (!text) return
+  clearCopy()
+  const token = copyToken
   try {
     await navigator.clipboard.writeText(text)
-    if (handoff.value === text) feedback.value = 'copied'
+    if (token === copyToken) feedback.value = 'copied'
   } catch {
-    if (handoff.value === text) feedback.value = 'manual'
+    if (token === copyToken) feedback.value = 'manual'
   }
 }
 </script>

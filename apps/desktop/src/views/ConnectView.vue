@@ -12,7 +12,7 @@ import ActivityPanel from '../components/ActivityPanel.vue'
 import TaskUsage from '../components/TaskUsage.vue'
 import ExpertDetails from '../components/ExpertDetails.vue'
 import { expert, t } from '../preferences'
-import { chooseProject, choosing, dirty, native, project, projectError, validInitialFiles } from '../host'
+import { chooseProject, choosing, dirty, native, project, projectError, recoveryNeeded, validInitialFiles } from '../host'
 const route = useRoute()
 const agentOpen = ref(false)
 const setupFiles = computed(() => {
@@ -39,7 +39,7 @@ onDeactivated(() => {agentOpen.value = false})
         <ToolIcon name="connect" size="1rem" />{{ t('连接 Agent','Connect agent') }}
         <ToolIcon :name="agentOpen ? 'chevron-down' : 'chevron-right'" size=".875rem" />
       </button>
-      <WorkspaceGuide v-if="project?.ready && !project.readOnly" />
+      <WorkspaceGuide v-if="project?.ready && !project.readOnly && !recoveryNeeded" />
     </header>
     <McpHelp v-if="agentOpen" @close="closeAgent" />
     <p v-if="!project?.ready && (route.name==='studio' || route.name==='review')" data-project-next role="status" class="studio-note">
