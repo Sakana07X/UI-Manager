@@ -50,16 +50,21 @@ fn bind_element(
     if depth == 0 && el.name().as_ref() != tag {
         return Err(err());
     }
-    if depth == 1 {
-        if let Some(data) = el.try_get_attribute("data-ui-slot").map_err(|_| err())? {
-            unescape(&data.value).map_err(|_| err())?;
-        }
-        let attr = el
-            .try_get_attribute("slot")
-            .map_err(|_| err())?
-            .ok_or_else(err)?;
-        bound.push(unescape(&attr.value).map_err(|_| err())?.into_owned());
+    if depth != 1 {
+        return Ok(());
     }
+    let mut slot = None;
+    for attr in el.attributes() {
+        let attr = attr.map_err(|_| err())?;
+        match attr.key.as_ref() {
+            "slot" => slot = Some(unescape(&attr.value).map_err(|_| err())?.into_owned()),
+            "data-ui-slot" => {
+                unescape(&attr.value).map_err(|_| err())?;
+            }
+            _ => {}
+        }
+    }
+    bound.push(slot.ok_or_else(err)?);
     Ok(())
 }
 
@@ -277,14 +282,18 @@ fn html_text_and_slot_entities() {
         bindings(&page, &html)
     };
     check("slot='ma&#105;n' data-ui-slot='a&amp;b'").unwrap();
-    for bad in ["&bogus;", "&"] {
-        for attrs in [
-            format!("slot='{bad}'"),
-            format!("slot='main' data-ui-slot='{bad}'"),
-        ] {
-            let error = check(&attrs).unwrap_err();
-            assert_eq!(error.message, "Invalid HTML view bindings: home");
-        }
+    for attrs in [
+        "slot='main' data-ui-slot='ok' data-ui-slot='&'",
+        "slot='main' data-ui-slot='ok' data-ui-slot='ok'",
+        "slot='main' slot='main'",
+        "data-ui-slot='main'",
+        "slot='&bogus;'",
+        "slot='&'",
+        "slot='main' data-ui-slot='&bogus;'",
+        "slot='main' data-ui-slot='&'",
+    ] {
+        let error = check(attrs).unwrap_err();
+        assert_eq!(error.message, "Invalid HTML view bindings: home", "{attrs}");
     }
     let error = check("slot='a&amp;b'").unwrap_err();
     assert!(error.message.contains(r#"bound ["a&b"]"#));

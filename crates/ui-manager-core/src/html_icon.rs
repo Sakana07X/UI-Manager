@@ -120,6 +120,11 @@ fn attributes(el: &BytesStart<'_>, output: &mut String) -> Result<(), String> {
     Ok(())
 }
 
+fn open_element(el: &BytesStart<'_>, output: &mut String) -> Result<(), String> {
+    write!(output, "<{}", el.name().0).unwrap();
+    attributes(el, output)
+}
+
 fn is_shape(name: &str) -> bool {
     matches!(
         name,
@@ -129,8 +134,7 @@ fn is_shape(name: &str) -> bool {
 
 fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, String> {
     let mut reader = Reader::from_str(raw);
-    reader.config_mut().expand_empty_elements = true;
-    let (mut depth, mut seen, mut has_shape) = (0_usize, false, false);
+    let (mut depth, mut seen, mut shapes) = (0_usize, false, 0_usize);
     loop {
         match reader.read_event().map_err(|_| ERR)? {
             Event::Start(el) if depth == 0 && !seen && el.name().as_ref() == "svg" => {
@@ -142,11 +146,14 @@ fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, Stri
             Event::Start(el)
                 if (1..32).contains(&depth) && (el.name().0 == "g" || is_shape(el.name().0)) =>
             {
-                let name = el.name().0;
-                write!(output, "<{name}").unwrap();
-                attributes(&el, &mut output)?;
-                has_shape |= name != "g";
+                open_element(&el, &mut output)?;
+                shapes += usize::from(el.name().0 != "g");
                 depth += 1;
+            }
+            Event::Empty(el) if seen && (1..32).contains(&depth) && is_shape(el.name().0) => {
+                open_element(&el, &mut output)?;
+                write!(output, "</{}>", el.name().0).unwrap();
+                shapes += 1;
             }
             Event::End(_) if depth == 1 => {
                 output.push_str("</symbol>");
@@ -157,7 +164,7 @@ fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, Stri
                 depth -= 1;
             }
             Event::Text(text) if text.bytes().all(|c| c.is_ascii_whitespace()) => {}
-            Event::Eof if seen && depth == 0 && has_shape => return Ok(output),
+            Event::Eof if seen && depth == 0 && shapes > 0 => return Ok(output),
             _ => return Err(ERR.into()),
         }
     }
@@ -167,10 +174,18 @@ fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, Stri
 fn private_symbol_allows_geometry_and_rejects_unsafe_xml() {
     let render = |xml| render_symbol("custom:mark", xml, String::new());
     assert_eq!(
-        render(r#"<svg><path d="M0 0L1 1"/></svg>"#).unwrap(),
-        r#"<symbol id="custom:mark"><path d="M0 0L1 1"></path></symbol>"#
+        render(r#"<svg viewBox="0 0 24 24"><path d="M0 0h1"/></svg>"#).unwrap(),
+        r#"<symbol id="custom:mark" viewBox="0 0 24 24"><path d="M0 0h1"></path></symbol>"#
+    );
+    assert_eq!(
+        render("<svg><g><path></path></g></svg>").unwrap(),
+        r#"<symbol id="custom:mark"><g><path></path></g></symbol>"#
     );
     for xml in [
+        r#"<svg><g/><path d="M0 0h1"/></svg>"#,
+        "<svg><svg/><path/></svg>",
+        "<svg><script/><path/></svg>",
+        "<svg><path/></svg><path/>",
         r#"<svg onload="run"><path/></svg>"#,
         r#"<svg><path href="link"/></svg>"#,
         "<svg><path/><script></script></svg>",
