@@ -51,23 +51,46 @@ test('invalid slots, CSS expressions and low contrast fail before rendering', ()
   }
 })
 
-test('custom palettes zero springs on request and keep the forced color fallback', () => {
-  const base = JSON.parse(engine)
-  const springs = {sm:120, md:240, lg:360}
-  const scales = Object.fromEntries(Object.entries(springs)
-    .map(([size,durationMs]) => [size, {...base.motion.scales[size], durationMs}]))
-  const runtime = {...base, motion:{...base.motion, scales}}
-  const palette = {schemaVersion:1, id:'brand-custom', modes:base.colors.presets['workbench-slate'].modes}
-  const project = {...brief(example), palette:{preset:'brand-custom', modes:['light','dark']}}
-  const render = level => tokens({...project, motionLevel:level},
-    file => file === 'runtime/engine.json' ? runtime : palette)
-  const none = render('none')
-  const subtle = render('subtle')
-  assert.match(none, /@media \(forced-colors: active\) \{/)
-  for (const [size,durationMs] of Object.entries(springs)) {
-    assert.match(none, new RegExp(`--ui-spring-${size}: 0ms;`))
-    assert.match(subtle, new RegExp(`--ui-spring-${size}: ${durationMs}ms;`))
+function customTokens(extras, motionLevel='none') {
+  const runtime=JSON.parse(engine)
+  const palette={modes:runtime.colors.presets['workbench-slate'].modes, extras}
+  const project={...brief(desktop),palette:{preset:'local'},motionLevel}
+  return tokens(project, file=>file==='runtime/engine.json' ? runtime : palette)
+}
+
+test('spring levels and reduced motion match the Rust byte fixtures', () => {
+  const reset='@media (prefers-reduced-motion: reduce) {\n:root {\n' +
+    '  --ui-spring-sm: 0ms;\n  --ui-spring-md: 0ms;\n  --ui-spring-lg: 0ms;\n}\n}'
+  assert.equal(customTokens(),css(desktop))
+  for (const [level,times] of [['subtle',[140,180,240]],['expressive',[180,240,320]]]) {
+    let i=0
+    const expected=css(desktop).replace(/(--ui-spring-\w+: )0ms/g,(_,prefix)=>prefix+times[i++]+'ms')
+    assert.equal(customTokens(undefined,level),expected+'\n'+reset)
   }
+})
+
+test('paired extras are ordered in both themes and use system colors when forced', () => {
+  const text=customTokens({light:{'chart-1':'#abcdef',accent:'#FE1234'},
+    dark:{accent:'#012345','chart-1':'#FEDCBA'}})
+  const pairs=[...text.matchAll(/  --ui-accent: (\S+);\n  --ui-chart-1: (\S+);/g)]
+  assert.deepEqual(pairs.map(m=>m.slice(1)),[['#FE1234','#abcdef'],['#012345','#FEDCBA'],['CanvasText','CanvasText']])
+  const light=Object.fromEntries(Array.from({length:16},(_,i)=>['chart-'+i,'#123456']))
+  assert.doesNotThrow(()=>customTokens({light,dark:light}))
+  light.more='#123456'
+  assert.throws(()=>customTokens({light,dark:light}),/Too many/)
+})
+
+test('extras reject invalid names, unsafe values, and incomplete themes', () => {
+  const ok={accent:'#123456'}
+  for (const key of ['brand','bg-canvas','spring-xl','font','mono','body','leading','heading','caption','gap',
+    'Accent','a;','0bad','a_b','a'.repeat(33)]) {
+    const mode={[key]:'#234567'}
+    assert.throws(()=>customTokens({light:mode,dark:mode}),/Invalid extra/)
+  }
+  for (const value of ['#123456;}','#abc','var(--x)',null,12,['#abcdef']])
+    assert.throws(()=>customTokens({light:ok,dark:{accent:value}}),/Invalid extra/)
+  for (const extras of [null,[],{light:ok},{dark:null},{day:ok},{light:ok,dark:{other:'#123456'}}])
+    assert.throws(()=>customTokens(extras),/extra/)
 })
 
 test('one pinned runtime supports both presets and rejects stale builds', t => {

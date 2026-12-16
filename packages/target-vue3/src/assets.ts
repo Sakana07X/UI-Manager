@@ -43,7 +43,8 @@ export function source(root: string, registry: string = defaultRegistry) {
 }
 
 type Colors = Record<string, string>
-type Palette = {achromatic?:boolean; modes: {light: Colors; dark: Colors}}
+type Themes = {light: Colors; dark: Colors}
+type Palette = {achromatic?:boolean; modes: Themes; extras?: Partial<Themes>}
 type ColorSpec = {slots:string[]; presets?:Record<string,Palette>}
 type Scale = {bodyPx: number; lineHeight: number; auxiliaryPx: number; heading: string}
 type Typography = {fonts:{sans:string;mono:string}; scales:Record<string,Scale>; density:Record<string,number>}
@@ -90,14 +91,35 @@ function colors(entries: Colors, slots:string[], system:boolean) {
     return '  --ui-' + k + ': ' + hex + ';'
   }).join('\n')
 }
+function extraNames(extras: Palette['extras'], slots:string[]) {
+  if (extras === undefined) return []
+  if (!extras || typeof extras !== 'object' || Array.isArray(extras)
+      || Object.keys(extras).some(k => k !== 'light' && k !== 'dark')) throw new Error('Invalid palette extras')
+  const reserved = new Set([...slots,'font','mono','body','leading','heading','caption','gap'])
+  const keys = (mode:Colors = {}) => {
+    if (!mode || typeof mode !== 'object' || Array.isArray(mode)) throw new Error('Invalid extras mode')
+    const names = Object.keys(mode).sort()
+    if (names.length > 16) throw new Error('Too many extra colors')
+    for (const name of names) {
+      const value = mode[name]
+      if (!/^[a-z][a-z0-9-]{0,31}$/.test(name) || name.startsWith('spring-') || reserved.has(name)
+        || typeof value !== 'string' || !/^#[a-f0-9]{6}$/i.test(value)) throw new Error('Invalid extra color')
+    }
+    return names
+  }
+  const names = keys(extras.light)
+  if (names.join() !== keys(extras.dark).join()) throw new Error('Mismatched extra colors')
+  return names
+}
 function springs({scales,levels}:Springs, level:string) {
   if (typeof level !== 'string' || !Object.hasOwn(levels,level) || !levels[level]
     || typeof levels[level] !== 'object' || Array.isArray(levels[level])) throw new Error('Unknown motion level')
-  return ['sm','md','lg'].map(size => {
+  return ['sm','md','lg'].map((size,i) => {
     const spring = scales[size]
     if (!spring || spring.variable !== '--ui-spring-' + size || !Number.isSafeInteger(spring.durationMs)
       || spring.durationMs < 0) throw new Error('Invalid spring')
-    return '  ' + spring.variable + ': ' + (level === 'none' ? 0 : Math.min(450,spring.durationMs)) + 'ms;'
+    const ms = level === 'expressive' ? [180,240,320][i]! : spring.durationMs
+    return '  ' + spring.variable + ': ' + (level === 'none' ? 0 : Math.min(450,ms)) + 'ms;'
   })
 }
 
@@ -110,6 +132,9 @@ export function tokens(project: Project, json: ReadAsset) {
   const fallback = Object.fromEntries(slots.map(key=>[key,neutral(key)]))
   const palette = system ? undefined : preset ?? json<Palette>('palettes/'+id+'.palette.json')
   const modes = palette ? palette.modes : {light:fallback,dark:fallback}
+  const names = extraNames(palette?.extras,slots)
+  const extra = (theme?:keyof Themes) => names.map(name =>
+    '  --ui-' + name + ': ' + (theme ? palette!.extras![theme]![name] : neutral(name)) + ';')
   const mode = (entries:Colors) => {
     const declarations = colors(entries,slots,system)
     if (palette) validateContrast(entries,palette.achromatic)
@@ -122,14 +147,16 @@ export function tokens(project: Project, json: ReadAsset) {
   const metrics = [type.fonts.sans, type.fonts.mono, t.heading]
   if (metrics.some(s => /[;{}<>]|url\s*\(/i.test(s))) throw new Error('Invalid font value')
   return [
-    ':root {', mode(modes.light), ...springs(engine.motion,project.motionLevel),
+    ':root {', mode(modes.light), ...extra('light'), ...springs(engine.motion,project.motionLevel),
     '  --ui-font: ' + type.fonts.sans + ';', '  --ui-mono: ' + type.fonts.mono + ';',
     '  --ui-body: ' + t.bodyPx / 16 + 'rem;', '  --ui-leading: ' + Number(t.lineHeight) + ';',
     '  --ui-heading: ' + t.heading + ';', '  --ui-caption: ' + t.auxiliaryPx / 16 + 'rem;',
     '  --ui-gap: ' + density + 'rem;', '  color-scheme: light;', '}',
-    ':root[data-theme="dark"] {', mode(modes.dark), '  color-scheme: dark;', '}',
+    ':root[data-theme="dark"] {', mode(modes.dark), ...extra('dark'), '  color-scheme: dark;', '}',
     ...(!system ? ['@media (forced-colors: active) {', ':root, :root[data-theme="dark"] {',
-      colors(fallback,slots,true), '}', '}'] : []),
+      colors(fallback,slots,true), ...extra(), '}', '}'] : []),
+    ...(project.motionLevel === 'none' ? [] : ['@media (prefers-reduced-motion: reduce) {',
+      ':root {', ...springs(engine.motion,'none'), '}', '}']),
   ].join('\n')
 }
 

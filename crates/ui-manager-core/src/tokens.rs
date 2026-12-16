@@ -47,6 +47,12 @@ pub fn timing(
     if reduced || level == "none" {
         return Ok((0, 0));
     }
+    let duration = match (level, size) {
+        ("expressive", "sm") => 180,
+        ("expressive", "md") => 240,
+        ("expressive", "lg") => 320,
+        _ => duration,
+    };
     let factor = if leave {
         profile["leaveFactor"].as_f64().unwrap_or(1.)
     } else {
@@ -77,6 +83,14 @@ pub(crate) fn runtime() -> Result<&'static Value, String> {
     DATA.as_ref().map_err(Clone::clone)
 }
 
+fn springs(css: &mut String, motion: &Value, level: &str) -> Result<(), String> {
+    for key in ["sm", "md", "lg"] {
+        let (ms, _) = timing(motion, level, key, false, false, 0)?;
+        writeln!(css, "  --ui-spring-{key}: {ms}ms;").unwrap();
+    }
+    Ok(())
+}
+
 fn settings(css: &mut String, project: &Value, engine: &Value) -> Result<(), String> {
     let ty = &engine["typography"];
     let motion = &engine["motion"];
@@ -84,11 +98,11 @@ fn settings(css: &mut String, project: &Value, engine: &Value) -> Result<(), Str
         .as_str()
         .unwrap_or("app-balanced")];
     let density = positive(&ty["density"][project["density"].as_str().unwrap_or("comfortable")])?;
-    let level = project["motionLevel"].as_str().unwrap_or("subtle");
-    for key in ["sm", "md", "lg"] {
-        let (ms, _) = timing(motion, level, key, false, false, 0)?;
-        writeln!(css, "  --ui-spring-{key}: {ms}ms;").unwrap();
-    }
+    springs(
+        css,
+        motion,
+        project["motionLevel"].as_str().unwrap_or("subtle"),
+    )?;
     writeln!(
         css,
         "  --ui-font: {};\n  --ui-mono: {};",
@@ -125,10 +139,7 @@ fn colors(css: &mut String, keys: &[&str], mode: Option<&Value>) -> Result<(), S
 }
 
 pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
-    render(project, assets, runtime()?)
-}
-
-fn render(project: &Value, assets: &[Value], engine: &Value) -> Result<String, String> {
+    let engine = runtime()?;
     let id = text(&project["palette"]["preset"])?;
     let palette = crate::palettes::resolve(id, assets)?.value();
     let spec = &engine["colors"];
@@ -137,6 +148,7 @@ fn render(project: &Value, assets: &[Value], engine: &Value) -> Result<String, S
         .map(slug)
         .collect::<Result<Vec<_>, _>>()?;
     keys.sort();
+    let extras = crate::palettes::extra_names(palette.and_then(|p| p.get("extras")), &keys)?;
     let mut css = String::new();
     for (mode, selector) in [("light", ":root"), ("dark", ":root[data-theme=\"dark\"]")] {
         if let Some(item) = palette {
@@ -144,6 +156,7 @@ fn render(project: &Value, assets: &[Value], engine: &Value) -> Result<String, S
         }
         writeln!(css, "{selector} {{").unwrap();
         colors(&mut css, &keys, palette.map(|p| &p["modes"][mode]))?;
+        colors(&mut css, &extras, palette.map(|p| &p["extras"][mode]))?;
         if mode == "light" {
             settings(&mut css, project, engine)?;
         }
@@ -152,6 +165,12 @@ fn render(project: &Value, assets: &[Value], engine: &Value) -> Result<String, S
     if palette.is_some() {
         css.push_str("@media (forced-colors: active) {\n:root, :root[data-theme=\"dark\"] {\n");
         colors(&mut css, &keys, None)?;
+        colors(&mut css, &extras, None)?;
+        css.push_str("}\n}\n");
+    }
+    if project["motionLevel"] != "none" {
+        css.push_str("@media (prefers-reduced-motion: reduce) {\n:root {\n");
+        springs(&mut css, &engine["motion"], "none")?;
         css.push_str("}\n}\n");
     }
     Ok(css)
@@ -218,25 +237,27 @@ mod tests {
             .split_once('\n')
             .unwrap()
             .1;
-        let mut engine = runtime().unwrap().clone();
-        let mut custom = engine["colors"]["presets"]["workbench-slate"].clone();
+        let mut custom = runtime().unwrap()["colors"]["presets"]["workbench-slate"].clone();
         custom["id"] = json!("local");
         custom["kind"] = json!("palette");
         project["palette"]["preset"] = json!("local");
-        let mut active = expected.to_owned();
-        for (key, duration) in [("sm", 80), ("md", 160), ("lg", 240)] {
-            engine["motion"]["scales"][key]["durationMs"] = json!(duration);
-            active = active.replace(
-                &format!("--ui-spring-{key}: 0ms"),
-                &format!("--ui-spring-{key}: {duration}ms"),
-            );
-        }
-        for (level, want) in [("none", expected), ("subtle", active.as_str())] {
+        for (level, times) in [
+            ("none", [0, 0, 0]),
+            ("subtle", [140, 180, 240]),
+            ("expressive", [180, 240, 320]),
+        ] {
+            let mut want = expected.to_owned();
+            for (key, duration) in ["sm", "md", "lg"].into_iter().zip(times) {
+                want = want.replace(
+                    &format!("--ui-spring-{key}: 0ms"),
+                    &format!("--ui-spring-{key}: {duration}ms"),
+                );
+            }
+            if level != "none" {
+                want.push_str("@media (prefers-reduced-motion: reduce) {\n:root {\n  --ui-spring-sm: 0ms;\n  --ui-spring-md: 0ms;\n  --ui-spring-lg: 0ms;\n}\n}\n");
+            }
             project["motionLevel"] = json!(level);
-            assert_eq!(
-                render(&project, std::slice::from_ref(&custom), &engine).unwrap(),
-                want
-            );
+            assert_eq!(css(&project, std::slice::from_ref(&custom)).unwrap(), want);
         }
         custom["achromatic"] = json!(true);
         assert!(css(&project, &[custom.clone()]).is_err());

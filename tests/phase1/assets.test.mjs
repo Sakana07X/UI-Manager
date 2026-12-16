@@ -36,10 +36,11 @@ test("the public core contains only upstream icon data, license text and runtime
   ].sort());
 });
 
-test("runtime metadata declares a dual theme, local fonts and disabled motion", () => {
+test("runtime metadata declares a dual theme, local fonts and spring durations", () => {
   const engine = read("runtime/engine.json");
   assert.deepEqual(Object.keys(engine).sort(),["colors","motion","schemaVersion","typography","version"]);
   assert.equal(engine.schemaVersion,1);
+  assert.equal(engine.version,"0.4.0");
   const {presets} = engine.colors;
   assert.deepEqual(engine.colors,{slots,presets});
   assert.deepEqual(Object.keys(presets),["workbench-slate"]);
@@ -56,8 +57,8 @@ test("runtime metadata declares a dual theme, local fonts and disabled motion", 
     assert.ok(scale.bodyPx >= 12 && scale.auxiliaryPx >= 10 && scale.lineHeight >= 1);
   }
   assert.deepEqual(engine.motion.levels,{none:{},subtle:{},expressive:{}});
-  for (const [key,scale] of Object.entries(engine.motion.scales)) {
-    assert.deepEqual(scale,{variable:"--ui-spring-"+key,durationMs:0});
+  for (const [key,durationMs] of Object.entries({sm:140,md:180,lg:240})) {
+    assert.deepEqual(engine.motion.scales[key],{variable:"--ui-spring-"+key,durationMs});
   }
 });
 

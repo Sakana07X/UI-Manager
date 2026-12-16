@@ -1,7 +1,7 @@
 use super::super::{active, registry_at, rollback, signed};
 use super::fixture::*;
-use super::inventory::{CURRENT, EXTENDED, NOTICE, PREVIOUS_NOTICES, check_inventory};
-use super::{budget, verify, verify_readable};
+use super::inventory::{CURRENT, ENGINE, EXTENDED, NOTICE, PREVIOUS_NOTICES, check_inventory};
+use super::{budget, verify, verify_previous, verify_readable};
 use serde_json::json;
 use std::fs;
 
@@ -15,9 +15,12 @@ fn signed_unmapped_catalog_is_readable_only_with_its_own_inventory() {
     assert!(budget(&manifest).is_err());
     assert!(verify(&dir, &manifest).is_err());
     verify_readable(&dir, &manifest).unwrap();
-    f.upgrade().unwrap();
+    assert_eq!(f.upgrade().unwrap()["current"], NEW);
     assert_eq!(f.locked().unwrap().unwrap().1, OLD);
     assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], OLD);
+    assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], NEW);
+    fs::write(dir.join(ENGINE), &current()[ENGINE]).unwrap();
+    f.assert_unreadable();
     let path = crate::registry::PREVIOUS_ICONS[0].0;
     files.insert(path, twenty().remove(path).unwrap());
     reject_mixed(&files);
@@ -231,4 +234,28 @@ fn only_public_release_paths() {
         packages/design-knowledge/extensions/emil-design-skills/manifest.json user-registry/abc.json registry/core/shared/icons/aux.json
         registry/core/shared/icons/secret.key registry/core/shared/tokens/a.json:meta packs/pack-calm-motion/../../payload.json gallery/index.js node_modules/x";
     assert!(!rejected.split_whitespace().any(allow));
+}
+
+fn reject_mixed(files: &Files) {
+    let f = Fixture::new();
+    let dir = f.install(files);
+    let manifest = signed(&dir, &f.key).unwrap().0;
+    assert!(budget(&manifest).is_err());
+    assert!(verify_previous(&dir, &manifest).is_err());
+    f.point_to(NEW, json!(OLD));
+    f.assert_unreadable();
+}
+
+#[test]
+fn historical_engines_and_catalogs_cannot_be_mixed() {
+    reject_mixed(&engine_030());
+    for mut old in [previous(), twenty(), unmapped()] {
+        old.insert(ENGINE, current().remove(ENGINE).unwrap());
+        reject_mixed(&old);
+    }
+    for path in [NOTICE, "packages/design-knowledge/extensions/unslop/NOTICE.md"] {
+        let mut files = unmapped();
+        files.insert(path, twenty().remove(path).unwrap());
+        reject_mixed(&files);
+    }
 }

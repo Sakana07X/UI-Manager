@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "colors": {
     "slots": [
       "bg-canvas",
@@ -121,15 +121,15 @@
     "scales": {
       "sm": {
         "variable": "--ui-spring-sm",
-        "durationMs": 0
+        "durationMs": 140
       },
       "md": {
         "variable": "--ui-spring-md",
-        "durationMs": 0
+        "durationMs": 180
       },
       "lg": {
         "variable": "--ui-spring-lg",
-        "durationMs": 0
+        "durationMs": 240
       }
     }
   }

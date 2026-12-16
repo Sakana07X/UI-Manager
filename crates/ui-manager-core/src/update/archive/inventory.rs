@@ -69,6 +69,9 @@ pub(super) const CURRENT: &[(&str, &[u8])] = inputs!(
     "uiverse-galaxy", "ui-moments", "animation-handbook", "sakuga-vfx", "pixelfx",
     "bilal-liquid-glass", "glisse", "scrolltide-skill", "lucian-uxui", "emil-design-skills"
 );
+pub(super) const ENGINE: &str = "registry/core/shared/runtime/engine.json";
+pub(super) const ENGINE_030: &str =
+    "1c3a9e24b33e79d7040a8fc98c57bd05c4338625e491098af694f86feca48526";
 pub(super) const CATALOG: &str = "packages/design-knowledge/catalog.json";
 pub(super) const EXTENDED: &str = "packages/design-knowledge/extended.json";
 pub(super) const NINETEEN_BYTES: u64 = 333771;
@@ -117,10 +120,19 @@ pub(super) fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::
     let Some(file) = previous else {
         return verify_inventory(m, expected);
     };
+    expected.insert(ENGINE, (3373, ENGINE_030.into()));
     if file.path == EXTENDED && file.sha256 == UNMAPPED_SHA256 {
         expected.insert(EXTENDED, (510535, UNMAPPED_SHA256.into()));
         return verify_inventory(m, expected);
     }
+    historical_catalog(m, file, expected)
+}
+
+fn historical_catalog(
+    m: &Manifest,
+    file: &FileSpec,
+    mut expected: BTreeMap<&str, (u64, String)>,
+) -> io::Result<()> {
     expected.insert(NOTICE, previous_notice(m, &file.path));
     for &(path, size, digest) in crate::registry::PREVIOUS_ICONS
         .iter()

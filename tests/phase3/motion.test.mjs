@@ -6,6 +6,8 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import test from 'node:test'
+import { tokens } from '../../packages/target-vue3/dist/assets.js'
+import { digest, stamped } from '../../packages/target-vue3/dist/files.js'
 import { tree } from '../../tools/packager/release.mjs'
 import { validateAssets } from '../../schemas/validate.mjs'
 
@@ -72,7 +74,8 @@ test('release inventory contains neutral runtime and attributed motion guidance,
     assert.doesNotMatch(path, /(^|\/)(packs|motions|transitions|pack-calm-motion)\/|\.(motion|transition)\.json$/)
   const runtime = JSON.parse(inputs.get('registry/core/shared/runtime/engine.json'))
   assert.deepEqual(runtime.motion.levels, {none:{},subtle:{},expressive:{}})
-  for (const name of ['sm','md','lg']) assert.equal(runtime.motion.scales[name].durationMs, 0)
+  assert.equal(runtime.version, '0.4.0')
+  assert.deepEqual(Object.values(runtime.motion.scales).map(s=>s.durationMs), [140,180,240])
   const catalog = JSON.parse(inputs.get('packages/design-knowledge/extended.json'))
   const references = catalog.entries.filter(row=>row.kind==='motion')
   assert.ok(references.some(row=>row.timing))
@@ -97,7 +100,7 @@ test('private test matrix covers six categories, three scales, bilingual timing 
   assert.throws(()=>validateAssets([{...recipes[0],provenance:[]}]),/MISSING_ATTRIBUTION/)
 })
 
-function sandbox(t) {
+function sandbox(t, html=false) {
   // The CLI may not be built yet when this file runs on its own, so the directory can be absent.
   mkdirSync(target, {recursive:true})
   const temp = mkdtempDisposableSync(join(target, 'motion-test-'))
@@ -127,9 +130,38 @@ function sandbox(t) {
     assert.notEqual(result.status,0)
     assert.match(result.stderr,/Motion not found/)
   }
-  save()
+  if (html) {
+    const result=execute('new','--target','html')
+    assert.equal(result.status,0,result.stderr)
+  } else save()
   return {workspace,home,brief,save,execute,read,missing}
 }
+
+test('Rust HTML and Vue compile identical spring, extra and forced color bytes', t => {
+  const {workspace,execute}=sandbox(t,true)
+  const runtime=json(join(root,'registry/core/shared/runtime/engine.json'))
+  const project=join(workspace,'.ui-manager.json')
+  const brief=json(project)
+  const overrides=join(workspace,'.ui-manager/overrides/palettes')
+  mkdirSync(overrides,{recursive:true})
+  const palette={schemaVersion:1,id:'sample',kind:'palette',pack:'local',version:'0.4.0',
+    modes:runtime.colors.presets['workbench-slate'].modes,
+    extras:{light:{'chart-1':'#abcdef',accent:'#FE1234'},dark:{accent:'#012345','chart-1':'#FEDCBA'}}}
+  writeFileSync(join(overrides,'sample.palette.json'),JSON.stringify(palette))
+  const lock=join(workspace,'.ui-manager/lock.json')
+  const inputs=json(lock)
+  inputs.assets.push({path:'palette/sample',version:palette.version,sha256:digest(JSON.stringify(palette))})
+  writeFileSync(lock,JSON.stringify(inputs))
+  brief.palette.preset='sample'
+  for (const level of ['none','subtle','expressive']) {
+    brief.motionLevel=level
+    writeFileSync(project,JSON.stringify(brief))
+    const result=execute('build')
+    assert.equal(result.status,0,result.stderr)
+    const css=tokens(brief,path=>path==='runtime/engine.json'?runtime:palette)
+    assert.equal(readFileSync(join(workspace,'src/ui-gen/tokens.css'),'utf8'),stamped('tokens.css',css))
+  }
+})
 
 test('motion get resolves only local inputs at the requested language and level', t => {
   const {workspace,brief,save,execute,read,missing}=sandbox(t)

@@ -222,6 +222,8 @@ pub mod search;
 pub mod storage;
 pub mod storage_retention;
 pub mod target_html;
+pub mod targets;
+pub use palettes::{PaletteSeeds, oklch_scale, synthesize_palette};
 pub mod tokens;
 
 pub mod update;

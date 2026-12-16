@@ -36,6 +36,8 @@ test('custom colors and nonzero springs match the Rust CSS fixtures', () => {
     engine.motion.scales[size].durationMs = ms
     active = active.replace('--ui-spring-'+size+': 0ms','--ui-spring-'+size+': '+ms+'ms')
   }
+  active += '@media (prefers-reduced-motion: reduce) {\n:root {\n' +
+    '  --ui-spring-sm: 0ms;\n  --ui-spring-md: 0ms;\n  --ui-spring-lg: 0ms;\n}\n}\n'
   for (const [level,expected] of [['none',body(desktop)],['subtle',active]]) {
     project.motionLevel = level
     const css = tokens(project,load) + '\n'

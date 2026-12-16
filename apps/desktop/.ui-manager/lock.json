@@ -17,8 +17,8 @@
     },
     {
       "path": "runtime/engine.json",
-      "version": "0.3.0",
-      "sha256": "1c3a9e24b33e79d7040a8fc98c57bd05c4338625e491098af694f86feca48526"
+      "version": "0.4.0",
+      "sha256": "88312d7c9e5a43cefe04fb47f7bb9eb93ac804dae75a850b8687a719cbb19ef8"
     }
   ]
 }

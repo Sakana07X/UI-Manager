@@ -1,5 +1,55 @@
 use crate::{registry, tokens};
 use serde_json::Value;
+mod synthesize;
+#[cfg(test)]
+mod tests;
+pub use synthesize::{PaletteSeeds, oklch_scale, synthesize_palette};
+
+fn names<'a>(mode: Option<&'a Value>, slots: &[&str]) -> Result<Vec<&'a str>, String> {
+    let Some(mode) = mode else { return Ok(vec![]) };
+    let mode = mode.as_object().ok_or("invalid extras mode")?;
+    if mode.len() > 16 {
+        return Err("too many extra colors".into());
+    }
+    for (key, value) in mode {
+        registry::slug(&Value::from(key.as_str()))?;
+        if key.len() > 32
+            || slots.contains(&key.as_str())
+            || key.starts_with("spring-")
+            || matches!(
+                key.as_str(),
+                "font" | "mono" | "body" | "leading" | "heading" | "caption" | "gap"
+            )
+        {
+            return Err("invalid extra color name".into());
+        }
+        crate::color::Oklch::parse(registry::text(value)?)?;
+    }
+    let mut keys: Vec<_> = mode.keys().map(String::as_str).collect();
+    keys.sort();
+    Ok(keys)
+}
+
+pub(crate) fn extra_names<'a>(
+    extras: Option<&'a Value>,
+    slots: &[&str],
+) -> Result<Vec<&'a str>, String> {
+    let Some(extras) = extras else {
+        return Ok(vec![]);
+    };
+    let modes = extras.as_object().ok_or("invalid palette extras")?;
+    if modes
+        .keys()
+        .any(|k| !matches!(k.as_str(), "light" | "dark"))
+    {
+        return Err("invalid extras theme".into());
+    }
+    let light = names(modes.get("light"), slots)?;
+    if light != names(modes.get("dark"), slots)? {
+        return Err("mismatched extra colors".into());
+    }
+    Ok(light)
+}
 
 #[derive(Debug, PartialEq)]
 pub enum ResolvedPalette<'a> {

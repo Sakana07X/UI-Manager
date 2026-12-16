@@ -26,8 +26,19 @@ pub(super) fn current() -> Files {
         .map(|&(p, data)| (p, data.to_vec()))
         .collect()
 }
-fn previous_icons() -> Files {
+pub(super) fn engine_030() -> Files {
+    use super::inventory::{ENGINE, ENGINE_030};
     let mut files = current();
+    let mut text = crate::tokens::ENGINE.replace("0.4.0", "0.3.0");
+    for ms in [140, 180, 240] {
+        text = text.replace(&format!("\"durationMs\": {ms}"), "\"durationMs\": 0");
+    }
+    assert_eq!(hash(text.as_bytes()), ENGINE_030);
+    files.insert(ENGINE, text.into_bytes());
+    files
+}
+fn previous_icons() -> Files {
+    let mut files = engine_030();
     let mut notice = String::from_utf8(files.remove(NOTICE).unwrap()).unwrap();
     for (path, size, digest) in crate::registry::PREVIOUS_ICONS {
         let mut index: Value = serde_json::from_slice(&files[path]).unwrap();
@@ -94,7 +105,7 @@ fn original_entry(entry: &Value) -> bool {
 }
 
 pub(super) fn unmapped() -> Files {
-    let mut files = current();
+    let mut files = engine_030();
     let mut doc: Value = serde_json::from_slice(&files[EXTENDED]).unwrap();
     for row in doc["entries"].as_array_mut().unwrap() {
         let source = row["sourceId"].as_str().unwrap();
@@ -285,14 +296,4 @@ pub(super) fn notices() -> [Vec<u8>; 2] {
         assert_eq!(hash(bytes), digest.to_string());
     }
     notices
-}
-
-pub(super) fn reject_mixed(files: &Files) {
-    let f = Fixture::new();
-    let dir = f.install(files);
-    let manifest = signed(&dir, &f.key).unwrap().0;
-    assert!(budget(&manifest).is_err());
-    assert!(verify_previous(&dir, &manifest).is_err());
-    f.point_to(NEW, json!(OLD));
-    f.assert_unreadable();
 }

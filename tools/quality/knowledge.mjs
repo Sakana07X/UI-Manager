@@ -9,7 +9,7 @@ const root=realpathSync(resolve(import.meta.dirname,'../..'))
 const hash=value=>createHash('sha256').update(value).digest('hex')
 export const engine='registry/core/shared/runtime/engine.json'
 export const design='packages/design-knowledge/'
-const reviewed={evidence:'71abeed25465a2534ab259d6b1956293d5ffc194a6061f611049579441877002',engine:'1c3a9e24b33e79d7040a8fc98c57bd05c4338625e491098af694f86feca48526'}
+const reviewed={evidence:'71abeed25465a2534ab259d6b1956293d5ffc194a6061f611049579441877002',engine:'88312d7c9e5a43cefe04fb47f7bb9eb93ac804dae75a850b8687a719cbb19ef8'}
 const upstream={
   'ui-ux-pro-max':['2.15.0','a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5','MIT'],
   'modern-web-guidance':['1.0.4','583b65a74d801452949eee62242c1e432b804b1e','Apache-2.0'],
