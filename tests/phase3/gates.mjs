@@ -23,6 +23,7 @@ const node=(...args)=>run(process.execPath,args)
 const npm=(script,...args)=>node(cli,'run',script,...args)
 const cargo=(...args)=>run('cargo',[...args,'--locked','--offline'])
 const sha=data=>createHash('sha256').update(data).digest('hex')
+// The native desktop host targets Windows x64; other platforms intentionally skip its checks.
 const windowsHost=process.platform==='win32'
 function publicOnly(content,label){
   verifyBytes(content,label)
@@ -122,6 +123,7 @@ const jobs={
     npm('test','-w','@ui-manager/components')
     npm('build:desktop')
     // The desktop host embeds apps/desktop/dist at compile time and has its own lockfile.
+    // Do not use cargo(): it appends --locked --offline after --, passing them to clippy-driver.
     if(windowsHost)run('cargo',[
       'clippy','--manifest-path','apps/desktop/src-tauri/Cargo.toml',
       '--all-targets','--offline','--locked','--','-D','warnings',

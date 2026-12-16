@@ -46,10 +46,8 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      # Defer Windows bindings beyond 0.62 until the dedicated migration.
+      # Defer major Windows bindings upgrades until the dedicated migration.
       - dependency-name: "windows"
-        versions:
-          - ">= 0.63.0"
         update-types:
           - "version-update:semver-major"
   - package-ecosystem: "github-actions"
