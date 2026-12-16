@@ -149,14 +149,14 @@ async function insert(){
     <details class="public-browser" :open="!ready" data-public-icons>
       <summary>{{t('浏览随附图标','Browse bundled icons')}} · {{ publicNames.length }}</summary>
       <p>{{t('随附的上游选集，不是完整图标库。点击复制标识；插入页面请使用当前项目检索。','Bundled selections, not complete icon sets. Click to copy an ID. Use project search to insert it.')}}</p>
-      <search class="bar">
+      <div class="bar" role="search">
         <input v-model="publicFilter" data-public-icon-query type="search" :spellcheck="false"
           :aria-label="t('按中英文或图标 ID 搜索','Search by alias or icon ID')" :placeholder="t('搜索图标，例如 设置 / settings','Search icons, e.g. settings')">
         <select v-model="prefix" :aria-label="t('图标来源','Icon source')">
           <option value="">{{t('全部来源','All sources')}}</option>
           <option v-for="pack in prefixes" :key="pack" :value="pack">{{pack}}</option>
         </select>
-      </search>
+      </div>
       <p role="status" v-if="copiedName">{{copiedName==='manual' ? t('请手动复制图标标识','Select an ID to copy manually') : t('已复制：','Copied: ')+copiedName}}</p>
       <p role="status" v-if="!publicIcons.length">{{t('无匹配图标','No icons found')}}</p>
       <div class="icons">
