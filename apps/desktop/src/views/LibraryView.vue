@@ -4,8 +4,8 @@ import { UiButton, UiToolbar } from '@ui-manager/components'
 import { project, context } from '../host'
 import { t, lang } from '../preferences'
 import LibraryLayout from '../ui-gen/library.layout.vue'
-import MotionCompare from '../components/MotionCompare.vue'
-import UpstreamPanel from '../components/upstream/UpstreamPanel.vue'
+const MotionStudio = defineAsyncComponent(() => import('../library/motion/MotionStudio.vue'))
+const ComponentHub = defineAsyncComponent(() => import('../library/showcase/ComponentHub.vue'))
 import IconLab from '../components/IconLab.vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import { catalog } from '../components/references'
@@ -84,8 +84,8 @@ async function returnToReference() {
     </template>
     <template #knowledge-library>
       <section class="library" aria-labelledby="library-title">
-        <UpstreamPanel v-if="panel==='components'" :initial="preferred" @back="returnToReference" />
-        <MotionCompare v-else-if="panel==='motion'" :key="project?.id" :disabled="context?.motion==='none'"
+        <ComponentHub v-if="panel==='components'" :initial="preferred" @back="returnToReference" />
+        <MotionStudio v-else-if="panel==='motion'" :key="project?.id" :disabled="context?.motion==='none'"
           :initial="motionOrigin" @back="returnToReference" />
         <IconLab v-else-if="panel==='icons'" />
         <Pilots v-else-if="panel==='pilots'" />
