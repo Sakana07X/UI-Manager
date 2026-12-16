@@ -9,7 +9,15 @@ const goal = defineModel<string>('goal', { required:true })
 const { items, count, studioGoalSummary, exportExecutableBrief } = useDesignKit()
 const { copy, copied, fallback, reset } = useCopy()
 const manual = ref<HTMLElement>()
-const next = computed(() => appendGoal(goal.value, studioGoalSummary(lang.value)))
+const summary = computed(() => studioGoalSummary(lang.value))
+const included = computed(() => goal.value.split('\n').includes(summary.value))
+const atLimit = ref(false)
+function applyGoal() {
+  const next = appendGoal(goal.value, summary.value)
+  atLimit.value = next === goal.value
+  if (!atLimit.value) goal.value = next
+}
+watch([goal,items,lang], () => { atLimit.value = false })
 watch([items,lang], reset, { flush:'sync' })
 watch(fallback, () => manual.value?.focus(), { flush:'post' })
 </script>
@@ -22,13 +30,15 @@ watch(fallback, () => manual.value?.focus(), { flush:'post' })
     </div>
     <p>{{ items.map(item => item.title[lang]).join(' · ') }}</p>
     <div class="studio-line">
-      <UiButton variant="secondary" :disabled="blocked || next===goal" data-studio-kit-apply @click="goal=next">
+      <UiButton variant="secondary" :disabled="blocked || included" data-studio-kit-apply @click="applyGoal">
         {{ t('填入设计目标草稿','Add to brief') }}
       </UiButton>
       <UiButton variant="quiet" data-studio-kit-copy @click="copy(exportExecutableBrief(lang),'exec')">
         {{ copied ? t('已复制','Copied') : t('复制可执行交接','Copy implementation brief') }}
       </UiButton>
     </div>
+    <small v-if="atLimit" role="status">{{ t('追加选品会超过 1024 字节上限，已保留原文。',
+      'Adding items would exceed the 1024-byte limit. Your draft is unchanged.') }}</small>
     <template v-if="fallback">
       <small>{{ t('剪贴板不可用，请手动复制。','Clipboard unavailable. Copy the text below.') }}</small>
       <pre ref="manual" tabindex="0">{{ exportExecutableBrief(lang) }}</pre>

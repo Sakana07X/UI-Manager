@@ -78,6 +78,9 @@ function safeUrl(raw: string): boolean {
     if (!host.startsWith('[') && (!host.includes('.') || /[^a-z0-9.-]/.test(host))) return false
     if (/^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168)\./.test(host)) return false
     if (/^\[(?:::|f[cd]|fe[89ab])/.test(host)) return false
+    const embeddedPath = /(?:^|[^\p{L}\p{N}_])\//u
+    if ([url.search,url.hash].some(part => embeddedPath.test(part) || embeddedPath.test(decodeURIComponent(part)))) return false
+    if ([...url.searchParams].some(([key,value]) => embeddedPath.test(key) || embeddedPath.test(value))) return false
     // URL normalizes dot segments away, so check the original input as well.
     const localPath = /\\|[a-z]:\/|\/@fs(?:[/?#&]|$)|(?:^|[/?#&=])\.\.(?:[/?#&]|$)/i
     return [raw.slice('https://'.length), url.pathname, url.search, url.hash].every(part => {
