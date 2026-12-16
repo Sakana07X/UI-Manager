@@ -116,8 +116,9 @@ function migrateReleases({tmp,keys,pub,manifest,inputs,exe,source}){
     write(pointer,JSON.stringify({current:'0.1.0',previous:null,localCandidate:true}))
     const upgrade=(args,negative=false)=>JSON.parse(run(exe,['update',...args,'--json'],tmp,{UI_MANAGER_HOME:previousHome},negative))
     if(mode==='mixedPair'){
+      const before=raw(pointer)
       assert.match(upgrade(['--offline',source],true).message,/digest|notice|inventory|asset/i)
-      assert.equal(read(pointer).current,'0.1.0')
+      assert.deepEqual(raw(pointer),before)
       continue
     }
     const marker=join(oldRoot,path),original=raw(marker),tampered=Buffer.from(original)
