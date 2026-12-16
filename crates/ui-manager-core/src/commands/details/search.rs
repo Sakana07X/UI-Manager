@@ -179,12 +179,16 @@ pub(super) fn knowledge_search(workspace: &Path, lang: &str, a: &Value) -> Resul
     paginate(a, &rows, &scope, 5)
 }
 pub(in crate::commands) fn related(text: &str, lang: &str) -> Result<Value> {
+    let keywords = terms(text);
+    if keywords.is_empty() && !text.chars().any(|c| !c.is_ascii() && c.is_alphanumeric()) {
+        return Ok(json!([]));
+    }
     let entries = array(&catalog()?["entries"]).iter().collect::<Vec<_>>();
     let docs = entries.iter().map(|v| document(v)).collect::<Vec<_>>();
     let index = SearchIndex::memory(&docs).map_err(invalid)?;
     let mut hits = lookup(&index, &entries, text)?;
     if hits.is_empty() {
-        hits = partial_matches(&index, &entries, text)?;
+        hits = partial_matches(&index, &entries, keywords)?;
     }
     let mut seen = std::collections::BTreeSet::new();
     let notes = hits
@@ -202,10 +206,10 @@ pub(in crate::commands) fn related(text: &str, lang: &str) -> Result<Value> {
 fn partial_matches(
     index: &SearchIndex,
     entries: &[&'static Value],
-    text: &str,
+    keywords: Vec<String>,
 ) -> Result<Vec<&'static Value>> {
     let mut matches = Vec::new();
-    for term in terms(text) {
+    for term in keywords {
         let hits = lookup(index, entries, &term)?;
         for item in hits.iter().take(8) {
             let exact = matches!(matched_by(item, &term), "id" | "tags" | "title");
@@ -216,10 +220,18 @@ fn partial_matches(
     Ok(matches.into_iter().map(|(_, _, v)| v).collect())
 }
 fn terms(text: &str) -> Vec<String> {
+    const STOP_WORDS: &str = "a an the and or of to in on for with by at from as is are be this that it
+        am was were been being these those its but if so not into over under about between
+        do does did have has had can could would should will i we you he she they my our your their";
     let mut terms = vec![];
     for word in text
         .split(|c: char| !c.is_alphanumeric())
         .filter(|s| s.chars().count() > 1)
+        .filter(|s| {
+            !STOP_WORDS
+                .split_whitespace()
+                .any(|w| w.eq_ignore_ascii_case(s))
+        })
     {
         if word.is_ascii() {
             terms.push(word.to_lowercase());

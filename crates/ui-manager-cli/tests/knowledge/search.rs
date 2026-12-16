@@ -201,23 +201,37 @@ fn emil_pointer_capture_links_to_the_reviewed_lines() {
 }
 
 #[test]
-fn noisy_brief_can_recall_a_partial_chinese_phrase() {
+fn english_function_words_alone_cannot_supply_guidance() {
     let p = Project::new("html");
-    let reply = p.call(
-        &[
-            "context",
-            "--page",
-            "home",
-            "--brief",
-            "希望有玻璃质感并保留清晰边缘",
-        ],
-        0,
-    );
-    assert_eq!(reply["status"], "needs-input");
-    let notes = reply["relatedGuidance"].as_array().unwrap();
-    assert!(
-        notes
-            .iter()
-            .any(|v| v["source"] == "glisse" || v["source"] == "bilal-liquid-glass")
-    );
+    for brief in [
+        "the aurora",
+        "THE",
+        "anD it IS",
+        "x a 2",
+        "with aurora in the",
+    ] {
+        let reply = p.call(&["context", "--page", "home", "--brief", brief], 0);
+        assert_eq!(reply["status"], "needs-input");
+        assert_eq!(reply["relatedGuidance"], json!([]), "{brief}");
+    }
+}
+#[test]
+fn glass_guidance_survives_noisy_briefs() {
+    let p = Project::new("html");
+    for brief in [
+        "glass",
+        "liquid glass",
+        "the aurora with glass",
+        "希望有玻璃质感并保留清晰边缘",
+    ] {
+        let reply = p.call(&["context", "--page", "home", "--brief", brief], 0);
+        assert_eq!(reply["status"], "needs-input");
+        let notes = reply["relatedGuidance"].as_array().unwrap();
+        assert!(
+            notes
+                .iter()
+                .any(|v| v["source"] == "glisse" || v["source"] == "bilal-liquid-glass"),
+            "{brief}"
+        );
+    }
 }
