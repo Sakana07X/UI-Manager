@@ -8,7 +8,7 @@ import { bound, choosing, diagnostics, project, selectedPage, recoveryNeeded, ty
 
 defineEmits<{close:[]}>()
 const mode = ref<'cli'|'mcp'>('cli')
-const skill = ref<SkillState>()
+const skill = ref<{state?:SkillState;parent:boolean}>()
 const format = ref('json')
 const formats = [{ value:'json', label:'JSON' }, { value:'toml', label:'TOML' }]
 type Configuration = { command:string; args:['--workspace-dir',string] }
@@ -141,7 +141,7 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
 <template>
   <section id="agent-setup" class="copy-sample" aria-labelledby="agent-heading" @keydown.esc.stop="$emit('close')">
     <AgentReadiness v-model="mode" :active="!!active" :found="found" :failed="failure==='dependency'"
-      :verified="!!grant" :ready="mode==='cli'?!!commands:!!workflow" :skill="skill" />
+      :verified="!!grant" :ready="mode==='cli'?!!commands:!!workflow" :skill="skill?.state" :parent="skill?.parent" />
     <p v-if="!active" data-agent-inactive>
       {{ project?.readOnly || recoveryNeeded ? t('请先恢复可编辑的项目。当前不能生成接入配置。','Recover an editable project before generating a configuration.')
         : t('先打开本地项目并完成初始化，再为该项目选择 CLI + Skill 或 MCP stdio。','Open and set up a local project first. Then choose CLI + Skill or MCP stdio for that project.') }}

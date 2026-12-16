@@ -349,6 +349,47 @@ async function singleHandoff(page,kind,expected,lang){
   }finally{await page.evaluate(()=>{window.handoffProbe.restore();delete window.handoffProbe})}
 }
 
+async function refreshLocal(page,lang){
+  const calls=()=>page.evaluate(()=>({
+    paths:window.pathProbe?.calls.length,skills:window.skillFixture?.calls.length,
+    commands:window.probeEvents.map(([name])=>name).filter(name=>name!=='desktop_status')
+  }))
+  const before=await calls()
+  await page.getByRole('button',{name:lang==='zh'?'重新诊断':'Run again',exact:true}).press('Enter')
+  await page.locator('#project-checks.settled').waitFor({state:'attached'})
+  before.commands.push('workspace_doctor')
+  assert.deepEqual(await calls(),before,'Only the explicit diagnostic request is allowed')
+}
+
+async function revokeMcp(page,lang,setup,checkHidden){
+  const recheck=async mcp=>{
+    await page.evaluate(mcp=>window.localChecks={mcp},mcp)
+    await refreshLocal(page,lang)
+  }
+  assert.match(await setup.locator('[data-agent-workflow]').innerText(),/Local sample/)
+  for(const delayed of [false,true]){
+    if(delayed){
+      await page.evaluate(()=>window.pathProbe.mode='later')
+      await setup.locator('[data-load-mcp]').press('Enter')
+      await page.waitForFunction(()=>typeof window.pathProbe.finish==='function')
+    }
+    const requests=await page.evaluate(()=>window.pathProbe.calls.length)
+    await recheck(false)
+    await checkHidden()
+    if(delayed)await page.evaluate(()=>{window.pathProbe.finish();delete window.pathProbe.finish})
+    await setup.locator('[data-load-mcp]:enabled').waitFor()
+    assert.match(await setup.locator('[data-agent-mcp]').innerText(),/核验未通过|Verification failed/)
+    assert.match(await setup.locator('[data-agent-config]').innerText(),/未生成|Not generated/)
+    assert.match(await setup.locator('[data-agent-ready]').innerText(),/待生成配置|Awaiting configuration/)
+    assert.match(await setup.locator('[data-agent-progress]').innerText(),/0\/3/)
+    await checkHidden()
+    await recheck(true)
+    await checkHidden()
+    assert.equal(await page.evaluate(()=>window.pathProbe.calls.length),requests)
+  }
+  await page.evaluate(()=>delete window.localChecks)
+}
+
 // Synthetic paths only. Native approvals normally verify the requested executable independently.
 async function exercisePaths(page,lang,ids){
   const agent=page.locator('[data-connect-agent]')
@@ -494,6 +535,7 @@ async function exercisePaths(page,lang,ids){
   assert.equal(await setup.locator('[data-agent-settings]').innerText(),mcpConfig)
   await recheck(false)
   assert.equal(await setup.locator('[data-agent-settings]').innerText(),mcpConfig)
+  await revokeMcp(page,lang,setup,checkHidden)
   assert.deepEqual(await page.evaluate(()=>window.pathProbe.copies),[probeText])
   await asCli.check()
   await checkHidden()
@@ -516,6 +558,28 @@ async function exercisePaths(page,lang,ids){
   await page.evaluate(()=>window.pathProbe.restore())
 }
 
+async function refreshSkill(page,lang,panel){
+  const skill=panel.locator('[data-agent-skill]')
+  const summary=panel.locator('[data-skill-state]')
+  const progress=panel.locator('[data-agent-progress]')
+  await panel.locator('[data-skill-close]').press('Enter')
+  assert.match(await skill.innerText(),/已安装|Installed/)
+  assert.match(await summary.innerText(),/已安装|installed in this app/)
+  await panel.locator('[data-load-cli]').press('Enter')
+  for(const state of ['conflict','new']){
+    await panel.locator('[data-install-skill]').press('Enter')
+    await panel.locator('[data-skill-plan][data-state=exact]').waitFor()
+    assert.match(await progress.innerText(),/3\/3/)
+    await page.evaluate(state=>window.localSkills.codex=state,state)
+    await refreshLocal(page,lang)
+    assert.equal(await panel.locator('[data-skill-plan]').count(),0)
+    assert.match(await skill.innerText(),state==='conflict'?/有差异|Differences found/:/未安装|Not installed/)
+    assert.match(await summary.innerText(),state==='conflict'?/有差异|differs/:/尚未安装|not installed/)
+    assert.match(await progress.innerText(),/2\/3/)
+  }
+  await panel.locator('[data-hide-paths]').press('Enter')
+}
+
 // This checks the renderer with a synthetic native transport. No real client,
 // project Skill directory or system clipboard is used.
 async function exerciseSkill(page,lang) {
@@ -528,6 +592,7 @@ async function exerciseSkill(page,lang) {
   const mode=m=>page.evaluate(value=>{window.skillFixture.mode=value},m)
   const writes=()=>page.evaluate(()=>window.skillFixture.calls.filter(([name])=>name==='project_skill_install'))
   await page.evaluate(()=>{
+    window.localSkills={codex:'new',dshApp:'new'}
     const original=window.__TAURI__.core.invoke
     const mock=window.skillFixture={calls:[],mode:'new',clipboard:null}
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{mock.clipboard=text}}})
@@ -569,6 +634,7 @@ async function exerciseSkill(page,lang) {
       return {client,state,revision,files,scope}
     }
   })
+  await refreshLocal(page,lang)
   await agent.press('Enter')
   await open.waitFor()
   await panel.getByRole('radio',{name:'Codex',exact:true}).check()
@@ -619,6 +685,7 @@ async function exerciseSkill(page,lang) {
   assert.match(await panel.locator('[data-agent-progress]').innerText(),/2\/3/)
   assert.equal((await writes()).length,4)
   assert.deepEqual(await page.evaluate(()=>window.skillFixture.calls.at(-1)),['project_skill_preview',{projectId:'isolated-project',client:'codex'}])
+  await refreshSkill(page,lang,panel)
   await open.press('Enter')
   await review('exact').waitFor()
   assert.match(await status.innerText(),/无需重复安装|No installation needed/)
@@ -626,7 +693,7 @@ async function exerciseSkill(page,lang) {
   assert.equal((await writes()).length,4)
   const dsh=panel.getByRole('radio',{name:/DeepSeek Harness/})
   await dsh.press('Space')
-  assert.match(await skill.innerText(),/未检查|Not checked/)
+  assert.match(await skill.innerText(),/未安装|Not installed/)
   await panel.locator('[data-dsh-guide]').waitFor()
   const choose=panel.locator('[data-dsh-choose]')
   const request=panel.locator('[data-dsh-request]')
@@ -666,9 +733,15 @@ async function exerciseSkill(page,lang) {
   assert.equal((await writes()).length,5)
   assert.equal(await confirm.count(),0)
   assert.equal(await same.count(),1)
+  assert.match(await panel.locator('.local-state').innerText(),/应用目录|App folder/)
+  assert.match(await status.innerText(),/应用目录|App folder/)
   assert.equal(await catalog.count(),1)
   assert.match(await request.innerText(),/^\/ui-manager .+/)
   assert.match(await panel.locator('[data-dsh-destination]').innerText(),/^repo\/\.dsh\/skills\/ui-manager\/$/)
+  await refreshLocal(page,lang)
+  assert.equal(await same.count()+await request.count(),0)
+  assert.match(await skill.innerText(),/未安装|Not installed/)
+  assert.match(await status.innerText(),/尚未安装|not installed/)
   // Keyboard retry after dismissing a parent preview must reopen the picker, not the app root.
   const retryFolder=evidenceDir()
   await mode('new')
@@ -738,6 +811,11 @@ async function exerciseSkill(page,lang) {
   assert.match(await request.innerText(),/^\/ui-manager .+/)
   assert.deepEqual((await writes()).at(-1),['project_skill_install',{projectId:'isolated-project',client:'dsh',revision:'b'.repeat(64)}])
   assert.deepEqual(await page.evaluate(()=>window.skillFixture.calls.slice(-3).map(([_,args])=>args.workspace??null)),['choose',null,'selected'])
+  await refreshLocal(page,lang)
+  assert.match(await panel.locator('.local-state').innerText(),/所选工作区|Selected workspace/)
+  assert.match(await status.innerText(),/所选工作区|Selected workspace/)
+  assert.match(await skill.innerText(),/已安装|Installed/)
+  assert.equal(await parent.count(),1)
   assert.equal(await status.getAttribute('data-dsh-files'),'exact')
   assert.equal(await status.getAttribute('aria-describedby'),'dsh-external')
   assert.match(await catalog.innerText(),/未验证|unverified/)
@@ -809,7 +887,8 @@ async function exerciseSkill(page,lang) {
     await dsh.waitFor()
     results[action]={dsh:await dsh.isChecked(),calls:await page.evaluate(()=>window.skillFixture.calls.length)-count,
       stale:await panel.locator('[data-skill-plan],[data-dsh-files],[data-dsh-destination],[data-dsh-request],[data-dsh-scope],[data-skill-confirm],[data-hide-paths]').count()}
-    assert.match(await status.innerText(),/尚未检查|not checked/i)
+    assert.match(await status.innerText(),/尚未安装|not installed/i)
+    assert.match(await panel.locator('.local-state').innerText(),/应用目录|App folder/)
     if(folder && action==='collapse'){
       await dsh.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
       await page.screenshot({path:join(folder,'skill-return-'+lang+'.png'),animations:'disabled'})

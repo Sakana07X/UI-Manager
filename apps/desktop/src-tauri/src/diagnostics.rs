@@ -173,6 +173,10 @@ mod tests {
         }
         let status = || doctor()["skillStatus"].clone();
         assert_eq!(status(), json!({"codex":"exact","dshApp":"exact"}));
+        let shadow = root.join(".dsh/skills/ui-manager.md");
+        fs::write(&shadow, b"shadow").unwrap();
+        assert_eq!(status()["dshApp"], "conflict");
+        fs::remove_file(shadow).unwrap();
         let folder = root.join(".agents/skills/ui-manager");
         fs::write(folder.join("extra"), b"private").unwrap();
         assert_eq!(status(), json!({"codex":"conflict","dshApp":"exact"}));
@@ -187,18 +191,17 @@ mod tests {
     fn doctor_rejects_linked_skill_directories() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().canonicalize().unwrap();
-        let target = root.join("elsewhere");
-        std::fs::create_dir(&target).unwrap();
-        let linked = std::process::Command::new("node")
-            .args([
-                "-e",
-                "require('node:fs').symlinkSync(process.argv[1],process.argv[2],'junction')",
-            ])
-            .arg(&target)
-            .arg(root.join(".agents"))
-            .status()
-            .unwrap();
-        assert!(linked.success());
+        std::fs::create_dir(root.join("elsewhere")).unwrap();
+        let linked = std::process::Command::new("cmd")
+            .current_dir(temp.path())
+            .args(["/D", "/C", "mklink", "/J", ".agents", "elsewhere"])
+            .output()
+            .expect("run mklink /J");
+        assert!(
+            linked.status.success(),
+            "mklink /J failed: {}",
+            String::from_utf8_lossy(&linked.stderr)
+        );
         assert_eq!(crate::project::skill::status(&root, "codex"), "conflict");
     }
 

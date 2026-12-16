@@ -6,7 +6,7 @@ import { t } from '../preferences'
 
 type Client = 'codex'|'dsh'|'manual'
 type State = SkillState|'manual'
-const emit = defineEmits<{state:[value:SkillState|undefined]}>()
+const emit = defineEmits<{state:[value:{state?:SkillState;parent:boolean}]}>()
 type SkillFile = {path:string;state:State;content:string;sha256:string}
 type Workspace='app'|'choose'|'selected'
 type Scope={
@@ -34,7 +34,7 @@ const readiness = computed(()=>{
   const result = plan.value
   return result && result.client===clientChoice.value && result.state!=='manual' ? result.state : local.value
 })
-watch(readiness,value=>emit('state',value),{immediate:true})
+watch([readiness,scope],([state,current])=>emit('state',{state,parent:current?.kind==='parent'}),{immediate:true})
 const copied = ref<string>()
 const root = ref<HTMLElement>()
 const summary = ref<HTMLElement>()
@@ -54,6 +54,11 @@ function reset() {
   installed.value=false
 }
 watch([()=>project.value?.id,()=>project.value?.revision,scoped,clientChoice],reset,{flush:'sync'})
+watch(diagnostics,report=>{
+  const state=report?.skillStatus?.[key.value]
+  if(!state || scope.value?.kind==='parent' || plan.value?.client==='manual')return
+  if(notice.value || (plan.value && plan.value.state!==state))reset()
+},{flush:'sync'})
 onUnmounted(reset)
 function close() {
   if (working.value==='install') return
@@ -203,7 +208,9 @@ async function copyFile(file:SkillFile) {
     </div>
     <div :class="{'dsh-progress':clientChoice==='dsh' && plan?.client!=='manual'}">
       <p data-skill-state ref="summary" tabindex="-1" :data-dsh-files="plan?.client==='dsh' ? plan.state : undefined"
-        :aria-describedby="clientChoice==='dsh' && plan?.client!=='manual'?'dsh-external':undefined" :role="notice && notice!=='cancelled'?'alert':'status'">{{status}}</p>
+        :aria-describedby="clientChoice==='dsh' && plan?.client!=='manual'?'dsh-external':undefined" :role="notice && notice!=='cancelled'?'alert':'status'">
+        <template v-if="scope">{{scope.kind==='parent'?t('所选工作区','Selected workspace'):t('应用目录','App folder')}} · </template>{{status}}
+      </p>
       <strong v-if="clientChoice==='dsh' && plan?.client!=='manual'" id="dsh-external" data-dsh-catalog="unverified">{{t('DSH 技能列表未验证','DSH Skill catalog unverified')}}</strong>
     </div>
     <div v-if="clientChoice==='dsh' && plan?.client!=='manual'" class="dsh-guide" data-dsh-guide>

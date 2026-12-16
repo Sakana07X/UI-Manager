@@ -299,9 +299,6 @@ impl Project {
         }
         reject_home(target.key)?;
         let _pin = pin(target.root)?;
-        if exists(&target.root.join(".dsh/skills/ui-manager.md"))? {
-            return Err(CONFLICT);
-        }
         if target.child.is_some() {
             single_application(target.root, &self.root)?;
         }

@@ -4,7 +4,7 @@ import { project, selectedPage, skillClient, type SkillState } from '../../host'
 import { t } from '../../preferences'
 
 const props = defineProps<{
-  active:boolean; found?:boolean; failed:boolean; verified:boolean; ready:boolean; skill?:SkillState
+  active:boolean; found?:boolean; failed:boolean; verified:boolean; ready:boolean; skill?:SkillState; parent?:boolean
 }>()
 const mode = defineModel<'cli'|'mcp'>({required:true})
 const cli = computed(()=>mode.value==='cli')
@@ -52,7 +52,7 @@ const next = computed(()=>{
       </div>
       <div :class="{done:prepared}">
         <template v-if="cli">
-          <dt>{{t('项目 Skill','Project Skill')}} · {{skillClient==='codex'?'Codex':'DSH'}}</dt>
+          <dt>{{skillClient==='codex'?'Codex':'DSH'}} Skill · {{parent?t('所选工作区','Selected workspace'):t('应用目录','App folder')}}</dt>
           <dd data-agent-skill>{{skillLabel}}</dd>
         </template>
         <template v-else>
