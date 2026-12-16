@@ -7,11 +7,9 @@ import {consumers} from './consumer.mjs'
 import {assertExactInputs} from '../quality/knowledge.mjs'
 import {root,tree,output,run,confined,candidate,write,read,raw,sha,packageFile} from './release.mjs'
 
-function fixture(tmp){
-  const keys=generateKeyPairSync('ed25519')
-  const pub=keys.publicKey.export({format:'der',type:'spki'}).subarray(-32).toString('hex')
-  const local=join(output,'local')
-  const manifest=read(join(local,'manifest.json'))
+const portable=join(output,'portable')
+
+function verifiedInputs(local,manifest){
   const pubFile=join(local,'manifest-public.pem')
   if(existsSync(pubFile)){
     assert(verify(null,raw(join(local,'manifest.json')),raw(pubFile),raw(join(local,'manifest.sig'))))
@@ -21,13 +19,21 @@ function fixture(tmp){
     assert.equal(bytes.length,entry.bytes)
     assert.equal(sha(bytes),entry.sha256)
   }
-  const portable=join(output,'portable')
   const inputs=manifest.files.map(spec=>{
     const data=raw(confined(portable,join(portable,spec.path)))
     assert.equal(sha(data),spec.sha256)
     return [spec.path,data]
   })
   assertExactInputs(inputs,tree())
+  return inputs
+}
+
+function fixture(tmp){
+  const keys=generateKeyPairSync('ed25519')
+  const pub=keys.publicKey.export({format:'der',type:'spki'}).subarray(-32).toString('hex')
+  const local=join(output,'local')
+  const manifest=read(join(local,'manifest.json'))
+  const inputs=verifiedInputs(local,manifest)
   const exe=join(tmp,'engine/ui-manager.exe')
   const bytes=executable(pub)
   write(exe,bytes)
@@ -46,7 +52,38 @@ function fixture(tmp){
     return path
   }
   const cli=(args,fail=false)=>JSON.parse(run(exe,['update',...args,'--json'],tmp,env,fail))
+  const migrate=source=>migrateReleases({tmp,keys,pub,manifest,inputs,exe,source})
+  return {version,cli,home,inputs,env,exe,migrate}
+}
 
+function previousPair(inputs){
+  const files=new Map(inputs)
+  let notice=files.get('THIRD_PARTY_NOTICES.md').toString().replaceAll('\r\n','\n')
+  for(const [path,data] of inputs){
+    if(!path.endsWith('.index.json'))continue
+    const index=JSON.parse(data)
+    const names=Object.keys(index.icons)
+    index.icons=Object.fromEntries(Object.entries(index.icons).slice(0,9))
+    notice=notice.replace(names.join(', '),Object.keys(index.icons).join(', '))
+    const changes=['Selected nine icons from icons.json and normalized path styling into set metadata.']
+    if(index.prefix==='lucide'){
+      changes.push('Expanded trash-2 from its trash parent; converted the search circle to equivalent path arcs.')
+    }
+    const source=index.provenance[1]
+    notice=notice.replace(source.modifications.join(' '),changes.join(' '))
+    source.modifications=changes
+    files.set(path,Buffer.from(JSON.stringify(index,null,2)+'\n'))
+  }
+  const bytes=Buffer.from(notice)
+  assert.equal(bytes.length,9350)
+  assert.equal(sha(bytes),'be6f0f04214f139c4b00121e18367a41d22de490698cd90bc587c5476923a0e9')
+  files.set('THIRD_PARTY_NOTICES.md',bytes)
+  return [...files]
+}
+
+const baseline='packages/design-knowledge/catalog.json'
+const extended='packages/design-knowledge/extended.json'
+function migrationInputs(inputs){
   // Existing locally signed installations may be verified only while moving
   // forward. No retired archive is created. The gallery uses inert markers;
   // the two-source iteration is checked against its exact reviewed bytes.
@@ -56,42 +93,47 @@ function fixture(tmp){
     ['registry/core/shared/decisions/retired.decision.json',Buffer.from('{}')],
     ['gallery/index.html',Buffer.from('test-marker')]
   ]
-  const baseline='packages/design-knowledge/catalog.json'
-  const extended='packages/design-knowledge/extended.json'
-  const pair=[
+  const mixedPair=[
     ...inputs.filter(([name])=>!name.includes('/extensions/')&&name!==extended),
     [baseline,raw(join(root,baseline))]
   ]
+  const pair=previousPair(mixedPair)
   assert.equal(pair.length,14)
-  const migrate=source=>{
-    for(const [mode,old,path] of [['legacy',gallery,'gallery/index.html'],['pair',pair,baseline]]){
-      const previousHome=join(tmp,mode+'-state'),oldRoot=join(previousHome,'releases/0.1.0')
-      const previous=Buffer.from(JSON.stringify({...manifest,version:'0.1.0',artifacts:[],
-        expandedBytes:old.reduce((n,[,bytes])=>n+bytes.length,0),
-        files:old.map(([path,data])=>({path,bytes:data.length,sha256:sha(data)}))}))
-      for(const [path,data] of old)write(join(oldRoot,path),data)
-      write(join(oldRoot,'manifest.json'),previous)
-      write(join(oldRoot,'manifest.sig'),sign(null,previous,keys.privateKey))
-      write(join(previousHome,'.local-release-test'),pub)
-      const pointer=join(previousHome,'current.json')
-      write(pointer,JSON.stringify({current:'0.1.0',previous:null,localCandidate:true}))
-      const upgrade=(args,negative=false)=>JSON.parse(run(exe,['update',...args,'--json'],tmp,{UI_MANAGER_HOME:previousHome},negative))
-      const marker=join(oldRoot,path),original=raw(marker),tampered=Buffer.from(original)
-      tampered[0]^=1
-      writeFileSync(marker,tampered)
-      assert.match(upgrade(['--offline',source],true).message,/digest|mismatch|content/i)
+  return [['legacy',gallery,'gallery/index.html'],['pair',pair,baseline],['mixedPair',mixedPair,baseline]]
+}
+
+function migrateReleases({tmp,keys,pub,manifest,inputs,exe,source}){
+  for(const [mode,old,path] of migrationInputs(inputs)){
+    const previousHome=join(tmp,mode+'-state'),oldRoot=join(previousHome,'releases/0.1.0')
+    const previous=Buffer.from(JSON.stringify({...manifest,version:'0.1.0',artifacts:[],
+      expandedBytes:old.reduce((n,[,bytes])=>n+bytes.length,0),
+      files:old.map(([path,data])=>({path,bytes:data.length,sha256:sha(data)}))}))
+    for(const [path,data] of old)write(join(oldRoot,path),data)
+    write(join(oldRoot,'manifest.json'),previous)
+    write(join(oldRoot,'manifest.sig'),sign(null,previous,keys.privateKey))
+    write(join(previousHome,'.local-release-test'),pub)
+    const pointer=join(previousHome,'current.json')
+    write(pointer,JSON.stringify({current:'0.1.0',previous:null,localCandidate:true}))
+    const upgrade=(args,negative=false)=>JSON.parse(run(exe,['update',...args,'--json'],tmp,{UI_MANAGER_HOME:previousHome},negative))
+    if(mode==='mixedPair'){
+      assert.match(upgrade(['--offline',source],true).message,/digest|notice|inventory|asset/i)
       assert.equal(read(pointer).current,'0.1.0')
-      writeFileSync(marker,original)
-      assert.equal(upgrade(['--offline',source]).current,'0.1.1')
-      assert.deepEqual(raw(marker),original)
-      const current=join(previousHome,'releases/0.1.1')
-      assert(!existsSync(join(current,'gallery'))&&!existsSync(join(current,baseline)))
-      assert.deepEqual(raw(join(current,extended)),raw(join(root,extended)))
-      assert.match(upgrade(['--rollback'],true).message,/release path|notice|inventory|asset/i)
-      assert.equal(read(pointer).current,'0.1.1')
+      continue
     }
+    const marker=join(oldRoot,path),original=raw(marker),tampered=Buffer.from(original)
+    tampered[0]^=1
+    writeFileSync(marker,tampered)
+    assert.match(upgrade(['--offline',source],true).message,/digest|mismatch|content/i)
+    assert.equal(read(pointer).current,'0.1.0')
+    writeFileSync(marker,original)
+    assert.equal(upgrade(['--offline',source]).current,'0.1.1')
+    assert.deepEqual(raw(marker),original)
+    const current=join(previousHome,'releases/0.1.1')
+    assert(!existsSync(join(current,'gallery'))&&!existsSync(join(current,baseline)))
+    assert.deepEqual(raw(join(current,extended)),raw(join(root,extended)))
+    assert.match(upgrade(['--rollback'],true).message,/release path|notice|inventory|asset/i)
+    assert.equal(read(pointer).current,'0.1.1')
   }
-  return {version,cli,home,inputs,env,exe,migrate}
 }
 function testUpdates(tmp){
   const {version,cli,home,inputs,env,exe,migrate}=fixture(tmp)
