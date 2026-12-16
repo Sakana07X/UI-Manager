@@ -56,7 +56,11 @@
         "首帧",
         "降级"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-3",
+        "uupm-scenario-6"
+      ]
     },
     {
       "id": "bilal-liquid-glass-panel-scope",
@@ -93,7 +97,10 @@
         "玻璃",
         "面板"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-6",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "bilal-liquid-glass-tint",
@@ -128,7 +135,10 @@
         "glass",
         "card"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-3"
+      ]
     },
     {
       "id": "bilal-liquid-glass-group",
@@ -163,7 +173,10 @@
         "glass",
         "toolbar"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-11"
+      ]
     },
     {
       "id": "bilal-liquid-glass-popover",
@@ -198,7 +211,10 @@
         "glass",
         "popover"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-6"
+      ]
     },
     {
       "id": "bilal-liquid-glass-dialog",
@@ -233,7 +249,10 @@
         "glass",
         "dialog"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "bilal-liquid-glass-toolbar",
@@ -268,7 +287,10 @@
         "toolbar",
         "glass"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-6"
+      ]
     }
   ]
 }

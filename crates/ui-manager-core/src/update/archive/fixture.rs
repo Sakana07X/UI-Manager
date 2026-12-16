@@ -93,6 +93,25 @@ fn original_entry(entry: &Value) -> bool {
         || original.split_whitespace().any(|id| entry["id"] == id)
 }
 
+pub(super) fn unmapped() -> Files {
+    let mut files = current();
+    let mut doc: Value = serde_json::from_slice(&files[EXTENDED]).unwrap();
+    for row in doc["entries"].as_array_mut().unwrap() {
+        let source = row["sourceId"].as_str().unwrap();
+        let retained =
+            "meta-astryx-dashboard uiverse-galaxy-face-switch uiverse-galaxy-white-parrot";
+        let sources = "meta-astryx uiverse-galaxy bilal-liquid-glass glisse pixelfx";
+        if sources.split_whitespace().any(|s| s == source)
+            && !retained.split_whitespace().any(|id| row["id"] == id)
+        {
+            row["appliesTo"] = json!([]);
+        }
+    }
+    let bytes = format!("{doc:#}\n").into_bytes();
+    assert_eq!(hash(&bytes), super::inventory::UNMAPPED_SHA256);
+    files.insert(EXTENDED, bytes);
+    files
+}
 fn restore_catalog(doc: &mut Value) {
     let entries = doc["entries"].as_array_mut().unwrap();
     entries.retain(original_entry);
@@ -123,7 +142,7 @@ pub(super) fn twenty() -> Files {
         assert_eq!(hash(&original), digest);
         files.insert(path, original);
     }
-    let mut doc: Value = serde_json::from_slice(&files[EXTENDED]).unwrap();
+    let mut doc: Value = serde_json::from_slice(&unmapped()[EXTENDED]).unwrap();
     restore_catalog(&mut doc);
     let extended = format!("{doc:#}\n").into_bytes();
     assert_eq!(extended.len() as u64, TWENTY_BYTES);

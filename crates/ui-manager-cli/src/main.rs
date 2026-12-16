@@ -9,10 +9,10 @@ fn parse() -> Result<(PathBuf, String, Value), String> {
     let mut stdin = false;
     let mut args = env::args().skip(1);
     while let Some(key) = args.next() {
+        if key == "--stdin" && stdin {
+            return Err("Repeated --stdin".into());
+        }
         if key == "--stdin" {
-            if stdin {
-                return Err("Repeated --stdin".into());
-            }
             stdin = true;
             continue;
         }
@@ -23,80 +23,102 @@ fn parse() -> Result<(PathBuf, String, Value), String> {
             words.push(key);
             continue;
         }
-        if [
-            "--approve",
-            "--all",
-            "--fix",
-            "--diff",
-            "--details",
-            "--pause",
-            "--resume",
-            "--refresh",
-            "--cancel",
-            "--stage",
-            "--rollback",
-            "--cli",
-        ]
-        .contains(&key.as_str())
-        {
-            flags[&key[2..]] = true.into();
-            continue;
-        }
-        let value = args
-            .next()
-            .filter(|s| !s.starts_with("--"))
-            .ok_or_else(|| format!("Value required: {key}"))?;
-        if key == "--workspace-dir" {
-            if root.replace(PathBuf::from(value)).is_some() {
-                return Err("Multiple workspaces".into());
-            }
-            continue;
-        }
-        let name = match key.as_str() {
-            "--page" => "pageId",
-            "--asset" => "assetId",
-            "--recipe" => "recipeId",
-            "--layout" => "layoutId",
-            "--id" | "--review-id" => "reviewId",
-            "--rev" => "revision",
-            _ => key.trim_start_matches("--"),
-        };
-        if flags.get(name).is_some() {
-            return Err(format!("Repeated option: {key}"));
-        }
-        flags[name] = if name == "limit" {
-            value.parse::<u32>().map_err(|_| "Invalid limit")?.into()
-        } else {
-            value.into()
-        };
+        option(&key, &mut args, &mut root, &mut flags)?;
     }
     if stdin {
-        use std::io::Read;
-        if words.len() != 2
-            || words[0] != "studio"
-            || !matches!(
-                words[1].as_str(),
-                "read" | "preview" | "apply" | "undo" | "save" | "propose"
-            )
-            || flags.get("payload").is_some()
-        {
-            return Err("--stdin only applies to Studio".into());
-        }
-        let mut raw = Vec::new();
-        std::io::stdin()
-            .lock()
-            .take(131073)
-            .read_to_end(&mut raw)
-            .map_err(|e| e.to_string())?;
-        if raw.len() > 131072 {
-            return Err("Studio payload too large".into());
-        }
-        let payload: Value = serde_json::from_slice(&raw).map_err(|_| "Invalid Studio JSON")?;
-        if !payload.is_object() {
-            return Err("Expected Studio object".into());
-        }
-        flags["payload"] = payload;
+        read_payload(&words, &mut flags)?;
     }
+    let workspace = workspace(&words, root)?;
+    positional(&mut words, &mut flags)?;
+    Ok((workspace, words.join(" "), flags))
+}
+
+fn option(
+    key: &str,
+    args: &mut impl Iterator<Item = String>,
+    root: &mut Option<PathBuf>,
+    flags: &mut Value,
+) -> Result<(), String> {
+    if [
+        "--approve",
+        "--all",
+        "--fix",
+        "--diff",
+        "--details",
+        "--pause",
+        "--resume",
+        "--refresh",
+        "--cancel",
+        "--stage",
+        "--rollback",
+        "--cli",
+    ]
+    .contains(&key)
+    {
+        flags[&key[2..]] = true.into();
+        return Ok(());
+    }
+    let value = args
+        .next()
+        .filter(|s| !s.starts_with("--"))
+        .ok_or_else(|| format!("Value required: {key}"))?;
+    if key == "--workspace-dir" {
+        if root.replace(PathBuf::from(value)).is_some() {
+            return Err("Multiple workspaces".into());
+        }
+        return Ok(());
+    }
+    set_value(key, value, flags)
+}
+fn set_value(key: &str, value: String, flags: &mut Value) -> Result<(), String> {
+    let name = match key {
+        "--page" => "pageId",
+        "--asset" => "assetId",
+        "--recipe" => "recipeId",
+        "--layout" => "layoutId",
+        "--id" | "--review-id" => "reviewId",
+        "--rev" => "revision",
+        _ => key.trim_start_matches("--"),
+    };
+    if flags.get(name).is_some() {
+        return Err(format!("Repeated option: {key}"));
+    }
+    flags[name] = if name == "limit" {
+        value.parse::<u32>().map_err(|_| "Invalid limit")?.into()
+    } else {
+        value.into()
+    };
+    Ok(())
+}
+fn read_payload(words: &[String], flags: &mut Value) -> Result<(), String> {
+    use std::io::Read;
+    if words.len() != 2
+        || words[0] != "studio"
+        || !matches!(
+            words[1].as_str(),
+            "read" | "preview" | "apply" | "undo" | "save" | "propose"
+        )
+        || flags.get("payload").is_some()
+    {
+        return Err("--stdin only applies to Studio".into());
+    }
+    let mut raw = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(131073)
+        .read_to_end(&mut raw)
+        .map_err(|e| e.to_string())?;
+    if raw.len() > 131072 {
+        return Err("Studio payload too large".into());
+    }
+    let payload: Value = serde_json::from_slice(&raw).map_err(|_| "Invalid Studio JSON")?;
+    if !payload.is_object() {
+        return Err("Expected Studio object".into());
+    }
+    flags["payload"] = payload;
+    Ok(())
+}
+fn workspace(words: &[String], root: Option<PathBuf>) -> Result<PathBuf, String> {
     let cwd = env::current_dir().map_err(|e| e.to_string())?;
     if words.first().is_some_and(|w| w == "project") && root.is_none() {
         return Err("Project onboarding requires explicit --workspace-dir".into());
@@ -108,38 +130,49 @@ fn parse() -> Result<(PathBuf, String, Value), String> {
         cwd.join(path)
     } else if matches!(
         words.first().map(String::as_str),
-        Some("new" | "doctor" | "connect" | "disconnect")
+        Some("knowledge" | "new" | "doctor" | "connect" | "disconnect")
     ) {
         cwd
     } else {
         ui_manager_core::projects::resolve(None, &[], &cwd).map_err(|e| e.to_string())?
     };
-    if words.len() == 3 && words[0] == "icon" && words[1] == "search" {
-        flags["query"] = words.pop().unwrap().into()
+    Ok(workspace)
+}
+fn positional(words: &mut Vec<String>, flags: &mut Value) -> Result<(), String> {
+    if words.len() != 3 {
+        return Ok(());
     }
-    if words.len() == 3 && words[0] == "motion" && words[1] == "get" {
-        flags["assetId"] = words.pop().unwrap().into()
+    let field = match (words[0].as_str(), words[1].as_str()) {
+        ("knowledge" | "icon", "search") => "query",
+        ("knowledge" | "motion", "get") => "assetId",
+        ("source", "stage" | "commit" | "candidate") => "input",
+        _ => return Ok(()),
+    };
+    if flags.get(field).is_some() {
+        return Err(format!("Repeated option: {field}"));
     }
-    if words.len() == 3
-        && words[0] == "source"
-        && matches!(words[1].as_str(), "stage" | "commit" | "candidate")
-    {
-        flags["input"] = words.pop().unwrap().into();
+    flags[field] = words.pop().unwrap().into();
+    Ok(())
+}
+fn hook_reply(result: &Result<Value, CommandError>) -> Option<ExitCode> {
+    let reply = match result {
+        Ok(v) => v,
+        Err(e) => &e.details,
+    };
+    if let Some(lines) = reply["lines"].as_array() {
+        for line in lines {
+            println!("{}", line.as_str().unwrap_or_default())
+        }
+        return Some(ExitCode::from(reply["exitCode"].as_u64().unwrap_or(1) as u8));
     }
-    Ok((workspace, words.join(" "), flags))
+    None
 }
 fn report(result: Result<Value, CommandError>) -> ExitCode {
-    if env::args().nth(1).as_deref() == Some("hook") && !env::args().any(|s| s == "--json") {
-        let reply = match &result {
-            Ok(v) => v,
-            Err(e) => &e.details,
-        };
-        if let Some(lines) = reply["lines"].as_array() {
-            for line in lines {
-                println!("{}", line.as_str().unwrap_or_default())
-            }
-            return ExitCode::from(reply["exitCode"].as_u64().unwrap_or(1) as u8);
-        }
+    if env::args().nth(1).as_deref() == Some("hook")
+        && !env::args().any(|s| s == "--json")
+        && let Some(code) = hook_reply(&result)
+    {
+        return code;
     }
     match result {
         Ok(output) => {
@@ -164,7 +197,7 @@ fn main() -> ExitCode {
         None | Some("--help") | Some("-h")
     ) {
         println!(
-            "ui-manager <new|project preview|project adopt --review HASH --approve|binding status --workspace-dir PATH --page ID|build|compose|context|check|icon search|motion get|review pull|review resolve|review add|stats|history undo|studio read|studio propose|studio preview|studio apply|studio undo|studio save|hook|source stage|source candidate ID --file FILE|source commit|update|doctor|connect|disconnect> [--workspace-dir PATH] [--json]"
+            "ui-manager <new|project preview|project adopt --review HASH --approve|binding status --workspace-dir PATH --page ID|build|compose|context|check|knowledge search|knowledge get|icon search|motion get|review pull|review resolve|review add|stats|history undo|studio read|studio propose|studio preview|studio apply|studio undo|studio save|hook|source stage|source candidate ID --file FILE|source commit|update|doctor|connect|disconnect> [--workspace-dir PATH] [--json]"
         );
         println!(
             "Read-only design: context --page ID --brief TEXT [--scenario ID [--layout ID | --priority BLOCK]]"
@@ -172,6 +205,10 @@ fn main() -> ExitCode {
         println!(
             "For a new page: studio propose --stdin accepts an optional layoutId with its matching scenario. Review layoutOption separately before applying."
         );
+        println!(
+            "knowledge search QUERY [--source ID] [--kind KIND] [--framework web|vue|react|svelte|css] [--limit 1..20] [--cursor TOKEN] [--lang zh|en]"
+        );
+        println!("knowledge get ID [--lang zh|en]");
         return ExitCode::SUCCESS;
     }
     match parse() {

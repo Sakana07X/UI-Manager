@@ -16,12 +16,16 @@ Send one UTF-8 JSON-RPC message per line (maximum 1 MiB). Start with `initialize
 | compose | Preview a page using `pageId`, optional `recipeId` and `query`. No project files are changed. |
 | build | Regenerate managed output and manifest. Omit `refresh` unless explicitly accepting a reviewed asset-lock update. |
 | check | Validate a scope. Optional `all`, `file`, `diff` or explicit `fix` for supported repairs. |
+| knowledge_search | Search the offline design catalog by `query` (up to 256 UTF-8 bytes). Filter by `source`, `kind` or `framework`. |
+| knowledge_get | Read a catalog entry by `assetId`, including guidance and attribution. |
 | icon_search | Search enabled icons with `query`. |
 | motion_get | Read a motion by `assetId`. |
 | review_pull | Read open notes, optionally by `pageId`. |
 | review_resolve | Resolve one `reviewId` at a checked `revision`; optionally supply `receipt`. |
 
-For design guidance, send a short local `query` (up to 256 UTF-8 bytes), optionally `lang` (`zh` or `en`) and `limit` (1–5, default 2). To continue, repeat the same inputs with the returned `task` and `cursor`. To read one result, replace the query and pagination fields with its `assetId`. Retired built-in cards return `ASSET_REMOVED` rather than substitute content. Ordinary page reads do not include search results.
+Both knowledge tools require a registered `workspaceDir`. They use the project language unless you supply `lang` (`zh` or `en`). Search returns five entries by default. Set `limit` from 1 to 20 and repeat the same inputs with the returned `cursor` for another page. Use `web` for general guidance, `vue`, `react` or `svelte` for general and matching framework guidance, and `css` for styling, layout, materials and motion. A brief with no scenario matches may include up to five `relatedGuidance` references while awaiting input.
+
+For design guidance with `context`, send a short local `query` (up to 256 UTF-8 bytes), optionally `lang` (`zh` or `en`) and `limit` (1–5, default 2). To continue, repeat the same inputs with the returned `task` and `cursor`. To read one result, replace the query and pagination fields with its `assetId`. Retired built-in cards return `ASSET_REMOVED` rather than substitute content. Ordinary page reads do not include search results.
 
 For a read-only proposal on a saved page, use `brief` (single line, up to 1024 UTF-8 bytes) instead of `query`, `assetId`, `since` or pagination. Omit `scenario` to compare up to three matching `candidates`, each with a stable `scenarioId`, tradeoffs and source evidence. No match means more information is needed. Even a single match requires a choice. Repeat with the user's chosen ID in `scenario`. Pass either `priority` for an existing main block to suggest moving its row first, or `layoutId` for a reviewed layout mapped to that scenario (e.g. `uupm-layout-31` with `uupm-scenario-3`). An incompatible page keeps the reference without changing its slots. Any `layoutOption` is a separate choice, not an applied edit. Review the proposal and any layout difference in Studio before applying changes.
 

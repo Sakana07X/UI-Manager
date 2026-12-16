@@ -57,7 +57,9 @@
         "精灵图",
         "帧时长"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
       "timing": {
         "trigger": "playback",
         "duration": "per-frame durations",
@@ -99,7 +101,9 @@
         "刷新率",
         "随机种子"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
       "timing": {
         "trigger": "time sample or simulation tick",
         "duration": "sample time or 120 Hz step",
@@ -139,7 +143,9 @@
         "timing",
         "snap"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
       "timing": {
         "trigger": "snap key",
         "duration": "hold until key",
@@ -179,7 +185,9 @@
         "timing",
         "seed"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11"
+      ]
     },
     {
       "id": "pixelfx-sampling",
@@ -214,7 +222,9 @@
         "timing",
         "frames"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11"
+      ]
     }
   ]
 }

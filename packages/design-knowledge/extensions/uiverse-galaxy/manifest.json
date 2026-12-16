@@ -145,7 +145,10 @@
         "button",
         "hover"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
     },
     {
       "id": "uiverse-galaxy-strange-hound",
@@ -180,7 +183,10 @@
         "button",
         "press"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-181"
+      ]
     },
     {
       "id": "uiverse-galaxy-brave-emu",
@@ -215,7 +221,10 @@
         "card",
         "hover"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-11"
+      ]
     },
     {
       "id": "uiverse-galaxy-ugly-dog",
@@ -250,7 +259,10 @@
         "checkbox",
         "rotate"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-30"
+      ]
     },
     {
       "id": "uiverse-galaxy-white-parrot",
@@ -323,7 +335,10 @@
         "input",
         "focus"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ]
     },
     {
       "id": "uiverse-galaxy-tame-sloth",
@@ -358,7 +373,10 @@
         "input",
         "focus"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-189"
+      ]
     },
     {
       "id": "uiverse-galaxy-mean-wolverine",
@@ -393,7 +411,10 @@
         "input",
         "focus"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ]
     },
     {
       "id": "uiverse-galaxy-fluffy-fox",
@@ -428,7 +449,10 @@
         "loader",
         "stagger"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-18",
+        "uupm-scenario-165"
+      ]
     },
     {
       "id": "uiverse-galaxy-cold-ape",
@@ -463,7 +487,10 @@
         "loader",
         "spinner"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
     },
     {
       "id": "uiverse-galaxy-warm-falcon",
@@ -498,7 +525,10 @@
         "switch",
         "checked"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
     }
   ]
 }

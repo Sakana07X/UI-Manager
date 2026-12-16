@@ -43,6 +43,20 @@ const TOOLS: &[Tool] = &[
         optional: &["all", "file", "fix", "diff", "pageId", "cursor", "limit"],
     },
     Tool {
+        name: "knowledge_search",
+        command: "knowledge search",
+        description: "Search offline design guidance by text (256 UTF-8 bytes), source, kind or framework.",
+        required: &["query"],
+        optional: &["source", "kind", "framework", "limit", "cursor"],
+    },
+    Tool {
+        name: "knowledge_get",
+        command: "knowledge get",
+        description: "Read one design entry with attribution.",
+        required: &["assetId"],
+        optional: &[],
+    },
+    Tool {
         name: "icon_search",
         command: "icon search",
         description: "Search this project's icons and aliases.",
@@ -73,7 +87,7 @@ const TOOLS: &[Tool] = &[
 ];
 const COMMON: &[&str] = &["workspaceDir", "task", "lang"];
 
-fn field_schema(name: &str) -> Value {
+fn field_schema(name: &str, tool: &str) -> Value {
     match name {
         "pageId" | "recipeId" => json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,120}$"}),
         "brief" => {
@@ -87,6 +101,10 @@ fn field_schema(name: &str) -> Value {
         "query" => json!({"type":"string","minLength":1,"maxLength":256}),
         "lang" => json!({"type":"string","enum":["zh","en"]}),
         "fix" | "all" | "diff" | "details" | "refresh" => json!({"type":"boolean"}),
+        "framework" => json!({"type":"string","enum":["web","vue","react","svelte","css"]}),
+        "limit" if tool == "knowledge_search" => {
+            json!({"type":"integer","minimum":1,"maximum":20,"default":5})
+        }
         "limit" => json!({"type":"integer","minimum":1,"maximum":100}),
         _ => json!({"type":"string","minLength":1,"maxLength":4096}),
     }
@@ -96,7 +114,7 @@ pub fn list() -> Value {
     let entries:Vec<_>=TOOLS.iter().map(|tool|{
         let mut fields=json!({});
         for name in COMMON.iter().chain(tool.required).chain(tool.optional) {
-            fields[*name]=field_schema(name);
+            fields[*name]=field_schema(name,tool.name);
         }
         let required:Vec<_>=std::iter::once("workspaceDir").chain(tool.required.iter().copied()).collect();
         json!({"name":tool.name,"description":tool.description,
@@ -137,16 +155,7 @@ fn output(command: &str, data: Value, structured: bool, failed: bool) -> Value {
                 data["message"].as_str().unwrap_or("command failed")
             )
         } else {
-            let mut text = format!("{command}: ok");
-            for key in ["page", "pageId", "revision", "rev", "scope"] {
-                if let Some(s) = data[key].as_str() {
-                    text.push_str(&format!(" {key}={s}"))
-                }
-            }
-            if let Some(files) = data["changed"].as_array() {
-                text.push_str(&format!(" changed={}", files.len()))
-            }
-            text
+            summary(command, &data)
         };
         json!({"content":[{"type":"text","text":summary}],"structuredContent":data,"isError":failed})
     } else {
@@ -163,24 +172,7 @@ pub fn call(roots: &Roots, params: &Value, structured: bool) -> Result<Value, &'
         .iter()
         .find(|t| t.name == name)
         .ok_or("Unknown tool")?;
-    let mut args = params["arguments"]
-        .as_object()
-        .ok_or("Expected argument object")?
-        .clone();
-    if !args.contains_key("workspaceDir")
-        || tool.required.iter().any(|key| !args.contains_key(*key))
-    {
-        return Err("Missing required argument");
-    }
-    for (key, item) in &args {
-        if ![COMMON, tool.required, tool.optional]
-            .iter()
-            .any(|keys| keys.contains(&key.as_str()))
-            || !valid_field(key, item)
-        {
-            return Err("Unknown argument or invalid type");
-        }
-    }
+    let mut args = arguments(tool, params)?;
     let workspace = args.remove("workspaceDir").ok_or("Missing workspaceDir")?;
     let root = roots
         .resolve(workspace.as_str().ok_or("Invalid workspaceDir")?)
@@ -200,4 +192,38 @@ pub fn call(roots: &Roots, params: &Value, structured: bool) -> Result<Value, &'
             true,
         ),
     })
+}
+
+fn arguments(tool: &Tool, params: &Value) -> Result<serde_json::Map<String, Value>, &'static str> {
+    let args = params["arguments"]
+        .as_object()
+        .ok_or("Expected argument object")?
+        .clone();
+    if !args.contains_key("workspaceDir")
+        || tool.required.iter().any(|key| !args.contains_key(*key))
+    {
+        return Err("Missing required argument");
+    }
+    for (key, item) in &args {
+        if ![COMMON, tool.required, tool.optional]
+            .iter()
+            .any(|keys| keys.contains(&key.as_str()))
+            || !valid_field(key, item)
+        {
+            return Err("Unknown argument or invalid type");
+        }
+    }
+    Ok(args)
+}
+fn summary(command: &str, data: &Value) -> String {
+    let mut text = format!("{command}: ok");
+    for key in ["page", "pageId", "revision", "rev", "scope"] {
+        if let Some(s) = data[key].as_str() {
+            text.push_str(&format!(" {key}={s}"))
+        }
+    }
+    if let Some(files) = data["changed"].as_array() {
+        text.push_str(&format!(" changed={}", files.len()))
+    }
+    text
 }

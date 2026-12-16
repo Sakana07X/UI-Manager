@@ -8012,7 +8012,9 @@
         "detail",
         "split"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-49"
+      ],
       "sections": [
         {
           "zh": "订单标题",
@@ -8096,7 +8098,10 @@
         "checkout",
         "wizard"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-105",
+        "uupm-scenario-104"
+      ],
       "sections": [
         {
           "zh": "结账标题",
@@ -8180,7 +8185,10 @@
         "wizard",
         "steps"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-175"
+      ],
       "sections": [
         {
           "zh": "步骤说明",
@@ -8246,7 +8254,10 @@
         "settings",
         "tabs"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-16"
+      ],
       "sections": [
         {
           "zh": "返回与标题",
@@ -8312,7 +8323,10 @@
         "dashboard",
         "metrics"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-6"
+      ],
       "sections": [
         {
           "zh": "周期",
@@ -8396,7 +8410,10 @@
         "table",
         "selection"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-102",
+        "uupm-scenario-101"
+      ],
       "sections": [
         {
           "zh": "筛选或批量操作",
@@ -8462,7 +8479,10 @@
         "table",
         "CRUD"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-101",
+        "uupm-scenario-102"
+      ],
       "sections": [
         {
           "zh": "视图名",
@@ -8537,7 +8557,9 @@
         "table",
         "totals"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-105"
+      ],
       "sections": [
         {
           "zh": "单据资料",
@@ -8630,7 +8652,10 @@
         "list",
         "split"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-101"
+      ],
       "sections": [
         {
           "zh": "分类",
@@ -8696,7 +8721,10 @@
         "empty",
         "list"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-165",
+        "uupm-scenario-102"
+      ],
       "sections": [
         {
           "zh": "搜索图标",
@@ -8780,7 +8808,10 @@
         "explorer",
         "columns"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-93"
+      ],
       "sections": [
         {
           "zh": "文件工具",
@@ -8846,7 +8877,10 @@
         "kanban",
         "board"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-16"
+      ],
       "sections": [
         {
           "zh": "看板工具",
@@ -11527,7 +11561,10 @@
         "button",
         "hover"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
     },
     {
       "id": "uiverse-galaxy-strange-hound",
@@ -11562,7 +11599,10 @@
         "button",
         "press"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-181"
+      ]
     },
     {
       "id": "uiverse-galaxy-brave-emu",
@@ -11597,7 +11637,10 @@
         "card",
         "hover"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-11"
+      ]
     },
     {
       "id": "uiverse-galaxy-ugly-dog",
@@ -11632,7 +11675,10 @@
         "checkbox",
         "rotate"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-30"
+      ]
     },
     {
       "id": "uiverse-galaxy-white-parrot",
@@ -11705,7 +11751,10 @@
         "input",
         "focus"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ]
     },
     {
       "id": "uiverse-galaxy-tame-sloth",
@@ -11740,7 +11789,10 @@
         "input",
         "focus"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-189"
+      ]
     },
     {
       "id": "uiverse-galaxy-mean-wolverine",
@@ -11775,7 +11827,10 @@
         "input",
         "focus"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ]
     },
     {
       "id": "uiverse-galaxy-fluffy-fox",
@@ -11810,7 +11865,10 @@
         "loader",
         "stagger"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-18",
+        "uupm-scenario-165"
+      ]
     },
     {
       "id": "uiverse-galaxy-cold-ape",
@@ -11845,7 +11903,10 @@
         "loader",
         "spinner"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
     },
     {
       "id": "uiverse-galaxy-warm-falcon",
@@ -11880,7 +11941,10 @@
         "switch",
         "checked"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "ui-moments-visible-focus",
@@ -13011,7 +13075,9 @@
         "精灵图",
         "帧时长"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
       "timing": {
         "trigger": "playback",
         "duration": "per-frame durations",
@@ -13053,7 +13119,9 @@
         "刷新率",
         "随机种子"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
       "timing": {
         "trigger": "time sample or simulation tick",
         "duration": "sample time or 120 Hz step",
@@ -13093,7 +13161,9 @@
         "timing",
         "snap"
       ],
-      "appliesTo": [],
+      "appliesTo": [
+        "uupm-scenario-11"
+      ],
       "timing": {
         "trigger": "snap key",
         "duration": "hold until key",
@@ -13133,7 +13203,9 @@
         "timing",
         "seed"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11"
+      ]
     },
     {
       "id": "pixelfx-sampling",
@@ -13168,7 +13240,9 @@
         "timing",
         "frames"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11"
+      ]
     },
     {
       "id": "bilal-liquid-glass-fallback",
@@ -13205,7 +13279,11 @@
         "首帧",
         "降级"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-3",
+        "uupm-scenario-6"
+      ]
     },
     {
       "id": "bilal-liquid-glass-panel-scope",
@@ -13242,7 +13320,10 @@
         "玻璃",
         "面板"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-6",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "bilal-liquid-glass-tint",
@@ -13277,7 +13358,10 @@
         "glass",
         "card"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-3"
+      ]
     },
     {
       "id": "bilal-liquid-glass-group",
@@ -13312,7 +13396,10 @@
         "glass",
         "toolbar"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-11"
+      ]
     },
     {
       "id": "bilal-liquid-glass-popover",
@@ -13347,7 +13434,10 @@
         "glass",
         "popover"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-6"
+      ]
     },
     {
       "id": "bilal-liquid-glass-dialog",
@@ -13382,7 +13472,10 @@
         "glass",
         "dialog"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "bilal-liquid-glass-toolbar",
@@ -13417,7 +13510,10 @@
         "toolbar",
         "glass"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-6"
+      ]
     },
     {
       "id": "glisse-backdrop",
@@ -13454,7 +13550,10 @@
         "背景",
         "折射"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ]
     },
     {
       "id": "glisse-preferences",
@@ -13491,7 +13590,11 @@
         "透明度",
         "对比度"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81",
+        "uupm-scenario-17"
+      ]
     },
     {
       "id": "glisse-radius",
@@ -13526,7 +13629,10 @@
         "glass",
         "radius"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "glisse-toolbar",
@@ -13561,7 +13667,10 @@
         "glass",
         "toolbar"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-93"
+      ]
     },
     {
       "id": "glisse-contrast",
@@ -13596,7 +13705,10 @@
         "glass",
         "contrast"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21"
+      ]
     },
     {
       "id": "glisse-refraction",
@@ -13631,7 +13743,10 @@
         "glass",
         "fallback"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "glisse-sidebar",
@@ -13666,7 +13781,11 @@
         "sidebar",
         "theme"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-30",
+        "uupm-scenario-93"
+      ]
     },
     {
       "id": "scrolltide-skill-scroll-checkpoints",

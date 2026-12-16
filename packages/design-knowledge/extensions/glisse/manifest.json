@@ -64,7 +64,10 @@
         "背景",
         "折射"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ]
     },
     {
       "id": "glisse-preferences",
@@ -101,7 +104,11 @@
         "透明度",
         "对比度"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81",
+        "uupm-scenario-17"
+      ]
     },
     {
       "id": "glisse-radius",
@@ -136,7 +143,10 @@
         "glass",
         "radius"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "glisse-toolbar",
@@ -171,7 +181,10 @@
         "glass",
         "toolbar"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-93"
+      ]
     },
     {
       "id": "glisse-contrast",
@@ -206,7 +219,10 @@
         "glass",
         "contrast"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21"
+      ]
     },
     {
       "id": "glisse-refraction",
@@ -241,7 +257,10 @@
         "glass",
         "fallback"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-16"
+      ]
     },
     {
       "id": "glisse-sidebar",
@@ -276,7 +295,11 @@
         "sidebar",
         "theme"
       ],
-      "appliesTo": []
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-30",
+        "uupm-scenario-93"
+      ]
     }
   ]
 }

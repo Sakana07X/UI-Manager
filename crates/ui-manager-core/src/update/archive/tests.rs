@@ -6,6 +6,23 @@ use serde_json::json;
 use std::fs;
 
 #[test]
+fn signed_unmapped_catalog_is_readable_only_with_its_own_inventory() {
+    let mut files = unmapped();
+    assert_eq!(files.len(), 56);
+    let f = Fixture::new();
+    let dir = f.install(&files);
+    let manifest = signed(&dir, &f.key).unwrap().0;
+    assert!(budget(&manifest).is_err());
+    assert!(verify(&dir, &manifest).is_err());
+    verify_readable(&dir, &manifest).unwrap();
+    f.upgrade().unwrap();
+    assert_eq!(f.locked().unwrap().unwrap().1, OLD);
+    assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], OLD);
+    let path = crate::registry::PREVIOUS_ICONS[0].0;
+    files.insert(path, twenty().remove(path).unwrap());
+    reject_mixed(&files);
+}
+#[test]
 fn current_release_requires_lf_notices() {
     let mut files = current();
     let lf = std::str::from_utf8(&files[NOTICE]).unwrap();
@@ -113,7 +130,7 @@ fn signed_catalogs_reject_mixed_release_assets() {
 
 #[test]
 fn signed_old_packages_are_not_install_targets() {
-    for files in [previous(), twenty()] {
+    for files in [previous(), twenty(), unmapped()] {
         let f = Fixture::new();
         fs::create_dir(f.home().join("releases")).unwrap();
         let error = f.apply_package(&files).unwrap_err();

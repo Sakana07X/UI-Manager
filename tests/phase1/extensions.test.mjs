@@ -21,7 +21,7 @@ test('every accepted source contributes traceable, non-executable records to one
   for (const {id} of all.sources) {
     const src=manifest(id)
     const selected=extras.filter(row=>row.sourceId===id)
-    assert(selected.length>0,id)
+    assert(selected.some(entry=>entry.appliesTo.length>0),id)
     assert.deepEqual(selected,src.entries)
     for(const file of ['LICENSE.txt','NOTICE.md',...(src.noticePath?['UPSTREAM-NOTICE.txt']:[])]) {
       assert(entries.some(([p])=>p.endsWith('/'+id+'/'+file)),file)

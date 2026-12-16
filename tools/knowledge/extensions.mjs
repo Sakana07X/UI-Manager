@@ -229,7 +229,7 @@ function combined(raw) {
   return {bytes,proof,assets}
 }
 
-const reviewed = '421a5e12a6c9d33ac701e3e713a2a5ce93926ff176746e0a513f1b3e8f279db4'
+const reviewed = '58cc1cac888c453c44caa482bb18d38676225d81e38a48dc46a5eefe48e2563e'
 export function verifiedExtensions() {
   const proof = file(base+'extended-evidence.json')
   assert.equal(hash(proof),reviewed,'Extension evidence was not reviewed')

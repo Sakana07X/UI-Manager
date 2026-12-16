@@ -103,7 +103,7 @@ pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
         f.path == EXTENDED
             && matches!(
                 f.sha256.as_str(),
-                NINETEEN_SHA256 | inventory::TWENTY_SHA256
+                NINETEEN_SHA256 | inventory::TWENTY_SHA256 | inventory::UNMAPPED_SHA256
             )
     };
     check_inventory(m, m.files.iter().find(previous))?;

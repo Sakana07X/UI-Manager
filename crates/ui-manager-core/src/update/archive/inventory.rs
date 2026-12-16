@@ -74,6 +74,8 @@ pub(super) const EXTENDED: &str = "packages/design-knowledge/extended.json";
 pub(super) const NINETEEN_BYTES: u64 = 333771;
 pub(super) const NINETEEN_SHA256: &str =
     "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764";
+pub(super) const UNMAPPED_SHA256: &str =
+    "43c29c399e1cc1e9fccddb3b51aeb6d46c0b2fd8eb8256c4ea824489dd5f8e86";
 pub(super) const TWENTY_BYTES: u64 = 364902;
 pub(super) const TWENTY_SHA256: &str =
     "ef0256eda4a58d68d39ab5028d2d7bad3adce15ae0a798938950d6ba51a86676";
@@ -115,6 +117,10 @@ pub(super) fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::
     let Some(file) = previous else {
         return verify_inventory(m, expected);
     };
+    if file.path == EXTENDED && file.sha256 == UNMAPPED_SHA256 {
+        expected.insert(EXTENDED, (510535, UNMAPPED_SHA256.into()));
+        return verify_inventory(m, expected);
+    }
     expected.insert(NOTICE, previous_notice(m, &file.path));
     for &(path, size, digest) in crate::registry::PREVIOUS_ICONS
         .iter()

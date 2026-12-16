@@ -4,17 +4,22 @@ use std::{fs, path::Path};
 use tempfile::TempDir;
 
 const EXE: &str = env!("CARGO_BIN_EXE_ui-manager");
+#[path = "knowledge/search.rs"]
+mod search;
 struct Project(TempDir);
 impl Project {
     fn new(target: &str) -> Self {
+        let p = Self::empty();
+        p.call(&["new", "--target", target], 0);
+        p
+    }
+    fn empty() -> Self {
         let temp = tempfile::Builder::new()
             .prefix("knowledge-")
             .tempdir_in(Path::new(EXE).parent().unwrap())
             .unwrap();
         fs::create_dir(temp.path().join("app")).unwrap();
-        let p = Self(temp);
-        p.call(&["new", "--target", target], 0);
-        p
+        Self(temp)
     }
     fn context(&self, task: &str, lang: &str, extra: &[&str]) -> Value {
         let mut args = vec!["context", "--task", task, "--lang", lang];
@@ -242,6 +247,7 @@ fn every_extension_is_queryable_and_includes_its_pinned_evidence() {
             .find(|e| e["sourceId"] == source["id"] && e.get("appliesTo").is_some())
             .unwrap();
         let id = expected["id"].as_str().unwrap();
+        search::assert_source(&p, source, expected);
         let query = expected["title"]["en"].as_str().unwrap();
         let result = p.context(task, "en", &["--query", query, "--limit", "5"]);
         let hits = result["items"].as_array().unwrap();
@@ -264,34 +270,4 @@ fn assert_details(detail: &Value, source: &Value, expected: &Value) {
     if let Some(sections) = expected["sections"].as_array() {
         assert_eq!(detail["sections"][0], sections[0]["en"]);
     }
-}
-#[test]
-fn emil_pointer_capture_links_to_the_reviewed_lines() {
-    let p = Project::new("html");
-    let args = [
-        "context",
-        "--page",
-        "home",
-        "--lang",
-        "zh",
-        "--query",
-        "指针捕获",
-    ];
-    let hits = p.call(&args, 0);
-    let row = &hits["items"][0];
-    assert_eq!(row["id"], "emil-drag-pointer");
-    assert_eq!(row["title"], "拖动期间保持同一指针");
-    let task = hits["task"].as_str().unwrap();
-    let detail = p.context(task, "zh", &["--asset", row["id"].as_str().unwrap()]);
-    let pin = "8660acef2380863cd8a6f40febd208e4f396d0d2";
-    let key = "skills/emil-design-eng/SKILL.md#L450-L456";
-    assert_eq!(detail["source"], "emil-design-skills");
-    assert_eq!(detail["author"], "Emil Kowalski");
-    assert_eq!(detail["license"], "MIT");
-    assert_eq!(detail["ref"], pin);
-    assert_eq!(detail["sourceKey"], key);
-    assert_eq!(
-        detail["url"],
-        format!("https://github.com/emilkowalski/skills/blob/{pin}/{key}")
-    );
 }

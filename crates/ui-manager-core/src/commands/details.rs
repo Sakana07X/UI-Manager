@@ -1,125 +1,10 @@
 use super::*;
 use crate::search::SearchIndex;
 
-pub fn icon_search(store: &Store, brief: &Value, a: &Value) -> Result<Value> {
-    let pack = required(&brief["icons"], "pack")?;
-    let assets = assets(store, brief)?;
-    let idx = SearchIndex::memory(&assets).map_err(invalid)?;
-    let query = required(a, "query")?;
-    let lang = language(brief, a);
-    let hits = idx.query(query, Some("icon"), 256).map_err(invalid)?;
-    let mut matches = vec![];
-    for hit in hits.iter().filter(|x| x["prefix"] == pack) {
-        let name = required(hit, "id")?;
-        let snippet = if brief["target"] == "vue3" {
-            format!("<UiIcon name=\"{name}\" />")
-        } else {
-            format!("<svg aria-hidden=\"true\"><use href=\"./icons-sprite.svg#{name}\"/></svg>")
-        };
-        matches.push(json!({"id":name,"aliases":hit["aliases"][lang],"usage":snippet}))
-    }
-    {
-        let dir = under(&store.root, ".ui-manager/overrides/icons")?;
-        if dir.is_dir() {
-            let needle = query.trim().to_lowercase();
-            let mut custom = Vec::new();
-            for entry in fs::read_dir(&dir)?.take(2048) {
-                let file = entry?;
-                let name = file.file_name();
-                let Some(id) = name.to_str().and_then(|name| name.strip_suffix(".svg")) else {
-                    continue;
-                };
-                if id.len() > 96
-                    || !id.starts_with(|c: char| c.is_ascii_lowercase())
-                    || !id
-                        .bytes()
-                        .all(|v| v.is_ascii_lowercase() || v.is_ascii_digit() || v == b'-')
-                {
-                    continue;
-                }
-                let name = format!("custom:{id}");
-                if !name.contains(&needle) && needle != "自定义" {
-                    continue;
-                }
-                let meta = fs::symlink_metadata(file.path())?;
-                if !meta.is_file() || crate::storage::linked(&meta) || meta.len() > 2_097_152 {
-                    continue;
-                }
-                custom.push(name);
-            }
-            custom.sort();
-            for name in custom {
-                let usage = if brief["target"] == "vue3" {
-                    format!("<UiIcon name=\"{name}\" />")
-                } else {
-                    format!(
-                        "<svg aria-hidden=\"true\"><use href=\"./icons-sprite.svg#{name}\"/></svg>"
-                    )
-                };
-                matches.push(json!({"id":name,"aliases":[if lang=="zh"{"自定义"}else{"custom"}],"usage":usage}))
-            }
-        }
-    }
-    paginate(
-        a,
-        &matches,
-        &json!(["icon", store.id, query, pack, lang]),
-        6,
-    )
-}
-pub fn motion(store: &Store, brief: &Value, a: &Value) -> Result<Value> {
-    let id = required(a, "assetId")?;
-    let assets = assets(store, brief)?;
-    let motion = assets
-        .iter()
-        .find(|v| v["id"] == id && matches!(v["kind"].as_str(), Some("transition" | "motion")))
-        .ok_or_else(|| invalid("Motion not found"))?;
-    let level = &brief["motionLevel"];
-    let mut result = json!({"id":id,"level":level,"title":motion["title"][language(brief,a)],"reduced":motion["reduced"]});
-    if motion["kind"] == "transition" {
-        for key in [
-            "enter",
-            "leave",
-            "backward",
-            "properties",
-            "easing",
-            "interrupt",
-        ] {
-            if let Some(value) = motion.get(key) {
-                result[key] = value.clone()
-            }
-        }
-        if level == "none" {
-            result["enter"] = motion["reduced"].clone();
-            result["leave"] = motion["reduced"].clone();
-            result.as_object_mut().unwrap().remove("backward");
-        }
-    } else if motion.get("primitive").is_some() {
-        let lang = language(brief, a);
-        let settings = &motion["levels"][level.as_str().unwrap_or("subtle")];
-        if !settings["durationMs"].is_u64() || !motion["summary"][lang].is_string() {
-            return Err(invalid("Incomplete motion recipe"));
-        }
-        result["primitive"] = motion["primitive"].clone();
-        result["settings"] = settings.clone();
-        result["instruction"] = if level == "none" {
-            let trigger = required(&motion["trigger"], lang)?;
-            if lang == "zh" {
-                format!("{trigger}：立即显示最终状态，持续 0ms。中断时保留最新状态，禁用位移、缩放和错峰。")
-            } else {
-                format!("{trigger}: show the final state in 0ms. Keep the latest state on interruption; no movement, scaling or stagger.")
-            }
-            .into()
-        } else {
-            motion["summary"][lang].clone()
-        };
-    } else {
-        result["scales"] = motion["scales"].clone();
-        result["settings"] = motion["levels"][level.as_str().unwrap_or("subtle")].clone();
-        result["fallback"] = motion["fallbackEasing"].clone();
-    }
-    Ok(result)
-}
+mod assets;
+mod search;
+pub(super) use assets::{icon_search, motion};
+pub(super) use search::{decisions, related};
 // Search only the reviewed projection. Project overrides and old asset caches
 // remain local; neither can introduce a rule into the upstream knowledge set.
 pub(super) fn catalog() -> Result<&'static Value> {
@@ -129,7 +14,7 @@ pub(super) fn catalog() -> Result<&'static Value> {
         let bytes = include_bytes!("../../../../packages/design-knowledge/extended.json");
         // Only the combined public projection enters the binary. The build verifies
         // per-file/permission evidence separately, before freezing this digest.
-        if sha(bytes) != "43c29c399e1cc1e9fccddb3b51aeb6d46c0b2fd8eb8256c4ea824489dd5f8e86" {
+        if sha(bytes) != "5c3dce64ea9dbffa9f4a5d41056a1b33d9062ac919e2ec383d34eb6345b7997d" {
             return Err("Knowledge digest mismatch".into());
         }
         let data: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
@@ -175,81 +60,53 @@ fn retired(id: &str) -> bool {
     )
 }
 
-// A literal field name is evidence only if the phrase appears there. Cross-field
-// terms and synonym matches retain the less specific FTS5 attribution.
-fn matched_by(card: &Value, query: &str) -> &'static str {
-    fn contains(v: &Value, needle: &str) -> bool {
-        match v {
-            Value::String(s) => s.to_lowercase().contains(needle),
-            Value::Array(items) => items.iter().any(|x| contains(x, needle)),
-            Value::Object(fields) => fields.values().any(|x| contains(x, needle)),
-            _ => false,
+pub(super) fn knowledge(workspace: &Path, command: &str, a: &Value) -> Result<Value> {
+    let project = if workspace.join(".ui-manager.json").is_file() || a["entry"] == "mcp" {
+        brief(workspace)?
+    } else {
+        Value::Null
+    };
+    let lang = language(&project, a);
+    if command == "knowledge search" {
+        return search::knowledge_search(workspace, lang, a);
+    }
+    knowledge_get(required(a, "assetId")?, lang)
+}
+fn knowledge_get(id: &str, lang: &str) -> Result<Value> {
+    let item = array(&catalog()?["entries"])
+        .iter()
+        .find(|v| v["id"] == id)
+        .ok_or_else(|| CommandError::new("NOT_FOUND", "Knowledge entry not found"))?;
+    let mut out = knowledge_detail(item, lang)?;
+    out["frameworks"] = json!([search::framework(item)]);
+    out["sourceCategoryLabel"] = item["sourceCategoryLabel"][lang].clone();
+    for key in [
+        "palette",
+        "tags",
+        "conditions",
+        "severity",
+        "platform",
+        "topicId",
+    ] {
+        if let Some(value) = item.get(key) {
+            out[key] = value.clone();
         }
     }
-    let needle = query.trim().to_lowercase();
-    [
-        "id",
-        "tags",
-        "title",
-        "when",
-        "recommendation",
-        "counterexample",
-        "design",
-        "sections",
-        "timing",
-        "sourceId",
-    ]
-    .into_iter()
-    .find(|key| contains(&card[*key], &needle))
-    .unwrap_or("fts5")
-}
-
-pub fn decisions(store: &Store, brief: &Value, a: &Value) -> Result<Value> {
-    let query = required(a, "query")?;
-    let lang = language(brief, a);
-    let entries = array(&catalog()?["entries"]);
-    let docs:Vec<_>=entries.iter().map(|entry| json!({
-        "kind":"knowledge","id":entry["id"],"pack":entry["sourceId"],"title":entry["title"],
-        "summary":entry["when"],"tags":[entry["tags"],entry["sourceId"],entry["sourceCategory"],entry["sourceCategoryLabel"]],
-        "body":[entry["design"],entry["recommendation"],entry["counterexample"],entry["sections"],entry["timing"]]
-    })).collect();
-    let index = SearchIndex::memory(&docs).map_err(invalid)?;
-    let mut rows = Vec::new();
-    for hit in index
-        .query(query, Some("knowledge"), entries.len())
-        .map_err(invalid)?
-    {
-        let id = required(&hit, "id")?;
-        let item = entries
-            .iter()
-            .find(|v| v["id"] == id)
-            .ok_or_else(|| invalid("Missing knowledge entry"))?;
-        rows.push(
-            json!({"id":id,"kind":item["kind"],"title":item["title"][lang],
-            "when":item["when"][lang],"source":item["sourceId"],"category":item["sourceCategory"],"categoryType":"topic",
-            "matchedBy":matched_by(item,query)}),
-        )
+    if let Some(design) = item["design"].as_object() {
+        for (key, value) in design {
+            out["design"][key] = value[lang].clone();
+        }
     }
-    // Full IDs identify a single record even when the same words appear in many titles.
-    if let Some(at) = rows.iter().position(|v| v["id"] == query) {
-        rows[..=at].rotate_right(1);
-    }
-    let scope = json!([
-        "knowledge",
-        store.id,
-        a["pageId"],
-        brief["target"],
-        lang,
-        query
-    ]);
-    paginate(a, &rows, &scope, 2)
+    Ok(out)
 }
-
-fn knowledge_detail(item: &Value, lang: &str) -> Result<Value> {
-    let source = array(&catalog()?["sources"])
+fn source(item: &Value) -> Result<&'static Value> {
+    array(&catalog()?["sources"])
         .iter()
         .find(|s| s["id"] == item["sourceId"])
-        .ok_or_else(|| invalid("Unknown design source"))?;
+        .ok_or_else(|| invalid("Unknown design source"))
+}
+fn knowledge_detail(item: &Value, lang: &str) -> Result<Value> {
+    let source = source(item)?;
     let mut out = json!({"id":item["id"],"kind":item["kind"],"source":source["id"],"category":item["sourceCategory"],
         "sourceKey":item["sourceKey"],"url":item["url"],"ref":source["ref"],"version":source["version"],
         "license":source["license"],"author":source["author"],"categoryType":"topic"});
@@ -298,6 +155,9 @@ pub fn detail(store: &Store, brief: &Value, a: &Value, id: &str) -> Result<Value
                 "This entry was removed. Use --query to find upstream guidance for the task."
             })
         } else { invalid("Asset not found") })?;
+    asset_detail(item, brief, lang, id)
+}
+fn asset_detail(item: &Value, brief: &Value, lang: &str, id: &str) -> Result<Value> {
     let mut result = json!({"id":id,"kind":item["kind"],"origin":item["pack"]});
     if item["kind"] == "decision" {
         result["when"] = item["summary"][lang].clone();
@@ -319,22 +179,12 @@ pub fn detail(store: &Store, brief: &Value, a: &Value, id: &str) -> Result<Value
         result["usage"] = json!({"command":"compose","recipeId":id});
     }
     if item["kind"] == "component" {
-        if !array(&item["targets"]).contains(&brief["target"]) {
-            return Err(invalid("Component not available for target"));
-        }
-        let name = required(item, "componentName")?;
-        let slots = array(&item["slots"]);
-        result["usage"] =
-            format!("import {{ {name} }} from '@ui-manager/components'; <{name}>…</{name}>").into();
-        result["slots"] = json!(slots);
-        result["props"] = json!(
-            item["props"]
-                .as_object()
-                .map(|props| props.keys().collect::<Vec<_>>())
-                .unwrap_or_default()
-        );
-        result["style"] = item["style"].clone();
+        component_detail(item, brief, &mut result)?;
     }
+    localize(item, lang, &mut result);
+    Ok(result)
+}
+fn localize(item: &Value, lang: &str, result: &mut Value) {
     for key in [
         "title",
         "recommendation",
@@ -351,5 +201,22 @@ pub fn detail(store: &Store, brief: &Value, a: &Value, id: &str) -> Result<Value
             result[key] = value.clone()
         }
     }
-    Ok(result)
+}
+fn component_detail(item: &Value, brief: &Value, result: &mut Value) -> Result<()> {
+    if !array(&item["targets"]).contains(&brief["target"]) {
+        return Err(invalid("Component not available for target"));
+    }
+    let name = required(item, "componentName")?;
+    let slots = array(&item["slots"]);
+    result["usage"] =
+        format!("import {{ {name} }} from '@ui-manager/components'; <{name}>…</{name}>").into();
+    result["slots"] = json!(slots);
+    result["props"] = json!(
+        item["props"]
+            .as_object()
+            .map(|props| props.keys().collect::<Vec<_>>())
+            .unwrap_or_default()
+    );
+    result["style"] = item["style"].clone();
+    Ok(())
 }

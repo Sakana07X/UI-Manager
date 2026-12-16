@@ -28,7 +28,11 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
         }
         return Ok(());
     }
-    let permitted = match op {
+    validate_fields(op, a)?;
+    validate_options(op, a)
+}
+fn permitted(op: &str) -> Result<&'static str> {
+    Ok(match op {
         "project preview" => "",
         "project adopt" => "review approve",
         "update" => "cli rollback channel offline mirror stage",
@@ -44,6 +48,8 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
         "context" => {
             "pageId assetId query since limit cursor brief scenario layoutId priority base"
         }
+        "knowledge search" => "query source kind framework limit cursor",
+        "knowledge get" => "assetId",
         "icon search" => "query limit cursor",
         "motion get" => "assetId",
         "review pull" => "pageId limit cursor",
@@ -53,7 +59,10 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
         "check" => "all file fix diff pageId limit cursor",
         "hook" => "capability file pageId pause resume",
         _ => return Err(invalid("Unknown command")),
-    };
+    })
+}
+fn validate_fields(op: &str, a: &Value) -> Result<()> {
+    let permitted = permitted(op)?;
     for (key, v) in a.as_object().ok_or_else(|| invalid("Expected an object"))? {
         if !["entry", "task", "lang"].contains(&key.as_str())
             && !permitted.split_whitespace().any(|x| x == key)
@@ -79,6 +88,9 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
             return Err(invalid(format!("Invalid {key}")));
         }
     }
+    Ok(())
+}
+fn validate_options(op: &str, a: &Value) -> Result<()> {
     if (a["fix"] == true && a["diff"] == true) || (a["pause"] == true && a["resume"] == true) {
         return Err(invalid("Conflicting options"));
     }
@@ -90,10 +102,18 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
     if op == "context" && a.get("assetId").is_some() && a.get("since").is_some() {
         return Err(invalid("Details have no delta"));
     }
-    if op == "context"
-        && ["brief", "scenario", "layoutId", "priority", "base"]
-            .iter()
-            .any(|k| a.get(*k).is_some())
+    if op == "new" && a.get("task").is_some() {
+        return Err(invalid("New project has no task"));
+    }
+    if op == "context" {
+        validate_context(a)?;
+    }
+    Ok(())
+}
+fn validate_context(a: &Value) -> Result<()> {
+    if ["brief", "scenario", "layoutId", "priority", "base"]
+        .iter()
+        .any(|k| a.get(*k).is_some())
     {
         if !matches!(a["entry"].as_str(), Some("cli" | "mcp" | "desktop"))
             || !a["pageId"].is_string()
@@ -102,7 +122,7 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
         }
         super::proposal::validate(a)?;
     }
-    if op == "context" && a.get("query").is_some() {
+    if a.get("query").is_some() {
         if !matches!(a["entry"].as_str(), Some("cli" | "mcp" | "desktop"))
             || a.get("assetId").is_some()
             || a.get("since").is_some()
@@ -114,9 +134,6 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
                 "Use a short design query (256 bytes) and a limit of 1–5",
             ));
         }
-    }
-    if op == "new" && a.get("task").is_some() {
-        return Err(invalid("New project has no task"));
     }
     Ok(())
 }
