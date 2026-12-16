@@ -41,6 +41,7 @@ jobs:
           python -m pip install jsonschema==4.26.0
           npm ci --ignore-scripts --no-audit --no-fund
           cargo fetch --locked
+          cargo fetch --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Run verification gate
         shell: pwsh
         run: |

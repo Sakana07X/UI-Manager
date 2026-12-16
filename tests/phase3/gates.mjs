@@ -23,6 +23,7 @@ const node=(...args)=>run(process.execPath,args)
 const npm=(script,...args)=>node(cli,'run',script,...args)
 const cargo=(...args)=>run('cargo',[...args,'--locked','--offline'])
 const sha=data=>createHash('sha256').update(data).digest('hex')
+const windowsHost=process.platform==='win32'
 function publicOnly(content,label){
   verifyBytes(content,label)
   for(const marker of ['locally-minted-teal','.ui-manager/overrides/palettes/locally-minted','plan-v35/ui_manager_agent.md','skills/ui-manager/SKILL.md']){
@@ -120,6 +121,11 @@ const jobs={
     npm('typecheck','-w','@ui-manager/components')
     npm('test','-w','@ui-manager/components')
     npm('build:desktop')
+    // The desktop host embeds apps/desktop/dist at compile time and has its own lockfile.
+    if(windowsHost)run('cargo',[
+      'clippy','--manifest-path','apps/desktop/src-tauri/Cargo.toml',
+      '--all-targets','--offline','--locked','--','-D','warnings',
+    ])
     node('node_modules/vue-tsc/bin/vue-tsc.js','--noEmit','-p','apps/desktop/tsconfig.json')
     // The motion contract drives the real CLI, so this gate builds it instead of assuming an earlier one did.
     cargo('build','-p','ui-manager-cli')
@@ -137,6 +143,7 @@ const jobs={
     cargo('test','--workspace')
     // Matrix jobs run in separate checkouts. A previous gate cannot supply dist.
     npm('build:desktop')
+    if(windowsHost)cargo('test','--manifest-path','apps/desktop/src-tauri/Cargo.toml')
     npm('test:vue')
     npm('test:knowledge')
     npm('browser','-w','@ui-manager/components')
