@@ -18,6 +18,7 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
             | "studio save"
             | "studio undo"
             | "studio propose"
+            | "studio synthesize"
     ) {
         if !matches!(a["entry"].as_str(), Some("desktop" | "cli"))
             || !a["payload"].is_object()
@@ -33,6 +34,7 @@ pub fn validate(op: &str, a: &Value) -> Result<()> {
 }
 fn permitted(op: &str) -> Result<&'static str> {
     Ok(match op {
+        "palette synthesize" => "primary secondary cta background text id title extras-json",
         "project preview" => "",
         "project adopt" => "review approve",
         "update" => "cli rollback channel offline mirror stage",

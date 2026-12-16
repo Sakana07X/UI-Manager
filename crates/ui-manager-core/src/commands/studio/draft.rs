@@ -166,6 +166,53 @@ fn update_page(page: &Value, mut target: Value, components: &BTreeSet<&str>) -> 
     target["overlays"] = page["overlays"].clone();
     Ok(target)
 }
+
+const SYNTHESIZED_FIELDS: &[&str] = &[
+    "schemaVersion",
+    "kind",
+    "id",
+    "version",
+    "pack",
+    "tags",
+    "title",
+    "summary",
+    "targets",
+    "dependencies",
+    "fallback",
+    "provenance",
+    "modes",
+    "extras",
+];
+
+// Carry the reviewed palette with the project so builds never need the user's registry.
+fn pin_palette(next: &mut Value, items: &[Value]) -> Result<()> {
+    let name = &next["palette"]["preset"];
+    let matches = |v: &Value| v["kind"] == "palette" && v["id"] == *name;
+    if array(&next["assetOverrides"]).iter().any(matches) {
+        return Ok(());
+    }
+    let Some(asset) = items.iter().find(|v| matches(v)) else {
+        return Ok(());
+    };
+    if asset["pack"] != "local"
+        || asset["tags"] != json!(["palette", "synthesized"])
+        || !id(name)?.starts_with("local-")
+        || asset["private"] == true
+    {
+        return Ok(());
+    }
+    only(asset, SYNTHESIZED_FIELDS)?;
+    crate::tokens::css(next, items).map_err(invalid)?;
+    if next.get("assetOverrides").is_none() {
+        next["assetOverrides"] = json!([]);
+    }
+    next["assetOverrides"]
+        .as_array_mut()
+        .ok_or_else(|| invalid("Invalid project overrides"))?
+        .push(asset.clone());
+    Ok(())
+}
+
 fn settings(b: &Value, d: &Value, items: &[Value]) -> Result<Value> {
     only(
         d,
@@ -197,6 +244,7 @@ fn settings(b: &Value, d: &Value, items: &[Value]) -> Result<Value> {
 }
 pub(super) fn candidate(b: &Value, d: &Value, items: &[Value]) -> Result<Value> {
     let mut next = settings(b, d, items)?;
+    pin_palette(&mut next, items)?;
     let components: BTreeSet<_> = items
         .iter()
         .filter(|v| v["kind"] == "component")

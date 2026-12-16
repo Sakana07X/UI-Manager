@@ -1,9 +1,8 @@
-use super::super::{active, apply, registry_at, rollback, signed};
+use super::super::{active, apply, registry_at, rollback};
 use super::inventory::{
     CURRENT, EXTENDED, NINETEEN_BYTES, NINETEEN_SHA256, NOTICE, ORIGINAL_NOTICES, PREVIOUS_NOTICES,
     TWENTY_BYTES, TWENTY_SHA256,
 };
-use super::{budget, verify_previous};
 use crate::storage::hash;
 use flate2::{Compression, write::GzEncoder};
 use ring::{

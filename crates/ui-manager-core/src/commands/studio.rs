@@ -13,7 +13,7 @@ use preview::{Preview, preview};
 use scoped::blocked_pages;
 
 const ROW_KEYS: &[&str] = &["grid", "tabletGrid", "mobileGrid", "blocks", "columns"];
-fn only(value: &Value, keys: &[&str]) -> Result<()> {
+pub(super) fn only(value: &Value, keys: &[&str]) -> Result<()> {
     let fields = value
         .as_object()
         .ok_or_else(|| invalid("Expected a studio object"))?;
@@ -43,6 +43,12 @@ fn editable(b: &Value) -> Value {
         "transition":b["routeTransitions"]["defaults"]["sibling"]})
 }
 
+fn copy_extras(asset: &Value, entry: &mut Value) {
+    if let Some(extras) = asset.get("extras") {
+        entry["extras"] = extras.clone();
+    }
+}
+
 fn catalog(items: &[Value]) -> Value {
     let mut out = json!({"recipes":[],"palettes":[],"components":[],"transitions":[],"icons":[]});
     for asset in items {
@@ -60,7 +66,10 @@ fn catalog(items: &[Value]) -> Value {
                 entry["pages"] =
                     Value::Array(array(&asset["pages"]).iter().map(editable_page).collect());
             }
-            "palettes" => entry["modes"] = asset["modes"].clone(),
+            "palettes" => {
+                entry["modes"] = asset["modes"].clone();
+                copy_extras(asset, &mut entry);
+            }
             "transitions" => {
                 entry["enter"] = asset["enter"].clone();
                 entry["leave"] = asset["leave"].clone();

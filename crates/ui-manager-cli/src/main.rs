@@ -23,6 +23,10 @@ fn parse() -> Result<(PathBuf, String, Value), String> {
             words.push(key);
             continue;
         }
+        if words == ["palette", "synthesize"] && key == "--id" {
+            set_value("id", args.next().ok_or("Missing palette id")?, &mut flags)?;
+            continue;
+        }
         option(&key, &mut args, &mut root, &mut flags)?;
     }
     if stdin {
@@ -96,7 +100,7 @@ fn read_payload(words: &[String], flags: &mut Value) -> Result<(), String> {
         || words[0] != "studio"
         || !matches!(
             words[1].as_str(),
-            "read" | "preview" | "apply" | "undo" | "save" | "propose"
+            "read" | "preview" | "apply" | "undo" | "save" | "propose" | "synthesize"
         )
         || flags.get("payload").is_some()
     {
@@ -130,8 +134,9 @@ fn workspace(words: &[String], root: Option<PathBuf>) -> Result<PathBuf, String>
         cwd.join(path)
     } else if matches!(
         words.first().map(String::as_str),
-        Some("knowledge" | "new" | "doctor" | "connect" | "disconnect")
-    ) {
+        Some("palette" | "knowledge" | "new" | "doctor" | "connect" | "disconnect")
+    ) || words == ["studio", "synthesize"]
+    {
         cwd
     } else {
         ui_manager_core::projects::resolve(None, &[], &cwd).map_err(|e| e.to_string())?
@@ -195,9 +200,10 @@ fn main() -> ExitCode {
     if matches!(
         env::args().nth(1).as_deref(),
         None | Some("--help") | Some("-h")
-    ) {
+    ) || env::args().skip(1).eq(["palette", "synthesize", "--help"])
+    {
         println!(
-            "ui-manager <new|project preview|project adopt --review HASH --approve|binding status --workspace-dir PATH --page ID|build|compose|context|check|knowledge search|knowledge get|icon search|motion get|review pull|review resolve|review add|stats|history undo|studio read|studio propose|studio preview|studio apply|studio undo|studio save|hook|source stage|source candidate ID --file FILE|source commit|update|doctor|connect|disconnect> [--workspace-dir PATH] [--json]"
+            "ui-manager <new|project preview|project adopt --review HASH --approve|binding status --workspace-dir PATH --page ID|build|compose|context|check|knowledge search|knowledge get|icon search|motion get|review pull|review resolve|review add|stats|history undo|palette synthesize|studio read|studio synthesize|studio propose|studio preview|studio apply|studio undo|studio save|hook|source stage|source candidate ID --file FILE|source commit|update|doctor|connect|disconnect> [--workspace-dir PATH] [--json]"
         );
         println!(
             "Read-only design: context --page ID --brief TEXT [--scenario ID [--layout ID | --priority BLOCK]]"
@@ -209,6 +215,9 @@ fn main() -> ExitCode {
             "knowledge search QUERY [--source ID] [--kind KIND] [--framework web|vue|react|svelte|css] [--limit 1..20] [--cursor TOKEN] [--lang zh|en]"
         );
         println!("knowledge get ID [--lang zh|en]");
+        println!(
+            "palette synthesize --primary HEX --secondary HEX --cta HEX --background HEX --text HEX [--id local-NAME] [--title TITLE] [--extras-json JSON] [--json]"
+        );
         return ExitCode::SUCCESS;
     }
     match parse() {

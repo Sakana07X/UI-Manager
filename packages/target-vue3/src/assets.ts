@@ -7,10 +7,27 @@ const localRegistry = fileURLToPath(new URL('../registry/core/shared/', import.m
 export const defaultRegistry = process.env.UI_MANAGER_REGISTRY ?? (existsSync(localRegistry)
   ? localRegistry : fileURLToPath(new URL('../../../registry/core/shared/', import.meta.url)))
 export type ReadAsset = ReturnType<typeof source>['json']
-export function source(root: string, registry: string = defaultRegistry) {
+function inlinePalette(file:string, overrides: NonNullable<Project['assetOverrides']>) {
+  const match = /^palettes\/(local-[a-z][a-z0-9-]*)\.palette\.json$/.exec(file)
+  if (!match) return
+  const selected = overrides.filter(a => a.kind === 'palette' && a.id === match[1])
+  const asset = selected[0]
+  if (!asset) return
+  if (selected.length !== 1 || asset.pack !== 'local' || asset.private === true ||
+      typeof asset.version !== 'string' || !asset.version) throw new Error('Invalid inline palette')
+  return asset
+}
+
+export function source(root: string, registry: string = defaultRegistry, overrides: Project['assetOverrides'] = []) {
   const hashes = new Map<string, string>()
   const reads = new Map<string, {path: string; version: string; sha256: string}>()
   function read(file: string, rawVersion?: string) {
+    const asset = inlinePalette(file, overrides)
+    if (asset) {
+      const value = JSON.stringify(asset)
+      reads.set(file, {path:'inline/'+file, version:asset.version, sha256:digest(value)})
+      return value
+    }
     const local = inside(root, '.ui-manager/overrides/' + file)
     const override = file !== 'runtime/engine.json' && existsSync(local)
     // A cached release is not a source of designs. Only explicitly local

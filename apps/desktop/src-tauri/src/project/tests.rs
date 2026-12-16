@@ -86,3 +86,37 @@ fn studio_proposals_and_layouts() {
         assert!(validate("studio propose", &invalid, true).is_err());
     }
 }
+
+#[test]
+fn synthesis_is_read_only_and_palette_saves_require_approval() {
+    use std::fs;
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("project");
+    let home = dir.path().join("home");
+    fs::create_dir_all(root.join(".ui-manager")).unwrap();
+    fs::write(
+        root.join(".ui-manager.json"),
+        include_str!("../../../../../packages/target-vue3/example/.ui-manager.json"),
+    )
+    .unwrap();
+    fs::write(
+        root.join(".ui-manager/lock.json"),
+        include_str!("../../../../../packages/target-vue3/example/.ui-manager/lock.json"),
+    )
+    .unwrap();
+    let project = super::Project::open(&root, &home).unwrap();
+    let mut p = json!({"seeds":{"primary":"#2563EB","secondary":"#3B82F6","cta":"#F97316","background":"#F8FAFC","text":"#1E293B"}});
+    let op = "studio synthesize";
+    assert!(validate(op, &p, false).is_err());
+    assert!(validate(op, &json!({"seeds":[]}), true).is_err());
+    let output = project
+        .run(&project.id, op, p.clone(), true, |_, _| panic!())
+        .unwrap();
+    assert_eq!(output["wcagVerified"], true);
+    p["kind"] = "palette".into();
+    p["base"] = "old".into();
+    p["id"] = "local-example".into();
+    let result = project.run(&project.id, "studio save", p, true, |_, _| false);
+    assert_eq!(result.unwrap_err(), super::CANCELLED);
+    assert!(!home.join("user-registry").exists());
+}

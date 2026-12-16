@@ -93,6 +93,26 @@ pub(super) fn save_local(store: &Store, b: &Value, p: &Value, items: &[Value]) -
     if !name.starts_with("local-") || items.iter().any(|v| v["id"] == name) {
         return Err(invalid("Choose a new local- id"));
     }
+    let asset = if kind == "palette" {
+        only(p, &["base", "kind", "id", "title", "seeds", "extras"])?;
+        palette::asset(p, &p["seeds"])?
+    } else {
+        preset(b, p, items, kind, name)?
+    };
+    let folder = under(&store.home, &format!("user-registry/{kind}s"))?;
+    crate::storage::directory(&folder)?;
+    let file = under(&folder, &format!("{name}.{kind}.json"))?;
+    crate::storage::stage(&file, &serde_json::to_vec_pretty(&asset)?)?
+        .persist_noclobber(&file)
+        .map_err(|_| invalid("Cannot create this local preset"))?;
+    let mut response = json!({"saved":kind,"id":name});
+    if kind == "palette" {
+        response["palette"] = asset;
+    }
+    Ok(response)
+}
+
+fn preset(b: &Value, p: &Value, items: &[Value], kind: &str, name: &str) -> Result<Value> {
     let mut asset = json!({"schemaVersion":1,"id":name,"version":"0.1.0","kind":kind,
         "pack":"local","title":{"zh":name,"en":name},"summary":{"zh":"本地工作台预设","en":"Local studio preset"},
         "tags":["studio",kind],"targets":["vue3"],"dependencies":[],"fallback":"static",
@@ -107,13 +127,7 @@ pub(super) fn save_local(store: &Store, b: &Value, p: &Value, items: &[Value]) -
         "transition" => transition(p, &mut asset)?,
         _ => return Err(invalid("Unknown local destination")),
     }
-    let folder = under(&store.home, &format!("user-registry/{kind}s"))?;
-    crate::storage::directory(&folder)?;
-    let file = under(&folder, &format!("{name}.{kind}.json"))?;
-    crate::storage::stage(&file, &serde_json::to_vec_pretty(&asset)?)?
-        .persist_noclobber(&file)
-        .map_err(|_| invalid("Cannot create this local preset"))?;
-    Ok(json!({"saved":kind,"id":name}))
+    Ok(asset)
 }
 
 fn new_page<'a>(

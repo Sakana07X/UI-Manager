@@ -23,7 +23,7 @@ function prepare(root: string, options: Options, strict: boolean) {
   const file = inside(root, '.ui-manager.json')
   const raw = readFileSync(file, 'utf8')
   const project = validate(root, JSON.parse(raw))
-  const assets = source(root, options.registry)
+  const assets = source(root, options.registry, project.assetOverrides)
   const {names, hashes, pending, findings, props} = scan(root, project, strict)
   const rows = project.pages.flatMap(page => Object.values(page.regions).flat())
   for (const block of rows.flatMap(row => row.blocks)) if (block.icon) names.add(block.icon)

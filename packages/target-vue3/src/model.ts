@@ -17,6 +17,7 @@ export type Project = {
   pages: Page[]
   sharedStyles?: string[]
   palette: {preset: string}
+  assetOverrides?: {kind:string; id:string; pack:string; version:string; private?:boolean; schemaVersion:number}[]
   typographyScale: string
   density: string
   motionLevel: string

@@ -142,3 +142,41 @@ test('one pinned runtime supports both presets and rejects stale builds', t => {
   assert.throws(()=>build(root),/lock mismatch/)
   assert.throws(()=>check(root),/lock mismatch/)
 })
+
+test('inline local palettes are validated and pinned before builds', t => {
+  const tmp = mkdtempDisposableSync(join(here,'../.test-'))
+  t.after(()=>tmp.remove())
+  const root = tmp.path
+  cpSync(join(example,'src'),join(root,'src'),{recursive:true})
+  cpSync(join(example,'.ui-manager/generated.json'),join(root,'.ui-manager/generated.json'))
+  const project = brief(example)
+  const asset = {id:'local-demo',kind:'palette',pack:'local',version:'0.4.0',schemaVersion:1,
+    modes:JSON.parse(engine).colors.presets['workbench-slate'].modes,
+    extras:{light:{accent:'#123456'},dark:{accent:'#abcdef'}}}
+  project.palette.preset = asset.id
+  const save = (...assetOverrides) =>
+    writeFileSync(join(root,'.ui-manager.json'),JSON.stringify({...project,assetOverrides}))
+  save(asset)
+  const pinned = lock(root)
+  assert.deepEqual(pinned.assets.find(a=>a.path.startsWith('inline/')),{
+    path:'inline/palettes/local-demo.palette.json',version:asset.version,
+    sha256:createHash('sha256').update(JSON.stringify(asset)).digest('hex'),
+  })
+  build(root)
+  const original = css(root)
+  assert.match(original,/--ui-accent: #123456;/)
+  save(asset,asset)
+  assert.throws(()=>build(root),/Invalid inline/)
+  for (const change of [{pack:'core'},{private:true},{version:''},{schemaVersion:2},{kind:'transition'}]) {
+    save({...asset,...change})
+    assert.throws(()=>build(root),/Invalid inline|Unsupported asset|Unavailable project asset/)
+  }
+  save({...asset,extras:{light:asset.extras.light}})
+  assert.throws(()=>build(root),/Mismatched extra/)
+  save({...asset,version:'0.4.1'})
+  assert.throws(()=>build(root),/lock mismatch/)
+  asset.modes.dark['text-primary'] = asset.modes.dark['bg-canvas']
+  save(asset)
+  assert.throws(()=>build(root),/Insufficient contrast/)
+  assert.equal(css(root),original)
+})

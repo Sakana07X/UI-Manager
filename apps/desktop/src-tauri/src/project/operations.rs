@@ -123,6 +123,7 @@ pub(super) fn validate(op: &str, payload: &Value, studio: bool) -> Result<Value>
     if studio {
         match op {
             "studio read" if object.is_empty() => {}
+            "studio synthesize" if payload["seeds"].is_object() => {}
             "studio propose" if valid_proposal(payload, object) => {}
             "studio preview" | "studio save" if payload["base"].is_string() => {}
             "studio apply" | "studio undo"

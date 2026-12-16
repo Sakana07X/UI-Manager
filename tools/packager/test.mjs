@@ -24,6 +24,7 @@ function verifiedInputs(local,manifest){
     assert.equal(sha(data),spec.sha256)
     return [spec.path,data]
   })
+  assert.equal(inputs.length,56)
   assertExactInputs(inputs,tree())
   return inputs
 }
@@ -88,7 +89,7 @@ function previousPair(inputs){
 }
 
 const engine='registry/core/shared/runtime/engine.json'
-function previousEngine(inputs){
+function staticEngine(inputs){
   const files=new Map(inputs)
   const runtime=JSON.parse(files.get(engine))
   assert.equal(runtime.version,'0.4.0')
@@ -102,6 +103,22 @@ function previousEngine(inputs){
 
 const baseline='packages/design-knowledge/catalog.json'
 const extended='packages/design-knowledge/extended.json'
+function oldCatalog(inputs){
+  const files=new Map(inputs)
+  const catalog=JSON.parse(files.get(extended))
+  const retained=['meta-astryx-dashboard','uiverse-galaxy-face-switch','uiverse-galaxy-white-parrot']
+  const sources=['meta-astryx','uiverse-galaxy','bilal-liquid-glass','glisse','pixelfx']
+  for(const row of catalog.entries){
+    if(sources.includes(row.sourceId)&&!retained.includes(row.id))row.appliesTo=[]
+  }
+  const bytes=Buffer.from(JSON.stringify(catalog,null,2)+'\n')
+  assert.equal(sha(bytes),'43c29c399e1cc1e9fccddb3b51aeb6d46c0b2fd8eb8256c4ea824489dd5f8e86')
+  files.set(extended,bytes)
+  return [...files]
+}
+function previousEngine(inputs){
+  return staticEngine(oldCatalog(inputs))
+}
 function migrationInputs(inputs){
   // Existing locally signed installations may be verified only while moving
   // forward. No retired archive is created. The gallery uses inert markers;
@@ -116,9 +133,10 @@ function migrationInputs(inputs){
     ...inputs.filter(([name])=>!name.includes('/extensions/')&&name!==extended),
     [baseline,raw(join(root,baseline))]
   ]
-  const pair=previousPair(previousEngine(mixedPair))
+  const pair=previousPair(staticEngine(mixedPair))
   assert.equal(pair.length,14)
   return [['legacy',gallery,'gallery/index.html'],['pair',pair,baseline],['mixedPair',mixedPair,baseline],
+    ['mixedEngine',staticEngine(inputs),engine],['mixedCatalog',oldCatalog(inputs),extended],
     ['previousEngine',previousEngine(inputs),engine]]
 }
 
@@ -135,7 +153,7 @@ function migrateReleases({tmp,keys,pub,manifest,inputs,exe,source}){
     const pointer=join(previousHome,'current.json')
     write(pointer,JSON.stringify({current:'0.1.0',previous:null,localCandidate:true}))
     const upgrade=(args,negative=false)=>JSON.parse(run(exe,['update',...args,'--json'],tmp,{UI_MANAGER_HOME:previousHome},negative))
-    if(mode==='mixedPair'){
+    if(mode.startsWith('mixed')){
       const before=raw(pointer)
       assert.match(upgrade(['--offline',source],true).message,/digest|notice|inventory|asset/i)
       assert.deepEqual(raw(pointer),before)
@@ -189,7 +207,8 @@ function rejectUpdates(tmp,version,fail,home,inputs,beta,mirror){
   unlinkSync(oversize)
   const badIndex=version('index','0.1.1',inputs.map(([key,data])=>[key,key.endsWith('engine.json')?Buffer.from('{}'):data]))
   fail(['--offline',badIndex],/./)
-  fail(['--offline',version('old-engine','0.1.1',previousEngine(inputs))],/digest/)
+  for(const [name,files] of [['old-engine',previousEngine(inputs)],['mixed-engine',staticEngine(inputs)],['mixed-catalog',oldCatalog(inputs)]])
+    fail(['--offline',version(name,'0.1.1',files)],/digest/)
 }
 function rejectPaths(version,inputs,fail){
   const wrongPath=version('wrong-member','0.1.1',inputs,m=>{m.files[0].path='user-registry/not-authorized.json'})

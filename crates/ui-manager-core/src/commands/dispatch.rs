@@ -8,7 +8,12 @@ pub(super) fn dispatch_impl(
     args::validate(command, args)?;
     if matches!(
         command,
-        "project preview" | "project adopt" | "binding status" | "update"
+        "project preview"
+            | "project adopt"
+            | "binding status"
+            | "update"
+            | "palette synthesize"
+            | "studio synthesize"
     ) {
         return local(workspace, command, args);
     }
@@ -25,6 +30,12 @@ pub(super) fn dispatch_impl(
     project(&workspace, home, command, args)
 }
 fn local(workspace: &Path, command: &str, args: &Value) -> Result<Value> {
+    if command == "palette synthesize" {
+        return palette::cli(args);
+    }
+    if command == "studio synthesize" {
+        return palette::studio_preview(&args["payload"]);
+    }
     if command == "binding status" {
         return workspace::binding_status(workspace, required(args, "pageId")?);
     }

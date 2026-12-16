@@ -15,6 +15,7 @@ mod dispatch;
 use dispatch::dispatch_impl;
 mod init;
 mod io;
+mod palette;
 mod proposal;
 mod review;
 mod review_projection;
@@ -203,6 +204,7 @@ pub fn dispatch_at(workspace: &Path, home: &Path, command: &str, args: &Value) -
                 | "history undo"
                 | "studio read"
                 | "studio propose"
+                | "studio synthesize"
                 | "studio apply"
                 | "studio save"
                 | "studio undo"

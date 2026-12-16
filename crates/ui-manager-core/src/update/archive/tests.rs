@@ -253,7 +253,10 @@ fn historical_engines_and_catalogs_cannot_be_mixed() {
         old.insert(ENGINE, current().remove(ENGINE).unwrap());
         reject_mixed(&old);
     }
-    for path in [NOTICE, "packages/design-knowledge/extensions/unslop/NOTICE.md"] {
+    for path in [
+        NOTICE,
+        "packages/design-knowledge/extensions/unslop/NOTICE.md",
+    ] {
         let mut files = unmapped();
         files.insert(path, twenty().remove(path).unwrap());
         reject_mixed(&files);
