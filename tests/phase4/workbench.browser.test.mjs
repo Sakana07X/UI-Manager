@@ -88,6 +88,8 @@ async function canvas(page) {
 }
 
 async function desktopColumns(page) {
+  const nav=page.locator('.studio-canvas').getByRole('navigation',{name:'相邻页示意'})
+  assert.match(await nav.innerText(),/相邻页示意/)
   assert.match(await page.locator('[data-canvas-block=activity]').innerText(),/8\/12/)
   await page.locator('.pager button').last().click()
   await page.locator('[data-canvas-block=properties]').waitFor()
@@ -206,6 +208,7 @@ async function importedPages(browser,url,doc,width,lang) {
     doc.projectName='Inventory'
     doc.draft.pages=pages.map(({id,title})=>({id,title,overlays:[],regions:{main:[{grid:'12',blocks:[{id:'content',span:12}]}]}}))
     doc.draft.density='comfortable'
+    doc.draft.pages[30].regions.main[0].blocks[0].interactions=[{trigger:'click',target:'refresh'}]
     doc.draft.pages[62].regions.main.push({grid:'12',blocks:[{id:'summary',span:12}]})
     doc.routes=Object.fromEntries(pages.map(p=>[p.id,p.route]))
     const project={id:'isolated',name:'Inventory',ready:true,target:'vue3',gate:'L1',revision:'current',pages,
@@ -436,6 +439,7 @@ async function importedPages(browser,url,doc,width,lang) {
   assert(!pending.includes('admin-area-62-index'))
   assert.doesNotMatch(pending,unavailable)
   const beforeRefresh=await page.evaluate(()=>{
+    delete window.onboard.project.pages[1].imported
     window.onboard.project.bindingPending=[]
     window.onboard.project.bindingStatus='confirmed'
     return window.onboard.events.length
@@ -446,6 +450,9 @@ async function importedPages(browser,url,doc,width,lang) {
   assert.equal(await outcome('bound').count(),0)
   await page.locator('#primary-rail a[href$="/studio"]').click()
   await record.filter({hasText:confirmed}).waitFor()
+  const generated=page.locator('[data-studio-page-option=admin-area-1-index]')
+  assert.equal(await generated.locator('[data-page-binding-state]').count(),0)
+  assert.equal(await generated.getAttribute('title'),'index · /admin-area-1-index')
   assert.equal(await page.locator('[data-binding-copy]').count(),0)
   assert(!await page.evaluate(start=>window.onboard.events.slice(start).some(op=>['studio apply','build','binding status'].includes(op)),beforeRefresh))
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -456,6 +463,7 @@ async function importedPages(browser,url,doc,width,lang) {
 
 async function importedCanvas(page) {
   const content=page.locator('[data-canvas-block=content]')
+  assert.equal(await content.locator('.action').innerText(),'refresh')
   assert.match(await content.innerText(),/src\/views\/admin\/area-30\/index.vue/)
   assert.match(await content.innerText(),/暂无源码摘要|Source summary unavailable/)
   const actions=page.locator('[data-single-import]')

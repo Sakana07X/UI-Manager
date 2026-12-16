@@ -83,7 +83,8 @@ function span(row:Row,i:number) {
           <span v-else>{{project.projectName}}</span>{{page.title}}
         </header>
         <div class="body">
-          <nav v-if="shell && width>=640" class="nav" :aria-label="t('应用导航预览','App navigation preview')">
+          <nav v-if="shell && width>=640" class="nav" aria-labelledby="nearby-pages">
+            <span id="nearby-pages">{{t('相邻页示意','Nearby pages preview')}}</span>
             <button v-for="item in navigation" :key="item.id" type="button" :aria-current="item.id===page.id?'page':undefined"
               :title="item.title" @click="emit('navigate',item.id)">{{item.title}}</button>
           </nav>
@@ -147,6 +148,7 @@ header {display:flex; align-items:center; gap:.65em; border-bottom:1px solid var
 header span {color:var(--ui-text-secondary); font-size:.9em}
 .body {display:flex}
 .nav {display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:.45em; inline-size:23%; border-inline-end:1px solid var(--ui-border-subtle)}
+.nav span {font-size:.85em; text-align:center; color:var(--ui-text-secondary)}
 .nav button {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:.25em; font-size:.85em; background:transparent; border-color:transparent}
 .nav button[aria-current] {background:var(--ui-brand-subtle); color:var(--ui-brand)}
 .view {font-size:var(--ui-caption); color:var(--ui-text-secondary)}

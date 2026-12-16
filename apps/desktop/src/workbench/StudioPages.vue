@@ -14,7 +14,8 @@ const options=computed(()=>{
   return props.pages.map(({id,title})=>{
     const record=records.get(id)
     const route=props.routes[id] || record?.route || record?.view?.replace(/^src\/views\//,'') || id
-    const view=record?.imported && record.view
+    if(record && !record.imported)return {id,title,route}
+    const view=record?.view
     const known=project?.bindingStatus==='confirmed' ||
       (project?.bindingStatus==='pending' && project.bindingPending)
     const status=!known || !view ? 'unknown' : pending.has(view) ? 'pending' : 'confirmed'
@@ -47,9 +48,9 @@ function navigate(event:KeyboardEvent,index:number) {
   <div ref="list" role="group" data-studio-pages :aria-label="t('选择页面','Choose a page')">
     <button v-for="(item,i) in options" :key="item.id" type="button" :data-studio-page-option="item.id"
       :aria-current="current===item.id?'page':undefined" :tabindex="tabStop===item.id?0:-1"
-      :title="item.title+' · '+item.route+' · '+item.label" @keydown="navigate($event,i)" @click="current=item.id">
+      :title="[item.title,item.route,item.label].filter(Boolean).join(' · ')" @keydown="navigate($event,i)" @click="current=item.id">
       <strong>{{item.title}}</strong>
-      <span role="img" :aria-label="item.label" :data-page-binding-state="item.status">
+      <span v-if="item.status" role="img" :aria-label="item.label" :data-page-binding-state="item.status">
         {{item.status==='confirmed'?'✓':item.status==='pending'?'!':'?'}}
       </span>
       <bdi>{{item.route}}</bdi>

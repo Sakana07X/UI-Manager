@@ -16,6 +16,7 @@ const controls:Record<string,string>={
   dialog:'对话框',nav:'导航',details:'折叠区',ul:'无序列表',ol:'有序列表',
 }
 function actionLabel({trigger,target}:Interaction) {
+  if(!target.includes(':'))return target
   const [kind,id]=target.split(':')
   const action=trigger==='click'?t('点击','Click'):trigger
   return action+' → '+(kind==='overlay'?t('浮层','Overlay'):t('路由','Route'))+' '+id
