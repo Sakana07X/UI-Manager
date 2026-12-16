@@ -23,6 +23,14 @@ async function checkPayload(temp){
   assert.throws(()=>verifyPayload(payload,accepted),/Extra installer payload/)
 }
 
+function assertIntegrityCall(acl,count,file){
+  assert.equal(acl.mock.callCount(),count)
+  const [command,args,options]=acl.mock.calls[count-1].arguments
+  assert.equal(command,'icacls')
+  assert.deepEqual(args,[file,'/setintegritylevel','Medium'])
+  assert(!options.shell)
+}
+
 async function checkPublication(t,temp,work,{withStage,publishVerified}){
   const acl=t.mock.method(childProcess,'execFileSync',()=>{})
   const name=version=>'UI-Manager_'+version+'_x64-setup.exe'
@@ -38,14 +46,13 @@ async function checkPublication(t,temp,work,{withStage,publishVerified}){
     await assert.rejects(withStage('test',()=>{}),/Another Windows build/)
     assert.equal(verified(dir,'original'),file)
   })
-  assert.equal(acl.mock.callCount(),1)
-  assert.deepEqual(acl.mock.calls[0].arguments.slice(0,2),['icacls',[file,'/setintegritylevel','Medium']])
-  assert(!acl.mock.calls[0].arguments[2].shell)
+  assertIntegrityCall(acl,1,file)
   await assert.rejects(withStage('installer',dir=>verified(dir,'tampered','0.1.0','bad')),/changed after verification/)
   assert.equal(readFileSync(file,'utf8'),'original')
   assert.equal(acl.mock.callCount(),1)
   assert(!existsSync(join(work,'windows-stage-installer')))
   await withStage('installer',dir=>verified(dir,'replacement'))
+  assertIntegrityCall(acl,2,file)
   await withStage('installer',dir=>verified(dir,'fixture','0.0.9'))
   assert.deepEqual(readdirSync(join(temp,'target/windows')).sort(),[name('0.0.9'),name('0.1.0')])
   assert.equal(readFileSync(file,'utf8'),'replacement')
@@ -54,8 +61,7 @@ async function checkPublication(t,temp,work,{withStage,publishVerified}){
   acl.mock.resetCalls()
   await withStage('installer',dir=>verified(dir,'replacement'))
   assert(existsSync(receipt)&&!existsSync(receipt+'.pending'))
-  assert.equal(acl.mock.callCount(),1)
-  assert.deepEqual(acl.mock.calls[0].arguments[1],[file,'/setintegritylevel','Medium'])
+  assertIntegrityCall(acl,1,file)
   await checkIntegrityFailures(t,acl,withStage,verified,file)
   writeFileSync(file,'user')
   await assert.rejects(withStage('installer',dir=>verified(dir,'other')),/not a known build/)
