@@ -1,5 +1,6 @@
 // The only user-facing output is an already verified, versioned installer.
 import assert from 'node:assert/strict'
+import childProcess from 'node:child_process'
 import {createServer} from 'node:net'
 import {existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,renameSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
@@ -30,11 +31,12 @@ function inventory(dir){
   function visit(current){
     for(const entry of readdirSync(current,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name,'en'))){
       const path=checked(join(current,entry.name))
-      if(entry.isDirectory())visit(path)
-      else {
-        assert(entry.isFile(),'Unexpected non-file in preview')
-        if(path!==join(dir,marker))rows.push([path,digest(readFileSync(path))])
+      if(entry.isDirectory()){
+        visit(path)
+        continue
       }
+      assert(entry.isFile(),'Unexpected non-file in preview')
+      if(path!==join(dir,marker))rows.push([path,digest(readFileSync(path))])
     }
   }
   visit(dir)
@@ -55,44 +57,66 @@ function clear(dir){
   rmSync(dir,{recursive:true,maxRetries:3})
 }
 
+function prepareStage(dir,mode){
+  mkdirSync(checked(work),{recursive:true})
+  if(existsSync(checked(dir))){
+    const old=parse(join(dir,marker))
+    assert.equal(old.owner,owner(dir),'Unmanaged Windows scratch directory')
+    if(mode==='dev'&&old.ready){
+      assert.equal(inventory(dir),old.ready,'Modified preview. Move it aside before rebuilding.')
+      clear(dir)
+    }else{
+      // A hard stop may leave child processes or unreviewed files. Preserve
+      // that one interrupted run instead of merging or deleting its contents.
+      const backup=checked(join(work,'interrupted'))
+      assert(!existsSync(backup),'Move the interrupted build aside before retrying')
+      renameSync(dir,backup)
+    }
+  }
+  mkdirSync(checked(dir))
+  put(dir,marker,JSON.stringify({owner:owner(dir)}))
+}
+
 export async function withStage(mode,action){
   assert(['installer','test','dev'].includes(mode))
   const pipe=await lock()
   const dir=join(work,'windows-stage-'+mode)
   try{
-    mkdirSync(checked(work),{recursive:true})
-    if(existsSync(checked(dir))){
-      const old=parse(join(dir,marker))
-      assert.equal(old.owner,owner(dir),'Unmanaged Windows scratch directory')
-      if(mode==='dev'&&old.ready){
-        assert.equal(inventory(dir),old.ready,'Modified preview. Move it aside before rebuilding.')
-        clear(dir)
-      }else{
-        // A hard stop may leave child processes or unreviewed files. Preserve
-        // that one interrupted run instead of merging or deleting its contents.
-        const backup=checked(join(work,'interrupted'))
-        assert(!existsSync(backup),'Move the interrupted build aside before retrying')
-        renameSync(dir,backup)
-      }
-    }
-    mkdirSync(checked(dir))
-    put(dir,marker,JSON.stringify({owner:owner(dir)}))
-    let keep=false
-    try{
-      const result=await action(dir)
-      if(mode==='dev'){
-        const ready=inventory(dir)
-        put(dir,'ready.tmp',JSON.stringify({owner:owner(dir),ready}))
-        renameSync(join(dir,'ready.tmp'),checked(join(dir,marker)))
-        keep=true
-      }
-      return result
-    }finally{
-      if(!keep)clear(dir)
-    }
+    prepareStage(dir,mode)
+    return await runStage(dir,mode,action)
   }finally{
     await new Promise(resolve=>pipe.close(resolve))
   }
+}
+
+async function runStage(dir,mode,action){
+  let keep=false
+  try{
+    const result=await action(dir)
+    if(mode==='dev'){
+      const ready=inventory(dir)
+      put(dir,'ready.tmp',JSON.stringify({owner:owner(dir),ready}))
+      renameSync(join(dir,'ready.tmp'),checked(join(dir,marker)))
+      keep=true
+    }
+    return result
+  }finally{
+    if(!keep)clear(dir)
+  }
+}
+
+// A Low label inherited during packaging prevents NSIS writing to the user's temp folder.
+function finishInstaller(path){
+  if(process.platform==='win32'){
+    try{
+      childProcess.execFileSync('icacls',[path,'/setintegritylevel','Medium'],{
+        cwd:join(process.env.SystemRoot,'System32'),windowsHide:true,stdio:'ignore',
+      })
+    }catch(error){
+      console.warn('icacls could not set installer integrity to Medium. NSIS may fail to write temporary files.',error.code??error.status)
+    }
+  }
+  return path
 }
 
 function measure(path){
@@ -123,7 +147,7 @@ export function publishVerified(dir){
     const old=measure(dest)
     if(existsSync(pending)&&matches(parse(pending),old))renameSync(pending,receipt)
     assert(existsSync(receipt)&&matches(parse(receipt),old),'Existing installer is not a known build. Move it aside first.')
-    if(matches(verified,old))return dest
+    if(matches(verified,old))return finishInstaller(dest)
   }
   // If power is lost between the two renames, the pending receipt proves
   // ownership of the new bytes. A failed first rename leaves the old EXE intact.
@@ -131,5 +155,5 @@ export function publishVerified(dir){
   renameSync(join(dir,'publication.json'),pending)
   renameSync(staged,dest)
   renameSync(pending,receipt)
-  return dest
+  return finishInstaller(dest)
 }

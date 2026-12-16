@@ -1,72 +1,105 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import childProcess from 'node:child_process'
 import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {confined,digest,root,target} from './inputs.mjs'
 
+async function checkPayload(temp){
+  const {verifyPayload}=await import('./installer.mjs')
+  const payload=join(temp,'inspection')
+  mkdirSync(join(payload,'$PLUGINSDIR'),{recursive:true})
+  for(const extra of ['System.dll','modern-wizard.bmp','nsDialogs.dll','nsis_tauri_utils.dll','StartMenu.dll']){
+    writeFileSync(join(payload,'$PLUGINSDIR',extra),'')
+  }
+  const accepted=['ui-manager.exe','ui-manager-mcp.exe']
+  for(const file of ['uninstall.exe',...accepted])writeFileSync(join(payload,file),'')
+  verifyPayload(payload,accepted)
+  for(const name of ['workspace/.ui-manager.json','orders-preview/index.html','tools/adapters/lab.mjs','registry/core/shared/icons/demo.json']){
+    assert.throws(()=>verifyPayload(payload,[...accepted,name]),/Unexpected test content/)
+  }
+  writeFileSync(join(payload,'unspecified.txt'),'')
+  assert.throws(()=>verifyPayload(payload,accepted),/Extra installer payload/)
+}
+
+async function checkPublication(t,temp,work,{withStage,publishVerified}){
+  const acl=t.mock.method(childProcess,'execFileSync',()=>{})
+  const name=version=>'UI-Manager_'+version+'_x64-setup.exe'
+  const file=join(temp,'target/windows',name('0.1.0'))
+  function verified(dir,body,version='0.1.0',hash=digest(body)){
+    const report={name:name(version),size:body.length,sha256:hash,version,
+      checks:{archive:true,extractedDigests:true,exactPayload:true,projectFixtures:false,offlineSignature:'ephemeral test key'}}
+    writeFileSync(join(dir,report.name),body)
+    writeFileSync(join(dir,'verification.json'),JSON.stringify(report))
+    return publishVerified(dir)
+  }
+  await withStage('installer',async dir=>{
+    await assert.rejects(withStage('test',()=>{}),/Another Windows build/)
+    assert.equal(verified(dir,'original'),file)
+  })
+  assert.equal(acl.mock.callCount(),1)
+  assert.deepEqual(acl.mock.calls[0].arguments.slice(0,2),['icacls',[file,'/setintegritylevel','Medium']])
+  assert(!acl.mock.calls[0].arguments[2].shell)
+  await assert.rejects(withStage('installer',dir=>verified(dir,'tampered','0.1.0','bad')),/changed after verification/)
+  assert.equal(readFileSync(file,'utf8'),'original')
+  assert.equal(acl.mock.callCount(),1)
+  assert(!existsSync(join(work,'windows-stage-installer')))
+  await withStage('installer',dir=>verified(dir,'replacement'))
+  await withStage('installer',dir=>verified(dir,'fixture','0.0.9'))
+  assert.deepEqual(readdirSync(join(temp,'target/windows')).sort(),[name('0.0.9'),name('0.1.0')])
+  assert.equal(readFileSync(file,'utf8'),'replacement')
+  const receipt=join(work,name('0.1.0')+'.json')
+  renameSync(receipt,receipt+'.pending')
+  acl.mock.resetCalls()
+  await withStage('installer',dir=>verified(dir,'replacement'))
+  assert(existsSync(receipt)&&!existsSync(receipt+'.pending'))
+  assert.equal(acl.mock.callCount(),1)
+  assert.deepEqual(acl.mock.calls[0].arguments[1],[file,'/setintegritylevel','Medium'])
+  await checkIntegrityFailures(t,acl,withStage,verified,file)
+  writeFileSync(file,'user')
+  await assert.rejects(withStage('installer',dir=>verified(dir,'other')),/not a known build/)
+  assert.equal(readFileSync(file,'utf8'),'user')
+  assert.equal(acl.mock.callCount(),0)
+}
+
+async function checkIntegrityFailures(t,acl,withStage,verified,file){
+  const warn=t.mock.method(console,'warn',()=>{})
+  for(const failure of [{code:'ENOENT'},{status:1}]){
+    acl.mock.mockImplementationOnce(()=>{throw Object.assign(Error('Unavailable'),failure)})
+    assert.equal(await withStage('installer',dir=>verified(dir,'replacement')),file)
+    assert.equal(readFileSync(file,'utf8'),'replacement')
+    assert.equal(warn.mock.callCount(),1)
+    assert.match(warn.mock.calls[0].arguments[0],/icacls.*Medium/)
+    warn.mock.resetCalls()
+  }
+  acl.mock.resetCalls()
+}
+
 // Import the real output code in an isolated fake checkout. Test bytes are
 // inert and no test writes to the real installer directory.
-test('single-output Windows build lifecycle',{skip:process.platform!=='win32'},async()=>{
+test('single-output Windows build lifecycle',{skip:process.platform!=='win32'},async t=>{
   const base=confined(root,join(target,'desktop-native/work'))
   mkdirSync(base,{recursive:true})
   const temp=mkdtempSync(join(base,'check-'))
   try{
-    const {verifyPayload}=await import('./installer.mjs')
-    const payload=join(temp,'inspection')
-    mkdirSync(join(payload,'$PLUGINSDIR'),{recursive:true})
-    for(const extra of ['System.dll','modern-wizard.bmp','nsDialogs.dll','nsis_tauri_utils.dll','StartMenu.dll']){
-      writeFileSync(join(payload,'$PLUGINSDIR',extra),'')
-    }
-    const accepted=['ui-manager.exe','ui-manager-mcp.exe']
-    for(const file of ['uninstall.exe',...accepted])writeFileSync(join(payload,file),'')
-    verifyPayload(payload,accepted)
-    for(const name of ['workspace/.ui-manager.json','orders-preview/index.html','tools/adapters/lab.mjs','registry/core/shared/icons/demo.json']){
-      assert.throws(()=>verifyPayload(payload,[...accepted,name]),/Unexpected test content/)
-    }
-    writeFileSync(join(payload,'unspecified.txt'),'')
-    assert.throws(()=>verifyPayload(payload,accepted),/Extra installer payload/)
+    await checkPayload(temp)
     const folder=join(temp,'tools/windows')
     mkdirSync(folder,{recursive:true})
     for(const file of ['inputs.mjs','output.mjs'])copyFileSync(join(import.meta.dirname,file),join(folder,file))
     const url=pathToFileURL(join(folder,'output.mjs')).href
-    const {withStage,publishVerified}=await import(url)
+    const output=await import(url)
+    const {withStage}=output
     const work=join(temp,'target/desktop-native/work')
     const prefix=join(work,'windows-stage-')
-    const name=version=>'UI-Manager_'+version+'_x64-setup.exe'
-    const file=join(temp,'target/windows',name('0.1.0'))
-    function verified(dir,body,version='0.1.0',hash=digest(body)){
-      const report={name:name(version),size:body.length,sha256:hash,version,
-        checks:{archive:true,extractedDigests:true,exactPayload:true,projectFixtures:false,offlineSignature:'ephemeral test key'}}
-      writeFileSync(join(dir,report.name),body)
-      writeFileSync(join(dir,'verification.json'),JSON.stringify(report))
-      return publishVerified(dir)
-    }
-    await withStage('installer',async dir=>{
-      await assert.rejects(withStage('test',()=>{}),/Another Windows build/)
-      assert.equal(verified(dir,'original'),file)
-    })
-    await assert.rejects(withStage('installer',dir=>verified(dir,'tampered','0.1.0','bad')),/changed after verification/)
-    assert.equal(readFileSync(file,'utf8'),'original')
-    assert(!existsSync(prefix+'installer'))
-    await withStage('installer',dir=>verified(dir,'replacement'))
-    await withStage('installer',dir=>verified(dir,'fixture','0.0.9'))
-    assert.deepEqual(readdirSync(join(temp,'target/windows')).sort(),[name('0.0.9'),name('0.1.0')])
-    assert.equal(readFileSync(file,'utf8'),'replacement')
-    const receipt=join(work,name('0.1.0')+'.json')
-    renameSync(receipt,receipt+'.pending')
-    await withStage('installer',dir=>verified(dir,'replacement'))
-    assert(existsSync(receipt)&&!existsSync(receipt+'.pending'))
-    writeFileSync(file,'user')
-    await assert.rejects(withStage('installer',dir=>verified(dir,'other')),/not a known build/)
-    assert.equal(readFileSync(file,'utf8'),'user')
+    await checkPublication(t,temp,work,output)
+    t.mock.restoreAll()
     await withStage('dev',dir=>writeFileSync(join(dir,'app.txt'),'preview'))
     await withStage('dev',dir=>writeFileSync(join(dir,'app.txt'),'new preview'))
     writeFileSync(join(prefix+'dev','app.txt'),'customized')
     await assert.rejects(withStage('dev',()=>{}),/Modified preview/)
     assert.equal(readFileSync(join(prefix+'dev','app.txt'),'utf8'),'customized')
-    execFileSync(process.execPath,['--input-type=module','-e',
+    childProcess.execFileSync(process.execPath,['--input-type=module','-e',
       'import {withStage} from '+JSON.stringify(url)+'; await withStage("test",()=>process.exit(0))'],{windowsHide:true})
     await withStage('test',dir=>assert.equal(dir,prefix+'test'))
     assert(existsSync(join(work,'interrupted'))&&!existsSync(prefix+'test'))

@@ -86,26 +86,7 @@ try{
   await page.reload()
   let stage,decline=false,serial=0
   const calls=[]
-  await page.exposeBinding('intakeFixture',({frame},name,args)=>{
-    assert.equal(frame,page.mainFrame())
-    calls.push(name)
-    if(name==='project_icon_search'){
-      assert.equal(args.projectId,project.id)
-      assert.equal(args.limit,30)
-      assert.match(args.query,/^(?:search|查找|round-mark)$/)
-      return JSON.parse(execFileSync(binary,['icon','search',args.query,'--limit','30','--lang','zh','--workspace-dir',workspace,'--json'],
-        {env:{...process.env,UI_MANAGER_HOME:home},encoding:'utf8',timeout:20000,windowsHide:true}))
-    }
-    const global=args.scope==='global'
-    if(global)assert.ok(!('projectId' in args))
-    else assert.equal(args.projectId,project.id)
-    const scope=global?'user':'project'
-    const act=(op,data,extra)=>desktop({workspace:global?home:workspace,home,op,args:data,...extra})
-    if (name==='intake_list'){
-      const list=act('list',{scope})
-      for(const i of list.items)i.scope=args.scope
-      return list
-    }
+  const reviewIntake=(name,args,scope,act)=>{
     const expose=(result,fileName)=>{
       const review='opaque-'+(++serial)
       stage={...result,review}
@@ -137,6 +118,28 @@ try{
     const result=act(name==='intake_cancel'?'cancel':'commit',payload)
     stage=undefined
     return {...result,scope:args.scope}
+  }
+  await page.exposeBinding('intakeFixture',({frame},name,args)=>{
+    assert.equal(frame,page.mainFrame())
+    calls.push(name)
+    if(name==='project_icon_search'){
+      assert.equal(args.projectId,project.id)
+      assert.equal(args.limit,30)
+      assert.match(args.query,/^(?:search|查找|round-mark)$/)
+      return JSON.parse(execFileSync(binary,['icon','search',args.query,'--limit','30','--lang','zh','--workspace-dir',workspace,'--json'],
+        {env:{...process.env,UI_MANAGER_HOME:home},encoding:'utf8',timeout:20000,windowsHide:true}))
+    }
+    const global=args.scope==='global'
+    if(global)assert.ok(!('projectId' in args))
+    else assert.equal(args.projectId,project.id)
+    const scope=global?'user':'project'
+    const act=(op,data,extra)=>desktop({workspace:global?home:workspace,home,op,args:data,...extra})
+    if (name==='intake_list'){
+      const list=act('list',{scope})
+      for(const i of list.items)i.scope=args.scope
+      return list
+    }
+    return reviewIntake(name,args,scope,act)
   })
   await page.evaluate(()=>{
     const original=window.__TAURI__.core.invoke
@@ -159,6 +162,8 @@ try{
   const width=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await open()
   await el('sources-open').click()
+  await el('source-catalog').waitFor()
+  await el('source').nth(3).waitFor()
   assert.equal(await el('source').count(),4)
   await el('source-catalog').locator('input').fill('tabler')
   assert.equal(await el('source').count(),1)
@@ -222,15 +227,7 @@ try{
       assert.ok(destinations[i].includes('index') && destinations[i].includes(id),destinations[i])
     }
     const slot=el('icon-slot'), insert=el('insert-icon')
-    for(const size of [375,1160]){
-      await page.setViewportSize({width:size,height:760})
-      await slot.selectOption('diagnostics')
-      await picker.press('ArrowDown')
-      assert.equal(await picker.inputValue(),'studio')
-      await slot.selectOption('tree')
-      assert.ok((await insert.innerText()).includes('studio'))
-      assert.ok((await detail.innerText()).includes(project.pages[1].view))
-      await width()
+    const captureTarget=async size=>{
       const folder=join(root,'target','quality','binding-r26')
       const selected=process.env.UI_MANAGER_BINDING_EVIDENCE
       if(selected && resolve(selected)===folder){
@@ -240,6 +237,17 @@ try{
         assert.ok(!prior || (prior.isFile()&&prior.nlink===1))
         await detail.screenshot({path,animations:'disabled'})
       }
+    }
+    for(const size of [375,1160]){
+      await page.setViewportSize({width:size,height:760})
+      await slot.selectOption('diagnostics')
+      await picker.press('ArrowDown')
+      assert.equal(await picker.inputValue(),'studio')
+      await slot.selectOption('tree')
+      assert.ok((await insert.innerText()).includes('studio'))
+      assert.ok((await detail.innerText()).includes(project.pages[1].view))
+      await width()
+      await captureTarget(size)
       await picker.press('ArrowUp')
       assert.equal(await picker.inputValue(),'connect')
       await slot.locator('option[value="diagnostics"]').waitFor({state:'attached'})
