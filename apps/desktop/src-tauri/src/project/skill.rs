@@ -212,6 +212,13 @@ struct Inspection {
     state: &'static str,
 }
 
+fn reject_shadow(client: &str, skills: &Path) -> Result<()> {
+    if client == "dsh" && exists(&skills.join("ui-manager.md"))? {
+        return Err(CONFLICT);
+    }
+    Ok(())
+}
+
 fn inspect(root: &Path, client: &str, docs: &Documents) -> Result<Inspection> {
     let mut pins = vec![pin(root)?];
     if client == "manual" {
@@ -236,8 +243,8 @@ fn inspect(root: &Path, client: &str, docs: &Documents) -> Result<Inspection> {
         }
         pins.push(pin(&folder)?);
         parents.push(directory_key(&folder)?);
-        if client == "dsh" && part == "skills" && exists(&folder.join("ui-manager.md"))? {
-            return Err(CONFLICT);
+        if part == "skills" {
+            reject_shadow(client, &folder)?;
         }
     }
     compare(&folder, docs, parents)
@@ -524,9 +531,14 @@ fn publish_documents(
             let guard = pin(&parent)?;
             dirs.push((parent.clone(), directory_key(&parent)?, created, guard));
         }
-        let folder = root.join(base).join("skills").join("ui-manager");
-        for &(name, ref text) in docs.iter().rev() {
+        let skills = root.join(base).join("skills");
+        let folder = skills.join("ui-manager");
+        let verify_publication = || {
             verify()?;
+            reject_shadow(client, &skills)
+        };
+        for &(name, ref text) in docs.iter().rev() {
+            verify_publication()?;
             let path = folder.join(name);
             if exists(&path)? {
                 return Err(CONFLICT);
@@ -540,7 +552,7 @@ fn publish_documents(
             let handle = temp.persist_noclobber(&path).map_err(|_| CONFLICT)?;
             files.push((path, key, text, handle));
         }
-        verify()?;
+        verify_publication()?;
         finish()
     })();
     if let Err(error) = result {

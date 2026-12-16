@@ -5,6 +5,33 @@ use std::{fs, path::Path};
 use ui_manager_core::commands::{apply_project_setup, prepare_project};
 use ui_manager_core::storage::hash;
 
+#[cfg(windows)]
+#[test]
+fn publication_stops_before_each_document_if_a_singleton_appears() {
+    for after_first in [false, true] {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        let skills = root.join(".dsh/skills");
+        let shadow = skills.join("ui-manager.md");
+        let folder = skills.join("ui-manager");
+        let reference = folder.join("references/browser-verification.md");
+        let verify = || {
+            if !folder.exists() {
+                return Ok(());
+            }
+            assert!(!shadow.exists(), "publication continued past the conflict");
+            if reference.exists() == after_first {
+                fs::write(&shadow, b"local").unwrap();
+            }
+            Ok(())
+        };
+        let result = publish(&root, "dsh", verify, || panic!("unexpected completion"));
+        assert_eq!(result.unwrap_err(), "CONFLICT");
+        assert_eq!(fs::read(shadow).unwrap(), b"local");
+        assert!(!folder.exists());
+    }
+}
+
 fn review(project: &mut Project, id: &str, expected: &str) -> Value {
     let data = project.skill_preview(id, "codex").unwrap();
     assert_eq!(data["client"], "codex");
