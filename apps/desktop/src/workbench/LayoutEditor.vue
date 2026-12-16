@@ -1,18 +1,34 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import { UiToolbar } from '@ui-manager/components'
 import { useStudioLanguage } from './language'
 const {lang,t} = useStudioLanguage()
 import { grids, pack, slots, unique, type Block, type DocumentState, type Draft, type Page, type Row } from './model'
 
-const props = defineProps<{ project:DocumentState; draft:Draft; page:Page }>()
+const props = defineProps<{ project:DocumentState; draft:Draft; page:Page; planning:boolean; singleImport:boolean }>()
 const emit = defineEmits<{ status:[value:string] }>()
 // Existing business views require an exact set of named slots. The studio
 // can reorder those slots, but it cannot rewrite their Vue bindings.
-const planning=computed(()=>!props.project.draft.pages.some(item=>item.id===props.page.id))
+const active=defineModel<string>('active',{required:true})
 const selection = ref('')
 const selected = computed(()=>props.project.library.components.find(item=>item.id===selection.value))
 const drag = ref<{ region:string; id:string }>()
 const panel = ref<HTMLElement>()
+function reveal(id:string) {
+  const item=Array.from(panel.value?.querySelectorAll<HTMLDetailsElement>('[data-edit-block]') ?? [])
+    .find(el=>el.dataset.editBlock===id)
+  if (!item) return
+  active.value=id
+  item.open=true
+  item.querySelector('summary')?.focus({preventScroll:true})
+  item.scrollIntoView({block:'nearest'})
+}
+defineExpose({reveal})
+function locate(selector:string) {
+  const target=panel.value?.closest('.studio')?.querySelector<HTMLElement>(selector)
+  target?.focus({preventScroll:true})
+  target?.scrollIntoView({block:'center'})
+}
 const targets = computed(() => [
   ...props.page.overlays.map(o => 'overlay:' + o.id),
   ...props.draft.pages.filter(p => p.id !== props.page.id).map(p => 'route:' + p.id),
@@ -36,7 +52,7 @@ function drop(region:string,rows:Row[],to:number) {
 }
 function insert(kind:'component'|'slot'|'overlay') {
   const page = props.page
-  if(!planning.value)return
+  if(!props.planning)return
   const component=kind==='component'?selected.value?.id:undefined
   if(kind==='component' && !component)return
   const id = unique(kind==='overlay'?'overlay':'slot', [...slots(page),...page.overlays].map(b=>b.id))
@@ -61,6 +77,7 @@ function removeBlock(rows:Row[],row:Row,block:Block) {
     delete row.tabletGrid
     delete row.mobileGrid
   }
+  if(active.value===block.id) active.value=''
   emit('status',t('已移除 ','Removed ') + block.id)
 }
 function removeOverlay(id:string) {
@@ -87,33 +104,46 @@ function value(event:Event) {return (event.target as HTMLSelectElement).value}
 
 <template>
   <section ref="panel" class="studio-panel">
-    <h2>{{ t('积木编排','Layout') }} · {{ page.title }}</h2>
-    <p>{{ t('拖动一行，或在行标题上用','Drag rows, or press') }} <span class="shortcut">Alt + ↑ / ↓</span>{{ t('。',' on a row heading.') }}</p>
+    <div class="studio-line">
+      <h2>{{ t('区块编排','Layout') }}</h2>
+      <small v-if="!singleImport">{{t('拖动行或按','Drag a row or press')}} <kbd>Alt + ↑ / ↓</kbd></small>
+    </div>
+    <div v-if="singleImport" class="single-import" data-single-import>
+      <strong>{{t('现有内容占用一个插槽','One slot holds the existing view')}}</strong>
+      <RouterLink to="/review">{{t('页面批注 · 连接本地 Vite / Nuxt','Page review · Connect local Vite / Nuxt')}}</RouterLink>
+      <button type="button" @click="locate('[data-design-current]')">{{t('项目设计方案 · 获取多区块建议','Project design proposal · Suggest sections')}}</button>
+      <button type="button" @click="locate('[data-plan-pages]')">{{t('配方与规划新页 · 搭建骨架','Recipes & new pages · Build a layout')}}</button>
+    </div>
     <section v-for="(rows,region) in page.regions" :key="page.id + ':' + region">
-      <h3>{{ region }} · {{ rows.length }}</h3>
+      <h3 v-if="Object.keys(page.regions).length>1">{{ region }} · {{ rows.length }}</h3>
       <ol class="studio-rows">
         <li v-for="(row,i) in rows" :key="row.blocks[0]!.id" draggable="true"
           @dragstart="drag = {region:String(region),id:row.blocks[0]!.id}"
           @dragend="drag = undefined" @dragover.prevent @drop.prevent="drop(String(region),rows,i)">
-          <div class="studio-line">
+          <div class="studio-line" @focusin="active=row.blocks[0]!.id">
             <button type="button" :data-move="row.blocks[0]!.id" class="studio-handle"
               :aria-label="t('移动行 ','Move row ') + row.blocks[0]!.id"
               aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
               @click="move(String(region),rows,i,i+1 < rows.length ? i+1 : i-1)"
               @keydown.alt.up.prevent="move(String(region),rows,i,i-1)"
-              @keydown.alt.down.prevent="move(String(region),rows,i,i+1)">⠿ {{ row.blocks.map(b => b.id).join(' · ') }}</button>
+              @keydown.alt.down.prevent="move(String(region),rows,i,i+1)">⠿ {{ t('第 '+(i+1)+' 行','Row '+(i+1)) }}</button>
             <button type="button" :aria-label="t('上移 ','Move up ') + row.blocks[0]!.id"
               :disabled="!i" @click="move(String(region),rows,i,i-1)">↑</button>
             <button type="button" :aria-label="t('下移 ','Move down ') + row.blocks[0]!.id"
               :disabled="i === rows.length-1" @click="move(String(region),rows,i,i+1)">↓</button>
-            <select :aria-label="t('栅格 ','Grid ') + row.blocks[0]!.id" :value="row.grid"
-              @change="pack(rows,i,value($event))">
-              <option v-for="grid in grids" :key="grid"
-                :disabled="grid.split('+').length > rows.slice(i).flatMap(r => r.blocks).length">{{ grid }}</option>
-            </select>
           </div>
-          <details v-for="block in row.blocks" :key="block.id">
-            <summary>{{ block.id }} · {{ block.component ?? t('空槽','Slot') }} · {{ block.span }}/12 <code v-if="block.icon">{{block.icon}}</code></summary>
+          <UiToolbar class="grids" :label="t('栅格 ','Grid ') + row.blocks[0]!.id">
+            <button v-for="grid in grids" :key="grid" type="button" :data-grid-choice="grid"
+              :aria-label="t('分栏 ','Columns ')+grid" :aria-pressed="row.grid===grid"
+              :disabled="grid.split('+').length > rows.slice(i).flatMap(r => r.blocks).length"
+              @focus="active=row.blocks[0]!.id" @click="row.grid!==grid && pack(rows,i,grid)">
+              <span aria-hidden="true"><i v-for="(n,j) in grid.split('+')" :key="grid+'-'+j" :style="{flex:n}"/></span>
+              {{grid}}
+            </button>
+          </UiToolbar>
+          <details v-for="block in row.blocks" :key="block.id" :data-edit-block="block.id"
+            :class="{selected:active===block.id}" @focusin="active=block.id">
+            <summary @click="active=block.id">{{ block.id }} · {{ block.component ?? t('命名槽','Named slot') }} · {{ block.span }}/12 <code v-if="block.icon">{{block.icon}}</code></summary>
             <button v-if="block.icon" type="button" @click="delete block.icon">{{t('移除区块图标','Remove section icon')}}</button>
             <div v-for="(action,n) in block.interactions" :key="block.id+'-'+n" class="studio-line">
               <label>{{ t('触发目标','Target') }}
@@ -136,7 +166,7 @@ function value(event:Event) {return (event.target as HTMLSelectElement).value}
         </li>
       </ol>
     </section>
-    <p v-if="!planning">{{t('现有页面可重排。增删插槽需要同步修改业务视图，请交给开发助手核对。规划新页时可直接添加插槽。','Reorder existing sections here. Adding or removing slots also requires editing the view. Ask your developer to check bindings, or add slots when planning a new page.')}}</p>
+    <small v-if="!planning">{{t('增删已有页面的插槽需同步修改业务视图。','Adding or removing slots on an existing page requires updating its view.')}}</small>
     <div class="studio-line">
       <button type="button" data-add-slot :disabled="!planning" @click="insert('slot')">{{ t('添加命名槽','Add named slot') }}</button>
       <select v-if="project.library.components.length" v-model="selection" :aria-label="t('选择组件','Choose component')">
@@ -156,5 +186,18 @@ function value(event:Event) {return (event.target as HTMLSelectElement).value}
 </template>
 
 <style scoped>
-.shortcut {white-space:nowrap}
+kbd {white-space:nowrap}
+.studio-rows {margin:0}
+.studio-rows li {display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; padding:.55rem; container-type:inline-size}
+.studio-rows .grids button {font-size:var(--ui-caption); padding:.25rem; min-inline-size:2.5rem; flex:1 0 auto}
+@container (max-width:24rem) {
+  .studio-rows .grids button {flex-basis:20%}
+}
+.grids span {display:flex; gap:2px; margin:auto; max-inline-size:3rem}
+.grids i {height:.7rem; border:1px solid; border-radius:2px; background:color-mix(in oklab,currentColor 20%,transparent)}
+.grids button[aria-pressed=true] {color:var(--ui-brand); background:var(--ui-brand-subtle); border-color:currentColor}
+.grids button:disabled i {border-style:dashed; background:transparent}
+.selected > summary {color:var(--ui-brand); font-weight:600; text-decoration:underline}
+.single-import {display:grid; gap:.4rem; font-size:.875rem}
+.single-import :is(a,button) {text-align:start; padding:.5rem .7rem; background:var(--ui-bg-surface); border:1px solid var(--ui-border-subtle); border-radius:var(--ui-control-radius)}
 </style>

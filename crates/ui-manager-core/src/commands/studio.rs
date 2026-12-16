@@ -7,6 +7,7 @@ mod draft;
 mod local;
 mod preview;
 mod scoped;
+mod slots;
 use draft::candidate;
 use local::{propose, save_local, validate_evidence};
 use preview::{Preview, preview};
@@ -110,6 +111,7 @@ fn describe(store: &Store, b: &Value, items: &[Value], revision: &str) -> Result
         .filter(|d| d["base"] == revision);
     let mut out = json!({"revision":revision,"draft":editable(b),"projectName":b["projectName"],
         "shell":b["appShell"]["blueprint"],"routes":routes,"library":catalog(items),
+        "slotSummaries":slots::summaries(&store.root, array(&b["pages"])),
         "undoDepth":depth,"historyConflict":history.is_err(),
         "saved":saved.as_ref().map(|d|&d["draft"])});
     if let Some(trace) = saved.as_ref().and_then(|d| d.get("evidence")) {

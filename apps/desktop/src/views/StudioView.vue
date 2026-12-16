@@ -95,13 +95,14 @@ function acceptProposal(value:{revision:string;pageId:string;evidence:DraftEvide
     draft.value.pages.push(copy(value.page))
     current.value=value.pageId
     status.value=t('新页已加入本地草稿。审阅差异后仍需绑定业务视图和路由。','Added to the draft only. Review the diff, then bind the view and route.')
-  } else if(value.rows && page.value.id===value.pageId) {
+  } else {
+    if(!value.rows || page.value.id!==value.pageId)return
     const before=page.value.regions.main??[]
     const keys=(rows:Row[])=>rows.map(row=>JSON.stringify(row)).sort()
     if(JSON.stringify(keys(before))!==JSON.stringify(keys(value.rows)))return
     page.value.regions.main=copy(value.rows)
     status.value=t('已在草稿中调整区块顺序，请审阅差异。','Section order changed in the draft. Review changes before saving.')
-  } else return
+  }
   evidence.value=copy(value.evidence)
   evidenceStale.value=false
 }
@@ -195,7 +196,10 @@ async function exportTokens() {
     </div>
     <div ref="guide" tabindex="-1" class="sync-guide">
       <strong id="sync-reason" data-sync-reason>{{syncReason}}</strong>
-      <p v-if="draft && !project?.readOnly">{{t('「保存草稿」只存本机。「审阅差异」和宽屏顶栏的「同步布局」都会先打开变更对照。点「确认同步」并在系统窗口批准后，才会写入项目。','Save draft keeps a local copy. Review changes and Sync layout in the wide-screen top bar both open a comparison. To write to the project, select Confirm sync and approve the system prompt.')}}</p>
+      <details v-if="draft && !project?.readOnly">
+        <summary>{{t('如何同步','How to sync')}}</summary>
+        <p>{{t('「保存草稿」只存本机。「审阅差异」和宽屏顶栏的「同步布局」都会先打开变更对照。点「确认同步」并在系统窗口批准后，才会写入项目。','Save draft keeps a local copy. Review changes and Sync layout in the wide-screen top bar both open a comparison. To write to the project, select Confirm sync and approve the system prompt.')}}</p>
+      </details>
     </div>
 
     <p v-if="project?.historyConflict">{{ t('项目已被外部修改，不能直接撤回。','External edits prevent undo.') }}</p>
@@ -205,7 +209,8 @@ async function exportTokens() {
           :page="page" :busy="busy" :imported="imported" @refresh="run(refreshBindings)" @restore="loadSavedDraft" @status="status=$event"/>
       </template>
       <template #stage>
-        <StudioStage :project="project" :draft="draft" :page="page" :colors="colors" :canvas-theme="canvasTheme" @status="status=$event"/>
+        <StudioStage :project="project" :draft="draft" :page="page" :colors="colors" :canvas-theme="canvasTheme"
+          @navigate="current=$event;pageSearch=''" @status="status=$event"/>
       </template>
       <template #properties>
         <StudioInspector v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy"
@@ -232,5 +237,6 @@ async function exportTokens() {
 </template>
 
 <style scoped>
-.sync-guide {font-size:.85rem;line-height:1.55;display:grid;gap:.3rem;scroll-margin-top:4rem;margin-block-end:.65rem}
+.sync-guide {font-size:.85rem;line-height:1.55;display:flex;flex-wrap:wrap;gap:.25rem 1rem;scroll-margin-top:4rem;margin-block-end:.65rem}
+.sync-guide summary {color:var(--ui-brand)}
 </style>

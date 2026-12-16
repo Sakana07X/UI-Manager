@@ -52,6 +52,50 @@ async function serve(directory,output,plugins=[]) {
   return {url:'http://127.0.0.1:'+server.httpServer.address().port,close:()=>server.close()}
 }
 
+async function canvas(page) {
+  assert.match(await page.locator('[data-canvas-block=diagnostics]').innerText(),/<Diagnostics \/>/)
+  assert.match(await page.locator('.studio-panel .view').innerText(),/src\/views\/ConnectView.vue/)
+  const shell=page.locator('[data-toggle-shell]')
+  await shell.click()
+  assert.equal(await page.locator('[data-app-shell]').count(),0)
+  await shell.click()
+  const grid=page.locator('[data-toggle-grid]')
+  assert.equal(await grid.getAttribute('aria-pressed'),'false')
+  await grid.click()
+  assert.equal(await page.locator('[data-grid-guides] i').count(),12)
+  for(const size of [375,768,1280,0]){
+    const button=page.locator('[data-viewport="'+size+'"]')
+    await button.click()
+    assert.equal(await button.getAttribute('aria-pressed'),'true')
+    const width=Number(await page.locator('.studio-canvas').getAttribute('data-viewport-width'))
+    assert.equal(width,size || await page.locator('.studio-frame').evaluate(el=>el.clientWidth))
+    assert.equal(await page.locator('[data-app-shell] [data-hamburger]').count(),Number(width<640))
+    if(size===1280)await desktopColumns(page)
+    assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  }
+  await page.locator('[data-canvas-block=usage]').click()
+  assert.ok(await page.locator('[data-edit-block=usage]').evaluate(el=>el.open && el.contains(document.activeElement)))
+  await page.locator('[data-edit-block=clients] summary').focus()
+  assert.equal(await page.locator('[data-canvas-block=clients]').getAttribute('aria-pressed'),'true')
+  await grid.click()
+  assert.equal(await page.locator('[data-grid-guides]').count(),0)
+  const choices=page.locator('.studio-rows li').first().locator('[data-grid-choice]')
+  assert.equal(await choices.count(),7)
+  await choices.first().press('ArrowRight')
+  assert.ok(await choices.nth(1).evaluate(el=>el===document.activeElement))
+  assert.ok(await page.locator('.studio-rows li').last().locator('[data-grid-choice="3+6+3"]').isDisabled())
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+}
+
+async function desktopColumns(page) {
+  assert.match(await page.locator('[data-canvas-block=activity]').innerText(),/8\/12/)
+  await page.locator('.pager button').last().click()
+  await page.locator('[data-canvas-block=properties]').waitFor()
+  assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await page.locator('.pager button').first().click()
+  await page.locator('[data-canvas-block=diagnostics]').waitFor()
+}
+
 test('production A edits only isolated B after review; B displays the new order, works and can undo', async t => {
   const isolated=fixture(t)
   const {workspace,home,digest}=isolated
@@ -77,6 +121,7 @@ test('production A edits only isolated B after review; B displays the new order,
       await page.goto(a.url+'/#/studio')
       const handle = page.locator('[data-move="diagnostics"]')
       await handle.waitFor()
+      await canvas(page)
       await handle.press('Alt+ArrowDown')
       assert.equal(await handle.evaluate(el=>el===document.activeElement),true)
       const order = () => page.locator('[data-move]').evaluateAll(els=>els.map(el=>el.dataset.move))
@@ -121,6 +166,7 @@ test('production A edits only isolated B after review; B displays the new order,
       assert.deepEqual(digest(),original)
       assert.deepEqual((await order()).slice(0,2),['diagnostics','clients'])
       await page.setViewportSize({width:375,height:800})
+      await canvas(page)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.close()
     } finally { await a.close() }
@@ -299,6 +345,7 @@ async function importedPages(browser,url,doc,width,lang) {
     await help.press('Enter')
     assert.ok(await page.locator('.sync-guide').evaluate(e=>e===document.activeElement))
   }
+  await importedCanvas(page)
   await filter.fill('admin/area-62/')
   await filter.press('Enter')
   await current.filter({hasText:'area-62'}).waitFor()
@@ -340,7 +387,7 @@ async function importedPages(browser,url,doc,width,lang) {
   assert(!(await page.evaluate(()=>window.onboard.events.includes('studio apply'))))
   // The bridge, not the UI, decides whether a scope-bound review is eligible.
   await page.locator('.studio-properties label').filter({hasText:/密度|Density/}).locator('select').selectOption('comfortable')
-  await page.locator('[data-studio-pages]').selectOption('admin-area-62-index')
+  await selectImportedPage(page)
   await page.locator('[data-move=content]').press('Alt+ArrowDown')
   const beforeApproval=await page.evaluate(()=>window.onboard.events.length)
   const approvalEvents=()=>page.evaluate(start=>window.onboard.events.slice(start).filter(op=>op.startsWith('studio ')),beforeApproval)
@@ -355,7 +402,7 @@ async function importedPages(browser,url,doc,width,lang) {
     feedback:await cancelled.getAttribute('role'),
     discard:await page.getByRole('button',{name:/重新读取并放弃草稿|Reload and discard edits/}).count(),
     restored:await review.evaluate(el=>el===document.activeElement),
-    selection:await page.locator('[data-studio-pages]').inputValue(),
+    selection:await page.locator('[data-studio-pages] [aria-current=page]').getAttribute('data-studio-page-option'),
     order:await page.locator('[data-move]').evaluateAll(nodes=>nodes.map(el=>el.dataset.move)),
     events:await approvalEvents()
   }
@@ -405,5 +452,31 @@ async function importedPages(browser,url,doc,width,lang) {
   assert(!await page.evaluate(()=>window.onboard.events.includes('review add')))
   assert.deepEqual(errors,[])
   await page.close()
+}
+
+async function importedCanvas(page) {
+  const content=page.locator('[data-canvas-block=content]')
+  assert.match(await content.innerText(),/src\/views\/admin\/area-30\/index.vue/)
+  assert.match(await content.innerText(),/暂无源码摘要|Source summary unavailable/)
+  const actions=page.locator('[data-single-import]')
+  assert.match(await actions.locator('a').getAttribute('href'),/\/review$/)
+  await actions.locator('button').first().click()
+  assert.ok(await page.locator('[data-design-current]').evaluate(el=>el===document.activeElement))
+  await actions.locator('button').last().click()
+  assert.ok(await page.locator('[data-plan-pages]').evaluate(el=>el===document.activeElement))
+  const state=page.locator('[data-studio-pages] [aria-current=page] [data-page-binding-state]')
+  assert.equal(await state.getAttribute('data-page-binding-state'),'unknown')
+}
+
+async function selectImportedPage(page) {
+  const option=page.locator('[data-studio-page-option=admin-area-62-index]')
+  await option.click()
+  assert.equal(await option.getAttribute('aria-current'),'page')
+  assert.match(await option.innerText(),/\/admin-area-62-index/)
+  assert.match(await option.locator('[data-page-binding-state]').getAttribute('aria-label'),/已核实|Confirmed/)
+  await option.press('ArrowDown')
+  const next=page.locator('[data-studio-page-option=admin-area-63-index]')
+  assert.ok(await next.evaluate(el=>el===document.activeElement))
+  assert.equal(await next.locator('[data-page-binding-state]').getAttribute('data-page-binding-state'),'pending')
 }
 

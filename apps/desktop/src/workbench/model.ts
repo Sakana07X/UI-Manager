@@ -29,7 +29,9 @@ export type Library = {
 }
 export type Citation = {id:string; ref:string}
 export type DraftEvidence = {pageId:string; basis:Citation[]; related:Citation[]; layoutId?:string}
+export type SlotSummary = {components:string[]; headings:string[]; controls:string[]}
 export type DocumentState = {
+  slotSummaries?:Record<string,{view:string;slots:Record<string,SlotSummary>}>
   savedEvidence?:DraftEvidence; evidenceUnavailable?:boolean
   readOnly?:boolean; projectName:string; revision:string; shell:string; library:Library; routes:Record<string,string>
   draft:Draft; saved?:Draft; undoDepth:number; historyConflict:boolean
