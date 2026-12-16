@@ -1,8 +1,9 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { project } from '../../host'
-import { byId, sources, type catalog } from '../../components/references'
+import { paletteCommand, paletteSeeds } from '../../workbench/model'
+import { byId, sources, catalog } from '../../components/references'
 import { sources as iconSources } from '../../assets/source-index.json'
-import type { DesignKitApi, KitItem, KitItemKind } from './types'
+import type { DesignKitApi, KitItem, KitItemKind, KitTarget } from './types'
 
 type Entry = typeof catalog.entries[number]
 type Language = 'zh' | 'en'
@@ -136,12 +137,12 @@ function itemLines(item: KitItem, language: Language) {
     ...(item.snippet ? ['', '~~~', item.snippet, '~~~'] : [])]
 }
 
-function brief(items: KitItem[], language: Language, executable = false) {
+function brief(items: KitItem[], language: Language, executable?: KitTarget) {
   const zh = language === 'zh'
   const lines = [zh ? '# 设计选品' : '# Design kit', '',
     zh ? '请先评估兼容性并等我确认后再改代码或装依赖。'
       : 'Evaluate compatibility first and wait for my confirmation before changing code or installing dependencies.']
-  if (executable) lines.push('', ...instructions(zh))
+  if (executable) lines.push('', ...instructions(zh,executable,items))
   for (const group of groups(items)) {
     lines.push('', '## '+group.label[language])
     lines.push(...group.entries.flatMap(item => itemLines(item,language)))
@@ -149,15 +150,33 @@ function brief(items: KitItem[], language: Language, executable = false) {
   return lines.join('\n')
 }
 
-function instructions(zh: boolean) {
+function webInstructions(zh:boolean, html:boolean, items:KitItem[]) {
+  const source = items.map(item=>byId.get(item.id)).find(entry=>entry?.palette) ?? catalog.entries.find(entry=>entry.palette)!
+  const guide = html
+    ? (zh ? '在静态 HTML 项目中运行 `ui-manager build`，检查生成的页面与 tokens.css。'
+      : 'Run `ui-manager build` in the static HTML project. Inspect the generated pages and tokens.css.')
+    : (zh ? '在任意 Web 框架中引入 tokens.css，使用 --ui-* CSS 变量。React 和 Svelte 编译器仍在规划中（planned）。'
+      : 'Import tokens.css and use --ui-* CSS variables with any web framework. React and Svelte compilers are planned.')
+  return [html ? '## HTML' : '## Web', '',
+    zh ? '离线查阅设计依据，试算双主题，再确认改动范围。' : 'Look up guidance offline, preview both themes and confirm the scope.',
+    '`ui-manager knowledge search --framework web --query contrast --json`',
+    ...(html ? [] : ['`ui-manager knowledge search --framework css --query motion --json`']),
+    (zh ? '配色示例' : 'Example palette')+' · '+source.title[zh?'zh':'en'],
+    '`'+paletteCommand(paletteSeeds(source))+'`', guide]
+}
+
+function instructions(zh: boolean, output:KitTarget, items:KitItem[]) {
+  if (output!=='vue3') return webInstructions(zh,output==='html',items)
   return zh ? [
-    '## 核验与实施',
+    '## Vue 3 · 核验与实施',
+    '用 `ui-manager compose --page PAGE --query orders --json` 预览布局，核对 @ui-manager/components 依赖。',
     '1. 在项目根目录只读核验。将 PAGE 替换为已保存的页面 ID，运行 `ui-manager context --page PAGE --json`，或用 MCP `context` 传入 pageId。核对来源、许可和项目图标库。',
     '2. 将 `{}` 通过标准输入交给 `ui-manager studio read --stdin --json`，读取 revision 和 draft。仅在内存中调整草稿，将 base（revision）和 draft 组成 JSON，通过标准输入交给 `ui-manager studio preview --stdin --json`。',
     '3. 展示差异和依赖清单，等待用户明确确认。确认后才可修改代码或安装依赖。',
     '4. 运行 `ui-manager build`，再运行 `ui-manager check --all`，报告检查结果。',
   ] : [
-    '## Verification and implementation',
+    '## Vue 3 · Verification and implementation',
+    'Preview the layout with `ui-manager compose --page PAGE --query orders --json` and check @ui-manager/components dependencies.',
     '1. Start read-only in the project root. Replace PAGE with a saved page ID in `ui-manager context --page PAGE --json`, or call MCP `context` with pageId. Check sources, licenses and the active icon pack.',
     '2. Pipe `{}` to `ui-manager studio read --stdin --json` to get revision and draft. Edit the draft in memory. Pipe JSON with base (revision) and draft to `ui-manager studio preview --stdin --json`.',
     '3. Show the diff and dependencies. Wait for explicit user approval before editing code or installing dependencies.',
@@ -223,7 +242,7 @@ function createDesignKit() {
   const kit: DesignKitApi = {
     items, count:computed(() => items.value.length), has, toggle, remove, clear:() => save([]),
     exportBrief:language => brief(items.value.filter(valid),language),
-    exportExecutableBrief:language => brief(items.value.filter(valid),language,true),
+    exportExecutableBrief:(language,output='vue3') => brief(items.value.filter(valid),language,output),
     studioTarget:() => target(items.value),
     studioGoalSummary:language => summary(items.value.filter(valid),language),
   }

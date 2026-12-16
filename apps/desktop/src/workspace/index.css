@@ -195,7 +195,7 @@
   .project-home summary::before { transition: rotate var(--ease) }
   .checks > div { transition: background-color var(--ease) }
   .project-home :is(.checks.expanded, .check-help, .starter-help[open] > p, .copy-sample) {
-    animation: field-unfold var(--ease);
+    animation: field-unfold var(--ui-spring-md) var(--ease-out-expo);
   }
   @media (hover: hover) and (pointer: fine) {
     .options button:enabled:hover:not(:active) { transform: translateY(-1px) }

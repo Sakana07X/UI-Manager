@@ -13,10 +13,10 @@ const isolated=fixture({after(fn){cleanup=fn}})
 const {workspace,home,digest}=isolated
 const motion=process.env.UI_MANAGER_TEST_MOTION==='expressive'
 if(motion){
-  // Scoped to this disposable test copy; the source application remains motion-free.
+  // Scoped to this disposable test copy; the source application keeps subtle motion.
   const path=join(workspace,'.ui-manager.json')
   const brief=JSON.parse(readFileSync(path,'utf8'))
-  assert.equal(brief.motionLevel,'none')
+  assert.equal(brief.motionLevel,'subtle')
   brief.motionLevel='expressive'
   writeFileSync(path,JSON.stringify(brief,null,2)+'\n')
 }

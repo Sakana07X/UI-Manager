@@ -46,6 +46,8 @@ export const statusUnavailable = ref(false)
 export const project = shallowRef<Project|null>(null)
 export const pageId = ref('')
 // In-memory brief per active project and page, shared by Workspace and Studio.
+export type PaletteSeeds = {primary:string;secondary:string;cta:string;background:string;text:string}
+export const requestedPaletteSeeds = shallowRef<PaletteSeeds & {name:string}>()
 export const requestedScenario = ref<{id:string;layoutId?:string}>()
 export const designGoals = ref<Record<string,string>>(Object.create(null))
 // Only the reference browser's position survives navigation in this window.
@@ -85,6 +87,7 @@ function select(value:Project|null) {
   if (changed || value?.revision !== project.value?.revision) diagnostics.value = undefined
   if (changed) {requestedScenario.value=undefined;designGoals.value=Object.create(null);dirty.value = false;status.value = undefined}
   if (changed || !value?.ready || value.readOnly) {
+    requestedPaletteSeeds.value = undefined
     referenceVisit.value = undefined
     noteDrafts.value = new Map()
     skillClient.value = 'codex'
@@ -145,6 +148,10 @@ function isList(value:unknown):value is Folders {
       && ['managed','vue3'].includes(option.kind))
     && new Set(data.items.map(item=>item.id)).size===data.items.length
 }
+function recoverFolderChoice(error:unknown):Folders {
+  if (!String(error).includes('INVALID_SESSION')) throw error
+  return {selection:'nested',reason:'changed',items:[],truncated:false}
+}
 async function openSelected() {
   let value=await native!.invoke('project_choose')
   while (isList(value)) {
@@ -153,8 +160,7 @@ async function openSelected() {
     if (current.items.length) {
       try { value=await native!.invoke('project_pick',{id:choice==='retry'?null:choice}) }
       catch (error) {
-        if (!String(error).includes('INVALID_SESSION')) throw error
-        value={selection:'nested',reason:'changed',items:[],truncated:false}
+        value=recoverFolderChoice(error)
         continue
       }
     }

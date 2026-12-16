@@ -11,6 +11,7 @@ import { assetRevision } from '../assetBridge'
 import { copy, type DocumentState, type DraftEvidence, type Review, type Page, type Row } from '../workbench/model'
 import StudioTree from '../workbench/StudioTree.vue'
 import StudioStage from '../workbench/StudioStage.vue'
+import PaletteSynthesizer from '../workbench/PaletteSynthesizer.vue'
 import StudioInspector from '../workbench/StudioInspector.vue'
 import StudioReview from '../workbench/StudioReview.vue'
 import ReplaceDraft from '../workbench/ReplaceDraft.vue'
@@ -209,7 +210,10 @@ async function exportTokens() {
       <template #properties>
         <StudioInspector v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy"
           v-model:theme="theme" v-model:seeds="seeds" :valid-seeds="validSeeds" :swatches="swatches"
-          @save="save('recipe')" @export-tokens="run(exportTokens)"/>
+          @save="save('recipe')" @export-tokens="run(exportTokens)">
+          <PaletteSynthesizer :project="project" :draft="draft" :call="call" :run="run" :busy="busy"
+            @saved="status=t('配色已选入草稿，审阅差异后即可同步。','Palette added to draft. Review changes to sync.')"/>
+        </StudioInspector>
         <DraftSources :cited="cited" :page-id="page.id" :evidence-stale="evidenceStale"/>
         <ProposalPanel :key="page.id" :plan="plan" :page="page" :base="project.revision"
           :blocked="busy || changed || !!project.readOnly || !workspace?.pages.some(p=>p.id===page?.id)

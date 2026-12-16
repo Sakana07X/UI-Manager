@@ -21,6 +21,7 @@ const seeds=defineModel<string>('seeds',{required:true})
     <label v-if="project.library.palettes.some(p=>p.id!=='runtime-neutral')">{{ t('配色','Palette') }}
       <select v-model="draft.palette"><option value="runtime-neutral">{{ t('无预设','No preset') }}</option><option v-for="p in project.library.palettes.filter(p=>p.id!=='runtime-neutral')" :key="p.id" :value="p.id">{{ p.title[lang] }}</option></select>
     </label>
+    <slot />
     <label>{{ t('项目画布外观（仅预览）','Canvas appearance (preview only)') }}
       <select v-model="theme" data-canvas-mode>
         <option value="host">{{t('跟随工作台','Match workbench')}}</option>
@@ -34,7 +35,7 @@ const seeds=defineModel<string>('seeds',{required:true})
     <label>{{ t('密度','Density') }}<select v-model="draft.density">
       <option>compact</option><option>comfortable</option><option>spacious</option>
     </select></label>
-    <label v-if="draft.transition!=='none'">{{ t('动效','Motion') }}<select v-model="draft.motion">
+    <label>{{ t('动效','Motion') }}<select v-model="draft.motion">
       <option>none</option><option>subtle</option><option>expressive</option>
     </select></label>
     <label>{{ t('主图标库','Icon library') }}

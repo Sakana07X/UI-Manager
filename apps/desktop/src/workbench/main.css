@@ -47,7 +47,7 @@
   .studio-rows > li:hover { border-color:var(--ui-border-default); box-shadow:var(--shadow-sm) }
 }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .studio-rows > li { transition:box-shadow var(--ease), border-color var(--ease), transform var(--ease) }
+  .studio-rows > li { transition:box-shadow var(--ease), border-color var(--ease), transform var(--ui-spring-sm) var(--ease-spring) }
   .studio-rows > li:has(.studio-handle:active) { transform:translateY(-2px) }
 }
 .studio-panel summary { cursor:pointer; font-size:.92rem }

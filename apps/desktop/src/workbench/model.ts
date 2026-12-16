@@ -1,3 +1,14 @@
+import type { PaletteSeeds } from '../host'
+import type { catalog } from '../components/references'
+
+export function paletteSeeds(entry:typeof catalog.entries[number]):PaletteSeeds {
+  const {primary,secondary,accent,background,foreground}=entry.palette!.values
+  return {primary,secondary,cta:accent,background,text:foreground}
+}
+export function paletteCommand(seeds:PaletteSeeds) {
+  return 'ui-manager palette synthesize '+Object.entries(seeds).map(([key,hex])=>'--'+key+' "'+hex+'"').join(' ')+' --json'
+}
+export type Modes = Record<'light'|'dark',Record<string,string>>
 export type Text = {zh:string; en:string}
 export type Item = {id:string; title:Text; tags:string[]}
 export type Interaction = {trigger:string; target:string; feedback?:string; params?:Record<string,string>}
@@ -13,7 +24,7 @@ export type Draft = {
 }
 export type Library = {
   recipes:(Item & {pages:Page[]})[]; components:Item[]; icons:Item[]
-  palettes:(Item & {modes:Record<'light'|'dark',Record<string,string>>})[]
+  palettes:(Item & {modes:Modes; extras?:Modes})[]
   transitions:(Item & {enter:{durationMs:number;xPx:number};leave:{durationMs:number}})[]
 }
 export type Citation = {id:string; ref:string}

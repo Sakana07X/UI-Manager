@@ -1,4 +1,4 @@
-/* ui-manager sha256:f4def5b35c629a3c0103633c2d0d4ae5780e1c6cff2373b1dcfaeb9e0b1c5460 */
+/* ui-manager sha256:e1e41b26fc37692801d8bd5a101977506b0be84f03474aa4491eb6ef584598d8 */
 :root {
   --ui-bg-canvas: #F5F7FA;
   --ui-bg-elevated: #FDFEFE;
@@ -22,9 +22,9 @@
   --ui-text-secondary: #425169;
   --ui-warning: #8B5108;
   --ui-warning-subtle: #FFF1D8;
-  --ui-spring-sm: 0ms;
-  --ui-spring-md: 0ms;
-  --ui-spring-lg: 0ms;
+  --ui-spring-sm: 140ms;
+  --ui-spring-md: 180ms;
+  --ui-spring-lg: 240ms;
   --ui-font: system-ui, sans-serif;
   --ui-mono: ui-monospace, monospace;
   --ui-body: 0.875rem;
@@ -83,5 +83,12 @@
   --ui-text-secondary: CanvasText;
   --ui-warning: CanvasText;
   --ui-warning-subtle: Canvas;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+:root {
+  --ui-spring-sm: 0ms;
+  --ui-spring-md: 0ms;
+  --ui-spring-lg: 0ms;
 }
 }

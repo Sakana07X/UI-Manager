@@ -1,23 +1,29 @@
 <script setup lang="ts">
-import { dirty, project, requestedScenario } from '../../host'
+import { computed, watch } from 'vue'
+import { UiButton } from '@ui-manager/components'
+import { useCopy } from '../kit/useDesignKit'
+import { dirty, project, requestedPaletteSeeds, requestedScenario } from '../../host'
 import { lang, t } from '../../preferences'
 import type { catalog } from '../../components/references'
-import { contrast } from '../../workbench/model'
+import { contrast, paletteSeeds, paletteCommand } from '../../workbench/model'
 
 type Entry = typeof catalog.entries[number]
 const props = defineProps<{ entries:Entry[] }>()
+const { copy, copied, fallback, reset } = useCopy()
+const writable = computed(() => project.value?.ready && !project.value.readOnly && !dirty.value)
+watch([writable, project, lang],reset,{flush:'sync'})
 const samples = props.entries.map(entry => {
   const colors = entry.palette!.values
   const snippet = Object.entries(colors).map(([name,value]) => '--palette-'+name+': '+value+';').join('\n')
   const { primary, foreground, background, secondary, accent } = colors
-  return { entry, colors, snippet, ratio:contrast(primary,foreground).toFixed(2), faint:contrast(primary,background)<3,
+  return { entry, colors, snippet, command:paletteCommand(paletteSeeds(entry)), ratio:contrast(primary,foreground).toFixed(2), faint:contrast(primary,background)<3,
     style:{ '--base':background, '--text':foreground, '--main':primary, '--sub':secondary, '--mark':accent } }
 })
 </script>
 
 <template>
   <div class="wall">
-    <article v-for="{entry,colors,snippet,ratio,style,faint} in samples" :key="entry.id" :data-palette="entry.id" class="sample">
+    <article v-for="{entry,colors,snippet,ratio,style,faint,command} in samples" :key="entry.id" :data-palette="entry.id" class="sample">
       <div class="mini" :class="{faint}" aria-hidden="true" :style="style">
         <div class="top"><i></i><b></b><i></i></div>
         <div class="rail"><b v-for="n in 4" :key="n"></b></div>
@@ -38,13 +44,28 @@ const samples = props.entries.map(entry => {
         <code v-for="(value,key) in colors" :key="entry.id+':'+key" :title="key" :style="{borderColor:value}">{{ value }}</code>
       </div>
       <slot :entry="entry" :snippet="snippet" />
-      <RouterLink v-if="project?.ready && !project.readOnly && !dirty" to="/studio"
-        @click="requestedScenario={id:entry.id}">{{ t('去页面编排比较','Compare in studio') }} →</RouterLink>
+      <template v-if="writable">
+        <RouterLink class="synthesize" to="/studio"
+          @click="requestedPaletteSeeds={name:entry.title.en,...paletteSeeds(entry)}">
+          {{ t('合成双主题','Synthesize Light/Dark') }} →
+        </RouterLink>
+        <RouterLink to="/studio"
+          @click="requestedScenario={id:entry.id}">{{ t('去页面编排比较','Compare in studio') }} →</RouterLink>
+      </template>
+      <UiButton v-else variant="secondary" aria-live="polite" @click="copy(command,entry.id)">
+        {{ copied===entry.id?t('已复制','Copied'):t('复制离线合成命令','Copy offline synthesis command') }}
+      </UiButton>
+      <div v-if="fallback===entry.id" role="status">
+        {{ t('请手动复制','Copy manually') }}<pre tabindex="0">{{ command }}</pre>
+      </div>
     </article>
   </div>
 </template>
 
 <style scoped>
+.synthesize { display:block; text-align:center; padding:.6rem; background:var(--accent-wash);
+  color:var(--ui-brand); border-radius:var(--ui-control-radius); font-weight:600 }
+pre { white-space:pre-wrap; user-select:all }
 .mini { background:var(--base); color:var(--text); border:1px solid var(--rule); border-radius:.55rem; overflow:hidden;
   display:grid; grid-template-columns:23% 1fr; grid-template-rows:2rem 7.3rem }
 .top,.plot div,.title { display:flex; gap:.5rem; align-items:center }

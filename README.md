@@ -51,7 +51,7 @@ Here are three ways to arrange the same page.
 
 ## What it does
 
-- **Find design ideas.** Compare recommendations from multiple sources, group overlapping advice, and keep track of when each option applies and where it came from. The design library includes 213 design references from 20 vetted sources covering structure, motion, interaction, and accessibility, plus three offline interactive pilots: a list-and-detail layout that adapts to wide and narrow widths, a sortable table with keyboard semantics, and a numeric transition with a reduced-motion comparison.
+- **Find design ideas.** Compare recommendations from multiple sources, group overlapping advice, and keep track of when each option applies and where it came from. The design library includes 320 design references from 20 vetted sources covering structure, motion, interaction, and accessibility, plus three offline interactive pilots: a list-and-detail layout that adapts to wide and narrow widths, a sortable table with keyboard semantics, and a numeric transition with a reduced-motion comparison.
 - **Arrange pages.** Share navigation and a common frame across pages. Reposition grids, filters, lists, and drawers while keeping your existing components. The three-pane page studio brings together a page tree, a proportional canvas with desktop, tablet, and phone width switching, and a theme and proposal inspector. Changes stay in a draft; you can save a draft locally without changing project files, while syncing the layout to the project requires reviewing the differences and confirming.
 - **Keep styles consistent.** Use design tokens for colors, typography, spacing, and motion. Changing the primary button color in one place can update both the orders list and the detail page.
 - **Review the page structure.** Choose a project and page to inspect block order and grouping, and attach notes to blocks. By default this uses a safe structure view that does not run project code and does not start your Vue app automatically. When you need the rendered page, start Vite with the preview adapter in a trusted copy. In a writable project, choose a non-imported page with preview enabled, enter the local Vite port and connect, then click **Open separate window** to view the page. Click a section in that window to select it as the annotation target, then submit the note in the review panel.
@@ -60,6 +60,22 @@ Here are three ways to arrange the same page.
 **Standard mode** covers project and page selection, a design brief you can copy to your coding assistant, layout review, notes, sync and undo. Copying does not send the brief. In either mode, choose **Connect agent** in the workspace for CLI + Skill instructions or, without a terminal, approve a single-project MCP stdio configuration. Enable it manually in the client. Generating a configuration does not verify an external connection. **Expert mode** adds the asset lock and its SHA-256, compiler version, diagnostic details, page decisions in JSON, and CLI checks. Studio also exposes seed colors, contrast and token export. Switching modes does not grant additional permissions or bypass confirmation.
 
 The workbench theme is independent of the project palette in the preview.
+
+### Offline search and theme workshop
+
+All 320 entries from 20 sources are available offline. Run `ui-manager knowledge search --query contrast --framework vue --json` to filter by framework, then `ui-manager knowledge get ID --json` with an ID from the results to read the guidance and attribution. MCP clients can use `knowledge_search` with the optional `framework` filter and `knowledge_get` with `assetId`.
+
+Engine 0.4.0 ships one baseline preset, `workbench-slate`. In a writable project, choose **Synthesize Light/Dark** on any of the 25 UI UX Pro Max palettes in the visual wall. The theme workshop uses five editable hex seeds to generate an 11-step OKLCH primary scale and two themes with 22 core roles each. Core text pairs meet WCAG AA (at least 4.5:1). You can add up to 16 paired light and dark colors in `extras`. Check their contrast for your intended use. Choose **Save & Apply to Draft**, then review and confirm sync to compile the custom roles as `--ui-<name>` in `tokens.css`.
+
+Preview the same colors offline without writing files.
+
+```sh
+ui-manager palette synthesize --primary "#2563EB" --secondary "#3B82F6" --cta "#EA580C" --background "#F8FAFC" --text "#1E293B" --json
+```
+
+The desktop uses the `subtle` motion level. Its `--ui-spring-sm`, `--ui-spring-md` and `--ui-spring-lg` tokens resolve to 140, 180 and 240 ms. All three drop to zero under `prefers-reduced-motion: reduce`.
+
+**Design kit targets.** Choose Vue 3 for the full compiler and Nuxt integration, HTML for static pages and tokens, or Web for framework-independent CSS variables. Any web stack can use the offline guidance and `--ui-*` tokens. The React and Svelte compiler interfaces are reserved for planned implementations.
 
 ### Continue in a new conversation
 
@@ -118,7 +134,7 @@ For a local Windows x64 build, start with the [source instructions](#build-from-
 
 A design Skill can suggest layouts and color palettes. A guide can explain when to use them. An open-source project can show how an interaction works. UI-Manager will organize those contributions into design guidance, page templates, review checks, and optional assets, with links back to the authors’ original work.
 
-**Earlier review registered 35 sources, with 22 candidates and 13 reference-only or excluded. The repository now provides 20 vetted source projections (213 design references, including `emil-design-skills`) and four icon snapshots.** Each design source records its pinned commit, author, and license; each icon snapshot records its version, author, and license. The actual distributed contents and required notices are listed in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) and the notices shipped with each source. The table below lists examples from the library.
+**Earlier review registered 35 sources, with 22 candidates and 13 reference-only or excluded. The repository now provides 20 vetted source projections (320 design references, including `emil-design-skills`) and four icon snapshots.** Each design source records its pinned commit, author, and license; each icon snapshot records its version, author, and license. The actual distributed contents and required notices are listed in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) and the notices shipped with each source. The table below lists examples from the library.
 
 | Category | Examples in the library | Questions they can help answer |
 | --- | --- | --- |

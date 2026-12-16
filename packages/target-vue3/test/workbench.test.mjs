@@ -31,14 +31,16 @@ test('custom colors and nonzero springs match the Rust CSS fixtures', () => {
     assert.equal(path,'palettes/local.palette.json')
     return custom
   }
-  let active = body(desktop)
+  const idle = body(desktop).split('@media (prefers-reduced-motion: reduce)')[0]
+    .replace(/(--ui-spring-(?:sm|md|lg): )\d+ms/g,(_,key)=>key+'0ms')
+  let active = idle
   for (const [size,ms] of Object.entries({sm:80,md:160,lg:240})) {
     engine.motion.scales[size].durationMs = ms
     active = active.replace('--ui-spring-'+size+': 0ms','--ui-spring-'+size+': '+ms+'ms')
   }
   active += '@media (prefers-reduced-motion: reduce) {\n:root {\n' +
     '  --ui-spring-sm: 0ms;\n  --ui-spring-md: 0ms;\n  --ui-spring-lg: 0ms;\n}\n}\n'
-  for (const [level,expected] of [['none',body(desktop)],['subtle',active]]) {
+  for (const [level,expected] of [['none',idle],['subtle',active]]) {
     project.motionLevel = level
     const css = tokens(project,load) + '\n'
     assert.match(css,/@media \(forced-colors: active\)/)

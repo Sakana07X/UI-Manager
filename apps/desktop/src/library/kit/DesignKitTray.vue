@@ -4,10 +4,12 @@ import { useRouter } from 'vue-router'
 import { UiBadge, UiButton, UiDrawer } from '@ui-manager/components'
 import { lang, t } from '../../preferences'
 import { designGoals, dirty, pageId, project, requestedScenario } from '../../host'
+import type { KitTarget } from './types'
 import { appendGoal, groups, useCopy, type useDesignKit } from './useDesignKit'
 
 const kit = inject<ReturnType<typeof useDesignKit>>('design-kit-api')!
 const { items, count, notice } = kit
+const target = ref<KitTarget>('vue3')
 const open = ref(false)
 const router = useRouter()
 const canApply = computed(() => count.value && project.value?.ready && !project.value.readOnly && !dirty.value)
@@ -21,7 +23,7 @@ function apply() {
 }
 const manual = ref<HTMLElement>()
 const { copy, copied, fallback, reset } = useCopy()
-watch([items, lang, open], reset, { flush:'sync' })
+watch([items, lang, open, target], reset, { flush:'sync' })
 watch(fallback, () => manual.value?.focus(), { flush:'post' })
 </script>
 
@@ -47,18 +49,25 @@ watch(fallback, () => manual.value?.focus(), { flush:'post' })
           @click="kit.remove(item.id)">{{ t('移除','Remove') }}</UiButton>
       </div>
     </section>
+    <label v-if="count">{{ t('交接目标','Implementation target') }}
+      <select v-model="target" data-kit-target>
+        <option value="vue3">{{ t('Vue 3（完整编译）','Vue 3 (Full compiler)') }}</option>
+        <option value="html">{{ t('HTML（静态令牌与页面）','HTML (Tokens & static pages)') }}</option>
+        <option value="web-generic">{{ t('跨框架令牌（Web 通用）','Framework-agnostic tokens (Web)') }}</option>
+      </select>
+    </label>
     <div role="status">
       <p v-if="copied==='exec'">{{ t('已复制可执行交接包','Implementation brief copied') }}</p>
       <p v-else-if="copied">{{ t('已复制交接说明','Brief copied') }}</p>
       <template v-if="fallback">
         <p>{{ t('剪贴板不可用，请选中下方内容复制。','Clipboard unavailable. Select the brief below and copy it.') }}</p>
-        <pre ref="manual" tabindex="0">{{ fallback==='exec' ? kit.exportExecutableBrief(lang) : kit.exportBrief(lang) }}</pre>
+        <pre ref="manual" tabindex="0">{{ fallback==='exec' ? kit.exportExecutableBrief(lang,target) : kit.exportBrief(lang) }}</pre>
       </template>
     </div>
     <template v-if="count" #footer>
       <UiButton variant="quiet" data-kit-clear @click="kit.clear">{{ t('清空','Clear') }}</UiButton>
       <UiButton variant="secondary" data-kit-copy @click="copy(kit.exportBrief(lang),'brief')">{{ t('复制交接说明','Copy brief') }}</UiButton>
-      <UiButton :variant="canApply?'secondary':'primary'" data-kit-copy-exec @click="copy(kit.exportExecutableBrief(lang),'exec')">
+      <UiButton :variant="canApply?'secondary':'primary'" data-kit-copy-exec @click="copy(kit.exportExecutableBrief(lang,target),'exec')">
         {{ t('复制可执行交接包','Copy implementation brief') }}
       </UiButton>
       <UiButton v-if="canApply" data-kit-to-studio @click="apply">{{ t('带入页面编排','Apply in Studio') }}</UiButton>
@@ -67,6 +76,8 @@ watch(fallback, () => manual.value?.focus(), { flush:'post' })
 </template>
 
 <style scoped>
+select { display:block; width:100%; margin-block:.5rem; border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius);
+  background:var(--paper); color:var(--ui-text-primary); padding:.6rem; font:inherit }
 section { margin-block:1rem }
 h3 { color:var(--ui-brand); font-size:.9rem }
 .row,.notice { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding-block:.7rem; border-bottom:1px solid var(--rule) }

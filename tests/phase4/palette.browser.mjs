@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict'
+import {existsSync,readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {chromium} from 'playwright-core'
+import {preview} from 'vite'
+import {root,fixture,attachProject,read} from './workbench.fixture.mjs'
+
+const executablePath=[process.env.UI_MANAGER_BROWSER,
+  join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')].find(path=>path&&existsSync(path))
+assert(executablePath,'Use an installed browser')
+const entries=read(join(root,'packages/design-knowledge/extended.json')).entries.filter(entry=>entry.palette)
+let cleanup,server,browser
+const isolated=fixture({after(fn){cleanup=fn}})
+const errors=[]
+const previews=[]
+async function attach(page) {
+  page.setDefaultTimeout(12000)
+  page.on('pageerror',error=>errors.push(error.message))
+  const {events}=await attachProject(page,isolated)
+  await page.exposeBinding('synthesize',({frame},input)=>{
+    assert.equal(frame,page.mainFrame())
+    const result=isolated.run('synthesize',input)
+    previews.push(result)
+    return result
+  })
+  await page.addInitScript(()=>{
+    const invoke=window.__TAURI__.core.invoke
+    window.__TAURI__.core.invoke=async(cmd,args)=>{
+      if(args?.op==='studio synthesize')return window.synthesize(args.payload)
+      if(args?.op==='studio save'&&window.cancelSave)throw Error('operation cancelled')
+      return invoke(cmd,args)
+    }
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
+      if(window.manual)throw Error('Clipboard unavailable')
+      window.copied=text
+    }}})
+  })
+  return events
+}
+
+async function offline(browser,origin) {
+  const page=await browser.newPage({viewport:{width:375,height:812}})
+  page.setDefaultTimeout(7000)
+  await page.addInitScript(()=>{
+    localStorage.setItem('ui-manager:workbench:v1',JSON.stringify({lang:'en'}))
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('Unavailable')}}})
+  })
+  await page.goto(origin+'/#/library')
+  await page.locator('[data-library-panel=visuals]').click()
+  await page.getByRole('button',{name:'Copy offline synthesis command'}).first().click()
+  const command=await page.locator('[data-palette] pre').innerText()
+  assert(command.startsWith('ui-manager palette synthesize'))
+  for(const value of Object.values(entries[0].palette.values))assert(command.includes(value))
+  const key='ui-manager:design-kit:v1:global'
+  const item={kind:'style',id:'test',sourceId:'source',sourceName:'Source',title:{zh:'标题',en:'Title'}}
+  for(const unsafe of [{snippet:'../secret'},{url:'https://example.org/%2e%2e/private'},{id:'\\private'},{id:'\ud800'}]){
+    await page.evaluate(([key,value])=>localStorage.setItem(key,value),[key,JSON.stringify([{...item,...unsafe}])])
+    await page.reload()
+    assert.match(await page.locator('[data-kit-trigger]').innerText(),/0/)
+  }
+  await page.close()
+}
+
+async function kit(page) {
+  await page.locator('[data-palette] [data-kit-toggle]').first().click()
+  await page.locator('[data-kit-trigger]').click()
+  const select=page.locator('[data-kit-target]')
+  assert.equal(await select.inputValue(),'vue3')
+  const copy=page.locator('[data-kit-copy-exec]')
+  for(const [value,terms] of Object.entries({
+    vue3:['ui-manager context','ui-manager compose','ui-manager build','@ui-manager/components'],
+    html:['HTML','tokens.css','--framework web','ui-manager palette synthesize'],
+    'web-generic':['--ui-*','--framework css','--framework web','palette synthesize','React','Svelte','planned'],
+  })){
+    await select.selectOption(value)
+    await copy.click()
+    const text=await page.evaluate(()=>window.copied)
+    for(const term of terms)assert(text.includes(term),term)
+    assert(!text.includes(isolated.workspace))
+  }
+  await page.evaluate(()=>window.manual=true)
+  await copy.click()
+  await page.locator('[data-kit-drawer] pre').waitFor()
+  await select.selectOption('vue3')
+  assert.equal(await page.locator('[data-kit-drawer] pre').count(),0)
+  await page.keyboard.press('Escape')
+}
+
+async function edit(page) {
+  const dialog=page.locator('.workshop[open]')
+  await page.locator('.synthesize').first().click()
+  await dialog.locator('.scale').waitFor()
+  assert.equal(await dialog.locator('option').count(),25)
+  const {primary,secondary,accent,background,foreground}=entries[0].palette.values
+  const inputs=dialog.locator('.seed input:not([type=color])')
+  assert.deepEqual(await inputs.evaluateAll(list=>list.map(input=>input.value)),[primary,secondary,accent,background,foreground])
+  await dialog.locator('select').selectOption({index:1})
+  assert.equal(await inputs.first().inputValue(),entries[1].palette.values.primary)
+  await inputs.first().fill('#BAD')
+  await dialog.locator('[role=alert]').waitFor()
+  await inputs.first().fill('#1345AF')
+  await dialog.getByRole('button',{name:/添加扩展色槽/}).click()
+  const name=dialog.locator('.extra input').first()
+  for(const invalid of ['brand','spring-xl','1bad']){
+    await name.fill(invalid)
+    await dialog.locator('[role=alert]').waitFor()
+    assert(await dialog.locator('footer button').isDisabled())
+  }
+  await name.fill('chart')
+  await dialog.getByRole('button',{name:/添加扩展色槽/}).click()
+  await dialog.locator('.extra input').nth(3).fill('chart')
+  await dialog.locator('[role=alert]').waitFor()
+  await dialog.locator('.extra button').last().click()
+  await dialog.locator('.extra label input').first().fill('#123456')
+  await dialog.locator('.extra label input').last().fill('#ABCDEF')
+  await dialog.locator('article').last().getByText('#ABCDEF').waitFor()
+  const {palette,scale,wcagVerified}=previews.at(-1)
+  assert(wcagVerified)
+  assert.equal(scale.length,11)
+  for(const mode of ['light','dark'])assert.equal(Object.keys(palette.modes[mode]).length,22)
+  return palette
+}
+
+async function sync(page,palette,events) {
+  const save=page.locator('.workshop footer button')
+  const before=isolated.digest()
+  await page.evaluate(()=>window.cancelSave=true)
+  await save.click()
+  await page.locator('.workshop [role=alert]').getByText(/取消/).waitFor()
+  assert.deepEqual(isolated.digest(),before)
+  await page.evaluate(()=>window.cancelSave=false)
+  await save.click()
+  await page.locator('.workshop[open]').waitFor({state:'hidden'})
+  assert.equal(await page.locator('.studio-properties select').first().inputValue(),palette.id)
+  await page.getByRole('button',{name:'OKLCH 配色合成'}).click()
+  await page.locator('.workshop fieldset > label input').fill(palette.id)
+  await page.locator('.workshop [role=alert]').getByText(/已存在/).waitFor()
+  assert(await save.isDisabled())
+  await page.keyboard.press('Escape')
+  await page.getByRole('button',{name:'审阅差异',exact:true}).click()
+  await page.getByRole('button',{name:'确认同步',exact:true}).click()
+  await page.locator('.studio-dialog[open]').waitFor({state:'hidden'})
+  assert.deepEqual(events.filter(([,op])=>['studio save','studio preview','studio apply'].includes(op)).map(([,op])=>op),
+    ['studio save','studio preview','studio apply'])
+  const css=readFileSync(join(isolated.workspace,'src/ui-gen/tokens.css'),'utf8')
+  for(const mode of ['light','dark']){
+    assert(css.includes('--ui-chart: '+palette.extras[mode].chart+';'))
+    assert(css.includes('--ui-brand: '+palette.modes[mode].brand+';'))
+  }
+}
+
+try {
+  server=await preview({configFile:false,build:{outDir:join(root,'apps/desktop/dist')},preview:{host:'127.0.0.1',port:0,open:false,cors:false}})
+  const origin='http://127.0.0.1:'+server.httpServer.address().port
+  browser=await chromium.launch({executablePath,headless:true})
+  const page=await browser.newPage({reducedMotion:'reduce'})
+  const events=await attach(page)
+  await page.goto(origin+'/#/library')
+  await page.locator('[data-library-panel=visuals]').click()
+  await page.locator('.synthesize').first().waitFor()
+  assert.equal(await page.locator('.synthesize').count(),25)
+  await offline(browser,origin)
+  await kit(page)
+  const palette=await edit(page)
+  await sync(page,palette,events)
+  assert.deepEqual(errors,[])
+  console.log('PASS offline commands, kit targets, seed editing, approval cancellation, palette sync and paired tokens')
+} finally {
+  await browser?.close()
+  await server?.close()
+  cleanup()
+}

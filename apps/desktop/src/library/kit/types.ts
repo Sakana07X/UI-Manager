@@ -12,6 +12,7 @@ export type KitItem = {
   url?: string
   license?: string
 }
+export type KitTarget = 'vue3' | 'html' | 'web-generic'
 export type DesignKitApi = {
   items: Readonly<Ref<KitItem[]>>
   count: Readonly<Ref<number>>
@@ -20,7 +21,7 @@ export type DesignKitApi = {
   remove: (id: string) => void
   clear: () => void
   exportBrief: (language: 'zh' | 'en') => string
-  exportExecutableBrief: (language: 'zh' | 'en') => string
+  exportExecutableBrief: (language: 'zh' | 'en', target?: KitTarget) => string
   studioTarget: () => { id:string; layoutId?:string } | undefined
   studioGoalSummary: (language: 'zh' | 'en') => string
 }

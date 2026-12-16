@@ -21,7 +21,7 @@ test('both built-ins match generated tokens, including the forced color fallback
   assert.doesNotMatch(system,/#[0-9a-f]{6}|forced-colors/i)
   const output = tokens(brief(desktop),()=>runtime)
   assert.equal(output,css(desktop))
-  const [themes,forced] = output.split('@media (forced-colors: active) {')
+  const [themes,forced] = output.split('@media (prefers-reduced-motion: reduce)')[0].split('@media (forced-colors: active) {')
   const [light,dark] = themes.split(':root[data-theme="dark"] {')
   const {modes} = runtime.colors.presets['workbench-slate']
   for (const [name,body] of Object.entries({light,dark})) {
@@ -61,10 +61,14 @@ function customTokens(extras, motionLevel='none') {
 test('spring levels and reduced motion match the Rust byte fixtures', () => {
   const reset='@media (prefers-reduced-motion: reduce) {\n:root {\n' +
     '  --ui-spring-sm: 0ms;\n  --ui-spring-md: 0ms;\n  --ui-spring-lg: 0ms;\n}\n}'
-  assert.equal(customTokens(),css(desktop))
+  const [active,reduced]=css(desktop).split('\n@media (prefers-reduced-motion: reduce)')
+  assert.equal('@media (prefers-reduced-motion: reduce)'+reduced,reset)
+  assert.equal(customTokens(undefined,'subtle'),css(desktop))
+  const idle=active.replace(/(--ui-spring-\w+: )\d+ms/g,(_,prefix)=>prefix+'0ms')
+  assert.equal(customTokens(),idle)
   for (const [level,times] of [['subtle',[140,180,240]],['expressive',[180,240,320]]]) {
     let i=0
-    const expected=css(desktop).replace(/(--ui-spring-\w+: )0ms/g,(_,prefix)=>prefix+times[i++]+'ms')
+    const expected=idle.replace(/(--ui-spring-\w+: )0ms/g,(_,prefix)=>prefix+times[i++]+'ms')
     assert.equal(customTokens(undefined,level),expected+'\n'+reset)
   }
 })

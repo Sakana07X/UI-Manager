@@ -266,6 +266,8 @@ mod tests {
             .split_once('\n')
             .unwrap()
             .1;
+        let (css_base, _) = expected.split_once("@media (prefers-reduced").unwrap();
+        let baseline = [("sm", 140), ("md", 180), ("lg", 240)];
         let mut custom = runtime().unwrap()["colors"]["presets"]["workbench-slate"].clone();
         custom["id"] = json!("local");
         custom["kind"] = json!("palette");
@@ -275,10 +277,10 @@ mod tests {
             ("subtle", [140, 180, 240]),
             ("expressive", [180, 240, 320]),
         ] {
-            let mut want = expected.to_owned();
-            for (key, duration) in ["sm", "md", "lg"].into_iter().zip(times) {
+            let mut want = css_base.to_owned();
+            for ((key, base), duration) in baseline.into_iter().zip(times) {
                 want = want.replace(
-                    &format!("--ui-spring-{key}: 0ms"),
+                    &format!("--ui-spring-{key}: {base}ms"),
                     &format!("--ui-spring-{key}: {duration}ms"),
                 );
             }

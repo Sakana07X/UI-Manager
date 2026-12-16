@@ -17,10 +17,10 @@
   --shadow-sm: var(--surface-rim), var(--shadow-xs), 0 4px 12px -6px color-mix(in oklab, var(--shade) 12%, transparent);
   --shadow-md: var(--surface-rim), var(--shadow-xs), 0 10px 24px -10px color-mix(in oklab, var(--shade) 18%, transparent);
   --shadow-float: var(--shadow-md), 0 24px 64px -16px color-mix(in oklab, var(--shade) 24%, transparent);
-  --motion-press: 75ms;
-  --motion-fast: 140ms;
-  --motion-base: 210ms;
-  --motion-slow: 280ms;
+  --motion-press: var(--ui-spring-sm);
+  --motion-fast: var(--ui-spring-sm);
+  --motion-base: var(--ui-spring-md);
+  --motion-slow: var(--ui-spring-lg);
   --ease-out-expo: cubic-bezier(.22, 1, .36, 1);
   --ease-spring: cubic-bezier(.34, 1.45, .64, 1);
   --ease: var(--motion-fast) var(--ease-out-expo);

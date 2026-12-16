@@ -250,17 +250,17 @@
   }
   .workspace-rail nav a::before {
     transform: scaleY(0);
-    transition: transform var(--motion-base) var(--ease-out-expo), opacity var(--ease);
+    transition: transform var(--ui-spring-md) var(--ease-out-expo), opacity var(--ease);
   }
   .workspace-rail a[aria-current]::before { transform: scaleY(1) }
   .project-checks-link { transition: background-color var(--ease), color var(--ease) }
   @media (min-width: 801px) {
     /* Keep keyboard focus aligned with the toggle on activation. */
     .ui-shell:not(:has(.rail-toggle:focus-visible)) {
-      transition: grid-template-columns var(--motion-base) var(--ease-out-expo);
+      transition: grid-template-columns var(--ui-spring-md) var(--ease-out-expo);
     }
     .ui-shell:not(:has(.rail-toggle:focus-visible)) .brand {
-      transition: flex-basis var(--motion-base) var(--ease-out-expo);
+      transition: flex-basis var(--ui-spring-md) var(--ease-out-expo);
     }
   }
 }

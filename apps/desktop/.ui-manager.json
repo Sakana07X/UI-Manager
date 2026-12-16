@@ -13,7 +13,7 @@
   },
   "typographyScale": "tool-compact",
   "density": "comfortable",
-  "motionLevel": "none",
+  "motionLevel": "subtle",
   "icons": {
     "pack": "tabler",
     "demo": false,
