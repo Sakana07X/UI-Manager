@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { inject, nextTick, ref, watch } from 'vue'
+import { UiBadge, UiButton, UiDrawer } from '@ui-manager/components'
+import { lang, t } from '../../preferences'
+import { groups, useCopy, type useDesignKit } from './useDesignKit'
+
+const kit = inject<ReturnType<typeof useDesignKit>>('design-kit-api')!
+const { items, count, notice } = kit
+const open = ref(false)
+const manual = ref<HTMLElement>()
+const { copy, copied, fallback, reset } = useCopy()
+watch([items, lang, open], reset, { flush:'sync' })
+watch(fallback, async value => {
+  if (value) {
+    await nextTick()
+    manual.value?.focus()
+  }
+})
+</script>
+
+<template>
+  <UiButton data-kit-trigger :variant="count ? 'secondary' : 'quiet'" aria-haspopup="dialog"
+    :aria-expanded="open" @click="open=true">
+    {{ t('选品托盘','Design kit') }}
+    <UiBadge v-if="count" tone="brand">{{ count }}</UiBadge><span v-else>(0)</span>
+  </UiButton>
+  <div v-if="notice" role="status" class="notice">
+    <span v-if="notice==='full'">{{ t('已选满 24 项，请先移除一项。','Kit full (24). Remove an item first.') }}</span>
+    <span v-else-if="notice==='storage'">{{ t('无法保存到本机，请及时复制。','Storage unavailable. Copy your kit before leaving.') }}</span>
+    <span v-else>{{ t('该条目信息有误，无法加入。','This item could not be validated.') }}</span>
+    <UiButton variant="quiet" @click="notice=undefined">{{ t('知道了','Dismiss') }}</UiButton>
+  </div>
+  <UiDrawer v-model:open="open" data-kit-drawer :title="t('选品托盘','Design kit')+' · '+count+'/24'" :close-label="t('关闭','Close')">
+    <p v-if="!count">{{ t('在设计参考或视觉墙中加入选品，组合后可复制交接说明。','Add references or visual samples to build a brief.') }}</p>
+    <section v-for="group in groups(items)" :key="group.kind">
+      <h3>{{ group.label[lang] }}</h3>
+      <div v-for="item in group.entries" :key="item.id" class="row">
+        <div>{{ item.title[lang] }}<div><UiBadge>{{ item.sourceName }}</UiBadge></div></div>
+        <UiButton variant="quiet" :data-kit-remove="item.id" :aria-label="t('移除 ','Remove ')+item.title[lang]"
+          @click="kit.remove(item.id)">{{ t('移除','Remove') }}</UiButton>
+      </div>
+    </section>
+    <div role="status">
+      <p v-if="copied">{{ t('已复制交接说明','Brief copied') }}</p>
+      <template v-if="fallback">
+        <p>{{ t('剪贴板不可用，请选中下方内容复制。','Clipboard unavailable. Select the brief below and copy it.') }}</p>
+        <pre ref="manual" tabindex="0">{{ kit.exportBrief(lang) }}</pre>
+      </template>
+    </div>
+    <template v-if="count" #footer>
+      <UiButton variant="quiet" data-kit-clear @click="kit.clear">{{ t('清空','Clear') }}</UiButton>
+      <UiButton data-kit-copy @click="copy(kit.exportBrief(lang),'brief')">{{ t('复制交接说明','Copy brief') }}</UiButton>
+    </template>
+  </UiDrawer>
+</template>
+
+<style scoped>
+section { margin-block:1rem }
+h3 { color:var(--ui-brand); font-size:.9rem }
+.row,.notice { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding-block:.7rem; border-bottom:1px solid var(--rule) }
+.row>div { min-width:0; display:grid; gap:.3rem }
+.notice { position:fixed; bottom:1rem; inset-inline:1rem; margin:auto; width:fit-content; z-index:10;
+  background:var(--ui-bg-elevated); border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius); padding:.5rem .8rem }
+pre { padding:.7rem; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.82rem; background:var(--wash); user-select:all }
+</style>

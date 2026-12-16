@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, inject, nextTick, ref } from 'vue'
+import { defineAsyncComponent, inject, nextTick, provide, ref } from 'vue'
 import { UiButton, UiToolbar } from '@ui-manager/components'
 import { project, context } from '../host'
 import { t, lang } from '../preferences'
@@ -13,13 +13,19 @@ import { useLibraryBrowser } from '../library/useLibraryBrowser'
 import ReferenceFilters from '../library/ReferenceFilters.vue'
 import ReferenceList from '../library/ReferenceList.vue'
 import ReferenceDetail from '../library/ReferenceDetail.vue'
+import { useDesignKit } from '../library/kit/useDesignKit'
 
+const DesignKitTray = defineAsyncComponent(() => import('../library/kit/DesignKitTray.vue'))
+const VisualCatalog = defineAsyncComponent(() => import('../library/visuals/VisualCatalog.vue'))
+const kit = useDesignKit()
+provide('design-kit-api', kit)
 const Pilots = defineAsyncComponent(() => import('../library/pilots/InteractivePilots.vue'))
 const openPrivate = inject<() => void>('open-private-library')
 const browser = useLibraryBrowser()
 const { active, origin, mobileDetail, detail } = browser
 const modes = [
   { id:'design', zh:'设计参考', en:'References' },
+  { id:'visuals', zh:'视觉与骨架墙', en:'Visual wall' },
   { id:'components', zh:'上游组件', en:'Upstream components' },
   { id:'motion', zh:'动效对比', en:'Compare motion' },
   { id:'icons', zh:'项目图标与 SVG', en:'Project icons & SVG' },
@@ -36,6 +42,21 @@ function show(mode: Mode, id = '') {
   panel.value = mode
 }
 
+async function browse(source: string, entry?: string) {
+  browser.source.value = source
+  browser.search.value = browser.category.value = ''
+  browser.limit.value = Math.max(30, browser.matches.value.findIndex(row => row.entry.id === entry)+1)
+  show('design')
+  if (!entry) {
+    browser.chosen.value = ''
+    return browser.back()
+  }
+  await browser.select(entry)
+  const list = browser.results.value
+  const current = list?.querySelector<HTMLElement>('[aria-current=true]')
+  if (list && current) list.scrollTop = current.offsetTop - list.clientHeight/2
+}
+
 async function returnToReference() {
   const trigger = panel.value === 'motion' ? '[data-open-motion]' : '[data-open-combobox]'
   show('design')
@@ -49,6 +70,7 @@ async function returnToReference() {
     <template #library-header>
       <header>
         <h1 id="library-title">{{ t('设计库','Design library') }}</h1>
+        <DesignKitTray />
         <div class="modes">
           <UiToolbar :label="t('浏览内容','Browse library')">
             <button v-for="mode in modes" :key="mode.id" type="button" :data-library-panel="mode.id"
@@ -67,6 +89,7 @@ async function returnToReference() {
           :initial="motionOrigin" @back="returnToReference" />
         <IconLab v-else-if="panel==='icons'" />
         <Pilots v-else-if="panel==='pilots'" />
+        <VisualCatalog v-else-if="panel==='visuals'" @browse="browse" />
         <div v-else class="browser" :class="{ reading: mobileDetail }">
           <div class="controls"><ReferenceFilters :browser="browser" /></div>
           <div v-if="active && origin" class="split">
@@ -84,7 +107,9 @@ async function returnToReference() {
 </template>
 
 <style scoped>
-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem }
+header { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem }
+h1 { margin-inline-end:auto }
+.modes { order:1; flex-basis:100% }
 [data-library-panel] {
   padding:.5rem .6rem; min-block-size:2.5rem; border:0; border-radius:var(--ui-control-radius);
   background:none; color:var(--ui-text-secondary)
@@ -98,12 +123,7 @@ header { display:flex; align-items:center; justify-content:space-between; flex-w
   .split { display:block }
   .browser:not(.reading) article,.reading :is(.controls,.results) { display:none }
 }
-@media (70rem <= width < 86rem) {
-  header:lang(en) .modes { order:1; flex-basis:100% }
-}
 @media (width < 70rem) {
-  header { display:grid; grid-template-columns:1fr auto }
-  .modes { grid-column:1/-1; grid-row:2 }
   [data-library-panel] { padding-inline:.45rem }
 }
 @media (forced-colors:active) {

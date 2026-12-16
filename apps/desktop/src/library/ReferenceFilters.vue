@@ -10,6 +10,9 @@ const props = defineProps<{ browser: LibraryBrowser }>()
 const { source, category, categories, search, matches, active, select } = props.browser
 const sourceCount = computed(() => new Set(matches.value.map(({entry}) => entry.sourceId)).size)
 const input = ref<HTMLInputElement>()
+const counts = new Map(catalog.sources.map(item =>
+  [item.id, catalog.entries.filter(entry => entry.sourceId === item.id).length]))
+const expanded = ref(false)
 function clear() {
   source.value=''
   category.value=''
@@ -43,11 +46,24 @@ function clear() {
     <span role="status"><UiBadge tone="brand">{{ matches.length }} {{ t('条参考',matches.length===1 ? 'reference' : 'references') }}</UiBadge>
       {{ sourceCount }} {{ t('个来源',sourceCount===1 ? 'source' : 'sources') }}
     </span>
+    <button type="button" data-source-toggle :aria-expanded="expanded" @click="expanded=!expanded">
+      {{ t('来源快选','Quick sources') }} · {{ counts.size }} {{ expanded ? '−' : '+' }}
+    </button>
     <UiButton v-if="source || category || search" variant="quiet" @click="clear">{{ t('清除筛选','Clear filters') }}</UiButton>
+  </div>
+  <div v-if="expanded" class="strip">
+    <button v-for="item in catalog.sources" :key="item.id" type="button" :data-source-chip="item.id"
+      :aria-pressed="source===item.id" @click="source=source===item.id?'':item.id">
+      {{ item.name }} · {{ counts.get(item.id) }}
+    </button>
   </div>
 </template>
 
 <style scoped>
+.strip { display:flex; gap:.4rem; overflow-x:auto; padding:.35rem; scrollbar-width:thin; margin-bottom:.5rem }
+.strip button,[data-source-toggle] { flex:none; font-size:.825rem; border-radius:2rem; padding:.45rem .75rem; border:1px solid var(--rule); background:var(--paper) }
+.strip button:hover,.strip button[aria-pressed=true],[data-source-toggle]:hover { color:var(--ui-brand); background:var(--accent-wash); border-color:currentColor }
+[data-source-toggle] { margin-inline-end:auto }
 .search,.summary,[role=status] { display:flex; align-items:center; gap:.55rem }
 .filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(9rem,35%) minmax(9rem,22%); gap:.5rem }
 .filters>* { min-inline-size:0; inline-size:100%; padding:.5rem .75rem; border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius); background:var(--ui-bg-surface); min-block-size:2.6rem }

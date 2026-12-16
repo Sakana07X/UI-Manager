@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { inject } from 'vue'
+import { UiButton } from '@ui-manager/components'
+import type { DesignKitApi } from './kit/types'
+import { selection } from './kit/useDesignKit'
 import { t, lang } from '../preferences'
 import type { LibraryBrowser } from './useLibraryBrowser'
 import { project, dirty, requestedScenario } from '../host'
@@ -8,6 +12,7 @@ import SourcePattern from '../components/SourcePattern.vue'
 import ToolIcon from '../components/ToolIcon.vue'
 
 const props = defineProps<{ browser: LibraryBrowser }>()
+const kit = inject<DesignKitApi>('design-kit-api')!
 const { active, origin, detail, previous, related, fromLayout, sequence, follow, back, returnReference } =
   props.browser
 const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
@@ -20,7 +25,11 @@ const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
       <ToolIcon name="arrow-left" size="1rem" />{{t('返回：','Back to: ')}}{{previous.title[lang]}}
     </button>
     <div class="eyebrow">{{ origin.name }} <span>/</span> {{ topic(active.topicId) ?? active.sourceCategoryLabel[lang] }}</div>
-    <h2 id="reference-title">{{ active.title[lang] }}</h2>
+    <div class="heading">
+      <h2 id="reference-title">{{ active.title[lang] }}</h2>
+      <UiButton variant="secondary" :data-kit-toggle="active.id" :aria-pressed="kit.has(active.id)"
+        @click="kit.toggle(selection(active))">{{ kit.has(active.id) ? t('已在选品','In kit') : t('加入选品','Add to kit') }}</UiButton>
+    </div>
     <p v-if="active.kind!=='scenario' && active.when?.[lang] && (lang==='zh' || !active.timing)" class="scenario">{{ active.when[lang] }}</p>
     <RouterLink v-if="active.kind==='scenario' && project?.ready && !project.readOnly && !dirty" data-design-in-studio
       to="/studio" @click="requestedScenario={id:active.id,layoutId:fromLayout?.id}">
@@ -81,8 +90,9 @@ const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
 </template>
 
 <style scoped>
-button { border:0; background:none; padding:.5rem .65rem; min-block-size:2.3rem; border-radius:var(--ui-control-radius) }
-button:enabled:hover { background:var(--accent-wash) }
+.heading { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.5rem }
+button:not(.heading button) { border:0; background:none; padding:.5rem .65rem; min-block-size:2.3rem; border-radius:var(--ui-control-radius) }
+button:not(.heading button):enabled:hover { background:var(--accent-wash) }
 .eyebrow,footer { color:var(--ui-text-secondary); font-size:.8rem }
 article { min-inline-size:0; scroll-margin-block-start:.5rem }
 .swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(4.2rem,1fr)); gap:.5rem; margin-block:1rem; font-size:.78rem }
