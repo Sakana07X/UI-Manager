@@ -69,11 +69,31 @@ export function selection(entry: Entry, snippet?: string): KitItem {
   }
 }
 
+function safeUrl(raw: string): boolean {
+  if (!/^https:\/\/[^/?#\s]/i.test(raw) || /[\s<>\p{Cc}\p{Cs}]|~~~/u.test(raw)) return false
+  try {
+    const url = new URL(raw)
+    const host = url.hostname.replace(/\.+$/, '')
+    if (url.username || url.password || /(^|\.)(localhost|local)$/.test(host)) return false
+    if (!host.startsWith('[') && (!host.includes('.') || /[^a-z0-9.-]/.test(host))) return false
+    if (/^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168)\./.test(host)) return false
+    if (/^\[(?:::|f[cd]|fe[89ab])/.test(host)) return false
+    // URL normalizes dot segments away, so check the original input as well.
+    const localPath = /\\|[a-z]:\/|\/@fs(?:[/?#&]|$)|(?:^|[/?#&=])\.\.(?:[/?#&]|$)/i
+    return [raw.slice('https://'.length), url.pathname, url.search, url.hash].every(part => {
+      const decoded = decodeURIComponent(part)
+      return !localPath.test(part) && !localPath.test(decoded) && !/\p{Cc}|%[\da-f]{2}/iu.test(decoded)
+    })
+  } catch {
+    return false
+  }
+}
+
 function plain(value: unknown, published?: string): value is string {
-  if (typeof value !== 'string' || !value.trim() || /\\|~~~|\0|\bfile:\//i.test(value)) return false
-  if (value === published) return true
+  if (typeof value !== 'string' || !value.trim() || /\\|~~~|\0|\p{Cs}|\bfile:\//iu.test(value)) return false
+  if (value === published && !/https?:\/\//i.test(value)) return true
   const text = value
-    .replace(/https?:\/\/[^\s<>"'，。；、！？：,;()[\]{}]+/gi, url => URL.canParse(url) ? ' ' : url)
+    .replace(/https?:\/\/[^\s<>"'，。；、！？：,;(){}]+/gi, url => safeUrl(url) ? ' ' : url)
     .replace(/<\/[a-z][\w:.-]*\s*>|\/>|@ui-manager\/components(?:\/style\.css)?/gi, ' ')
   return !text.replace(/\s\/\s/g,' ').includes('/')
 }
@@ -93,7 +113,7 @@ function valid(value: unknown): value is KitItem {
     (item.summary === undefined || localized(item.summary,entry?.recommendation)) &&
     (item.license === undefined || plain(item.license)) &&
     (item.snippet === undefined || plain(item.snippet)) &&
-    (item.url === undefined || (plain(item.url) && /^https?:\/\/[^\s<>\\]+$/i.test(item.url) && URL.canParse(item.url)))
+    (item.url === undefined || (typeof item.url === 'string' && safeUrl(item.url)))
 }
 
 function restore(key: string): KitItem[] {
@@ -158,7 +178,8 @@ function summary(items: KitItem[], language: Language) {
 }
 
 export function appendGoal(goal: string, addition: string) {
-  if (!addition || goal.split('\n').includes(addition)) return goal
+  goal = goal.replace(/\p{Cs}/gu,'\uFFFD')
+  if (!addition || /\p{Cs}/u.test(addition) || goal.split('\n').includes(addition)) return goal
   const encoder = new TextEncoder()
   let remaining = 1024 - encoder.encode(goal).length - (goal ? 1 : 0)
   let line = ''
