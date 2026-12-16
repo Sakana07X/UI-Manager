@@ -1,4 +1,14 @@
 .project-home { min-inline-size: 0 }
+.project-home .intro h1 { margin-inline-end: auto }
+.project-home :is(.activity-panel, [data-slot=usage] > .uic-card) { block-size: 100%; align-content: start }
+.project-home :is(.workspace-guide, .score, .check-help) { box-shadow: var(--surface-rim) }
+.project-home .uic-card:focus-within { border-color: color-mix(in oklab, var(--ink) 36%, var(--rule)) }
+@media (min-width: 70.01rem) and (max-height: 52rem) {
+  .project-home .ui-block > .uic-card { padding-block: .75rem }
+  .project-home .lab .actions { padding-block-start: .375rem }
+  .project-home .design-intent { margin-block-start: .625rem }
+  .project-home .intro { gap: .5rem }
+}
 .project-home > .expert-details {
   margin-block-start: 1.5rem;
   padding-block-start: 1.5rem;
@@ -46,7 +56,11 @@
 .pass, .copy-state[data-result="copied"] { color: var(--ui-success) }
 .warn { color: var(--ui-warning) }
 .checks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) }
-.checks > div { padding-inline: .75rem .125rem; border-inline-start: 1px solid var(--rule) }
+.checks > div {
+  padding-inline: .75rem .125rem;
+  border-inline-start: 1px solid var(--rule);
+  border-radius: 0 var(--ui-control-radius) var(--ui-control-radius) 0;
+}
 .checks dd { font-size: var(--small); gap: .25rem }
 .checks dd svg { inline-size: 1rem; block-size: 1rem }
 @media (min-width: 70.01rem) {
@@ -115,8 +129,17 @@
 }
 .options small { font-family: var(--ui-mono); overflow-wrap: anywhere }
 .options button:hover { background: var(--wash) }
-.options button[aria-pressed="true"] { background: var(--accent-wash); color: var(--ui-brand); font-weight: 650 }
+.options button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  color: var(--ui-brand);
+  font-weight: 650;
+  border-color: color-mix(in oklab, var(--ink) 20%, transparent);
+  box-shadow: var(--surface-rim), var(--shadow-xs);
+}
 .options button[aria-pressed="true"] small { color: inherit }
+.lab pre, .lab .filter, .design-intent textarea {
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--rule) 60%, transparent);
+}
 .lab-body article {
   min-inline-size: 0;
   display: flex;
@@ -127,7 +150,14 @@
 .client-info h3 { font-size: 1.125rem }
 .client-info p, .lab code, .lab pre { font-size: var(--small) }
 .lab :is(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ui-text-secondary) }
-.lab pre { background: var(--wash); padding: .875rem; margin-block: .625rem; border-radius: var(--ui-control-radius) }
+.lab pre {
+  background: var(--wash);
+  padding: .875rem;
+  margin-block: .625rem;
+  border-radius: var(--ui-control-radius);
+  line-height: 1.7;
+  border: 1px solid var(--rule);
+}
 .page-prompt { align-items: start; justify-content: center; gap: .75rem }
 .design-intent {
   display: grid;
@@ -157,6 +187,21 @@
 .lab .actions a:hover { text-decoration: underline; text-underline-offset: .2em }
 .copy-state { margin-block-start: .5rem; font-size: var(--ui-caption) }
 
+@media (hover: hover) and (pointer: fine) {
+  .checks > div:hover { background: var(--wash) }
+  .options button[aria-pressed=false]:hover { box-shadow: var(--shadow-xs) }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .project-home summary::before { transition: rotate var(--ease) }
+  .checks > div { transition: background-color var(--ease) }
+  .project-home :is(.checks.expanded, .check-help, .starter-help[open] > p, .copy-sample) {
+    animation: field-unfold var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .options button:enabled:hover:not(:active) { transform: translateY(-1px) }
+  }
+}
+
 @media (max-width: 40rem) {
   .intro { margin-block-end: .625rem; gap: .375rem }
   .score { padding: .375rem; gap: .125rem; font-size: var(--ui-caption) }
@@ -168,6 +213,7 @@
   .catalog { padding: .625rem 0 0; border: none }
   .options {
     margin-block-start: .25rem;
+    margin-inline: 0;
     flex-direction: row;
     overflow-x: auto;
     scroll-snap-type: x proximity;

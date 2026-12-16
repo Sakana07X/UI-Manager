@@ -21,7 +21,16 @@
   align-items: center;
   block-size: var(--bar-height);
   border-block-end: 1px solid var(--rule);
+  box-shadow: var(--shadow-xs);
   user-select: none;
+}
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) and (prefers-contrast: no-preference) {
+    .workspace-bar {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px) saturate(135%);
+    }
+  }
 }
 .brand, .workspace-id, .workspace-tools, .workspace-bar :where(button:not(.uic)),
 .project-checks-link, .workspace-rail :is(button, a) {
@@ -65,7 +74,7 @@
   padding-inline-start: .625rem;
   color: var(--ui-text-muted);
 }
-.workspace-tools { flex: none; margin-inline: auto .75rem }
+.workspace-tools { flex: none; margin-inline: auto .75rem; gap: .375rem }
 .workspace-tools:empty { display: none }
 .project-checks-link, .workspace-bar :where(button:not(.uic)), .workspace-rail :is(button, a) {
   min-block-size: 2.25rem;
@@ -77,9 +86,10 @@
   text-decoration: none;
   font-weight: 500;
 }
-.workspace-bar .switch-project { color: var(--ui-text-primary) }
 .workspace-bar .rail-toggle { padding: .5rem }
-.workspace-bar :is(button:not(.uic):enabled, a):hover, .workspace-rail :is(a, button):hover {
+.workspace-bar :is(.uic-button, .switch-project) { box-shadow: var(--shadow-xs) }
+.workspace-bar .switch-project { color: var(--ui-text-primary); border-color: var(--rule); background: var(--paper) }
+.workspace-bar :is(button:not(.uic):enabled, a):hover, .workspace-rail :is(a:not([aria-current]), button):hover {
   color: var(--ui-text-primary);
   background: var(--wash);
 }
@@ -93,27 +103,32 @@
   overflow-y: auto;
   padding: 1.25rem .75rem .75rem;
 }
-.workspace-rail nav, .rail-tools { display: grid; gap: .25rem }
+.workspace-rail nav, .rail-tools { display: grid; gap: .375rem }
 .workspace-rail :is(button, a) {
   position: relative;
   min-block-size: 2.625rem;
   padding-inline: .875rem;
   gap: .75rem;
   text-align: start;
+  border-radius: var(--panel-radius);
 }
 .workspace-rail a[aria-current="page"] {
   color: var(--ink);
   background: var(--accent-wash);
   font-weight: 650;
+  border-color: color-mix(in oklab, var(--ink) 15%, transparent);
+  box-shadow: var(--surface-rim), var(--shadow-xs);
 }
-.workspace-rail a[aria-current]::before {
+.workspace-rail nav a::before {
   content: "";
   position: absolute;
   inset-inline-start: 0;
   block-size: 1.125rem;
   border-inline-start: 3px solid currentColor;
   border-radius: 2px;
+  opacity: 0;
 }
+.workspace-rail a[aria-current]::before { opacity: 1 }
 .rail-tools {
   margin-block-start: auto;
   padding-block-start: .75rem;
@@ -121,7 +136,7 @@
   font-size: var(--small);
 }
 .drag-space { align-self: stretch; flex: 1 0 40px; touch-action: none }
-.window-controls { display: flex; flex: none; align-self: stretch }
+.window-controls { display: flex; flex: none; align-self: stretch; border-inline-start: 1px solid var(--rule) }
 .window-controls [data-window-action] {
   inline-size: 46px;
   justify-content: center;
@@ -159,6 +174,8 @@
 }
 
 @media (min-width: 801px) {
+  .workspace-rail { min-inline-size: 0; overflow-x: hidden }
+  .brand strong, .rail-label { white-space: nowrap; overflow: hidden }
   .compact .brand, .compact .workspace-rail :is(button, a) { justify-content: center; padding-inline: 0 }
   .compact .workspace-rail { padding-inline: .375rem }
   .compact .brand strong, .compact .rail-label { display: none }
@@ -199,7 +216,7 @@
   }
   .rail-tools button { inline-size: 2.75rem }
   .rail-tools span { display: none }
-  .workspace-rail a[aria-current]::before {
+  .workspace-rail nav a::before {
     inset: auto auto 0;
     block-size: 0;
     inline-size: 1rem;
@@ -210,7 +227,10 @@
   .brand strong, .workspace-id .switch-project svg:first-child { display: none }
   .brand { padding-inline: .25rem; border: none }
   .workspace-id { padding-inline: 0 }
-  .workspace-bar .switch-project { padding-inline: .125rem; gap: .25rem }
+  .workspace-bar .switch-project { padding-inline: .25rem; gap: .25rem; font-size: var(--ui-caption) }
+  .workspace-id strong { font-weight: 500 }
+  .project-checks-link { padding-inline: .4375rem }
+  .drag-space { flex-basis: 32px }
   .workspace-tools { margin-inline-end: .125rem }
   .window-controls [data-window-action] { inline-size: 36px; padding: 0 }
   .workspace-rail { padding: .25rem .375rem; gap: .25rem }
@@ -223,4 +243,24 @@
 }
 @media (pointer: coarse) {
   .workspace-rail :is(button, a), .workspace-id button { min-block-size: 44px }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .workspace-rail nav a {
+    transition: background-color var(--ease), color var(--ease), border-color var(--ease), box-shadow var(--ease);
+  }
+  .workspace-rail nav a::before {
+    transform: scaleY(0);
+    transition: transform var(--motion-base) var(--ease-out-expo), opacity var(--ease);
+  }
+  .workspace-rail a[aria-current]::before { transform: scaleY(1) }
+  .project-checks-link { transition: background-color var(--ease), color var(--ease) }
+  @media (min-width: 801px) {
+    /* Keep keyboard focus aligned with the toggle on activation. */
+    .ui-shell:not(:has(.rail-toggle:focus-visible)) {
+      transition: grid-template-columns var(--motion-base) var(--ease-out-expo);
+    }
+    .ui-shell:not(:has(.rail-toggle:focus-visible)) .brand {
+      transition: flex-basis var(--motion-base) var(--ease-out-expo);
+    }
+  }
 }

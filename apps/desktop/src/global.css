@@ -10,9 +10,31 @@
   --small: .8125rem;
   --panel-radius: calc(var(--ui-control-radius) * 1.5);
   --focus: var(--ui-border-strong);
-  --ease: 150ms ease-out;
+  --surface-rim: inset 0 1px 0 color-mix(in oklab, var(--ui-text-inverse) 80%, transparent);
+  --surface-glass: color-mix(in oklab, var(--paper) 86%, transparent);
+  --shade: var(--ui-text-primary);
+  --shadow-xs: 0 1px 2px color-mix(in oklab, var(--shade) 6%, transparent);
+  --shadow-sm: var(--surface-rim), var(--shadow-xs), 0 4px 12px -6px color-mix(in oklab, var(--shade) 12%, transparent);
+  --shadow-md: var(--surface-rim), var(--shadow-xs), 0 10px 24px -10px color-mix(in oklab, var(--shade) 18%, transparent);
+  --shadow-float: var(--shadow-md), 0 24px 64px -16px color-mix(in oklab, var(--shade) 24%, transparent);
+  --motion-press: 75ms;
+  --motion-fast: 140ms;
+  --motion-base: 210ms;
+  --motion-slow: 280ms;
+  --ease-out-expo: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.45, .64, 1);
+  --ease: var(--motion-fast) var(--ease-out-expo);
   accent-color: var(--ink);
   scroll-padding-block-start: calc(var(--bar-height) + .75rem);
+}
+:root[data-theme="dark"] {
+  --surface-rim: inset 0 1px 0 color-mix(in oklab, var(--ui-text-primary) 6%, transparent);
+  --surface-glass: color-mix(in oklab, var(--paper) 86%, transparent);
+  --shade: color-mix(in oklab, var(--ui-text-inverse) 35%, black);
+  --shadow-xs: 0 1px 3px color-mix(in oklab, var(--shade) 24%, transparent);
+  --shadow-sm: var(--surface-rim), var(--shadow-xs), 0 6px 16px -8px color-mix(in oklab, var(--shade) 36%, transparent);
+  --shadow-md: var(--surface-rim), var(--shadow-xs), 0 12px 28px -10px color-mix(in oklab, var(--shade) 44%, transparent);
+  --shadow-float: var(--shadow-md), 0 24px 64px -12px color-mix(in oklab, var(--shade) 55%, transparent);
 }
 
 @media (forced-colors: none) {
@@ -25,7 +47,7 @@
 
 @media (forced-colors: none) and (prefers-contrast: no-preference) {
   :root { scrollbar-color: var(--ui-border-default) transparent }
-  :where(html, .workspace-rail, .options, .setup-list ul, pre) { scrollbar-width: thin }
+  :where(html, .workspace-rail, .options, .setup-list ul, .results, dialog, pre) { scrollbar-width: thin }
 }
 @media (prefers-contrast: more) {
   :root { --rule: var(--ui-border-default) }

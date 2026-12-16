@@ -1,5 +1,5 @@
 .studio { min-inline-size:0; container-type:inline-size }
-.studio h1 { font-size:clamp(1.375rem,2.1vw,1.625rem); margin-inline-end:auto }
+.studio h1 { margin-inline-end:auto }
 .studio h2 { font-size:1rem; font-weight:600 }
 .studio h3 { font-size:.94rem; margin-block:.75rem .3rem }
 .studio :where(input,select,button:not(.uic)) { max-inline-size:100%; min-inline-size:0; min-block-size:2.25rem; font:inherit }
@@ -20,6 +20,12 @@
 .studio-line { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; min-inline-size:0 }
 .studio-line > * { min-inline-size:0 }
 .studio > .studio-line:first-child { margin-block-end:.875rem }
+.studio > .studio-line code { font-size:var(--small); color:var(--ui-text-secondary) }
+.studio .sync-guide { padding:.75rem 1rem; border-radius:var(--panel-radius); background:var(--wash) }
+.studio .sync-guide p { margin:0; color:var(--ui-text-secondary) }
+.studio .studio-frame { box-shadow:inset 0 1px 4px color-mix(in oklab,var(--shade) 10%,transparent) }
+.studio-preview-row > div, .studio [aria-current="page"] { box-shadow:var(--shadow-xs) }
+.studio .studio-panel:focus-within { border-color:color-mix(in oklab,var(--ink) 36%,var(--rule)) }
 .studio-note { padding:.6rem .875rem; font-size:.8125rem; background:var(--ui-info-subtle); color:var(--ui-info); border-radius:.45rem }
 .studio-panel.page-map :is(button:not(.uic),input,select) { font-size:.8125rem }
 .studio button:not(.uic):disabled { color:var(--ui-text-muted); background:var(--wash) }
@@ -27,11 +33,23 @@
 .studio-properties label { display:grid; gap:.25rem; font-size:.82rem }
 .studio-properties [type="range"] { inline-size:100%; accent-color:var(--ui-brand) }
 .studio-rows { padding:0; list-style:none; display:grid; gap:.4rem }
-.studio-rows > li { padding:.6rem; background:var(--ui-bg-canvas); border:1px solid var(--ui-border-subtle); border-radius:.6rem }
+.studio-rows > li {
+  padding:.75rem; background:var(--paper); border:1px solid var(--rule);
+  border-radius:var(--panel-radius); box-shadow:var(--shadow-xs)
+}
 .studio-rows button { padding:.3rem .6rem }
 .studio-rows .studio-handle { text-align:start; cursor:grab; flex:1 1 9rem; background:transparent; border-color:transparent }
 .studio-rows .studio-handle:active { cursor:grabbing }
-.studio-rows > li:has(.studio-handle:focus-visible) { border-color:var(--ui-brand) }
+.studio-rows > li:has(.studio-handle:is(:focus-visible,:active)) {
+  border-color:var(--ui-brand); box-shadow:var(--shadow-md)
+}
+@media (hover:hover) and (pointer:fine) {
+  .studio-rows > li:hover { border-color:var(--ui-border-default); box-shadow:var(--shadow-sm) }
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .studio-rows > li { transition:box-shadow var(--ease), border-color var(--ease), transform var(--ease) }
+  .studio-rows > li:has(.studio-handle:active) { transform:translateY(-2px) }
+}
 .studio-panel summary { cursor:pointer; font-size:.92rem }
 .studio-panel details[open] > * + * { margin-block-start:.55rem }
 .studio p.studio-swatch { background:var(--ui-bg-surface); color:var(--ui-brand); border:1px solid var(--ui-border-subtle); padding:.5rem; border-radius:.5rem }
@@ -43,7 +61,7 @@
 .studio-dialog > .studio-line { position:sticky; inset-block-end:0; padding:.5rem; background:var(--ui-bg-surface); justify-content:end }
 .studio-dialog ul { list-style:none; padding:0 }
 .studio-dialog summary { cursor:pointer; color:var(--ui-brand) }
-.studio-dialog pre { padding:.65rem; white-space:pre-wrap; background:var(--ui-bg-canvas); font-family:var(--ui-mono); font-size:.85rem }
+.studio-dialog pre { padding:.75rem; white-space:pre-wrap; background:var(--ui-bg-canvas); font-family:var(--ui-mono); font-size:.85rem; border-radius:var(--ui-control-radius) }
 @container (max-width: 44rem) {
   .studio-line > select { flex:1 1 8rem }
 }
