@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import { project } from '../../host'
 import { sources, type catalog } from '../../components/references'
 import type { DesignKitApi, KitItem, KitItemKind } from './types'
@@ -13,6 +13,7 @@ export function useCopy() {
     copyToken++
     copied.value = fallback.value = ''
   }
+  onScopeDispose(reset)
   async function copy(text: string, id: string) {
     reset()
     const token = copyToken
@@ -57,8 +58,11 @@ export function selection(entry: Entry, snippet?: string): KitItem {
 }
 
 function plain(value: unknown): value is string {
-  return typeof value === 'string' && !!value.trim() &&
-    !/file:|\\|(?:^|[\s"'(:=])(?:~|\.\.?)?\/[^\s]|~~~|\0/i.test(value)
+  if (typeof value !== 'string' || !value.trim() || /\\|~~~|\0|\bfile:\//i.test(value)) return false
+  const text = value
+    .replace(/https?:\/\/[^\s<>"'，。；、！？：,;()[\]{}]+/gi, url => URL.canParse(url) ? ' ' : url)
+    .replace(/<\/[a-z][\w:.-]*\s*>|\/>|\/\*|\*\//gi, ' ')
+  return !/(?:^|[^\p{L}\p{N}_])(?:(?:~|\.\.?)\/|\/(?!\s))/u.test(text)
 }
 
 function localized(value: unknown) {
@@ -74,7 +78,7 @@ function valid(value: unknown): value is KitItem {
     (item.summary === undefined || localized(item.summary)) &&
     (item.license === undefined || plain(item.license)) &&
     (item.snippet === undefined || plain(item.snippet)) &&
-    (item.url === undefined || (typeof item.url === 'string' && /^https:\/\/[^\s<>\\]+$/.test(item.url) && URL.canParse(item.url)))
+    (item.url === undefined || (plain(item.url) && /^https?:\/\/[^\s<>\\]+$/i.test(item.url) && URL.canParse(item.url)))
 }
 
 function restore(key: string): KitItem[] {
@@ -133,7 +137,7 @@ export function useDesignKit() {
   }
   const kit: DesignKitApi = {
     items, count:computed(() => items.value.length), has, toggle, remove, clear:() => save([]),
-    exportBrief:language => brief(items.value,language),
+    exportBrief:language => brief(items.value.filter(valid),language),
   }
   return { ...kit, notice }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, inject, ref, watch } from 'vue'
 import { UiButton, UiToolbar } from '@ui-manager/components'
+import { project } from '../../host'
 import { t, lang } from '../../preferences'
 import { catalog, sources } from '../../components/references'
 import type { DesignKitApi } from '../kit/types'
@@ -19,7 +20,7 @@ const tabs = [
 ] as const
 const SourcePanorama = defineAsyncComponent(() => import('./SourcePanorama.vue'))
 const active = ref(0)
-watch(active,reset)
+watch([active, () => project.value?.id], reset, { flush:'sync' })
 </script>
 
 <template>
