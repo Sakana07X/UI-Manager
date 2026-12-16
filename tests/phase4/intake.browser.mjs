@@ -29,7 +29,7 @@ for (const [index,pack] of ['lucide','tabler','ph','heroicons'].entries()){
   for (const [name,icon] of Object.entries(source.icons))
     expected[pack+':'+name]={d:icon.d,box:source.viewBox,stroke:source.strokeWidth??0}
 }
-assert.equal(Object.keys(expected).length,36)
+assert.equal(Object.keys(expected).length,240)
 assert.deepEqual(bundled,expected)
 assert.doesNotMatch(summary.notices,/registry\/|sync-lock\.json|sources\.yaml/)
 
@@ -64,7 +64,12 @@ try{
   await go('library')
   await icons()
   assert.equal(await el('icon-query').count(),0)
-  assert.equal(await el('public-icon').count(),36)
+  assert.equal(await el('public-icon').count(),240)
+  for(const term of ['设置','SETTINGS']){
+    await el('public-icon-query').fill(term)
+    assert.deepEqual(await el('public-icon').allTextContents().then(items=>items.map(s=>s.trim())),
+      ['lucide:settings','tabler:settings','ph:gear','heroicons:cog-6-tooth'])
+  }
   await el('public-icon-query').fill('tabler:search')
   assert.equal(await el('public-icon').count(),1)
   assert.equal(await el('public-icon').getAttribute('data-public-icon'),'tabler:search')
@@ -275,7 +280,7 @@ try{
   assert.doesNotMatch(readFileSync(join(workspace,'src/ui-gen/icons-sprite.svg'),'utf8'),/ignored/)
   assert.deepEqual(digest(true),business)
   assert.deepEqual(issues,[])
-  console.log('PASS public catalog, 36 glyphs, no-bridge, isolated private conversion, cancellation, manual candidate, approved global copy, denial, duplicate, local icon search, draft, reviewed apply and compiled SVG')
+  console.log('PASS public catalog, 240 glyphs, no-bridge, isolated private conversion, cancellation, manual candidate, approved global copy, denial, duplicate, local icon search, draft, reviewed apply and compiled SVG')
 }finally{
   await browser?.close()
   await server?.close()

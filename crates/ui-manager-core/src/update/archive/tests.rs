@@ -8,9 +8,9 @@ use std::fs;
 #[test]
 fn current_release_requires_lf_notices() {
     let mut files = current();
-    let [lf, crlf] = notices();
-    assert_eq!(files[NOTICE], lf);
-    files.insert(NOTICE, crlf);
+    let lf = std::str::from_utf8(&files[NOTICE]).unwrap();
+    assert!(!lf.contains('\r'));
+    files.insert(NOTICE, lf.replace('\n', "\r\n").into_bytes());
     let f = Fixture::new();
     let dir = f.install(&files);
     let manifest = signed(&dir, &f.key).unwrap().0;
@@ -18,6 +18,35 @@ fn current_release_requires_lf_notices() {
     assert!(verify(&dir, &manifest).is_err());
     assert!(verify_readable(&dir, &manifest).is_err());
     assert!(f.apply_package(&files).is_err());
+}
+
+#[test]
+fn signed_twenty_source_release_with_previous_icons_is_readable_only() {
+    let files = previous_icons();
+    let f = Fixture::new();
+    let dir = f.install(&files);
+    let manifest = signed(&dir, &f.key).unwrap().0;
+    assert!(budget(&manifest).is_err());
+    f.upgrade().unwrap();
+    let (registry, _) = f.locked().unwrap().unwrap();
+    let assets = crate::registry::load(&registry).unwrap();
+    let mut project = crate::registry::orders();
+    project["target"] = json!("html");
+    for page in project["pages"].as_array_mut().unwrap() {
+        page["view"] = json!(page["view"].as_str().unwrap().replace(".vue", ".html"));
+    }
+    crate::target_html::compile(&project, &assets).unwrap();
+    assert_eq!(rollback(f.home(), &f.key).unwrap()["current"], OLD);
+}
+
+#[test]
+fn mixed_icon_generations_are_rejected() {
+    let mut old = previous();
+    let mut new = current();
+    let path = crate::registry::PREVIOUS_ICONS[0].0;
+    std::mem::swap(old.get_mut(path).unwrap(), new.get_mut(path).unwrap());
+    reject_mixed(&old);
+    reject_mixed(&new);
 }
 
 #[test]

@@ -25,8 +25,39 @@ pub(super) fn current() -> Files {
         .map(|&(p, data)| (p, data.to_vec()))
         .collect()
 }
-pub(super) fn previous() -> Files {
+pub(super) fn previous_icons() -> Files {
     let mut files = current();
+    let mut notice = String::from_utf8(files.remove(NOTICE).unwrap()).unwrap();
+    for (path, size, digest) in crate::registry::PREVIOUS_ICONS {
+        let mut index: Value = serde_json::from_slice(&files[path]).unwrap();
+        let icons = index["icons"].as_object_mut().unwrap();
+        let names = icons.keys().cloned().collect::<Vec<_>>();
+        notice = notice.replace(&names.join(", "), &names[..9].join(", "));
+        icons.retain(|key, _| names[..9].contains(key));
+        let mut changes = vec![
+            "Selected nine icons from icons.json and normalized path styling into set metadata.",
+        ];
+        if index["prefix"] == "lucide" {
+            changes.push("Expanded trash-2 from its trash parent; converted the search circle to equivalent path arcs.");
+        }
+        let mods = &mut index["provenance"][1]["modifications"];
+        let latest = mods
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect::<Vec<_>>();
+        notice = notice.replace(&latest.join(" "), &changes.join(" "));
+        *mods = json!(changes);
+        let bytes = format!("{index:#}\n").into_bytes();
+        assert_eq!((bytes.len() as u64, hash(&bytes).as_str()), (size, digest));
+        files.insert(path, bytes);
+    }
+    files.insert(NOTICE, notice.into_bytes());
+    files
+}
+pub(super) fn previous() -> Files {
+    let mut files = previous_icons();
     files.retain(|p, _| !p.contains("/emil-design-skills/"));
     let mut doc: Value = serde_json::from_slice(&files[EXTENDED]).unwrap();
     for (list, field) in [("entries", "sourceId"), ("sources", "id")] {
@@ -150,7 +181,7 @@ impl Fixture {
 }
 
 pub(super) fn notices() -> [Vec<u8>; 2] {
-    let text = String::from_utf8(current().remove(NOTICE).unwrap()).unwrap();
+    let text = String::from_utf8(previous_icons().remove(NOTICE).unwrap()).unwrap();
     let lf = text.replace("\r\n", "\n");
     let crlf = lf.replace('\n', "\r\n");
     let notices = [lf.into_bytes(), crlf.into_bytes()];

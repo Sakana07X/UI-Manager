@@ -11,12 +11,17 @@ import symbols from '../assets/public-icons.svg?raw'
 import sprite from '../assets/public-icons.svg?no-inline'
 
 // Only local symbol identifiers from the pinned sheet. Never parse user-supplied SVG here.
-const publicNames=Array.from(symbols.matchAll(/<symbol id="([a-z]+:[a-z0-9-]+)"/g),m=>m[1]!)
-const prefixes=[...new Set(publicNames.map(name=>name.split(':')[0]!))]
+const publicNames=Array.from(symbols.matchAll(/<symbol id="([a-z]+:[a-z0-9-]+)" [^>]*data-aliases="([^"]+)"/g),
+  m=>({id:m[1]!,aliases:m[2]!.split('|')}))
+const prefixes=[...new Set(publicNames.map(({id})=>id.split(':')[0]!))]
 const publicFilter=ref('')
 const prefix=ref('')
-const publicIcons=computed(()=>publicNames.filter(id=>
-  (!prefix.value || id.startsWith(prefix.value+':')) && id.includes(publicFilter.value.trim().toLowerCase())))
+const publicIcons=computed(()=>{
+  const term=publicFilter.value.trim().toLowerCase()
+  const pool=publicNames.filter(({id})=>!prefix.value || id.startsWith(prefix.value+':'))
+  const exact=pool.filter(({aliases})=>aliases.includes(term))
+  return exact.length ? exact : pool.filter(({id,aliases})=>id.includes(term) || aliases.some(a=>a.includes(term)))
+})
 const copiedName=ref('')
 async function copyName(id:string){
   try { await navigator.clipboard.writeText(id); copiedName.value=id }
@@ -144,17 +149,18 @@ async function insert(){
     <details class="public-browser" :open="!ready" data-public-icons>
       <summary>{{t('浏览随附图标','Browse bundled icons')}} · {{ publicNames.length }}</summary>
       <p>{{t('随附的上游选集，不是完整图标库。点击复制标识；插入页面请使用当前项目检索。','Bundled selections, not complete icon sets. Click to copy an ID. Use project search to insert it.')}}</p>
-      <div class="bar">
-        <input v-model="publicFilter" data-public-icon-query type="search" :aria-label="t('按图标 ID 搜索','Search by icon ID')" :placeholder="t('按图标 ID 搜索','Search by icon ID')">
+      <search class="bar">
+        <input v-model="publicFilter" data-public-icon-query type="search" :spellcheck="false"
+          :aria-label="t('按中英文或图标 ID 搜索','Search by alias or icon ID')" :placeholder="t('搜索图标，例如 设置 / settings','Search icons, e.g. settings')">
         <select v-model="prefix" :aria-label="t('图标来源','Icon source')">
           <option value="">{{t('全部来源','All sources')}}</option>
           <option v-for="pack in prefixes" :key="pack" :value="pack">{{pack}}</option>
         </select>
-      </div>
+      </search>
       <p role="status" v-if="copiedName">{{copiedName==='manual' ? t('请手动复制图标标识','Select an ID to copy manually') : t('已复制：','Copied: ')+copiedName}}</p>
       <p role="status" v-if="!publicIcons.length">{{t('无匹配图标','No icons found')}}</p>
       <div class="icons">
-        <button v-for="id in publicIcons" :key="id" type="button" :data-public-icon="id" @click="copyName(id)">
+        <button v-for="{id} in publicIcons" :key="id" type="button" :data-public-icon="id" @click="copyName(id)">
           <SpriteIcon :sprite="sprite" :name="id" size="26" />
           <code>{{id}}</code>
         </button>

@@ -10,9 +10,9 @@ test('all four offline packs: upstream paths, dimensions, matched licenses and n
     const assets = source(root)
     const index = assets.json('icons/' + pack + '.index.json')
     const names = Object.keys(index.icons).map(id => pack + ':' + id)
-    assert.equal(names.length,9)
+    assert.equal(names.length,60)
     const sprite = icons({icons:{pack}},new Set(names),assets)['icons-sprite.svg']
-    assert.equal(sprite.match(/<symbol /g)?.length,9)
+    assert.equal(sprite.match(/<symbol /g)?.length,60)
     assert.ok(sprite.includes('<metadata>' + index.source.upstreamRef))
     assert.ok(sprite.includes('viewBox="' + index.viewBox + '"'))
     assert.ok(sprite.includes(pack === 'ph' ? 'fill="currentColor" stroke="none"' :

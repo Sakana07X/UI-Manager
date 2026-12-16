@@ -6,6 +6,30 @@ use std::{
     path::{Path, PathBuf},
 };
 
+// Exact pre-expansion indexes used by signed installations and locked HTML builds.
+pub(crate) const PREVIOUS_ICONS: [(&str, u64, &str); 4] = [
+    (
+        "registry/core/shared/icons/lucide.index.json",
+        4872,
+        "e41c6d355e4235ef6787132a964003eda629c98143faf70cd930d4a77b9dfcb9",
+    ),
+    (
+        "registry/core/shared/icons/tabler.index.json",
+        4589,
+        "67422705f959a25eb363ebbf77289b4478036913ae7ebf11d8bc8ef12d25aa6d",
+    ),
+    (
+        "registry/core/shared/icons/ph.index.json",
+        5759,
+        "301a56cf3633c5eda5d38f3987b73cc70d47043e77ddb9bf3edc3c1018095101",
+    ),
+    (
+        "registry/core/shared/icons/heroicons.index.json",
+        5091,
+        "18bd160ec4a67b871a17a005007c1fe3fe3da3fc169d0c4bf7776ba63a0d2070",
+    ),
+];
+
 pub(crate) fn text(value: &Value) -> Result<&str, String> {
     value
         .as_str()

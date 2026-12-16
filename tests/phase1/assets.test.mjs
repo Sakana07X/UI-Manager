@@ -105,7 +105,7 @@ test("four L1 indexes resolve bilingual aliases to real offline paths, independe
     assert.equal(index.source.package, "@iconify-json/" + id);
     assert.equal(index.source.level, "L1");
     assert.equal(index.source.verification, "verified");
-    assert.equal(Object.keys(index.icons).length, 9);
+    assert.equal(Object.keys(index.icons).length, 60);
     assert.equal(index.viewBox, id === "ph" ? "0 0 256 256" : "0 0 24 24");
     assert.equal(index.strokeWidth, { ph: 0, heroicons: 1.5, tabler: 2, lucide: 2 }[id]);
 
@@ -125,6 +125,43 @@ test("four L1 indexes resolve bilingual aliases to real offline paths, independe
     assert.equal(aliases.get("search"), searchName);
 
     assert.equal(aliases.has("unknown-ui-manager-icon"), false);
+  }
+});
+
+test("each bilingual concept resolves to one matching desktop symbol per pack", () => {
+  const concepts = [
+    "查找:search 新增:add 关闭:close 确认:confirm 返回:back 前进:forward",
+    "菜单:menu 编辑:edit 删除:delete 上箭头:arrow-up 下箭头:arrow-down 收起:collapse",
+    "下拉:dropdown 设置:settings 首页:home 用户:user 团队:team 复制:copy",
+    "粘贴:paste 保存:save 下载:download 上传:upload 分享:share 链接:link",
+    "外链:external-link 刷新:refresh 筛选:filter 排序:sort 加锁:lock 解锁:unlock",
+    "显示:show 隐藏:hide 提醒:bell 邮件:mail 消息:message 日历:calendar",
+    "时钟:clock 文件夹:folder 文件:file 代码:code 终端:terminal 趋势:trend",
+    "云:cloud 网格:grid 列表:list 看板:kanban 图层:layers 亮色:light",
+    "暗色:dark 星标:star 收藏:favorite 标签:tag 书签:bookmark 信息:info",
+    "警告:warning 错误:error 帮助:help 图表:chart 定位:location 图片:image",
+  ].join(" ").split(" ");
+  const sheet = readFileSync(new URL("../../../apps/desktop/src/assets/public-icons.svg", base), "utf8");
+  assert.equal(sheet.match(/<symbol /g).length, 240);
+  for (const id of Object.keys(packs)) {
+    const index = read("icons/" + id + ".index.json");
+    const aliases = checkAliasMap(index);
+    const names = new Set();
+    for (const pair of concepts) {
+      const [zh, en] = pair.split(":");
+      const name = aliases.get(zh);
+      assert.ok(name && name === aliases.get(en), id + " " + pair);
+      names.add(name);
+      const icon = index.icons[name];
+      const terms = [...icon.aliases.zh, ...icon.aliases.en].join("|");
+      const style = index.strokeWidth
+        ? `fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${index.strokeWidth}"`
+        : 'fill="currentColor"';
+      const symbol = `<symbol id="${id}:${name}" viewBox="${index.viewBox}" ${style} data-aliases="${terms}">`
+        + `<path d="${icon.d}"/></symbol>`;
+      assert.ok(sheet.includes(symbol), id + ":" + name);
+    }
+    assert.equal(names.size, 60);
   }
 });
 

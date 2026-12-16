@@ -87,7 +87,7 @@ fn all_offline_glyphs_and_notice_integrity() {
         p["icons"]["pack"] = json!(prefix);
         p["icons"]["candidates"] = json!(names);
         let svg = sprite(&p, &assets).unwrap();
-        assert_eq!(svg.matches("<symbol ").count(), 9);
+        assert_eq!(svg.matches("<symbol ").count(), 60);
         assert!(svg.contains("Copyright"));
         assert_eq!(
             svg.contains("fill=\"currentColor\" stroke=\"none\""),

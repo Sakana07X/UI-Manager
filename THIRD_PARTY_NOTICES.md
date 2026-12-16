@@ -10,8 +10,8 @@ These notices cover the selected icon paths in the four Phase 1 indexes, not eve
 - License: MIT
 - License source: @heroicons/react@2.2.0/LICENSE (https://registry.npmjs.org/@heroicons/react/-/react-2.2.0.tgz)
 - Snapshot: registry/core/shared/icons/licenses/heroicons.txt
-- Included: magnifying-glass, plus, x-mark, check, arrow-left, chevron-right, bars-3, pencil, trash
-- Changes: Selected nine icons from icons.json and normalized path styling into set metadata.
+- Included: magnifying-glass, plus, x-mark, check, arrow-left, chevron-right, bars-3, pencil, trash, arrow-up, arrow-down, chevron-up, chevron-down, cog-6-tooth, home, user, user-group, document-duplicate, clipboard, archive-box, arrow-down-tray, arrow-up-tray, share, link, arrow-top-right-on-square, arrow-path, funnel, arrows-up-down, lock-closed, lock-open, eye, eye-slash, bell, envelope, chat-bubble-left, calendar, clock, folder, document, code-bracket, command-line, arrow-trending-up, cloud, squares-2x2, list-bullet, view-columns, square-3-stack-3d, sun, moon, star, heart, tag, bookmark, information-circle, exclamation-triangle, x-circle, question-mark-circle, chart-bar, map-pin, photo
+- Changes: Selected sixty icons from icons.json and normalized path styling into set metadata. Combined paths using absolute starting points for subsequent subpaths.
 
 ```text
 MIT License
@@ -45,8 +45,8 @@ SOFTWARE.
 - License: ISC AND MIT
 - License source: lucide@1.91.0/LICENSE (https://registry.npmjs.org/lucide/-/lucide-1.91.0.tgz)
 - Snapshot: registry/core/shared/icons/licenses/lucide.txt
-- Included: search, plus, x, check, arrow-left, chevron-right, menu, pencil, trash-2
-- Changes: Selected nine icons from icons.json and normalized path styling into set metadata. Expanded trash-2 from its trash parent; converted the search circle to equivalent path arcs.
+- Included: search, plus, x, check, arrow-left, chevron-right, menu, pencil, trash-2, arrow-up, arrow-down, chevron-up, chevron-down, settings, house, user, users, copy, clipboard, archive, download, upload, share-2, link, external-link, refresh-cw, funnel, arrow-up-down, lock, lock-open, eye, eye-off, bell, mail, message-square, calendar, clock, folder, file, code, terminal, trending-up, cloud, layout-grid, list, columns-3, layers, sun, moon, star, heart, tag, bookmark, info, triangle-exclamation-point, circle-x, circle-question-mark, chart-column, map-pin, image
+- Changes: Selected sixty icons from icons.json and normalized path styling into set metadata. Resolved trash-2 from trash. Combined subpaths and converted circles and rounded rectangles to equivalent path arcs.
 
 ```text
 ISC License
@@ -102,8 +102,8 @@ SOFTWARE.
 - License: MIT
 - License source: @phosphor-icons/core@2.1.1/LICENSE (https://registry.npmjs.org/@phosphor-icons/core/-/core-2.1.1.tgz)
 - Snapshot: registry/core/shared/icons/licenses/ph.txt
-- Included: magnifying-glass, plus, x, check, arrow-left, caret-right, list, pencil-simple, trash
-- Changes: Selected nine icons from icons.json and normalized path styling into set metadata.
+- Included: magnifying-glass, plus, x, check, arrow-left, caret-right, list, pencil-simple, trash, arrow-up, arrow-down, caret-up, caret-down, gear, house, user, users, copy, clipboard, archive, download, upload, share-network, link, arrow-square-out, arrows-clockwise, funnel, arrows-down-up, lock, lock-open, eye, eye-slash, bell, envelope, chat, calendar, clock, folder, file, code, terminal, trend-up, cloud, squares-four, list-bullets, columns, stack, sun, moon, star, heart, tag, bookmark, info, warning, x-circle, question, chart-bar, map-pin, image
+- Changes: Selected sixty icons from icons.json and normalized path styling into set metadata.
 
 ```text
 MIT License
@@ -137,8 +137,8 @@ SOFTWARE.
 - License: MIT
 - License source: @tabler/icons@3.58.0/LICENSE (https://registry.npmjs.org/@tabler/icons/-/icons-3.58.0.tgz)
 - Snapshot: registry/core/shared/icons/licenses/tabler.txt
-- Included: search, plus, x, check, arrow-left, chevron-right, menu, pencil, trash
-- Changes: Selected nine icons from icons.json and normalized path styling into set metadata.
+- Included: search, plus, x, check, arrow-left, chevron-right, menu, pencil, trash, arrow-up, arrow-down, chevron-up, chevron-down, settings, home, user, users, copy, clipboard, archive, download, upload, share, link, external-link, refresh, filter, arrows-sort, lock, lock-open, eye, eye-off, bell, mail, message, calendar, clock, folder, file, code, terminal, trending-up, cloud, layout-grid, list, columns, stack-2, sun, moon, star, heart, tag, bookmark, info-circle, alert-triangle, circle-x, help, chart-bar, map-pin, photo
+- Changes: Selected sixty icons from icons.json and normalized path styling into set metadata. Combined paths using absolute starting points for subsequent subpaths.
 
 ```text
 MIT License

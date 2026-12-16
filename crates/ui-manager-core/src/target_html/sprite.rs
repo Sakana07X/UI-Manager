@@ -53,6 +53,13 @@ fn snapshot(prefix: &str) -> Result<(&'static [u8], &'static str), String> {
     };
     Ok((bytes, license))
 }
+fn previous_index(index: &Value) -> bool {
+    let bytes = format!("{index:#}\n");
+    let digest = crate::storage::hash(bytes.as_bytes());
+    crate::registry::PREVIOUS_ICONS
+        .iter()
+        .any(|row| row.2 == digest)
+}
 fn notice(index: &Value) -> Result<String, String> {
     let (bytes, license) = snapshot(text(&index["prefix"])?)?;
     // Embed only reviewed public icon proofs.
@@ -65,7 +72,7 @@ fn notice(index: &Value) -> Result<String, String> {
         .find(|e| e["sourceId"] == src["sourceId"])
         .ok_or("missing icon lock")?;
     let canonical: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
-    if &canonical != index
+    if (&canonical != index && !previous_index(index))
         || row["status"] != "verified"
         || src["verification"] != "verified"
         || row["indexSha256"] != crate::storage::hash(bytes)

@@ -94,6 +94,13 @@ pub(super) fn require(valid: bool, message: &str) -> io::Result<()> {
 pub(super) fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::Result<()> {
     let rows = CURRENT.iter().map(|&(p, b)| (p, (b.len() as u64, hash(b))));
     let mut expected: BTreeMap<_, _> = rows.collect();
+    if previous.is_some() {
+        for (path, size, digest) in crate::registry::PREVIOUS_ICONS {
+            expected.insert(path, (size, digest.into()));
+        }
+        let (size, digest) = NINETEEN_NOTICES[0];
+        expected.insert(NOTICE, (size, digest.into()));
+    }
     match previous.map(|f| (f.path.as_str(), f.bytes)) {
         Some((CATALOG, size)) => {
             let digest = match size {
@@ -111,9 +118,12 @@ pub(super) fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::
             expected.insert(EXTENDED, (NINETEEN_BYTES, NINETEEN_SHA256.into()));
             expected.insert(NOTICE, nineteen_notice(m)?);
         }
+        Some((NOTICE, _)) | None => {}
         Some(_) => return Err(invalid("Invalid previous catalog")),
-        None => {}
     }
+    verify_inventory(m, expected)
+}
+fn verify_inventory(m: &Manifest, mut expected: BTreeMap<&str, (u64, String)>) -> io::Result<()> {
     let mut total = 0;
     for f in &m.files {
         let item = expected.remove(f.path.as_str());
