@@ -20,4 +20,7 @@ export type DesignKitApi = {
   remove: (id: string) => void
   clear: () => void
   exportBrief: (language: 'zh' | 'en') => string
+  exportExecutableBrief: (language: 'zh' | 'en') => string
+  studioTarget: () => { id:string; layoutId?:string } | undefined
+  studioGoalSummary: (language: 'zh' | 'en') => string
 }

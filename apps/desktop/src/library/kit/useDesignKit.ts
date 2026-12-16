@@ -1,9 +1,21 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { project } from '../../host'
-import { sources, type catalog } from '../../components/references'
+import { byId, sources, type catalog } from '../../components/references'
+import { sources as iconSources } from '../../assets/source-index.json'
 import type { DesignKitApi, KitItem, KitItemKind } from './types'
 
 type Entry = typeof catalog.entries[number]
+type Language = 'zh' | 'en'
+export const packs = ['lucide','tabler','ph','heroicons']
+
+export function iconSelection(id: string): KitItem {
+  const sourceId = id.split(':')[0]!
+  const { name, license } = iconSources[packs.indexOf(sourceId)]!
+  return {
+    id:'icon:'+id, kind:'icon', sourceId, sourceName:name, license, title:{ zh:id, en:id },
+    snippet:'<UiIcon name="'+id+'" />',
+  }
+}
 
 export function useCopy() {
   let copyToken = 0
@@ -57,25 +69,28 @@ export function selection(entry: Entry, snippet?: string): KitItem {
   }
 }
 
-function plain(value: unknown): value is string {
+function plain(value: unknown, published?: string): value is string {
   if (typeof value !== 'string' || !value.trim() || /\\|~~~|\0|\bfile:\//i.test(value)) return false
+  if (value === published) return true
   const text = value
     .replace(/https?:\/\/[^\s<>"'，。；、！？：,;()[\]{}]+/gi, url => URL.canParse(url) ? ' ' : url)
-    .replace(/<\/[a-z][\w:.-]*\s*>|\/>|\/\*|\*\//gi, ' ')
-  return !/(?:^|[^\p{L}\p{N}_])(?:(?:~|\.\.?)\/|\/(?!\s))/u.test(text)
+    .replace(/<\/[a-z][\w:.-]*\s*>|\/>|@ui-manager\/components(?:\/style\.css)?/gi, ' ')
+  return !text.replace(/\s\/\s/g,' ').includes('/')
 }
 
-function localized(value: unknown) {
+function localized(value: unknown, published?: KitItem['title']) {
   return !!value && typeof value === 'object' && 'zh' in value && 'en' in value &&
-    plain(value.zh) && plain(value.en)
+    plain(value.zh,published?.zh) && plain(value.en,published?.en)
 }
 
 function valid(value: unknown): value is KitItem {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const item = value as Record<string, unknown>
-  return plain(item.id) && plain(item.sourceId) && plain(item.sourceName) &&
-    plain(item.kind) && Object.hasOwn(labels,item.kind) && localized(item.title) &&
-    (item.summary === undefined || localized(item.summary)) &&
+  if (!plain(item.id) || !plain(item.sourceId)) return false
+  const entry = byId.get(item.id)
+  return plain(item.sourceName,sources.get(item.sourceId)?.name) &&
+    plain(item.kind) && Object.hasOwn(labels,item.kind) && localized(item.title,entry?.title) &&
+    (item.summary === undefined || localized(item.summary,entry?.recommendation)) &&
     (item.license === undefined || plain(item.license)) &&
     (item.snippet === undefined || plain(item.snippet)) &&
     (item.url === undefined || (plain(item.url) && /^https?:\/\/[^\s<>\\]+$/i.test(item.url) && URL.canParse(item.url)))
@@ -87,21 +102,23 @@ function restore(key: string): KitItem[] {
   return new Set(data.map(item => item.id)).size === data.length ? data : []
 }
 
-function itemLines(item: KitItem, language: 'zh' | 'en') {
+function itemLines(item: KitItem, language: Language) {
   const zh = language === 'zh'
   return ['', '### '+item.title[language], '',
     ...(item.summary ? [item.summary[language], ''] : []),
+    '- ID · '+item.id,
     '- '+(zh ? '来源' : 'Source')+' · '+item.sourceName,
     '- '+(zh ? '许可' : 'License')+' · '+(item.license ?? (zh ? '待核实' : 'Unverified')),
     '- '+(zh ? '原文' : 'Original')+' · '+(item.url ?? (zh ? '未提供' : 'Unavailable')),
     ...(item.snippet ? ['', '~~~', item.snippet, '~~~'] : [])]
 }
 
-function brief(items: KitItem[], language: 'zh' | 'en') {
+function brief(items: KitItem[], language: Language, executable = false) {
   const zh = language === 'zh'
   const lines = [zh ? '# 设计选品' : '# Design kit', '',
     zh ? '请先评估兼容性并等我确认后再改代码或装依赖。'
       : 'Evaluate compatibility first and wait for my confirmation before changing code or installing dependencies.']
+  if (executable) lines.push('', ...instructions(zh))
   for (const group of groups(items)) {
     lines.push('', '## '+group.label[language])
     lines.push(...group.entries.flatMap(item => itemLines(item,language)))
@@ -109,7 +126,51 @@ function brief(items: KitItem[], language: 'zh' | 'en') {
   return lines.join('\n')
 }
 
-export function useDesignKit() {
+function instructions(zh: boolean) {
+  return zh ? [
+    '## 核验与实施',
+    '1. 在项目根目录只读核验。将 PAGE 替换为已保存的页面 ID，运行 `ui-manager context --page PAGE --json`，或用 MCP `context` 传入 pageId。核对来源、许可和项目图标库。',
+    '2. 将 `{}` 通过标准输入交给 `ui-manager studio read --stdin --json`，读取 revision 和 draft。仅在内存中调整草稿，将 base（revision）和 draft 组成 JSON，通过标准输入交给 `ui-manager studio preview --stdin --json`。',
+    '3. 展示差异和依赖清单，等待用户明确确认。确认后才可修改代码或安装依赖。',
+    '4. 运行 `ui-manager build`，再运行 `ui-manager check --all`，报告检查结果。',
+  ] : [
+    '## Verification and implementation',
+    '1. Start read-only in the project root. Replace PAGE with a saved page ID in `ui-manager context --page PAGE --json`, or call MCP `context` with pageId. Check sources, licenses and the active icon pack.',
+    '2. Pipe `{}` to `ui-manager studio read --stdin --json` to get revision and draft. Edit the draft in memory. Pipe JSON with base (revision) and draft to `ui-manager studio preview --stdin --json`.',
+    '3. Show the diff and dependencies. Wait for explicit user approval before editing code or installing dependencies.',
+    '4. Run `ui-manager build`, then `ui-manager check --all`. Report the results.',
+  ]
+}
+
+function target(items: KitItem[]) {
+  const entries = items.map(item => byId.get(item.id))
+  const scenario = entries.find(entry => entry?.kind === 'scenario')
+  const layout = entries.find(entry => entry?.kind === 'layout' && entry.sections?.length &&
+    entry.appliesTo?.some(id => scenario ? scenario.id === id : byId.get(id)?.kind === 'scenario'))
+  const id = scenario?.id ?? layout?.appliesTo?.find(id => byId.get(id)?.kind === 'scenario')
+  if (id) return { id, layoutId:layout?.id }
+}
+
+function summary(items: KitItem[], language: Language) {
+  return groups(items).map(group => group.label[language]+' · '+
+    group.entries.map(item => item.title[language]).join(language === 'zh' ? '、' : ', ')).join(' · ')
+    .replace(/[<>{}\p{Cc}]/gu,' ').replace(/\s+/g,' ').trim()
+}
+
+export function appendGoal(goal: string, addition: string) {
+  if (!addition || goal.split('\n').includes(addition)) return goal
+  const encoder = new TextEncoder()
+  let remaining = 1024 - encoder.encode(goal).length - (goal ? 1 : 0)
+  let line = ''
+  for (const char of addition) {
+    remaining -= encoder.encode(char).length
+    if (remaining < 0) break
+    line += char
+  }
+  return line ? (goal ? goal+'\n' : '')+line : goal
+}
+
+function createDesignKit() {
   const items = ref<KitItem[]>([])
   const notice = ref<'full'|'storage'|'invalid'>()
   const key = computed(() => 'ui-manager:design-kit:v1:'+(project.value?.id || 'global'))
@@ -138,6 +199,14 @@ export function useDesignKit() {
   const kit: DesignKitApi = {
     items, count:computed(() => items.value.length), has, toggle, remove, clear:() => save([]),
     exportBrief:language => brief(items.value.filter(valid),language),
+    exportExecutableBrief:language => brief(items.value.filter(valid),language,true),
+    studioTarget:() => target(items.value),
+    studioGoalSummary:language => summary(items.value.filter(valid),language),
   }
   return { ...kit, notice }
+}
+
+const shared = createDesignKit()
+export function useDesignKit() {
+  return shared
 }

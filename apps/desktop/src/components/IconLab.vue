@@ -7,26 +7,9 @@ import {explain, iconId, insertion, type IconHit, type Result} from '../assetBri
 import {lang,t} from '../preferences'
 import SourceIntake from './SourceIntake.vue'
 import ToolIcon from './ToolIcon.vue'
-import symbols from '../assets/public-icons.svg?raw'
 import sprite from '../assets/public-icons.svg?no-inline'
+import IconCompareMatrix from '../library/icons/IconCompareMatrix.vue'
 
-// Only local symbol identifiers from the pinned sheet. Never parse user-supplied SVG here.
-const publicNames=Array.from(symbols.matchAll(/<symbol id="([a-z]+:[a-z0-9-]+)" [^>]*data-aliases="([^"]+)"/g),
-  m=>({id:m[1]!,aliases:m[2]!.split('|')}))
-const prefixes=[...new Set(publicNames.map(({id})=>id.split(':')[0]!))]
-const publicFilter=ref('')
-const prefix=ref('')
-const publicIcons=computed(()=>{
-  const term=publicFilter.value.trim().toLowerCase()
-  const pool=publicNames.filter(({id})=>!prefix.value || id.startsWith(prefix.value+':'))
-  const exact=pool.filter(({aliases})=>aliases.includes(term))
-  return exact.length ? exact : pool.filter(({id,aliases})=>id.includes(term) || aliases.some(a=>a.includes(term)))
-})
-const copiedName=ref('')
-async function copyName(id:string){
-  try { await navigator.clipboard.writeText(id); copiedName.value=id }
-  catch { copiedName.value='manual' }
-}
 const router=useRouter()
 const query=ref('')
 const busy=ref(false)
@@ -147,33 +130,14 @@ async function insert(){
       </section>
     </template>
     <details class="public-browser" :open="!ready" data-public-icons>
-      <summary>{{t('浏览随附图标','Browse bundled icons')}} · {{ publicNames.length }}</summary>
-      <p>{{t('随附的上游选集，不是完整图标库。点击复制标识；插入页面请使用当前项目检索。','Bundled selections, not complete icon sets. Click to copy an ID. Use project search to insert it.')}}</p>
-      <div class="bar" role="search">
-        <input v-model="publicFilter" data-public-icon-query type="search" :spellcheck="false"
-          :aria-label="t('按中英文或图标 ID 搜索','Search by alias or icon ID')" :placeholder="t('搜索图标，例如 设置 / settings','Search icons, e.g. settings')">
-        <select v-model="prefix" :aria-label="t('图标来源','Icon source')">
-          <option value="">{{t('全部来源','All sources')}}</option>
-          <option v-for="pack in prefixes" :key="pack" :value="pack">{{pack}}</option>
-        </select>
-      </div>
-      <p role="status" v-if="copiedName">{{copiedName==='manual' ? t('请手动复制图标标识','Select an ID to copy manually') : t('已复制：','Copied: ')+copiedName}}</p>
-      <p role="status" v-if="!publicIcons.length">{{t('无匹配图标','No icons found')}}</p>
-      <div class="icons">
-        <button v-for="{id} in publicIcons" :key="id" type="button" :data-public-icon="id" @click="copyName(id)">
-          <SpriteIcon :sprite="sprite" :name="id" size="26" />
-          <code>{{id}}</code>
-        </button>
-      </div>
+      <summary>{{t('浏览随附图标','Browse bundled icons')}} · 240</summary>
+      <IconCompareMatrix/>
     </details>
   </section>
 </template>
 <style scoped>
 .public-browser summary { font-weight:600 }
-.public-browser .bar,.public-browser p { margin-block:.75rem }
-.public-browser .bar { flex-wrap:wrap }
-.public-browser input { max-inline-size:100% }
-.public-browser code { user-select:text; font-size:.8rem }
+.public-browser { min-width:0 }
 .icon-lab,.icon-detail { display:grid; gap:.875rem; min-width:0; max-width:62rem }
 .icon-lab p { margin:0; color:var(--ui-text-secondary); font-size:.875rem }
 .icon-lab p[role=alert] { color:var(--ui-danger) }

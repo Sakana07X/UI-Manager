@@ -7,6 +7,7 @@ import type { Page, Row, DraftEvidence } from './model'
 import { catalog, sources, byId } from '../components/references'
 import { scenarios, proven, layoutVariant, type Evidence, type Complement, type Proposal } from './proposal'
 import ProposalComparison from './ProposalComparison.vue'
+import KitContextBar from './KitContextBar.vue'
 import ProposalOptions from './ProposalOptions.vue'
 import ProposalStructure from './ProposalStructure.vue'
 import ProposalDetails from './ProposalDetails.vue'
@@ -36,6 +37,7 @@ function importScenario(){
   const source=requestedScenario.value
   if(props.blocked || !source)return
   requestedScenario.value=undefined
+  if(!source.id){fresh.value=false;return}
   if(!scenarios.some(item=>item.id===source.id))return
   invalidate()
   fresh.value=false
@@ -163,6 +165,7 @@ function adopt(){
 
 <template>
   <section class="proposal" data-proposal aria-labelledby="proposal-title">
+    <KitContextBar v-model:goal="goal" :blocked="blocked"/>
     <div class="studio-line">
       <h2 id="proposal-title">{{t('项目设计方案','Project design proposal')}}</h2>
       <button type="button" :aria-pressed="!fresh" data-design-current @click="fresh=false">{{page.title}}</button>
