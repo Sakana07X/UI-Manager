@@ -44,7 +44,7 @@ pub fn timing(
     if !profile.is_object() {
         return Err("unknown motion level".into());
     }
-    if reduced || level == "none" {
+    if reduced || level == "none" || duration == 0 {
         return Ok((0, 0));
     }
     let duration = match (level, size) {
@@ -83,26 +83,22 @@ pub(crate) fn runtime() -> Result<&'static Value, String> {
     DATA.as_ref().map_err(Clone::clone)
 }
 
-fn springs(css: &mut String, motion: &Value, level: &str) -> Result<(), String> {
+fn springs(css: &mut String, motion: &Value, level: &str) -> Result<bool, String> {
+    let mut active = false;
     for key in ["sm", "md", "lg"] {
         let (ms, _) = timing(motion, level, key, false, false, 0)?;
+        active |= ms > 0;
         writeln!(css, "  --ui-spring-{key}: {ms}ms;").unwrap();
     }
-    Ok(())
+    Ok(active)
 }
 
 fn settings(css: &mut String, project: &Value, engine: &Value) -> Result<(), String> {
     let ty = &engine["typography"];
-    let motion = &engine["motion"];
     let scale = &ty["scales"][project["typographyScale"]
         .as_str()
         .unwrap_or("app-balanced")];
     let density = positive(&ty["density"][project["density"].as_str().unwrap_or("comfortable")])?;
-    springs(
-        css,
-        motion,
-        project["motionLevel"].as_str().unwrap_or("subtle"),
-    )?;
     writeln!(
         css,
         "  --ui-font: {};\n  --ui-mono: {};",
@@ -139,7 +135,11 @@ fn colors(css: &mut String, keys: &[&str], mode: Option<&Value>) -> Result<(), S
 }
 
 pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
-    let engine = runtime()?;
+    render(project, assets, runtime()?)
+}
+
+fn render(project: &Value, assets: &[Value], engine: &Value) -> Result<String, String> {
+    let level = text(&project["motionLevel"])?;
     let id = text(&project["palette"]["preset"])?;
     let palette = crate::palettes::resolve(id, assets)?.value();
     let spec = &engine["colors"];
@@ -150,6 +150,7 @@ pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
     keys.sort();
     let extras = crate::palettes::extra_names(palette.and_then(|p| p.get("extras")), &keys)?;
     let mut css = String::new();
+    let mut active = false;
     for (mode, selector) in [("light", ":root"), ("dark", ":root[data-theme=\"dark\"]")] {
         if let Some(item) = palette {
             validate_mode(&item["modes"][mode], spec, item["achromatic"] == true)?;
@@ -158,6 +159,7 @@ pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
         colors(&mut css, &keys, palette.map(|p| &p["modes"][mode]))?;
         colors(&mut css, &extras, palette.map(|p| &p["extras"][mode]))?;
         if mode == "light" {
+            active = springs(&mut css, &engine["motion"], level)?;
             settings(&mut css, project, engine)?;
         }
         writeln!(css, "  color-scheme: {mode};\n}}").unwrap();
@@ -168,7 +170,7 @@ pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
         colors(&mut css, &extras, None)?;
         css.push_str("}\n}\n");
     }
-    if project["motionLevel"] != "none" {
+    if active {
         css.push_str("@media (prefers-reduced-motion: reduce) {\n:root {\n");
         springs(&mut css, &engine["motion"], "none")?;
         css.push_str("}\n}\n");
@@ -179,6 +181,33 @@ pub fn css(project: &Value, assets: &[Value]) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn legacy_springs_keep_the_static_css_bytes() {
+        let mut engine = runtime().unwrap().clone();
+        engine["version"] = "0.3.0".into();
+        for size in ["sm", "md", "lg"] {
+            engine["motion"]["scales"][size]["durationMs"] = 0.into();
+        }
+        let mut project = crate::registry::orders();
+        let expected = include_str!("../../../packages/target-vue3/example/src/ui-gen/tokens.css");
+        for level in ["none", "subtle", "expressive"] {
+            project["motionLevel"] = level.into();
+            let output = render(&project, &[], &engine).unwrap();
+            assert_eq!(output, expected.split_once('\n').unwrap().1);
+        }
+    }
+
+    #[test]
+    fn motion_level_is_required() {
+        let mut project = crate::registry::orders();
+        project.as_object_mut().unwrap().remove("motionLevel");
+        assert!(css(&project, &[]).is_err());
+        for level in [Value::Null, 1.into(), "unknown".into()] {
+            project["motionLevel"] = level;
+            assert!(css(&project, &[]).is_err());
+        }
+    }
+
     #[test]
     fn byte_equivalent_vue_tokens_and_motion_samples() {
         let assets = crate::registry::fixture();

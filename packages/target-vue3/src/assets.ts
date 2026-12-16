@@ -114,13 +114,17 @@ function extraNames(extras: Palette['extras'], slots:string[]) {
 function springs({scales,levels}:Springs, level:string) {
   if (typeof level !== 'string' || !Object.hasOwn(levels,level) || !levels[level]
     || typeof levels[level] !== 'object' || Array.isArray(levels[level])) throw new Error('Unknown motion level')
-  return ['sm','md','lg'].map((size,i) => {
+  let active = false
+  const declarations = ['sm','md','lg'].map((size,i) => {
     const spring = scales[size]
     if (!spring || spring.variable !== '--ui-spring-' + size || !Number.isSafeInteger(spring.durationMs)
       || spring.durationMs < 0) throw new Error('Invalid spring')
+    const enabled = level !== 'none' && spring.durationMs > 0
+    active ||= enabled
     const ms = level === 'expressive' ? [180,240,320][i]! : spring.durationMs
-    return '  ' + spring.variable + ': ' + (level === 'none' ? 0 : Math.min(450,ms)) + 'ms;'
+    return '  ' + spring.variable + ': ' + (enabled ? Math.min(450,ms) : 0) + 'ms;'
   })
+  return {declarations,active}
 }
 
 export function tokens(project: Project, json: ReadAsset) {
@@ -146,8 +150,9 @@ export function tokens(project: Project, json: ReadAsset) {
   if (!t || !density) throw new Error('Unknown typography scale or density')
   const metrics = [type.fonts.sans, type.fonts.mono, t.heading]
   if (metrics.some(s => /[;{}<>]|url\s*\(/i.test(s))) throw new Error('Invalid font value')
+  const motion = springs(engine.motion,project.motionLevel)
   return [
-    ':root {', mode(modes.light), ...extra('light'), ...springs(engine.motion,project.motionLevel),
+    ':root {', mode(modes.light), ...extra('light'), ...motion.declarations,
     '  --ui-font: ' + type.fonts.sans + ';', '  --ui-mono: ' + type.fonts.mono + ';',
     '  --ui-body: ' + t.bodyPx / 16 + 'rem;', '  --ui-leading: ' + Number(t.lineHeight) + ';',
     '  --ui-heading: ' + t.heading + ';', '  --ui-caption: ' + t.auxiliaryPx / 16 + 'rem;',
@@ -155,8 +160,8 @@ export function tokens(project: Project, json: ReadAsset) {
     ':root[data-theme="dark"] {', mode(modes.dark), ...extra('dark'), '  color-scheme: dark;', '}',
     ...(!system ? ['@media (forced-colors: active) {', ':root, :root[data-theme="dark"] {',
       colors(fallback,slots,true), ...extra(), '}', '}'] : []),
-    ...(project.motionLevel === 'none' ? [] : ['@media (prefers-reduced-motion: reduce) {',
-      ':root {', ...springs(engine.motion,'none'), '}', '}']),
+    ...(motion.active ? ['@media (prefers-reduced-motion: reduce) {',
+      ':root {', ...springs(engine.motion,'none').declarations, '}', '}'] : []),
   ].join('\n')
 }
 

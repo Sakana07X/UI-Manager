@@ -69,6 +69,30 @@ test('spring levels and reduced motion match the Rust byte fixtures', () => {
   }
 })
 
+test('zero-duration scales stay disabled even with expressive motion', () => {
+  const runtime=JSON.parse(engine)
+  runtime.version='0.3.0'
+  for (const spring of Object.values(runtime.motion.scales)) spring.durationMs=0
+  const render=motionLevel=>tokens({...brief(example),motionLevel},()=>runtime)
+  for (const level of ['none','subtle','expressive']) assert.equal(render(level),css(example))
+  runtime.motion.scales.md.durationMs=180
+  const [active,reset]=render('expressive').split('@media (prefers-reduced-motion: reduce)')
+  assert.equal(active.trimEnd(),css(example).replace('--ui-spring-md: 0ms','--ui-spring-md: 240ms'))
+  assert.match(reset,/--ui-spring-md: 0ms;/)
+})
+
+test('motion level must be present and valid', () => {
+  const runtime=JSON.parse(engine)
+  const project=brief(example)
+  delete project.motionLevel
+  const render=()=>tokens(project,()=>runtime)
+  assert.throws(render,/Unknown motion level/)
+  for (const level of [null,1,'unknown']) {
+    project.motionLevel=level
+    assert.throws(render,/Unknown motion level/)
+  }
+})
+
 test('paired extras are ordered in both themes and use system colors when forced', () => {
   const text=customTokens({light:{'chart-1':'#abcdef',accent:'#FE1234'},
     dark:{accent:'#012345','chart-1':'#FEDCBA'}})
