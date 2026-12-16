@@ -184,6 +184,28 @@ const SYNTHESIZED_FIELDS: &[&str] = &[
     "extras",
 ];
 
+fn is_synthesized_palette(asset: &Value) -> bool {
+    asset["kind"] == "palette"
+        && asset["pack"] == "local"
+        && asset["tags"] == json!(["palette", "synthesized"])
+        && asset["private"] != true
+        && id(&asset["id"]).is_ok_and(|name| name.starts_with("local-"))
+}
+
+fn unpin_palette(next: &mut Value, previous: &Value) {
+    let Some(overrides) = next.get_mut("assetOverrides").and_then(Value::as_array_mut) else {
+        return;
+    };
+    let count = overrides.len();
+    overrides.retain(|asset| asset["id"] != *previous || !is_synthesized_palette(asset));
+    if count > 0
+        && overrides.is_empty()
+        && let Some(project) = next.as_object_mut()
+    {
+        project.remove("assetOverrides");
+    }
+}
+
 // Carry the reviewed palette with the project so builds never need the user's registry.
 fn pin_palette(next: &mut Value, items: &[Value]) -> Result<()> {
     let name = &next["palette"]["preset"];
@@ -194,11 +216,7 @@ fn pin_palette(next: &mut Value, items: &[Value]) -> Result<()> {
     let Some(asset) = items.iter().find(|v| matches(v)) else {
         return Ok(());
     };
-    if asset["pack"] != "local"
-        || asset["tags"] != json!(["palette", "synthesized"])
-        || !id(name)?.starts_with("local-")
-        || asset["private"] == true
-    {
+    if !is_synthesized_palette(asset) {
         return Ok(());
     }
     only(asset, SYNTHESIZED_FIELDS)?;
@@ -244,6 +262,10 @@ fn settings(b: &Value, d: &Value, items: &[Value]) -> Result<Value> {
 }
 pub(super) fn candidate(b: &Value, d: &Value, items: &[Value]) -> Result<Value> {
     let mut next = settings(b, d, items)?;
+    let previous = &b["palette"]["preset"];
+    if *previous != next["palette"]["preset"] {
+        unpin_palette(&mut next, previous);
+    }
     pin_palette(&mut next, items)?;
     let components: BTreeSet<_> = items
         .iter()

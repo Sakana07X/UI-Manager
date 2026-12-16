@@ -82,17 +82,11 @@ fn standalone_palette_has_two_modes_and_eleven_steps() {
     assert!(result["palette"].get("extras").is_none());
     assert_eq!(result["wcagVerified"], true);
     for theme in ["light", "dark"] {
-        assert_eq!(
-            result["palette"]["modes"][theme].as_object().unwrap().len(),
-            22
-        );
+        let mode = &result["palette"]["modes"][theme];
+        assert_eq!(mode.as_object().unwrap().len(), 22);
     }
-    let levels = result["scale"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| v[0].as_u64().unwrap())
-        .collect::<Vec<_>>();
+    let scale = result["scale"].as_array().unwrap();
+    let levels: Vec<_> = scale.iter().map(|v| v[0].as_u64().unwrap()).collect();
     assert_eq!(
         levels,
         [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
@@ -104,28 +98,15 @@ fn offline_synthesis_matches_studio() {
     let w = Workspace::new();
     let body = request();
     let extras = body["extras"].to_string();
-    let cli = w.synthesize(
-        &COLORS,
-        &[
-            "--id",
-            "local-demo",
-            "--title",
-            "Ocean",
-            "--extras-json",
-            &extras,
-        ],
-        0,
-    );
+    let id = body["id"].as_str().unwrap();
+    let args = ["--id", id, "--title", "Ocean", "--extras-json", &extras];
+    let cli = w.synthesize(&COLORS, &args, 0);
     assert_eq!(cli["palette"]["extras"], body["extras"]);
     assert_eq!(cli["palette"]["title"]["en"], "Ocean");
     assert_eq!(cli, w.studio("synthesize", &body, 0));
     assert!(!w.0.path().join("home").exists());
-    assert!(
-        fs::read_dir(w.0.path().join("app"))
-            .unwrap()
-            .next()
-            .is_none()
-    );
+    let mut app = fs::read_dir(w.0.path().join("app")).unwrap();
+    assert!(app.next().is_none());
 }
 
 #[test]
@@ -257,4 +238,62 @@ fn approved_palette_preview_apply_and_rebuild_share_the_same_bytes() {
         fs::read_to_string(root.join("src/ui-gen/tokens.css")).unwrap(),
         tokens
     );
+    let neutral = change(&w, Some("runtime-neutral"));
+    assert!(neutral.get("assetOverrides").is_none());
+}
+
+fn change(w: &Workspace, preset: Option<&str>) -> Value {
+    let doc = w.studio("read", &json!({}), 0);
+    let mut input = json!({"base":doc["revision"]});
+    let op = if let Some(name) = preset {
+        input["draft"] = doc["draft"].clone();
+        input["draft"]["palette"] = name.into();
+        "apply"
+    } else {
+        input["undo"] = true.into();
+        "undo"
+    };
+    let preview = w.studio("preview", &input, 0);
+    input.as_object_mut().unwrap().remove("undo");
+    input["review"] = preview["review"].clone();
+    input["approved"] = true.into();
+    w.studio(op, &input, 0);
+    assert_eq!(w.call(&["build"], None, 0)["changed"], json!([]));
+    let file = w.0.path().join("app/.ui-manager.json");
+    let project: Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+    if let Some(name) = preset {
+        assert_eq!(project["palette"]["preset"], name);
+    }
+    project
+}
+
+#[test]
+fn switching_and_undo_preserve_manual_overrides_and_only_the_selected_pin() {
+    let w = Workspace::new();
+    w.call(&["new", "--target", "vue3"], None, 0);
+    let file = w.0.path().join("app/.ui-manager.json");
+    let mut project: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    let mut manual = w.synthesize(&COLORS, &["--id", "local-manual"], 0)["palette"].take();
+    manual["tags"] = json!(["palette"]);
+    project["assetOverrides"] = json!([manual]);
+    fs::write(&file, project.to_string()).unwrap();
+    let demo = save(&w);
+    let pinned = change(&w, Some("local-demo"));
+    assert_eq!(pinned["assetOverrides"], json!([manual, demo]));
+    let slate = change(&w, Some("workbench-slate"));
+    assert_eq!(slate["assetOverrides"], json!([manual]));
+    assert_eq!(change(&w, None), pinned);
+    let mut payload = request();
+    payload["base"] = w.studio("read", &json!({}), 0)["revision"].clone();
+    payload["kind"] = "palette".into();
+    payload["id"] = "local-second".into();
+    payload["seeds"]["primary"] = "#FFEE00".into();
+    let second = w.studio("save", &payload, 0);
+    let next = change(&w, Some("local-second"));
+    assert_eq!(next["assetOverrides"], json!([manual, second["palette"]]));
+    let neutral = change(&w, Some("runtime-neutral"));
+    assert_eq!(neutral["assetOverrides"], json!([manual]));
+    change(&w, Some("local-manual"));
+    let slate = change(&w, Some("workbench-slate"));
+    assert_eq!(slate["assetOverrides"], json!([manual]));
 }
