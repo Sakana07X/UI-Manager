@@ -8,8 +8,8 @@
     "ref": "c8f31ea93ee21ffc1531f7acdcc9a76d9775f062",
     "license": "MIT",
     "coverage": {
-      "zh": "仅采用根说明第 19–21 行的双端滚动验收方法，适用根许可第一部分 MIT。未访问、复制或转换模板目录、成品及其素材。",
-      "en": "Only the cross-device scroll review in README lines 19–21, under section 1 (MIT) of the root license. No template directory, builds or media were accessed, copied or adapted."
+      "zh": "仅采用根说明中的滚动规划与交付检查，遵循许可第一部分。",
+      "en": "Scroll planning and delivery checks from the root README under license section one."
     }
   },
   "author": "Scrolltide",
@@ -59,6 +59,120 @@
       "appliesTo": [
         "uupm-scenario-11",
         "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "scrolltide-skill-brief",
+      "sourceId": "scrolltide-skill",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Scroll review",
+      "sourceCategoryLabel": {
+        "zh": "滚动验收",
+        "en": "Scroll review"
+      },
+      "sourceKey": "README.md#L15-L16",
+      "url": "https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/README.md#L15-L16",
+      "title": {
+        "zh": "一句话定义滚动变化",
+        "en": "Define the scroll event in one sentence"
+      },
+      "when": {
+        "zh": "规划叙事页",
+        "en": "Planning a narrative page"
+      },
+      "recommendation": {
+        "zh": "先说明滚动时什么发生变化，再按动作与页面形态选参考。",
+        "en": "Name what changes during scrolling before choosing references by action and page shape."
+      },
+      "counterexample": {
+        "zh": "仅按配色选择参考",
+        "en": "Choosing by palette alone"
+      },
+      "tags": [
+        "滚动",
+        "scroll",
+        "brief"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "scrolltide-skill-stall",
+      "sourceId": "scrolltide-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Scroll review",
+      "sourceCategoryLabel": {
+        "zh": "滚动验收",
+        "en": "Scroll review"
+      },
+      "sourceKey": "README.md#L37-L38",
+      "url": "https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/README.md#L37-L38",
+      "title": {
+        "zh": "对比固定区域是否停滞",
+        "en": "Detect stalled pinned scenes"
+      },
+      "when": {
+        "zh": "页面滚动而主画面固定",
+        "en": "A pinned scene spans scroll positions"
+      },
+      "recommendation": {
+        "zh": "比较相邻检查点，确认应变化的场景确实推进。",
+        "en": "Compare consecutive checkpoints for expected changes inside the pinned area."
+      },
+      "counterexample": {
+        "zh": "只验首帧",
+        "en": "Checking the first frame alone"
+      },
+      "tags": [
+        "滚动",
+        "scroll",
+        "pinned"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "scrolltide-skill-handoff",
+      "sourceId": "scrolltide-skill",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Scroll review",
+      "sourceCategoryLabel": {
+        "zh": "滚动验收",
+        "en": "Scroll review"
+      },
+      "sourceKey": "README.md#L19-L22",
+      "url": "https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/README.md#L19-L22",
+      "title": {
+        "zh": "交付前标明待替换项",
+        "en": "Identify replacements before delivery"
+      },
+      "when": {
+        "zh": "交接滚动页面",
+        "en": "Handing over a scrolling page"
+      },
+      "recommendation": {
+        "zh": "附上检查截图和发布前待替换清单，核查字体、视频和外链资源。",
+        "en": "Include screenshots and a prelaunch replacement list. Check fonts, videos and externally linked assets."
+      },
+      "counterexample": {
+        "zh": "只交付首屏截图",
+        "en": "Delivering only a hero screenshot"
+      },
+      "tags": [
+        "交接",
+        "scroll",
+        "handoff"
+      ],
+      "appliesTo": [
+        "uupm-scenario-181",
+        "uupm-scenario-11"
       ]
     }
   ]

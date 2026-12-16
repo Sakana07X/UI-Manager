@@ -98,6 +98,125 @@
         "裁切"
       ],
       "appliesTo": []
+    },
+    {
+      "id": "sakuga-vfx-form",
+      "sourceId": "sakuga-vfx",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Switch feedback",
+      "sourceCategoryLabel": {
+        "zh": "开关反馈",
+        "en": "Switch feedback"
+      },
+      "sourceKey": "toggle/README.md#L28-L35",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/toggle/README.md#L28-L35",
+      "title": {
+        "zh": "让开关状态参与表单",
+        "en": "Include switches in form state"
+      },
+      "when": {
+        "zh": "动效开关用于偏好表单",
+        "en": "An animated switch appears in settings"
+      },
+      "recommendation": {
+        "zh": "提供读屏名称，核对选中时提交的名称和值，并检查禁用后无法切换。",
+        "en": "Label the switch, check the submitted name and value when on and verify disabled behavior."
+      },
+      "counterexample": {
+        "zh": "只测试动画播放",
+        "en": "Testing playback alone"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "form"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "sakuga-vfx-clearance",
+      "sourceId": "sakuga-vfx",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Switch feedback",
+      "sourceCategoryLabel": {
+        "zh": "开关反馈",
+        "en": "Switch feedback"
+      },
+      "sourceKey": "toggle/README.md#L35-L37",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/toggle/README.md#L35-L37",
+      "title": {
+        "zh": "为开关效果留出绘制空间",
+        "en": "Reserve switch effect clearance"
+      },
+      "when": {
+        "zh": "开关上方有邻接内容",
+        "en": "Content sits above a switch"
+      },
+      "recommendation": {
+        "zh": "按效果的外扩范围检查上下左右留白，尤其核对顶部空间。",
+        "en": "Check clearance on all sides against the effect extent, especially above the control."
+      },
+      "counterexample": {
+        "zh": "只用开关轨道高度估算",
+        "en": "Estimating from track height alone"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "overflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "sakuga-vfx-reduce",
+      "sourceId": "sakuga-vfx",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Switch feedback",
+      "sourceCategoryLabel": {
+        "zh": "开关反馈",
+        "en": "Switch feedback"
+      },
+      "sourceKey": "toggle/README.md#L43-L47",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/toggle/README.md#L43-L47",
+      "title": {
+        "zh": "减弱动效直接显示末帧",
+        "en": "Jump to the final switch frame"
+      },
+      "when": {
+        "zh": "系统要求减弱动效",
+        "en": "Reduced motion is requested"
+      },
+      "recommendation": {
+        "zh": "跳过中间绘制帧，直接呈现切换结果。",
+        "en": "Skip intermediate frames and show the resulting switch state immediately."
+      },
+      "counterexample": {
+        "zh": "停在切换前的旧画面",
+        "en": "Freezing the old state"
+      },
+      "tags": [
+        "开关",
+        "reduced",
+        "motion"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ],
+      "timing": {
+        "trigger": "reduced motion toggle",
+        "duration": "immediate final frame",
+        "easing": "none"
+      }
     }
   ]
 }

@@ -37,8 +37,8 @@
       "ref": "1809c3b178b085c80d99a14c80a764270dae0e74",
       "license": "MIT",
       "coverage": {
-        "zh": "分析看板的六区结构投影，非官方视觉或 React 组件。",
-        "en": "Six-region analytics layout projection, not the original visual design or a React component."
+        "zh": "页面模板的区块顺序与分栏示意。格数用于表达相对占位。",
+        "en": "Template regions and ordering with schematic grid proportions."
       },
       "author": "Meta Platforms, Inc. and affiliates",
       "licensePath": "LICENSE"
@@ -65,8 +65,8 @@
       "ref": "896748a3220f50b16070b065941d9abba9e9b4f3",
       "license": "CC-BY-4.0",
       "coverage": {
-        "zh": "改编自 Damir Sokolovsky（@heydamir）的 unslop，仅作界面文案审查。",
-        "en": "Adapted from unslop by Damir Sokolovsky (@heydamir); interface copy review only."
+        "zh": "改编自 Damir Sokolovsky（@heydamir）的 unslop，涵盖文案、图表和动效审查。",
+        "en": "Adapted from unslop by Damir Sokolovsky (@heydamir) for copy, chart and motion review."
       },
       "author": "Damir Sokolovsky (@heydamir)",
       "licensePath": "LICENSE"
@@ -79,8 +79,8 @@
       "ref": "1131843e5f3e76c86e1e5bcb33ec2496eb55c668",
       "license": "MIT",
       "coverage": {
-        "zh": "仅收录对齐、空态与本地化检查，不替代项目规则。",
-        "en": "Alignment, empty-state and localization checks, not global project rules."
+        "zh": "信息取舍、操作层级、状态和实测检查。",
+        "en": "Checks for content, action hierarchy, states and measurements."
       },
       "author": "lipeiyu898-hub",
       "licensePath": "LICENSE"
@@ -121,8 +121,8 @@
       "ref": "0259b2b67eeb664887d52924a0160a57a5ecaa95",
       "license": "MIT",
       "coverage": {
-        "zh": "仅收录组合框的焦点、键盘与虚拟化说明，不嵌入组件或外部示例。",
-        "en": "Combobox focus, keyboard and virtualization guidance only; no embedded components or external examples."
+        "zh": "组件键盘操作、焦点与状态语义。仅转述组件文档。",
+        "en": "Keyboard, focus and state guidance from component documentation."
       },
       "author": "UnoVue",
       "licensePath": "LICENSE"
@@ -135,8 +135,8 @@
       "ref": "b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e",
       "license": "MIT",
       "coverage": {
-        "zh": "仅收录 Vue 拖动控制语义，不包含运行库、代码示例或虚构的动画参数。",
-        "en": "Vue drag-control semantics only. No runtime, code samples or inferred timing values."
+        "zh": "拖动、弹簧、共享布局、退出、滚动与减弱动效的 Vue 行为。",
+        "en": "Vue drag, spring, shared layout, exit, scroll and reduced motion behavior."
       },
       "author": "Rick Huang",
       "licensePath": "LICENSE"
@@ -149,10 +149,10 @@
       "ref": "adbd2adde0a299a3956ea288fb444ec01891ca41",
       "license": "MIT",
       "coverage": {
-        "zh": "仅选 AbanoubMagdy1 的翻面开关，转述状态与位移。未引入示例标记、样式、图标或字体。",
-        "en": "One flip switch by AbanoubMagdy1. Only the checked state and movement are described. No markup, stylesheets, icons or fonts."
+        "zh": "独立 HTML 与 CSS 示例中的按钮、输入、选择和等待反馈。作者逐件列于署名文件。",
+        "en": "Button, input, selection and loading feedback from standalone HTML and CSS examples. Individual credits appear in the notice."
       },
-      "author": "Uiverse.io · AbanoubMagdy1",
+      "author": "Uiverse.io · AbanoubMagdy1 · Botwe-Felix5820 · BurgiSimon · Javierrocadev · Alaner-xs · Praashoo7 · SanthoshSJ-Dev · A-nshuman · AHMED-MIT · Adir-SL",
       "licensePath": "LICENSE"
     },
     {
@@ -163,8 +163,8 @@
       "ref": "a82d4693aa965034e676f0abf3bd4fcbdac8243c",
       "license": "MIT",
       "coverage": {
-        "zh": "只选原作共用交互样式中的焦点与按压反馈。按上游署名表排除 Fluent UI、Astryx 等第三方示例和依赖。",
-        "en": "Only focus and press behavior from the original controls stylesheet. Third-party examples and dependencies, including Fluent UI and Astryx, are excluded per the credits."
+        "zh": "仅取观默原创控件的操作、手势与反馈状态，排除嵌套组件库。",
+        "en": "Action, gesture and feedback states from Guanmo’s original controls. Nested libraries are excluded."
       },
       "author": "观默 (Guanmo) · guanmo-ai",
       "licensePath": "LICENSE"
@@ -177,8 +177,8 @@
       "ref": "02ef1f4dd387203d696a925f856fc8217309f8fa",
       "license": "MIT",
       "coverage": {
-        "zh": "仅选按钮按压缩放指南中的时间、取消和减弱动效规则。不含演示、复刻案例、脚本或另行授权的字体。",
-        "en": "Only timing, cancellation and reduced-motion rules from the button press guide. No demos, famous-effect reproductions, scripts or separately licensed fonts."
+        "zh": "微交互指南的时序、触发与中断处理。仅转述文字，不含演示或素材。",
+        "en": "Timing, triggers and interruptions from microinteraction guides. No demos or assets."
       },
       "author": "Matin Monshizadeh",
       "licensePath": "LICENSE"
@@ -247,8 +247,8 @@
       "ref": "c8f31ea93ee21ffc1531f7acdcc9a76d9775f062",
       "license": "MIT",
       "coverage": {
-        "zh": "仅采用根说明第 19–21 行的双端滚动验收方法，适用根许可第一部分 MIT。未访问、复制或转换模板目录、成品及其素材。",
-        "en": "Only the cross-device scroll review in README lines 19–21, under section 1 (MIT) of the root license. No template directory, builds or media were accessed, copied or adapted."
+        "zh": "仅采用根说明中的滚动规划与交付检查，遵循许可第一部分。",
+        "en": "Scroll planning and delivery checks from the root README under license section one."
       },
       "author": "Scrolltide",
       "licensePath": "LICENSE"
@@ -7980,6 +7980,924 @@
       ]
     },
     {
+      "id": "meta-astryx-detail-page",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/detail-page/page.tsx#L671-L715",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/detail-page/page.tsx#L671-L715",
+      "title": {
+        "zh": "订单详情与时间线",
+        "en": "Order details and timeline"
+      },
+      "when": {
+        "zh": "核查订单履历",
+        "en": "Reviewing order history"
+      },
+      "recommendation": {
+        "zh": "宽屏把详情放在右栏，主栏依次放商品、发票、时间线。窄屏将详情接在时间线后。",
+        "en": "Keep details beside items, invoice and timeline. On narrow screens move details below the timeline."
+      },
+      "counterexample": {
+        "zh": "窄屏直接隐藏详情",
+        "en": "Dropping details on mobile"
+      },
+      "tags": [
+        "订单",
+        "detail",
+        "split"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "订单标题",
+          "en": "Order header"
+        },
+        {
+          "zh": "商品",
+          "en": "Items"
+        },
+        {
+          "zh": "详情",
+          "en": "Details"
+        },
+        {
+          "zh": "发票",
+          "en": "Invoice"
+        },
+        {
+          "zh": "时间线",
+          "en": "Timeline"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "order-header",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "items",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "details",
+          "cols": 1,
+          "rows": 3
+        },
+        {
+          "key": "invoice",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "timeline",
+          "cols": 3,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-checkout-wizard",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/checkout-wizard/page.tsx#L670-L708",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/checkout-wizard/page.tsx#L670-L708",
+      "title": {
+        "zh": "分步结账与订单摘要",
+        "en": "Checkout beside an order summary"
+      },
+      "when": {
+        "zh": "结账时核对金额",
+        "en": "Checking costs during checkout"
+      },
+      "recommendation": {
+        "zh": "标题下并排放分步表单和摘要。窄屏先展示摘要，键盘顺序也随之调整。",
+        "en": "Pair the step form and summary below the title. Stack the summary first on narrow screens in both reading and focus order."
+      },
+      "counterexample": {
+        "zh": "仅用视觉顺序调换两栏",
+        "en": "Reversing columns visually only"
+      },
+      "tags": [
+        "结账",
+        "checkout",
+        "wizard"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "结账标题",
+          "en": "Checkout"
+        },
+        {
+          "zh": "步骤",
+          "en": "Steps"
+        },
+        {
+          "zh": "订单摘要",
+          "en": "Order summary"
+        },
+        {
+          "zh": "当前表单",
+          "en": "Current form"
+        },
+        {
+          "zh": "操作",
+          "en": "Actions"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "checkout",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "steps",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "order-summary",
+          "cols": 2,
+          "rows": 3
+        },
+        {
+          "key": "current-form",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "actions",
+          "cols": 2,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-form-wizard-vertical",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/form-wizard-vertical/page.tsx#L6-L21",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/form-wizard-vertical/page.tsx#L6-L21",
+      "title": {
+        "zh": "常驻步骤栏与底部操作",
+        "en": "Persistent step rail and footer"
+      },
+      "when": {
+        "zh": "步骤名称需要解释",
+        "en": "Step names need explanations"
+      },
+      "recommendation": {
+        "zh": "让带说明的五步侧栏与表单独立滚动，底部操作横跨两栏。",
+        "en": "Scroll the five annotated steps independently of the form. Span both columns with the action footer."
+      },
+      "counterexample": {
+        "zh": "长表单滚到底才能继续",
+        "en": "Continue disappears below long forms"
+      },
+      "tags": [
+        "表单",
+        "wizard",
+        "steps"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "步骤说明",
+          "en": "Step guide"
+        },
+        {
+          "zh": "当前表单",
+          "en": "Form"
+        },
+        {
+          "zh": "流程操作",
+          "en": "Flow actions"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "step-guide",
+          "cols": 1,
+          "rows": 3
+        },
+        {
+          "key": "form",
+          "cols": 3,
+          "rows": 3
+        },
+        {
+          "key": "flow-actions",
+          "cols": 4,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-settings-sidebar",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/settings-sidebar/page.tsx#L349-L397",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/settings-sidebar/page.tsx#L349-L397",
+      "title": {
+        "zh": "窄屏账户设置",
+        "en": "Narrow account settings"
+      },
+      "when": {
+        "zh": "手机上编辑登录设置",
+        "en": "Editing login settings on mobile"
+      },
+      "recommendation": {
+        "zh": "用返回键与一级标题替代常驻侧栏，再按标签区分登录与共享访问。",
+        "en": "Replace persistent navigation with Back and a primary heading. Separate login and shared access with tabs."
+      },
+      "counterexample": {
+        "zh": "详情页没有返回分类入口",
+        "en": "No way back to categories"
+      },
+      "tags": [
+        "设置",
+        "settings",
+        "tabs"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "返回与标题",
+          "en": "Back and title"
+        },
+        {
+          "zh": "访问标签",
+          "en": "Access tabs"
+        },
+        {
+          "zh": "登录设置",
+          "en": "Login settings"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "back-and-title",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "access-tabs",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "login-settings",
+          "cols": 4,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-dashboard-scorecard",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/dashboard-scorecard/page.tsx#L817-L933",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/dashboard-scorecard/page.tsx#L817-L933",
+      "title": {
+        "zh": "指标、目标和趋势侧注",
+        "en": "Scorecards with a narrative rail"
+      },
+      "when": {
+        "zh": "周期性复盘经营指标",
+        "en": "Periodic operations review"
+      },
+      "recommendation": {
+        "zh": "周期工具栏下依次排列指标、目标达成和趋势，宽屏在侧栏解读，窄屏把解读移到前面。",
+        "en": "Order metrics, goal attainment and trends under period controls. Move the side narrative above them on narrow screens."
+      },
+      "counterexample": {
+        "zh": "缩窄时丢弃解读",
+        "en": "Dropping commentary at small widths"
+      },
+      "tags": [
+        "指标",
+        "dashboard",
+        "metrics"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "周期",
+          "en": "Period"
+        },
+        {
+          "zh": "指标",
+          "en": "Metrics"
+        },
+        {
+          "zh": "解读",
+          "en": "Narrative"
+        },
+        {
+          "zh": "目标",
+          "en": "Goals"
+        },
+        {
+          "zh": "趋势",
+          "en": "Trends"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "period",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "metrics",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "narrative",
+          "cols": 1,
+          "rows": 4
+        },
+        {
+          "key": "goals",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "trends",
+          "cols": 3,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-table-filter",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-filter/page.tsx#L6-L24",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-filter/page.tsx#L6-L24",
+      "title": {
+        "zh": "筛选、批量编辑与行详情",
+        "en": "Filters, bulk edits and row details"
+      },
+      "when": {
+        "zh": "多选工单并核查单条记录",
+        "en": "Inspecting jobs while editing a selection"
+      },
+      "recommendation": {
+        "zh": "筛选与批量操作共用工具行。点行开侧栏，复选框独立控制批量选择。",
+        "en": "Share one row between filtering and bulk actions. Open details on row click and reserve checkboxes for selection."
+      },
+      "counterexample": {
+        "zh": "读详情改变批量范围",
+        "en": "Inspection changes the edit set"
+      },
+      "tags": [
+        "数据表",
+        "table",
+        "selection"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "筛选或批量操作",
+          "en": "Filters or bulk actions"
+        },
+        {
+          "zh": "工单表",
+          "en": "Jobs"
+        },
+        {
+          "zh": "行详情",
+          "en": "Row details"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "filters-or-bulk-actions",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "jobs",
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "key": "row-details",
+          "cols": 1,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-saved-view",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-filter/page.tsx#L4594-L4664",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-filter/page.tsx#L4594-L4664",
+      "title": {
+        "zh": "新建与维护数据表视图",
+        "en": "Create and manage saved table views"
+      },
+      "when": {
+        "zh": "保存可复用筛选",
+        "en": "Saving reusable filters"
+      },
+      "recommendation": {
+        "zh": "名称下展示配置摘要，创建时拦截空名，编辑时把删除与保存分置两端。",
+        "en": "Preview settings below the name. Block blank names at creation and separate Delete from Save when editing."
+      },
+      "counterexample": {
+        "zh": "保存和删除紧挨排列",
+        "en": "Placing Save next to Delete"
+      },
+      "tags": [
+        "数据表",
+        "table",
+        "CRUD"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "视图名",
+          "en": "View name"
+        },
+        {
+          "zh": "配置摘要",
+          "en": "Configuration"
+        },
+        {
+          "zh": "删除",
+          "en": "Delete"
+        },
+        {
+          "zh": "保存",
+          "en": "Save"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "view-name",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "configuration",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "key": "delete",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "save",
+          "cols": 2,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-table-page",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-page/page.tsx#L877-L993",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-page/page.tsx#L877-L993",
+      "title": {
+        "zh": "带局部合计的发票表",
+        "en": "Invoice table with partial totals"
+      },
+      "when": {
+        "zh": "按范围筛选发票行",
+        "en": "Filtering invoice lines"
+      },
+      "recommendation": {
+        "zh": "单据资料下先选范围再搜索，行表后放合计，筛选时提示金额只覆盖部分明细。",
+        "en": "Scope then search below invoice facts. Follow the line table with totals and flag partial sums when filtered."
+      },
+      "counterexample": {
+        "zh": "将当前小计当整单金额",
+        "en": "Presenting a subtotal as the full invoice"
+      },
+      "tags": [
+        "发票",
+        "table",
+        "totals"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "单据资料",
+          "en": "Invoice facts"
+        },
+        {
+          "zh": "范围",
+          "en": "Scope"
+        },
+        {
+          "zh": "搜索",
+          "en": "Search"
+        },
+        {
+          "zh": "明细",
+          "en": "Lines"
+        },
+        {
+          "zh": "合计",
+          "en": "Totals"
+        },
+        {
+          "zh": "筛选提示",
+          "en": "Partial totals warning"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "invoice-facts",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "scope",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "search",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "lines",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "key": "totals",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "partial-totals-warning",
+          "cols": 4,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-table-inbox",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-inbox/page.tsx#L2683-L2824",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-inbox/page.tsx#L2683-L2824",
+      "title": {
+        "zh": "会话队列与阅读窗",
+        "en": "Queue and reading pane"
+      },
+      "when": {
+        "zh": "逐条处理消息",
+        "en": "Triaging messages"
+      },
+      "recommendation": {
+        "zh": "分类标签下并排展示队列和可调宽阅读窗，空分类提供返回收件箱的操作。",
+        "en": "Pair the queue with a resizable reader below category tabs. Offer a route to the inbox from an empty category."
+      },
+      "counterexample": {
+        "zh": "把清空的队列报成搜索失败",
+        "en": "Calling a clear queue a failed search"
+      },
+      "tags": [
+        "收件箱",
+        "list",
+        "split"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "分类",
+          "en": "Categories"
+        },
+        {
+          "zh": "会话列表",
+          "en": "Threads"
+        },
+        {
+          "zh": "阅读窗",
+          "en": "Reader"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "categories",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "threads",
+          "cols": 2,
+          "rows": 2
+        },
+        {
+          "key": "reader",
+          "cols": 2,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-empty-actions",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/blocks/components/EmptyState/EmptyStateActions.tsx#L14-L37",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/blocks/components/EmptyState/EmptyStateActions.tsx#L14-L37",
+      "title": {
+        "zh": "无结果时清除筛选",
+        "en": "Clear filters from an empty search"
+      },
+      "when": {
+        "zh": "列表没有匹配项",
+        "en": "No list matches"
+      },
+      "recommendation": {
+        "zh": "用图标、标题和解释说明无结果，主操作清空筛选，次操作返回。",
+        "en": "Pair a search icon and empty title with an explanation. Prioritize resetting filters over going back."
+      },
+      "counterexample": {
+        "zh": "只放一张空白插图",
+        "en": "An illustration with no recovery"
+      },
+      "tags": [
+        "空态",
+        "empty",
+        "list"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "搜索图标",
+          "en": "Search icon"
+        },
+        {
+          "zh": "无结果",
+          "en": "No matches"
+        },
+        {
+          "zh": "调整建议",
+          "en": "Search advice"
+        },
+        {
+          "zh": "返回",
+          "en": "Back"
+        },
+        {
+          "zh": "清除筛选",
+          "en": "Clear filters"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "search-icon",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "no-matches",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "search-advice",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "back",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "clear-filters",
+          "cols": 2,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-file-explorer",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/file-explorer/page.tsx#L354-L596",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/file-explorer/page.tsx#L354-L596",
+      "title": {
+        "zh": "层级列与文件信息",
+        "en": "Hierarchy columns and file facts"
+      },
+      "when": {
+        "zh": "浏览多级目录",
+        "en": "Browsing nested folders"
+      },
+      "recommendation": {
+        "zh": "横向可滚区域按层排列紧凑列表，末列显示选中文件的日期和类型。",
+        "en": "Arrange compact hierarchy lists in a horizontal scroller. End with dates and type for the selected file."
+      },
+      "counterexample": {
+        "zh": "每选文件就切走目录",
+        "en": "Replacing the directory on selection"
+      },
+      "tags": [
+        "文件",
+        "explorer",
+        "columns"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "文件工具",
+          "en": "File tools"
+        },
+        {
+          "zh": "文件层级",
+          "en": "Folder columns"
+        },
+        {
+          "zh": "文件信息",
+          "en": "File info"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "file-tools",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "folder-columns",
+          "cols": 2,
+          "rows": 2
+        },
+        {
+          "key": "file-info",
+          "cols": 2,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-kanban-board",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/kanban-board/page.tsx#L765-L862",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/kanban-board/page.tsx#L765-L862",
+      "title": {
+        "zh": "看板工具与状态列",
+        "en": "Board toolbar and status lanes"
+      },
+      "when": {
+        "zh": "按阶段跟踪任务",
+        "en": "Tracking work by stage"
+      },
+      "recommendation": {
+        "zh": "将计数、选择器和操作放入顶部工具栏，下方横排工作流各列。",
+        "en": "Group counts, selection controls and actions above horizontal workflow columns."
+      },
+      "counterexample": {
+        "zh": "每列重复全局筛选",
+        "en": "Duplicating global filters in every lane"
+      },
+      "tags": [
+        "看板",
+        "kanban",
+        "board"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "看板工具",
+          "en": "Board tools"
+        },
+        {
+          "zh": "待办",
+          "en": "To do"
+        },
+        {
+          "zh": "进行中",
+          "en": "In progress"
+        },
+        {
+          "zh": "审核",
+          "en": "In review"
+        },
+        {
+          "zh": "完成",
+          "en": "Done"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "board-tools",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "to-do",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "key": "in-progress",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "key": "in-review",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "key": "done",
+          "cols": 1,
+          "rows": 2
+        }
+      ]
+    },
+    {
       "id": "stitch-skills-color-roles",
       "sourceId": "stitch-skills",
       "kind": "workflow",
@@ -8103,6 +9021,158 @@
       ]
     },
     {
+      "id": "stitch-skills-type",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L291-L303",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L291-L303",
+      "title": {
+        "zh": "把字号层级映射到用途",
+        "en": "Map type levels to usage"
+      },
+      "when": {
+        "zh": "整理排版规范",
+        "en": "Documenting typography"
+      },
+      "recommendation": {
+        "zh": "记录标题和正文的字号、字重、字距与行高，关联卡片和首屏实例。",
+        "en": "Record size, weight, tracking and leading for headings and body. Link each to card and hero uses."
+      },
+      "counterexample": {
+        "zh": "只列字体家族",
+        "en": "Listing only font families"
+      },
+      "tags": [
+        "排版",
+        "typography",
+        "workflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "stitch-skills-inputs",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L328-L334",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L328-L334",
+      "title": {
+        "zh": "提取表单控件约束",
+        "en": "Extract form control constraints"
+      },
+      "when": {
+        "zh": "规范化输入组件",
+        "en": "Documenting input components"
+      },
+      "recommendation": {
+        "zh": "对照按钮检查圆角，记录边框、焦点、内边距与触控目标。",
+        "en": "Compare corners with buttons and capture borders, focus behavior, padding and target size."
+      },
+      "counterexample": {
+        "zh": "只抄默认边框色",
+        "en": "Recording only the resting border color"
+      },
+      "tags": [
+        "表单",
+        "input",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "stitch-skills-grid",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L347-L359",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L347-L359",
+      "title": {
+        "zh": "记录网格收拢规则",
+        "en": "Document grid collapse"
+      },
+      "when": {
+        "zh": "页面跨多个宽度",
+        "en": "Page spans several widths"
+      },
+      "recommendation": {
+        "zh": "分开记录基础间距、区段间隔和边距，说明列如何收拢与内边距如何变化。",
+        "en": "Separate base spacing, section gaps and edge margins. Describe column collapse and padding changes."
+      },
+      "counterexample": {
+        "zh": "只提供桌面列数",
+        "en": "Listing only desktop columns"
+      },
+      "tags": [
+        "布局",
+        "grid",
+        "workflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "stitch-skills-cards",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L315-L320",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L315-L320",
+      "title": {
+        "zh": "分解卡片表面规则",
+        "en": "Describe card surfaces"
+      },
+      "when": {
+        "zh": "同一页面有多种卡片",
+        "en": "A page mixes card treatments"
+      },
+      "recommendation": {
+        "zh": "区分常驻与悬停阴影，记录边框、圆角、留白和图片是否贴边。",
+        "en": "Distinguish persistent from hover shadows. Record borders, radius, padding and edge-to-edge imagery."
+      },
+      "counterexample": {
+        "zh": "只写卡片有层次感",
+        "en": "Calling cards layered without detail"
+      },
+      "tags": [
+        "卡片",
+        "card",
+        "workflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-17"
+      ]
+    },
+    {
       "id": "unslop-comparison",
       "sourceId": "unslop",
       "kind": "review",
@@ -8187,6 +9257,158 @@
         "uupm-scenario-1",
         "uupm-scenario-5",
         "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "unslop-icons",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L96-L100",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L96-L100",
+      "title": {
+        "zh": "统一图标列与文字起点",
+        "en": "Align icon slots and labels"
+      },
+      "when": {
+        "zh": "列表行带不同图标",
+        "en": "Rows use different icons"
+      },
+      "recommendation": {
+        "zh": "给图标固定列宽，统一描边与文字间距，去掉没有信息作用的装饰。",
+        "en": "Fix slot width, stroke and label gap across rows. Remove redundant decoration."
+      },
+      "counterexample": {
+        "zh": "图标轮廓决定文字起点",
+        "en": "Glyph outlines determine text alignment"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "alignment"
+      ],
+      "appliesTo": [
+        "uupm-scenario-165",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "unslop-chart",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L144-L146",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L144-L146",
+      "title": {
+        "zh": "用强调色标出比较重点",
+        "en": "Reserve chart accents for the comparison"
+      },
+      "when": {
+        "zh": "单系列图表",
+        "en": "Single-series chart"
+      },
+      "recommendation": {
+        "zh": "弱化网格和次要数据，把强调色留给当前关注的时段或系列。",
+        "en": "Mute grid lines and secondary data. Reserve the accent for the period or series under review."
+      },
+      "counterexample": {
+        "zh": "每根柱子颜色不同",
+        "en": "Each bar has a different color"
+      },
+      "tags": [
+        "图表",
+        "chart",
+        "accent"
+      ],
+      "appliesTo": [
+        "uupm-scenario-6",
+        "uupm-scenario-7"
+      ]
+    },
+    {
+      "id": "unslop-encoding",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L147-L149",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L147-L149",
+      "title": {
+        "zh": "按数据关系选择图形",
+        "en": "Match charts to data relationships"
+      },
+      "when": {
+        "zh": "审查分析看板",
+        "en": "Auditing a dashboard"
+      },
+      "recommendation": {
+        "zh": "趋势用线，比较用条，单一目标用进度条。",
+        "en": "Use lines for trends, bars for comparisons and progress for a single goal."
+      },
+      "counterexample": {
+        "zh": "用折线串联无序类别",
+        "en": "Connecting unordered categories with a line"
+      },
+      "tags": [
+        "图表",
+        "chart",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-102"
+      ]
+    },
+    {
+      "id": "unslop-motion",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L170-L174",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L170-L174",
+      "title": {
+        "zh": "审查无意义的循环",
+        "en": "Audit decorative loops"
+      },
+      "when": {
+        "zh": "多个区域持续闪动",
+        "en": "Several areas pulse continuously"
+      },
+      "recommendation": {
+        "zh": "移除静态信息的循环强调，显式列出需要过渡的属性。",
+        "en": "Remove loops on static information and name the properties that need transitions."
+      },
+      "counterexample": {
+        "zh": "所有属性一起过渡",
+        "en": "Transitioning every property"
+      },
+      "tags": [
+        "动效",
+        "motion",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-7"
       ]
     },
     {
@@ -8318,6 +9540,234 @@
       ]
     },
     {
+      "id": "ui-polish-prune",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L10-L11",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L10-L11",
+      "title": {
+        "zh": "筛掉冗余信息",
+        "en": "Trim redundant information"
+      },
+      "when": {
+        "zh": "卡片层层嵌套",
+        "en": "Cards nest inside cards"
+      },
+      "recommendation": {
+        "zh": "逐项检查缺失风险、重复程度和当下用途，优先删重复说明。",
+        "en": "Check the risk of omission, duplication and immediate use. Trim redundant hints first."
+      },
+      "counterexample": {
+        "zh": "给重复信息再加分组",
+        "en": "Grouping duplicates again"
+      },
+      "tags": [
+        "信息",
+        "review",
+        "hierarchy"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-101"
+      ]
+    },
+    {
+      "id": "ui-polish-priority",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L15-L17",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L15-L17",
+      "title": {
+        "zh": "让主操作突出",
+        "en": "Give the main action priority"
+      },
+      "when": {
+        "zh": "筛选与提交同时出现",
+        "en": "Filters accompany submission"
+      },
+      "recommendation": {
+        "zh": "保留一个突出的主按钮，降低视图切换与筛选的视觉权重。",
+        "en": "Emphasize one primary button and give filters and view switches less weight."
+      },
+      "counterexample": {
+        "zh": "每个筛选都用主色填满",
+        "en": "Every filter has primary fill"
+      },
+      "tags": [
+        "按钮",
+        "action",
+        "hierarchy"
+      ],
+      "appliesTo": [
+        "uupm-scenario-102",
+        "uupm-scenario-3"
+      ]
+    },
+    {
+      "id": "ui-polish-prerequisite",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L17-L19",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L17-L19",
+      "title": {
+        "zh": "提前暴露生效条件",
+        "en": "Expose prerequisites early"
+      },
+      "when": {
+        "zh": "后续功能依赖配置",
+        "en": "A feature needs prior setup"
+      },
+      "recommendation": {
+        "zh": "在首屏就地说明必做步骤，让用户进入流程前知道条件。",
+        "en": "Explain required setup inline on the first screen before users enter the flow."
+      },
+      "counterexample": {
+        "zh": "提交后才提示尚未配置",
+        "en": "Revealing missing setup after submission"
+      },
+      "tags": [
+        "引导",
+        "onboarding",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-163",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "ui-polish-measure",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L24-L28",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L24-L28",
+      "title": {
+        "zh": "实测布局偏差",
+        "en": "Measure layout drift"
+      },
+      "when": {
+        "zh": "改动前后对齐存疑",
+        "en": "Checking alignment changes"
+      },
+      "recommendation": {
+        "zh": "读取预览中的尺寸与间距，按原始像素标注并比较前后截图。",
+        "en": "Measure dimensions and gaps in preview. Compare captures with annotations at native resolution."
+      },
+      "counterexample": {
+        "zh": "凭缩略图估算间距",
+        "en": "Estimating gaps from thumbnails"
+      },
+      "tags": [
+        "对齐",
+        "review",
+        "spacing"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "ui-polish-states",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L35-L38",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L35-L38",
+      "title": {
+        "zh": "检查窄屏与异常状态",
+        "en": "Check narrow screens and edge states"
+      },
+      "when": {
+        "zh": "组件即将交付",
+        "en": "Component handoff"
+      },
+      "recommendation": {
+        "zh": "带超长文案检查窄屏横溢，补查焦点、禁用、加载与错误状态。",
+        "en": "Check narrow widths with long strings and inspect focus, disabled, loading and error states."
+      },
+      "counterexample": {
+        "zh": "只看默认成功态",
+        "en": "Reviewing only the default success state"
+      },
+      "tags": [
+        "窄屏",
+        "states",
+        "overflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "ui-polish-triage",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L24-L25",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L24-L25",
+      "title": {
+        "zh": "按影响组织审查记录",
+        "en": "Rank findings by impact"
+      },
+      "when": {
+        "zh": "页面问题较多",
+        "en": "A crowded review backlog"
+      },
+      "recommendation": {
+        "zh": "把每个现象连到原因和改法，按影响排序，优先考虑能否删减。",
+        "en": "Connect each symptom to a cause and remedy. Rank by impact and consider removal first."
+      },
+      "counterexample": {
+        "zh": "罗列偏好却无原因",
+        "en": "Listing preferences without causes"
+      },
+      "tags": [
+        "审查",
+        "review",
+        "triage"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ]
+    },
+    {
       "id": "apple-design-skill-evidence",
       "sourceId": "apple-design-skill",
       "kind": "review",
@@ -8396,6 +9846,158 @@
         "accessibility"
       ],
       "appliesTo": []
+    },
+    {
+      "id": "apple-design-skill-report",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L315-L322",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L315-L322",
+      "title": {
+        "zh": "把问题连到可执行修复",
+        "en": "Tie findings to actionable fixes"
+      },
+      "when": {
+        "zh": "跨职能交接审查结果",
+        "en": "Sharing findings across disciplines"
+      },
+      "recommendation": {
+        "zh": "给出问题和实测数值、判断依据以及当前框架能落实的改法。",
+        "en": "Include measured facts, rationale and a remedy supported by the current framework."
+      },
+      "counterexample": {
+        "zh": "只说体验不佳",
+        "en": "Saying only that it feels wrong"
+      },
+      "tags": [
+        "审查",
+        "review",
+        "evidence"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "apple-design-skill-preserve",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L328-L336",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L328-L336",
+      "title": {
+        "zh": "指出应保留的设计",
+        "en": "Record what to preserve"
+      },
+      "when": {
+        "zh": "复审成熟界面",
+        "en": "Revisiting a mature interface"
+      },
+      "recommendation": {
+        "zh": "具体点出有效模式，保留相关平台差异，省略没有内容的章节。",
+        "en": "Name successful patterns and relevant platform differences. Omit empty sections."
+      },
+      "counterexample": {
+        "zh": "改版误删有效路径",
+        "en": "Losing a working path during redesign"
+      },
+      "tags": [
+        "复审",
+        "review",
+        "strengths"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "apple-design-skill-severity",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L338-L348",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L338-L348",
+      "title": {
+        "zh": "按可用性后果分级",
+        "en": "Rank by usability consequences"
+      },
+      "when": {
+        "zh": "缺陷优先级争议",
+        "en": "Defect priorities are disputed"
+      },
+      "recommendation": {
+        "zh": "把设备上无法使用的情况与轻微不一致、细节打磨分级记录。",
+        "en": "Separate device-level blockers from minor inconsistencies and cosmetic issues."
+      },
+      "counterexample": {
+        "zh": "圆角差异与无法操作同级",
+        "en": "Rating corner differences like blocked tasks"
+      },
+      "tags": [
+        "分级",
+        "severity",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "apple-design-skill-sequence",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L432-L438",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L432-L438",
+      "title": {
+        "zh": "按修复顺序复查",
+        "en": "Sequence fixes and recheck"
+      },
+      "when": {
+        "zh": "提出改进方案后",
+        "en": "After proposing improvements"
+      },
+      "recommendation": {
+        "zh": "优先处理可访问性，再检查惯例和细节，复查最小宽度与键盘焦点。",
+        "en": "Resolve accessibility first, then conventions and detail. Recheck minimum width and keyboard focus."
+      },
+      "counterexample": {
+        "zh": "只在宽屏复查配色",
+        "en": "Rechecking colors only on a wide screen"
+      },
+      "tags": [
+        "无障碍",
+        "review",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-17"
+      ]
     },
     {
       "id": "kubai-icons-vue-trigger",
@@ -8480,6 +10082,120 @@
       ],
       "appliesTo": [
         "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "kubai-icons-vue-loading",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon behavior",
+      "sourceCategoryLabel": {
+        "zh": "图标行为",
+        "en": "Icon behavior"
+      },
+      "sourceKey": "packages/vue/README.md#L3-L20",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L3-L20",
+      "title": {
+        "zh": "按名称来源选择加载方式",
+        "en": "Choose loading by name availability"
+      },
+      "when": {
+        "zh": "既有固定工具栏也有配置菜单",
+        "en": "Static toolbar and configurable menu"
+      },
+      "recommendation": {
+        "zh": "固定图标独立导入，名称运行时才确定的入口按名加载。",
+        "en": "Import known icons individually and resolve runtime names through the dynamic component."
+      },
+      "counterexample": {
+        "zh": "固定按钮也依赖字符串查找",
+        "en": "Resolving fixed buttons by string"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "dynamic"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "kubai-icons-vue-stroke",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon behavior",
+      "sourceCategoryLabel": {
+        "zh": "图标行为",
+        "en": "Icon behavior"
+      },
+      "sourceKey": "packages/vue/README.md#L28-L32",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L28-L32",
+      "title": {
+        "zh": "只在线条风格调整描边",
+        "en": "Adjust stroke on line icons"
+      },
+      "when": {
+        "zh": "同一图标有多个风格",
+        "en": "One icon has several styles"
+      },
+      "recommendation": {
+        "zh": "在线条入口使用正描边宽度，以默认值 2 为比较起点。",
+        "en": "Use positive stroke widths on the line entry and compare against its default of 2."
+      },
+      "counterexample": {
+        "zh": "给分层图标套用线条参数",
+        "en": "Applying line settings to layered icons"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "stroke"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "kubai-icons-vue-title",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon behavior",
+      "sourceCategoryLabel": {
+        "zh": "图标行为",
+        "en": "Icon behavior"
+      },
+      "sourceKey": "packages/vue/README.md#L14-L20",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L14-L20",
+      "title": {
+        "zh": "用标题描述图标状态",
+        "en": "Describe icon state in its title"
+      },
+      "when": {
+        "zh": "静音状态用图标呈现",
+        "en": "An icon shows muted status"
+      },
+      "recommendation": {
+        "zh": "把当前含义写入图标标题，独立配置尺寸和颜色。",
+        "en": "Give the icon a title describing its state. Configure size and color independently."
+      },
+      "counterexample": {
+        "zh": "把颜色名当状态名称",
+        "en": "Using a color as the status name"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "title"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-21"
       ]
     },
     {
@@ -8613,6 +10329,690 @@
       ]
     },
     {
+      "id": "reka-ui-dialog",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/dialog.md#L387-L396",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/dialog.md#L387-L396",
+      "title": {
+        "zh": "对话框退出后归还焦点",
+        "en": "Return focus after a dialog"
+      },
+      "when": {
+        "zh": "从工具栏打开编辑框",
+        "en": "Editing from a toolbar"
+      },
+      "recommendation": {
+        "zh": "用 Tab 和 Shift+Tab 遍历控件，按 Esc 关闭并回到打开按钮。",
+        "en": "Cycle through controls with Tab and Shift+Tab. Escape closes the dialog and refocuses its trigger."
+      },
+      "counterexample": {
+        "zh": "关闭后焦点落到页首",
+        "en": "Focus jumps to the page top"
+      },
+      "tags": [
+        "对话框",
+        "dialog",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "reka-ui-popover",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/popover.md#L348-L350",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/popover.md#L348-L350",
+      "title": {
+        "zh": "解除隐藏浮层的交互限制",
+        "en": "Release hidden popover constraints"
+      },
+      "when": {
+        "zh": "关闭时保留表单节点",
+        "en": "Keeping form nodes mounted"
+      },
+      "recommendation": {
+        "zh": "收起后解除焦点限制、外部指针拦截与页面滚动锁。",
+        "en": "Release focus trapping, outside pointer blocking and scroll locks when closed."
+      },
+      "counterexample": {
+        "zh": "透明层仍拦截点击",
+        "en": "An invisible layer intercepts clicks"
+      },
+      "tags": [
+        "浮层",
+        "popover",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-110"
+      ]
+    },
+    {
+      "id": "reka-ui-tabs",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/tabs.md#L202-L227",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/tabs.md#L202-L227",
+      "title": {
+        "zh": "按方向切换标签面板",
+        "en": "Navigate tabs by orientation"
+      },
+      "when": {
+        "zh": "多个视图共享同一位置",
+        "en": "Views share one panel area"
+      },
+      "recommendation": {
+        "zh": "Tab 进入当前标签，沿排列方向用箭头切换，Home 和 End 直达两端。",
+        "en": "Tab into the active trigger. Use arrows along the tab axis and Home or End to jump to either end."
+      },
+      "counterexample": {
+        "zh": "竖排标签只响应左右键",
+        "en": "Vertical tabs only accept horizontal keys"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "reka-ui-select",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/select.md#L660-L677",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/select.md#L660-L677",
+      "title": {
+        "zh": "选择框打开时定位选项",
+        "en": "Place focus when opening a select"
+      },
+      "when": {
+        "zh": "重新选择已有值",
+        "en": "Revisiting a selected value"
+      },
+      "recommendation": {
+        "zh": "空格打开时定位已选项，回车打开时定位首项，Esc 返回触发器。",
+        "en": "Space opens on the selected item, Enter on the first. Escape returns to the trigger."
+      },
+      "counterexample": {
+        "zh": "每次打开都丢失已选位置",
+        "en": "Opening always loses the current position"
+      },
+      "tags": [
+        "选择",
+        "select",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ]
+    },
+    {
+      "id": "reka-ui-dropdown-menu",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/dropdown-menu.md#L929-L959",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/dropdown-menu.md#L929-L959",
+      "title": {
+        "zh": "按阅读方向开合子菜单",
+        "en": "Respect reading direction in submenus"
+      },
+      "when": {
+        "zh": "命令含多级分组",
+        "en": "Commands have nested groups"
+      },
+      "recommendation": {
+        "zh": "上下键移动，左右键按阅读方向进出子菜单，Esc 返回菜单按钮。",
+        "en": "Move vertically between items. Reverse horizontal submenu keys for RTL and return to the button on Escape."
+      },
+      "counterexample": {
+        "zh": "在从右向左界面硬编码右键展开",
+        "en": "Hardcoding Right to open in RTL"
+      },
+      "tags": [
+        "菜单",
+        "dropdown",
+        "rtl"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-93"
+      ]
+    },
+    {
+      "id": "reka-ui-tooltip",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/tooltip.md#L370-L383",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/tooltip.md#L370-L383",
+      "title": {
+        "zh": "键盘提示免等待",
+        "en": "Show keyboard hints immediately"
+      },
+      "when": {
+        "zh": "图标按钮用提示补充说明",
+        "en": "Hints explain icon buttons"
+      },
+      "recommendation": {
+        "zh": "Tab 进出时立即显隐提示，空格、回车或 Esc 可立即关闭。",
+        "en": "Toggle hints immediately on Tab navigation and dismiss on Space, Enter or Escape."
+      },
+      "counterexample": {
+        "zh": "键盘也要等悬停计时器",
+        "en": "Keyboard users wait for a hover timer"
+      },
+      "tags": [
+        "提示",
+        "tooltip",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "reka-ui-accordion",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/accordion.md#L376-L397",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/accordion.md#L376-L397",
+      "title": {
+        "zh": "在折叠标题间跳转",
+        "en": "Jump between accordion headings"
+      },
+      "when": {
+        "zh": "长文档按章节折叠",
+        "en": "Long documents collapse by section"
+      },
+      "recommendation": {
+        "zh": "竖排用上下键，横排用左右键，Home 和 End 定位首尾标题。",
+        "en": "Use Up and Down vertically or Left and Right horizontally. Home and End reach the first and last triggers."
+      },
+      "counterexample": {
+        "zh": "跳到面板末尾的链接",
+        "en": "Jumping to the last link inside a panel"
+      },
+      "tags": [
+        "折叠",
+        "accordion",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "reka-ui-switch",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/switch.md#L131-L136",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/switch.md#L131-L136",
+      "title": {
+        "zh": "两种按键切换开关",
+        "en": "Support both switch keys"
+      },
+      "when": {
+        "zh": "设置项可独立开关",
+        "en": "Independent settings"
+      },
+      "recommendation": {
+        "zh": "让聚焦的开关响应空格和回车，每次操作切换一次。",
+        "en": "Let Space and Enter each toggle the focused switch once."
+      },
+      "counterexample": {
+        "zh": "回车提交整个表单",
+        "en": "Enter submits the whole form"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "reka-ui-toast",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/toast.md#L667-L671",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/toast.md#L667-L671",
+      "title": {
+        "zh": "给短暂提示提供替代操作",
+        "en": "Offer another route to toast actions"
+      },
+      "when": {
+        "zh": "通知里有撤销操作",
+        "en": "A toast offers undo"
+      },
+      "recommendation": {
+        "zh": "为读屏用户说明常驻入口。若使用快捷键，立即播报并留足响应时间。",
+        "en": "Describe a persistent route for screen readers. Announce shortcuts immediately and allow time to respond."
+      },
+      "counterexample": {
+        "zh": "通知消失后操作也消失",
+        "en": "The action vanishes with the toast"
+      },
+      "tags": [
+        "通知",
+        "toast",
+        "undo"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21"
+      ]
+    },
+    {
+      "id": "reka-ui-checkbox",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/checkbox.md#L182-L186",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/checkbox.md#L182-L186",
+      "title": {
+        "zh": "全选框表达部分选中",
+        "en": "Show partial selection"
+      },
+      "when": {
+        "zh": "批量勾选受限项目",
+        "en": "Selecting a constrained set"
+      },
+      "recommendation": {
+        "zh": "按受控集合计算三态。批量操作保留禁用值并遵守数量上限。",
+        "en": "Derive three states from the controlled set. Respect disabled values and selection limits in bulk changes."
+      },
+      "counterexample": {
+        "zh": "全选覆盖禁用项",
+        "en": "Select all overwrites disabled items"
+      },
+      "tags": [
+        "复选",
+        "checkbox",
+        "mixed"
+      ],
+      "appliesTo": [
+        "uupm-scenario-102",
+        "uupm-scenario-101"
+      ]
+    },
+    {
+      "id": "reka-ui-radio-group",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/radio-group.md#L117-L130",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/radio-group.md#L117-L130",
+      "title": {
+        "zh": "单选组从已选值进入",
+        "en": "Enter a radio group on its selection"
+      },
+      "when": {
+        "zh": "用户修改单选偏好",
+        "en": "Revising one preference"
+      },
+      "recommendation": {
+        "zh": "Tab 定位已选项，无值时定位首项。向下或向右移到下一项并选中。",
+        "en": "Tab lands on the checked item or the first if empty. Down or Right moves and selects together."
+      },
+      "counterexample": {
+        "zh": "每项占一个 Tab 停靠点",
+        "en": "Every item is a separate tab stop"
+      },
+      "tags": [
+        "单选",
+        "radio",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-3"
+      ]
+    },
+    {
+      "id": "reka-ui-slider",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/slider.md#L291-L312",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/slider.md#L291-L312",
+      "title": {
+        "zh": "滑块支持大步与端点",
+        "en": "Navigate large slider ranges"
+      },
+      "when": {
+        "zh": "数值跨度大",
+        "en": "Values span a wide range"
+      },
+      "recommendation": {
+        "zh": "用 PageUp 和 PageDown 大步调节，Home 和 End 直接设为最小和最大值。",
+        "en": "Take larger steps with PageUp and PageDown. Home and End set the minimum and maximum."
+      },
+      "counterexample": {
+        "zh": "只能拖到精确端点",
+        "en": "Endpoints require precise dragging"
+      },
+      "tags": [
+        "滑块",
+        "slider",
+        "range"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "reka-ui-progress",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/progress.md#L59-L78",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/progress.md#L59-L78",
+      "title": {
+        "zh": "区分未知进度与完成",
+        "en": "Distinguish unknown progress from completion"
+      },
+      "when": {
+        "zh": "任务总量可能未知",
+        "en": "Work totals may be unavailable"
+      },
+      "recommendation": {
+        "zh": "分开表达加载中、进度未知和完成。已知时传递当前值和最大值。",
+        "en": "Expose loading, indeterminate and complete states. Supply current and maximum values when known."
+      },
+      "counterexample": {
+        "zh": "用虚构百分比表示等待",
+        "en": "A fabricated percentage indicates waiting"
+      },
+      "tags": [
+        "进度",
+        "progress",
+        "loading"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "reka-ui-alert-dialog",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/alert-dialog.md#L153-L161",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/alert-dialog.md#L153-L161",
+      "title": {
+        "zh": "为中断式确认命名",
+        "en": "Name interrupting confirmations"
+      },
+      "when": {
+        "zh": "删除前需确认后果",
+        "en": "Confirming destructive actions"
+      },
+      "recommendation": {
+        "zh": "提供可播报的标题和描述，省略可见部件时仍关联名称与说明。",
+        "en": "Announce a title and description. Associate equivalent labels when visible parts are omitted."
+      },
+      "counterexample": {
+        "zh": "只播报两个按钮名",
+        "en": "Only button names are announced"
+      },
+      "tags": [
+        "确认",
+        "alert",
+        "dialog"
+      ],
+      "appliesTo": [
+        "uupm-scenario-101",
+        "uupm-scenario-102"
+      ]
+    },
+    {
+      "id": "reka-ui-toggle-group",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/toggle-group.md#L133-L143",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/toggle-group.md#L133-L143",
+      "title": {
+        "zh": "工具组保留按下项入口",
+        "en": "Enter a toggle group at its pressed item"
+      },
+      "when": {
+        "zh": "文字格式工具成组排列",
+        "en": "Grouped text formatting controls"
+      },
+      "recommendation": {
+        "zh": "Tab 进入已按下项或首项，空格和回车切换当前按钮。",
+        "en": "Tab to the pressed or first item. Space and Enter toggle the current button."
+      },
+      "counterexample": {
+        "zh": "焦点一进入就改变格式",
+        "en": "Focus alone changes formatting"
+      },
+      "tags": [
+        "工具",
+        "toggle",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-93",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "reka-ui-navigation-menu",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/navigation-menu.md#L629-L658",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/navigation-menu.md#L629-L658",
+      "title": {
+        "zh": "沿垂直于导航栏的方向进入内容",
+        "en": "Enter content across the navigation axis"
+      },
+      "when": {
+        "zh": "导航项已有展开内容",
+        "en": "A navigation item is expanded"
+      },
+      "recommendation": {
+        "zh": "横向导航用下键进入内容，纵向导航用水平箭头进入。",
+        "en": "Enter open content with Down in a horizontal bar or a horizontal arrow in vertical navigation."
+      },
+      "counterexample": {
+        "zh": "箭头始终只在标题间循环",
+        "en": "Arrows cycle through headings forever"
+      },
+      "tags": [
+        "导航",
+        "navigation",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "reka-ui-menubar",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/menubar.md#L821-L823",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/menubar.md#L821-L823",
+      "title": {
+        "zh": "排除隐藏菜单的键入匹配",
+        "en": "Exclude hidden menus from typeahead"
+      },
+      "when": {
+        "zh": "菜单关闭后仍保留节点",
+        "en": "Menu content stays mounted"
+      },
+      "recommendation": {
+        "zh": "将关闭菜单从焦点、键盘导航和首字母匹配范围移除。",
+        "en": "Exclude closed menus from focus, keyboard traversal and typeahead matching."
+      },
+      "counterexample": {
+        "zh": "输入首字母命中隐藏命令",
+        "en": "A typed letter selects a hidden command"
+      },
+      "tags": [
+        "菜单",
+        "menubar",
+        "typeahead"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "reka-ui-context-menu",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/context-menu.md#L806-L832",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/context-menu.md#L806-L832",
+      "title": {
+        "zh": "右键菜单也能键盘执行",
+        "en": "Activate context actions by keyboard"
+      },
+      "when": {
+        "zh": "文件操作菜单已打开",
+        "en": "A file action menu is open"
+      },
+      "recommendation": {
+        "zh": "上下键定位，空格或回车执行焦点项，Esc 退出菜单。",
+        "en": "Navigate with Up and Down, activate with Space or Enter and dismiss with Escape."
+      },
+      "counterexample": {
+        "zh": "移动焦点就执行命令",
+        "en": "Moving focus executes a command"
+      },
+      "tags": [
+        "菜单",
+        "context",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-16"
+      ]
+    },
+    {
       "id": "motion-v-handle",
       "sourceId": "motion-v",
       "kind": "motion",
@@ -8653,7 +11053,12 @@
         "uupm-scenario-16",
         "uupm-scenario-110",
         "uupm-scenario-189"
-      ]
+      ],
+      "timing": {
+        "trigger": "pointer down",
+        "duration": "until stop or cancel",
+        "easing": "pointer driven"
+      }
     },
     {
       "id": "motion-v-cancel",
@@ -8695,7 +11100,356 @@
       "appliesTo": [
         "uupm-scenario-110",
         "uupm-scenario-189"
-      ]
+      ],
+      "timing": {
+        "trigger": "cancel or stop",
+        "duration": "gesture ends",
+        "easing": "no timed curve"
+      }
+    },
+    {
+      "id": "motion-v-spring",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/feedback/index.vue#L187-L199",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/feedback/index.vue#L187-L199",
+      "title": {
+        "zh": "按钮状态弹簧入场",
+        "en": "Spring in button status"
+      },
+      "when": {
+        "zh": "提交按钮切到加载中",
+        "en": "Submit enters loading"
+      },
+      "recommendation": {
+        "zh": "用状态作为键，新内容从上方 25 像素淡入，旧内容向下退出，弹簧不回弹。",
+        "en": "Key by form state. Fade in from 25 px above and exit downward with zero bounce."
+      },
+      "counterexample": {
+        "zh": "每次渲染都重播入场",
+        "en": "Replaying on every render"
+      },
+      "tags": [
+        "按钮",
+        "spring",
+        "loading"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-1"
+      ],
+      "timing": {
+        "trigger": "form state",
+        "duration": "300 ms",
+        "easing": "spring, bounce 0"
+      }
+    },
+    {
+      "id": "motion-v-underline",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/layout-id-tabs/index.vue#L14-L25",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/layout-id-tabs/index.vue#L14-L25",
+      "title": {
+        "zh": "标签共享一条下划线",
+        "en": "Share one tab underline"
+      },
+      "when": {
+        "zh": "在同组标签间切换",
+        "en": "Switching tabs in one group"
+      },
+      "recommendation": {
+        "zh": "只给选中标签渲染下划线，切换前后沿用同一个布局标识。",
+        "en": "Render the underline only on the selected tab and carry the same layout ID across changes."
+      },
+      "counterexample": {
+        "zh": "各标签常驻同名指示条",
+        "en": "All tabs mount the same indicator ID"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "layout"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "tab click",
+        "duration": "layout transition",
+        "easing": "default transition"
+      }
+    },
+    {
+      "id": "motion-v-panel",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/layout-id-tabs/index.vue#L29-L39",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/layout-id-tabs/index.vue#L29-L39",
+      "title": {
+        "zh": "标签内容先退后进",
+        "en": "Sequence tab panels"
+      },
+      "when": {
+        "zh": "标签内容互斥",
+        "en": "Mutually exclusive tab panels"
+      },
+      "recommendation": {
+        "zh": "用标签键区分面板，等待旧内容上移淡出，再让新内容从下方淡入。",
+        "en": "Key panels by tab. Wait for the upward fade out before bringing new content in from below."
+      },
+      "counterexample": {
+        "zh": "离场期间叠印两段文字",
+        "en": "Both labels overlap during exit"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "exit"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "tab key change",
+        "duration": "wait for exit",
+        "easing": "default transition"
+      }
+    },
+    {
+      "id": "motion-v-stagger",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/animate-variants/index.vue#L20-L44",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/animate-variants/index.vue#L20-L44",
+      "title": {
+        "zh": "菜单项反序收起",
+        "en": "Reverse menu stagger on close"
+      },
+      "when": {
+        "zh": "侧栏有多个入口",
+        "en": "Sidebar navigation"
+      },
+      "recommendation": {
+        "zh": "打开先等 200 毫秒，逐项间隔 70 毫秒，关闭时从尾项起间隔 50 毫秒。",
+        "en": "Wait 200 ms before opening at 70 ms intervals. Close from the end in 50 ms steps."
+      },
+      "counterexample": {
+        "zh": "关闭时仍沿用入场等待",
+        "en": "Reusing the opening pause on close"
+      },
+      "tags": [
+        "菜单",
+        "stagger",
+        "list"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ],
+      "timing": {
+        "trigger": "menu toggle",
+        "duration": "70 ms in, 50 ms out per step",
+        "easing": "y stiffness 1000"
+      }
+    },
+    {
+      "id": "motion-v-reveal",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/animate-variants/index.vue#L46-L63",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/animate-variants/index.vue#L46-L63",
+      "title": {
+        "zh": "侧栏圆形遮罩收放",
+        "en": "Spring a sidebar mask"
+      },
+      "when": {
+        "zh": "圆形入口展开侧栏",
+        "en": "A circular trigger reveals navigation"
+      },
+      "recommendation": {
+        "zh": "从固定圆心按高度扩展遮罩，收起延迟 200 毫秒并切换到更硬的弹簧。",
+        "en": "Expand from a fixed center using panel height. Delay closure by 200 ms and switch to a stiffer spring."
+      },
+      "counterexample": {
+        "zh": "用同一半径裁切所有屏幕",
+        "en": "One radius clips tall screens"
+      },
+      "tags": [
+        "侧栏",
+        "spring",
+        "reveal"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "sidebar toggle",
+        "duration": "spring settling, 200 ms close delay",
+        "easing": "stiffness 20 in, 400 out with damping 40"
+      }
+    },
+    {
+      "id": "motion-v-exit",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/vite/src/views/animate-presence/index.vue#L24-L40",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/vite/src/views/animate-presence/index.vue#L24-L40",
+      "title": {
+        "zh": "条件卸载前平移淡出",
+        "en": "Slide out before removal"
+      },
+      "when": {
+        "zh": "隐藏列表中的内容块",
+        "en": "Hiding a list block"
+      },
+      "recommendation": {
+        "zh": "将存在性容器留在条件之外，跳过初次入场，退出时右移 50 像素并淡出。",
+        "en": "Keep the presence wrapper outside the condition. Skip initial entry and fade out 50 px to the right."
+      },
+      "counterexample": {
+        "zh": "父容器先卸载",
+        "en": "Removing the wrapper first"
+      },
+      "tags": [
+        "退出",
+        "exit",
+        "presence"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21"
+      ],
+      "timing": {
+        "trigger": "hide",
+        "duration": "exit lifecycle",
+        "easing": "default transition"
+      }
+    },
+    {
+      "id": "motion-v-scroll",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/scroll-progress/index.vue#L118-L146",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/scroll-progress/index.vue#L118-L146",
+      "title": {
+        "zh": "滚动进度与停顿分开计算",
+        "en": "Separate scroll progress and idle detection"
+      },
+      "when": {
+        "zh": "长文阅读进度",
+        "en": "Long article progress"
+      },
+      "recommendation": {
+        "zh": "用偏移量除以可滚距离实时更新比例，150 毫秒无事件才标记停止。",
+        "en": "Divide offset by scrollable distance on each event. Mark idle after 150 ms without another event."
+      },
+      "counterexample": {
+        "zh": "用停顿计时器延迟进度",
+        "en": "Delaying progress until idle"
+      },
+      "tags": [
+        "滚动",
+        "scroll",
+        "progress"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ],
+      "timing": {
+        "trigger": "scroll",
+        "duration": "scroll linked, 150 ms idle",
+        "easing": "linear ratio"
+      }
+    },
+    {
+      "id": "motion-v-reduce",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "packages/motion/src/animation/hooks/use-reduced-motion.ts#L5-L12",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/packages/motion/src/animation/hooks/use-reduced-motion.ts#L5-L12",
+      "title": {
+        "zh": "响应系统减弱动效设置",
+        "en": "React to reduced motion changes"
+      },
+      "when": {
+        "zh": "运行中改变系统偏好",
+        "en": "Preferences change during use"
+      },
+      "recommendation": {
+        "zh": "订阅系统媒体查询，用响应式布尔值选择静态反馈。",
+        "en": "Observe the system media query and use the reactive flag to select static feedback."
+      },
+      "counterexample": {
+        "zh": "仅在首次载入时读取",
+        "en": "Sampling only on page load"
+      },
+      "tags": [
+        "无障碍",
+        "reduced",
+        "motion"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ],
+      "timing": {
+        "trigger": "preference change",
+        "duration": "reactive update",
+        "easing": "no interpolation"
+      }
     },
     {
       "id": "uiverse-galaxy-face-switch",
@@ -8739,6 +11493,394 @@
         "duration": "400ms",
         "easing": "ease"
       }
+    },
+    {
+      "id": "uiverse-galaxy-big-baboon",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Buttons/Botwe-Felix5820_big-baboon-67.html#L17-L56",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/Botwe-Felix5820_big-baboon-67.html#L17-L56",
+      "title": {
+        "zh": "悬停时挤压回弹",
+        "en": "Squash and settle on hover"
+      },
+      "when": {
+        "zh": "趣味操作按钮",
+        "en": "Playful action button"
+      },
+      "recommendation": {
+        "zh": "在 0.9 秒内交替拉宽和拉高，逐步缩小变形幅度并回到原尺寸。",
+        "en": "Alternate width and height scaling over 0.9 s, damping each swing back to actual size."
+      },
+      "counterexample": {
+        "zh": "反复拉伸正文按钮",
+        "en": "Looping distortion on reading controls"
+      },
+      "tags": [
+        "按钮",
+        "button",
+        "hover"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-strange-hound",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Buttons/BurgiSimon_strange-hound-0.html#L36-L59",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/BurgiSimon_strange-hound-0.html#L36-L59",
+      "title": {
+        "zh": "分开悬停光边与按压阴影",
+        "en": "Separate hover glow from press shadow"
+      },
+      "when": {
+        "zh": "深色背景上的主操作",
+        "en": "Primary action on a dark surface"
+      },
+      "recommendation": {
+        "zh": "悬停时显示模糊的移动边光，按下时改变按钮阴影。",
+        "en": "Reveal a moving blurred rim on hover and change the button shadow on press."
+      },
+      "counterexample": {
+        "zh": "光边盖住标签",
+        "en": "Glow obscures the label"
+      },
+      "tags": [
+        "按钮",
+        "button",
+        "press"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-brave-emu",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Cards/Javierrocadev_brave-emu-25.html#L62-L73",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Cards/Javierrocadev_brave-emu-25.html#L62-L73",
+      "title": {
+        "zh": "卡片角部联动",
+        "en": "Coordinate card corners"
+      },
+      "when": {
+        "zh": "作品卡片需要悬停反馈",
+        "en": "Portfolio card hover"
+      },
+      "recommendation": {
+        "zh": "同步调整外框与内层左上圆角，叠加偏移阴影并旋转装饰层。",
+        "en": "Round the upper left of both layers, stack offset shadows and rotate the accent."
+      },
+      "counterexample": {
+        "zh": "阴影压住相邻卡片",
+        "en": "Shadows cover adjacent cards"
+      },
+      "tags": [
+        "卡片",
+        "card",
+        "hover"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-ugly-dog",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Checkboxes/AbanoubMagdy1_ugly-dog-26.html#L39-L48",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Checkboxes/AbanoubMagdy1_ugly-dog-26.html#L39-L48",
+      "title": {
+        "zh": "旋转一笔切换加减号",
+        "en": "Rotate one stroke between plus and minus"
+      },
+      "when": {
+        "zh": "复选状态控制展开标记",
+        "en": "A checkbox drives a disclosure glyph"
+      },
+      "recommendation": {
+        "zh": "将竖笔旋转到与横笔重合，选中后只剩一条横线。",
+        "en": "Rotate the vertical stroke onto the horizontal one so a single bar remains when checked."
+      },
+      "counterexample": {
+        "zh": "用加减号表示同意条款",
+        "en": "Using plus and minus for legal consent"
+      },
+      "tags": [
+        "复选",
+        "checkbox",
+        "rotate"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-white-parrot",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Checkboxes/Alaner-xs_white-parrot-57.html#L38-L63",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Checkboxes/Alaner-xs_white-parrot-57.html#L38-L63",
+      "title": {
+        "zh": "用勾形确认选中",
+        "en": "Confirm selection with a tick"
+      },
+      "when": {
+        "zh": "彩色复选框",
+        "en": "Colored checkboxes"
+      },
+      "recommendation": {
+        "zh": "选中后显示由两条边旋成的勾形，并为底色加同色光晕。",
+        "en": "Reveal a tick made from two rotated borders and add a glow matching the fill."
+      },
+      "counterexample": {
+        "zh": "只改变发光强度",
+        "en": "Only glow intensity changes"
+      },
+      "tags": [
+        "复选",
+        "checkbox",
+        "tick"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-102"
+      ]
+    },
+    {
+      "id": "uiverse-galaxy-afraid-yak",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Inputs/AbanoubMagdy1_afraid-yak-99.html#L42-L51",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Inputs/AbanoubMagdy1_afraid-yak-99.html#L42-L51",
+      "title": {
+        "zh": "逐字抬起输入标签",
+        "en": "Lift a label character by character"
+      },
+      "when": {
+        "zh": "短标签与输入共用空间",
+        "en": "Short inline labels"
+      },
+      "recommendation": {
+        "zh": "聚焦或值有效时上移标签，每字延迟 50 毫秒。",
+        "en": "Lift the label on focus or valid input with a 50 ms delay per character."
+      },
+      "counterexample": {
+        "zh": "长标签逐字等待数秒",
+        "en": "Long labels take seconds to finish"
+      },
+      "tags": [
+        "输入",
+        "input",
+        "focus"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-tame-sloth",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Inputs/Praashoo7_tame-sloth-39.html#L9-L18",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Inputs/Praashoo7_tame-sloth-39.html#L9-L18",
+      "title": {
+        "zh": "从内凹切到浮起",
+        "en": "Raise an inset field"
+      },
+      "when": {
+        "zh": "单个重点输入框",
+        "en": "One prominent input"
+      },
+      "recommendation": {
+        "zh": "聚焦时提亮背景，将内阴影改为外阴影并放大至 1.05 倍。",
+        "en": "Brighten the focused field, swap inset for outer shadows and scale to 1.05."
+      },
+      "counterexample": {
+        "zh": "放大后遮挡相邻标签",
+        "en": "Scaling overlaps a nearby label"
+      },
+      "tags": [
+        "输入",
+        "input",
+        "focus"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-mean-wolverine",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Inputs/SanthoshSJ-Dev_mean-wolverine-8.html#L32-L43",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Inputs/SanthoshSJ-Dev_mean-wolverine-8.html#L32-L43",
+      "title": {
+        "zh": "展开输入底线",
+        "en": "Expand an input underline"
+      },
+      "when": {
+        "zh": "紧凑表单需要焦点提示",
+        "en": "Dense form focus"
+      },
+      "recommendation": {
+        "zh": "让相邻底线在聚焦时用 0.3 秒从零宽伸展至全宽。",
+        "en": "Scale the adjacent underline horizontally from zero to full width over 0.3 s on focus."
+      },
+      "counterexample": {
+        "zh": "通过加粗边框挤动表单",
+        "en": "A thicker border shifts the form"
+      },
+      "tags": [
+        "输入",
+        "input",
+        "focus"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-fluffy-fox",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "loaders/A-nshuman_fluffy-fox-90.html#L26-L46",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/loaders/A-nshuman_fluffy-fox-90.html#L26-L46",
+      "title": {
+        "zh": "轮流伸展加载块",
+        "en": "Stretch loading blocks in sequence"
+      },
+      "when": {
+        "zh": "等待时长未知",
+        "en": "An unbounded wait"
+      },
+      "recommendation": {
+        "zh": "四块依次错开 200 毫秒，每秒循环一次，中点将伸展权重从 1 提至 4。",
+        "en": "Offset four blocks by 200 ms and raise each flex weight from 1 to 4 halfway through a one-second cycle."
+      },
+      "counterexample": {
+        "zh": "把循环当作实际进度",
+        "en": "Reading a loop as measured progress"
+      },
+      "tags": [
+        "加载",
+        "loader",
+        "stagger"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-cold-ape",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "loaders/AHMED-MIT_cold-ape-73.html#L11-L36",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/loaders/AHMED-MIT_cold-ape-73.html#L11-L36",
+      "title": {
+        "zh": "双层错峰旋转",
+        "en": "Offset two spinner layers"
+      },
+      "when": {
+        "zh": "小型忙碌标志",
+        "en": "Compact busy indicator"
+      },
+      "recommendation": {
+        "zh": "叠放两个圆环，先拉开投影，再分别延迟 0.5 和 1.25 秒开始旋转。",
+        "en": "Stack two circles, extend their shadows and start rotations after 0.5 and 1.25 s respectively."
+      },
+      "counterexample": {
+        "zh": "两个投影始终重合",
+        "en": "Both shadows coincide throughout"
+      },
+      "tags": [
+        "加载",
+        "loader",
+        "spinner"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-warm-falcon",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Toggle-switches/Adir-SL_warm-falcon-58.html#L22-L43",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Toggle-switches/Adir-SL_warm-falcon-58.html#L22-L43",
+      "title": {
+        "zh": "同步滑块与轨道颜色",
+        "en": "Synchronize switch thumb and track"
+      },
+      "when": {
+        "zh": "紧凑偏好开关",
+        "en": "Compact settings switch"
+      },
+      "recommendation": {
+        "zh": "选中时滑块移动一个轨道高度，位移与两层换色共用 150 毫秒缓出。",
+        "en": "Move the checked thumb one track height. Match its travel and both color changes with a 150 ms ease-out."
+      },
+      "counterexample": {
+        "zh": "固定像素位移不随尺寸变化",
+        "en": "Fixed travel ignores control size"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "checked"
+      ],
+      "appliesTo": []
     },
     {
       "id": "ui-moments-visible-focus",
@@ -8822,6 +11964,310 @@
         "duration": "45ms",
         "easing": "cubic-bezier(.2,.8,.2,1)"
       }
+    },
+    {
+      "id": "ui-moments-actions-copy",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L335-L343",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L335-L343",
+      "title": {
+        "zh": "重置复制提示计时器",
+        "en": "Restart the copy confirmation timer"
+      },
+      "when": {
+        "zh": "连续复制链接",
+        "en": "Repeated link copies"
+      },
+      "recommendation": {
+        "zh": "再次复制时清除旧计时器，1.6 秒后一起清除完成标记和播报文本。",
+        "en": "Clear the earlier timer on repeat copies. Reset the done state and status text together after 1.6 s."
+      },
+      "counterexample": {
+        "zh": "写入失败仍提示成功",
+        "en": "Announcing success after a failed write"
+      },
+      "tags": [
+        "复制",
+        "copy",
+        "status"
+      ],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-send",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L396-L416",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L396-L416",
+      "title": {
+        "zh": "发送期间拦截重复操作",
+        "en": "Gate repeat sends while busy"
+      },
+      "when": {
+        "zh": "短时连按发送",
+        "en": "Rapid send taps"
+      },
+      "recommendation": {
+        "zh": "进入忙碌状态后忽略重复触发，收起发送反馈后再解除限制。",
+        "en": "Ignore further presses while busy and release the guard after resetting sent feedback."
+      },
+      "counterexample": {
+        "zh": "每次点击都排队发送",
+        "en": "Every tap queues another send"
+      },
+      "tags": [
+        "发送",
+        "button",
+        "busy"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-18"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-download",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L440-L455",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L440-L455",
+      "title": {
+        "zh": "下载按钮兼作取消入口",
+        "en": "Let a download button cancel"
+      },
+      "when": {
+        "zh": "下载中可以终止",
+        "en": "Cancelable download"
+      },
+      "recommendation": {
+        "zh": "加载时更新可访问名称以提示再次按下可取消，分别播报开始、取消和完成。",
+        "en": "Rename the loading control to explain cancellation. Announce start, cancellation and completion separately."
+      },
+      "counterexample": {
+        "zh": "加载后禁用唯一取消入口",
+        "en": "Disabling the only cancel route"
+      },
+      "tags": [
+        "下载",
+        "loading",
+        "cancel"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-hint",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L470-L487",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L470-L487",
+      "title": {
+        "zh": "验证失败给出重试提示",
+        "en": "Explain how to retry verification"
+      },
+      "when": {
+        "zh": "分格验证码输入",
+        "en": "Segmented verification code"
+      },
+      "recommendation": {
+        "zh": "验证通过和失败时更新同一提示区，失败文字明确可以重试。",
+        "en": "Update the same hint for success and failure. Explicitly invite retry after a mismatch."
+      },
+      "counterexample": {
+        "zh": "仅晃动输入框",
+        "en": "Shaking the fields alone"
+      },
+      "tags": [
+        "提示",
+        "hint",
+        "error"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-bell",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L521-L525",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L521-L525",
+      "title": {
+        "zh": "同步通知开关与状态文案",
+        "en": "Mirror notification toggle state in text"
+      },
+      "when": {
+        "zh": "铃铛按钮控制提醒",
+        "en": "A bell controls alerts"
+      },
+      "recommendation": {
+        "zh": "每次切换按下状态时同步更新通知已开启或已关闭的文案。",
+        "en": "Update the on or off message with each change to the pressed state."
+      },
+      "counterexample": {
+        "zh": "铃铛静音后文字仍说已开启",
+        "en": "A muted bell still reads on"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "notification"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-21"
+      ]
+    },
+    {
+      "id": "ui-moments-gestures-radial",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/gestures.html#L651-L659",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/gestures.html#L651-L659",
+      "title": {
+        "zh": "展开径向菜单并移交焦点",
+        "en": "Transfer focus in a radial menu"
+      },
+      "when": {
+        "zh": "单按钮展开一组操作",
+        "en": "A button reveals actions"
+      },
+      "recommendation": {
+        "zh": "展开时聚焦首项，Esc 收起后让选项不可交互并将焦点交回主按钮。",
+        "en": "Focus the first action on open. Escape makes the group inert and returns focus to its trigger."
+      },
+      "counterexample": {
+        "zh": "隐藏选项继续接收 Tab",
+        "en": "Hidden actions still receive Tab"
+      },
+      "tags": [
+        "展开",
+        "menu",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "ui-moments-gestures-step",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/gestures.html#L668-L678",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/gestures.html#L668-L678",
+      "title": {
+        "zh": "进度点与步骤播报同步",
+        "en": "Match step dots to spoken progress"
+      },
+      "when": {
+        "zh": "分步表单前后导航",
+        "en": "Step form navigation"
+      },
+      "recommendation": {
+        "zh": "限制步骤范围，标记当前点，播报当前步与总步数，在两端禁用越界按钮。",
+        "en": "Clamp the step, mark its dot, announce position and count, and disable navigation past either end."
+      },
+      "counterexample": {
+        "zh": "最后一步仍可前进",
+        "en": "Next remains enabled at the end"
+      },
+      "tags": [
+        "步骤",
+        "step",
+        "progress"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "ui-moments-interaction-release",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/interaction.mjs#L78-L93",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/interaction.mjs#L78-L93",
+      "title": {
+        "zh": "拖动暂停后衰减惯性",
+        "en": "Decay release velocity after a pause"
+      },
+      "when": {
+        "zh": "拖动后停住再松手",
+        "en": "A drag pauses before release"
+      },
+      "recommendation": {
+        "zh": "按最后采样距松手的时间降低速度权重，达到 100 毫秒或取消时归零。",
+        "en": "Weight velocity by the age of the last sample. Zero it at 100 ms or on cancellation."
+      },
+      "counterexample": {
+        "zh": "停住后仍按峰值速度滑出",
+        "en": "A paused item flies off at peak speed"
+      },
+      "tags": [
+        "拖动",
+        "drag",
+        "velocity"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-110"
+      ]
     },
     {
       "id": "animation-handbook-press-scale",
@@ -8908,6 +12354,436 @@
       ]
     },
     {
+      "id": "animation-handbook-hover-state",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/hover-state/README.md#L15-L28",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/hover-state/README.md#L15-L28",
+      "title": {
+        "zh": "卡片轻微放大",
+        "en": "Enlarge a hovered card slightly"
+      },
+      "when": {
+        "zh": "可点击卡片",
+        "en": "Clickable cards"
+      },
+      "recommendation": {
+        "zh": "可悬停设备上放大到 1.03 倍，为按压和键盘焦点提供同等反馈。",
+        "en": "Scale to 1.03 on hover-capable devices and mirror the feedback for active and visible focus states."
+      },
+      "counterexample": {
+        "zh": "触屏点击后悬停不消失",
+        "en": "Hover sticks after touch"
+      },
+      "tags": [
+        "卡片",
+        "hover",
+        "card"
+      ],
+      "appliesTo": [
+        "uupm-scenario-165",
+        "uupm-scenario-3"
+      ],
+      "timing": {
+        "trigger": "hover, press or focus",
+        "duration": "180 ms",
+        "easing": "ease"
+      }
+    },
+    {
+      "id": "animation-handbook-modal-expand",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/modal-expand/README.md#L32-L61",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/modal-expand/README.md#L32-L61",
+      "title": {
+        "zh": "弹窗向触发点收回",
+        "en": "Shrink a modal back to its trigger"
+      },
+      "when": {
+        "zh": "不同按钮共用弹窗",
+        "en": "Triggers share a modal"
+      },
+      "recommendation": {
+        "zh": "每次打开重算缩放原点，窗口稍微越过终值后落定，关闭时缩回最近触发点。",
+        "en": "Recompute the origin on open. Grow past full size briefly and shrink toward the last trigger on close."
+      },
+      "counterexample": {
+        "zh": "缩放窗口后沿用旧坐标",
+        "en": "Reusing coordinates after resize"
+      },
+      "tags": [
+        "弹窗",
+        "modal",
+        "scale"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-16"
+      ],
+      "timing": {
+        "trigger": "open or dismiss",
+        "duration": "320 ms scale, 200 ms opacity",
+        "easing": "cubic-bezier(.34,1.3,.64,1), opacity ease"
+      }
+    },
+    {
+      "id": "animation-handbook-drawer-slide",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/drawer-slide/README.md#L20-L54",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/drawer-slide/README.md#L20-L54",
+      "title": {
+        "zh": "抽屉打开慢于关闭",
+        "en": "Open a drawer more slowly than it closes"
+      },
+      "when": {
+        "zh": "侧边抽屉配有遮罩",
+        "en": "A drawer has a scrim"
+      },
+      "recommendation": {
+        "zh": "滑入时减速，滑出时加速，让遮罩明暗跟随同一组时序。",
+        "en": "Decelerate on entry and accelerate on exit. Match scrim opacity to the slide timings."
+      },
+      "counterexample": {
+        "zh": "抽屉消失后遮罩仍停留",
+        "en": "A lingering scrim after exit"
+      },
+      "tags": [
+        "抽屉",
+        "drawer",
+        "slide"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-3"
+      ],
+      "timing": {
+        "trigger": "open or close",
+        "duration": "280 ms in, 220 ms out",
+        "easing": "ease-out in, ease-in out"
+      }
+    },
+    {
+      "id": "animation-handbook-toast-notification",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/toast-notification/README.md#L17-L27",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/toast-notification/README.md#L17-L27",
+      "title": {
+        "zh": "通知退出时立即补位",
+        "en": "Close toast gaps immediately"
+      },
+      "when": {
+        "zh": "多条通知堆叠",
+        "en": "Stacked notifications"
+      },
+      "recommendation": {
+        "zh": "记录各条位置，将离场项移出文档流，其余通知按前后位置差平移归位。",
+        "en": "Record positions, take the leaving toast out of flow and translate remaining toasts from their previous offsets."
+      },
+      "counterexample": {
+        "zh": "等退出结束才突然跳位",
+        "en": "Snapping after exit completes"
+      },
+      "tags": [
+        "通知",
+        "toast",
+        "FLIP"
+      ],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-92"
+      ],
+      "timing": {
+        "trigger": "toast removal",
+        "duration": "340 ms",
+        "easing": "cubic-bezier(.22,1,.36,1)"
+      }
+    },
+    {
+      "id": "animation-handbook-accordion",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/accordion/README.md#L34-L51",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/accordion/README.md#L34-L51",
+      "title": {
+        "zh": "折叠面板平滑展开",
+        "en": "Smooth accordion expansion"
+      },
+      "when": {
+        "zh": "答案长度不固定",
+        "en": "Variable answer lengths"
+      },
+      "recommendation": {
+        "zh": "用实测高度过渡，或通过网格行折叠内容，两向采用相同缓入缓出。",
+        "en": "Transition measured height or collapse a grid row with symmetric easing in both directions."
+      },
+      "counterexample": {
+        "zh": "任意设置最大高度截断长答案",
+        "en": "An arbitrary height cap clips answers"
+      },
+      "tags": [
+        "折叠",
+        "accordion",
+        "height"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ],
+      "timing": {
+        "trigger": "expand or collapse",
+        "duration": "300 ms",
+        "easing": "ease-in-out"
+      }
+    },
+    {
+      "id": "animation-handbook-segmented-control",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/segmented-control/README.md#L23-L65",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/segmented-control/README.md#L23-L65",
+      "title": {
+        "zh": "滑动标签底板适应不同宽度",
+        "en": "Fit a sliding highlight to unequal tabs"
+      },
+      "when": {
+        "zh": "分段标签宽度不同",
+        "en": "Unequal segment widths"
+      },
+      "recommendation": {
+        "zh": "测量目标项，用平移与横向缩放移动一块底板，标签换色与底板同时结束。",
+        "en": "Measure the target and translate and scale one highlight horizontally. Finish label tinting as it arrives."
+      },
+      "counterexample": {
+        "zh": "逐帧修改宽度触发布局",
+        "en": "Changing width every frame"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "segmented"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "selection",
+        "duration": "340 ms",
+        "easing": "springy overshoot"
+      }
+    },
+    {
+      "id": "animation-handbook-toggle-switch",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/toggle-switch/README.md#L27-L54",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/toggle-switch/README.md#L27-L54",
+      "title": {
+        "zh": "轨道填色跟随开关滑块",
+        "en": "Match track fill to thumb travel"
+      },
+      "when": {
+        "zh": "切换二元选项",
+        "en": "Toggling a binary option"
+      },
+      "recommendation": {
+        "zh": "让背景和位移共用时长与曲线，弹性变体只调整滑块。",
+        "en": "Share duration and easing across fill and travel. Apply elastic easing to the thumb alone for a bouncier variant."
+      },
+      "counterexample": {
+        "zh": "底色在滑块移动前跳变",
+        "en": "Fill snaps before travel starts"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "toggle"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "checked change",
+        "duration": "200 ms",
+        "easing": "cubic-bezier(.4,0,.2,1)"
+      }
+    },
+    {
+      "id": "animation-handbook-tooltip-reveal",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/tooltip-reveal/README.md#L18-L42",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/tooltip-reveal/README.md#L18-L42",
+      "title": {
+        "zh": "提示浮现时轻微放大",
+        "en": "Grow a tooltip as it fades in"
+      },
+      "when": {
+        "zh": "短提示显隐",
+        "en": "Short hints"
+      },
+      "recommendation": {
+        "zh": "让透明度与变换同步过渡，指向关系在淡入时保持稳定。",
+        "en": "Transition opacity and transform together so the hint stays aligned as it appears."
+      },
+      "counterexample": {
+        "zh": "提示先闪现再移位",
+        "en": "Flashing before moving"
+      },
+      "tags": [
+        "提示",
+        "tooltip",
+        "fade"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "tooltip visibility",
+        "duration": "150 ms",
+        "easing": "ease"
+      }
+    },
+    {
+      "id": "animation-handbook-copy-to-clipboard",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/copy-to-clipboard/README.md#L15-L45",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/copy-to-clipboard/README.md#L15-L45",
+      "title": {
+        "zh": "复制成功后原位换字",
+        "en": "Swap the label after copy succeeds"
+      },
+      "when": {
+        "zh": "复制代码片段",
+        "en": "Copying a snippet"
+      },
+      "recommendation": {
+        "zh": "等待写入成功，原位替换图标和标签并播报，1.5 秒后复原。",
+        "en": "Wait for clipboard success, swap icon and label in place, announce and reset after 1.5 s."
+      },
+      "counterexample": {
+        "zh": "点击即显示成功",
+        "en": "Reporting success on click"
+      },
+      "tags": [
+        "复制",
+        "copy",
+        "success"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-163"
+      ],
+      "timing": {
+        "trigger": "clipboard success",
+        "duration": "280 ms change, 1.5 s hold",
+        "easing": "springy tick"
+      }
+    },
+    {
+      "id": "animation-handbook-button-loading-states",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/button-loading-states/README.md#L20-L44",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/button-loading-states/README.md#L20-L44",
+      "title": {
+        "zh": "提交反馈原位切换",
+        "en": "Keep submission feedback in place"
+      },
+      "when": {
+        "zh": "表单请求等待结果",
+        "en": "A form request is pending"
+      },
+      "recommendation": {
+        "zh": "裁切按钮背景，原位交叉淡化标签与加载器，结果用不同图形和播报区分。",
+        "en": "Clip the background, crossfade label and spinner in place and distinguish outcomes with icons and announcements."
+      },
+      "counterexample": {
+        "zh": "仅靠颜色提示错误",
+        "en": "Using color alone for errors"
+      },
+      "tags": [
+        "加载",
+        "button",
+        "loading"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ],
+      "timing": {
+        "trigger": "submit",
+        "duration": "300 ms shape",
+        "easing": "cubic-bezier(.22,1,.36,1)"
+      }
+    },
+    {
       "id": "sakuga-vfx-switch-origin",
       "sourceId": "sakuga-vfx",
       "kind": "interaction",
@@ -8982,6 +12858,125 @@
       "appliesTo": []
     },
     {
+      "id": "sakuga-vfx-form",
+      "sourceId": "sakuga-vfx",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Switch feedback",
+      "sourceCategoryLabel": {
+        "zh": "开关反馈",
+        "en": "Switch feedback"
+      },
+      "sourceKey": "toggle/README.md#L28-L35",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/toggle/README.md#L28-L35",
+      "title": {
+        "zh": "让开关状态参与表单",
+        "en": "Include switches in form state"
+      },
+      "when": {
+        "zh": "动效开关用于偏好表单",
+        "en": "An animated switch appears in settings"
+      },
+      "recommendation": {
+        "zh": "提供读屏名称，核对选中时提交的名称和值，并检查禁用后无法切换。",
+        "en": "Label the switch, check the submitted name and value when on and verify disabled behavior."
+      },
+      "counterexample": {
+        "zh": "只测试动画播放",
+        "en": "Testing playback alone"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "form"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "sakuga-vfx-clearance",
+      "sourceId": "sakuga-vfx",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Switch feedback",
+      "sourceCategoryLabel": {
+        "zh": "开关反馈",
+        "en": "Switch feedback"
+      },
+      "sourceKey": "toggle/README.md#L35-L37",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/toggle/README.md#L35-L37",
+      "title": {
+        "zh": "为开关效果留出绘制空间",
+        "en": "Reserve switch effect clearance"
+      },
+      "when": {
+        "zh": "开关上方有邻接内容",
+        "en": "Content sits above a switch"
+      },
+      "recommendation": {
+        "zh": "按效果的外扩范围检查上下左右留白，尤其核对顶部空间。",
+        "en": "Check clearance on all sides against the effect extent, especially above the control."
+      },
+      "counterexample": {
+        "zh": "只用开关轨道高度估算",
+        "en": "Estimating from track height alone"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "overflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "sakuga-vfx-reduce",
+      "sourceId": "sakuga-vfx",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Switch feedback",
+      "sourceCategoryLabel": {
+        "zh": "开关反馈",
+        "en": "Switch feedback"
+      },
+      "sourceKey": "toggle/README.md#L43-L47",
+      "url": "https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/toggle/README.md#L43-L47",
+      "title": {
+        "zh": "减弱动效直接显示末帧",
+        "en": "Jump to the final switch frame"
+      },
+      "when": {
+        "zh": "系统要求减弱动效",
+        "en": "Reduced motion is requested"
+      },
+      "recommendation": {
+        "zh": "跳过中间绘制帧，直接呈现切换结果。",
+        "en": "Skip intermediate frames and show the resulting switch state immediately."
+      },
+      "counterexample": {
+        "zh": "停在切换前的旧画面",
+        "en": "Freezing the old state"
+      },
+      "tags": [
+        "开关",
+        "reduced",
+        "motion"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ],
+      "timing": {
+        "trigger": "reduced motion toggle",
+        "duration": "immediate final frame",
+        "easing": "none"
+      }
+    },
+    {
       "id": "pixelfx-sprite-metadata",
       "sourceId": "pixelfx",
       "kind": "motion",
@@ -9016,7 +13011,12 @@
         "精灵图",
         "帧时长"
       ],
-      "appliesTo": []
+      "appliesTo": [],
+      "timing": {
+        "trigger": "playback",
+        "duration": "per-frame durations",
+        "easing": "discrete frames"
+      }
     },
     {
       "id": "pixelfx-time-models",
@@ -9052,6 +13052,121 @@
         "seed",
         "刷新率",
         "随机种子"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "time sample or simulation tick",
+        "duration": "sample time or 120 Hz step",
+        "easing": "time function or fixed step"
+      }
+    },
+    {
+      "id": "pixelfx-snap",
+      "sourceId": "pixelfx",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Time models",
+      "sourceCategoryLabel": {
+        "zh": "时间模型",
+        "en": "Time models"
+      },
+      "sourceKey": "README.md#L111-L119",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L111-L119",
+      "title": {
+        "zh": "关键时刻使用离散切换",
+        "en": "Step at a marked key"
+      },
+      "when": {
+        "zh": "状态变化需要精确对时",
+        "en": "State changes need exact timing"
+      },
+      "recommendation": {
+        "zh": "以首帧为零点，允许负时间预备段。标记跳变的关键帧前保持上一状态。",
+        "en": "Anchor time at frame zero and allow a negative lead-in. Hold the previous state until a snap key."
+      },
+      "counterexample": {
+        "zh": "对离散切换强行插值",
+        "en": "Interpolating across a snap"
+      },
+      "tags": [
+        "关键帧",
+        "timing",
+        "snap"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "snap key",
+        "duration": "hold until key",
+        "easing": "step"
+      }
+    },
+    {
+      "id": "pixelfx-seed",
+      "sourceId": "pixelfx",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Time models",
+      "sourceCategoryLabel": {
+        "zh": "时间模型",
+        "en": "Time models"
+      },
+      "sourceKey": "README.md#L202-L207",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L202-L207",
+      "title": {
+        "zh": "按种子复查同一帧",
+        "en": "Replay the same frame by seed"
+      },
+      "when": {
+        "zh": "比较随机效果的时间变化",
+        "en": "Comparing randomized playback"
+      },
+      "recommendation": {
+        "zh": "固定种子和目标帧后再比较输出，用一致的时间条件排查差异。",
+        "en": "Fix the seed and target frame before comparing output under identical timing conditions."
+      },
+      "counterexample": {
+        "zh": "每次回放都换种子",
+        "en": "Changing the seed on each replay"
+      },
+      "tags": [
+        "回放",
+        "timing",
+        "seed"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "pixelfx-sampling",
+      "sourceId": "pixelfx",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Time models",
+      "sourceCategoryLabel": {
+        "zh": "时间模型",
+        "en": "Time models"
+      },
+      "sourceKey": "README.md#L176-L181",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L176-L181",
+      "title": {
+        "zh": "连续逐帧检查时间缺陷",
+        "en": "Inspect consecutive timing samples"
+      },
+      "when": {
+        "zh": "稀疏采样看不出异常",
+        "en": "Sparse samples miss defects"
+      },
+      "recommendation": {
+        "zh": "按每秒 12 步连续检查动作，定位抽样遗漏的接缝或慢帧。",
+        "en": "Inspect consecutive steps at 12 fps to catch seams or slow frames missed by sampling."
+      },
+      "counterexample": {
+        "zh": "只检查首尾帧",
+        "en": "Checking only the endpoints"
+      },
+      "tags": [
+        "采样",
+        "timing",
+        "frames"
       ],
       "appliesTo": []
     },
@@ -9130,6 +13245,181 @@
       "appliesTo": []
     },
     {
+      "id": "bilal-liquid-glass-tint",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L68-L71",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L68-L71",
+      "title": {
+        "zh": "按明暗调整玻璃卡片",
+        "en": "Tune glass cards for each theme"
+      },
+      "when": {
+        "zh": "小卡片覆盖动态背景",
+        "en": "A small card overlays motion"
+      },
+      "recommendation": {
+        "zh": "分别检查浅色 0.85 与深色 0.62 的着色参数，背景运动时启用实时更新。",
+        "en": "Check tint at 0.85 in light mode and 0.62 in dark mode. Use live updates for moving backdrops."
+      },
+      "counterexample": {
+        "zh": "两套主题照搬相同着色",
+        "en": "Copying one tint across themes"
+      },
+      "tags": [
+        "玻璃",
+        "glass",
+        "card"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-group",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L120-L122",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L120-L122",
+      "title": {
+        "zh": "按钮组共用一层玻璃",
+        "en": "Share one glass button group"
+      },
+      "when": {
+        "zh": "多个操作紧邻",
+        "en": "Actions sit side by side"
+      },
+      "recommendation": {
+        "zh": "让组容器绘制连续材质，内部使用普通分项，统一调整组着色。",
+        "en": "Draw one continuous material on the group. Keep items plain and tint the group together."
+      },
+      "counterexample": {
+        "zh": "每项叠一层独立玻璃",
+        "en": "Adding a glass layer per item"
+      },
+      "tags": [
+        "工具栏",
+        "glass",
+        "toolbar"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-popover",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L124-L131",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L124-L131",
+      "title": {
+        "zh": "玻璃浮层保留关闭入口",
+        "en": "Keep an exit from a glass popover"
+      },
+      "when": {
+        "zh": "浮层展开后触发器隐藏",
+        "en": "Opening hides the trigger"
+      },
+      "recommendation": {
+        "zh": "从按钮边缘展开，提供关闭控件或外部点击路径，菜单支持 Esc。",
+        "en": "Expand from the trigger edge. Allow closing inside or by outside press and support Escape for menus."
+      },
+      "counterexample": {
+        "zh": "依赖已隐藏的原按钮关闭",
+        "en": "Requiring the hidden trigger to close"
+      },
+      "tags": [
+        "浮层",
+        "glass",
+        "popover"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-dialog",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L137-L143",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L137-L143",
+      "title": {
+        "zh": "固定玻璃对话框外层",
+        "en": "Keep the glass dialog shell stable"
+      },
+      "when": {
+        "zh": "确认框内容很长",
+        "en": "Long confirmation content"
+      },
+      "recommendation": {
+        "zh": "标题留在面板内，长内容交给子区域滚动，必须回答时优先聚焦取消。",
+        "en": "Title the pane and scroll long content inside a child region. Put Cancel first for required decisions."
+      },
+      "counterexample": {
+        "zh": "整块面板连同操作滚走",
+        "en": "Scrolling the whole pane offscreen"
+      },
+      "tags": [
+        "对话框",
+        "glass",
+        "dialog"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-toolbar",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L202-L212",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L202-L212",
+      "title": {
+        "zh": "按工具行高度组合控件",
+        "en": "Size controls to their toolbar"
+      },
+      "when": {
+        "zh": "搜索与按钮同排",
+        "en": "Search and buttons share a row"
+      },
+      "recommendation": {
+        "zh": "根据组件支持的尺寸配齐行高，搜索所在行用 48 像素，小开关垂直居中。",
+        "en": "Match supported sizes to row height. Use a 48 px search row and center smaller switches vertically."
+      },
+      "counterexample": {
+        "zh": "缩放搜索框硬塞进矮行",
+        "en": "Scaling search into a short row"
+      },
+      "tags": [
+        "工具栏",
+        "toolbar",
+        "glass"
+      ],
+      "appliesTo": []
+    },
+    {
       "id": "glisse-backdrop",
       "sourceId": "glisse",
       "kind": "material",
@@ -9204,6 +13494,181 @@
       "appliesTo": []
     },
     {
+      "id": "glisse-radius",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/rules/glass.md#L86-L106",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/rules/glass.md#L86-L106",
+      "title": {
+        "zh": "让折射沿真实圆角弯曲",
+        "en": "Bend the rim along actual corners"
+      },
+      "when": {
+        "zh": "圆形镜片或圆角卡片",
+        "en": "Round lenses or rounded cards"
+      },
+      "recommendation": {
+        "zh": "直接在玻璃层设置圆角，让折射读取计算后的形状。",
+        "en": "Set radius on the glass itself so refraction follows its computed shape."
+      },
+      "counterexample": {
+        "zh": "父级剪裁切断边光",
+        "en": "Parent clipping cuts off rim light"
+      },
+      "tags": [
+        "玻璃",
+        "glass",
+        "radius"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-toolbar",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/rules/glass.md#L111-L129",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/rules/glass.md#L111-L129",
+      "title": {
+        "zh": "避免工具栏双层折射",
+        "en": "Avoid double refraction in toolbars"
+      },
+      "when": {
+        "zh": "并排编辑操作",
+        "en": "Adjacent edit actions"
+      },
+      "recommendation": {
+        "zh": "单控件已有玻璃表面，多按钮用工具栏分组共享材质。",
+        "en": "Use a single control’s own surface or a toolbar group for several actions."
+      },
+      "counterexample": {
+        "zh": "在玻璃按钮外再套玻璃",
+        "en": "Wrapping a glass button in more glass"
+      },
+      "tags": [
+        "玻璃",
+        "glass",
+        "toolbar"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-contrast",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/rules/glass.md#L134-L156",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/rules/glass.md#L134-L156",
+      "title": {
+        "zh": "按背景复杂度选择磨砂",
+        "en": "Choose frost for busy backgrounds"
+      },
+      "when": {
+        "zh": "照片上叠加说明",
+        "en": "Captions overlay photography"
+      },
+      "recommendation": {
+        "zh": "小字说明用磨砂表面，透明材质留给短而醒目的标识。",
+        "en": "Frost behind fine print. Reserve clear glass for short, bold labels."
+      },
+      "counterexample": {
+        "zh": "细字直接叠在复杂照片上",
+        "en": "Fine print over a busy image"
+      },
+      "tags": [
+        "对比",
+        "glass",
+        "contrast"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-refraction",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/theming.md#L65-L75",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/theming.md#L65-L75",
+      "title": {
+        "zh": "单独关闭高成本折射",
+        "en": "Disable costly refraction separately"
+      },
+      "when": {
+        "zh": "大面积玻璃拖慢页面",
+        "en": "Large glass surfaces slow the page"
+      },
+      "recommendation": {
+        "zh": "在共同祖先关闭折射，保留磨砂、着色与边缘亮光。",
+        "en": "Disable refraction on a common ancestor while retaining frost, tint and rim lighting."
+      },
+      "counterexample": {
+        "zh": "仅把弯曲强度设为零",
+        "en": "Only setting bend strength to zero"
+      },
+      "tags": [
+        "降级",
+        "glass",
+        "fallback"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-sidebar",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/theming.md#L87-L92",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/theming.md#L87-L92",
+      "title": {
+        "zh": "为导航栏保留两种宽度",
+        "en": "Reserve two sidebar widths"
+      },
+      "when": {
+        "zh": "导航可折叠为图标",
+        "en": "Navigation collapses to icons"
+      },
+      "recommendation": {
+        "zh": "分别设置展开与图标态宽度，示例默认值为 240 与 50 像素。",
+        "en": "Set separate open and icon widths. The documented defaults are 240 and 50 px."
+      },
+      "counterexample": {
+        "zh": "收起文字仍占用原宽度",
+        "en": "Hidden text still reserves the full width"
+      },
+      "tags": [
+        "侧栏",
+        "sidebar",
+        "theme"
+      ],
+      "appliesTo": []
+    },
+    {
       "id": "scrolltide-skill-scroll-checkpoints",
       "sourceId": "scrolltide-skill",
       "kind": "review",
@@ -9241,6 +13706,120 @@
       "appliesTo": [
         "uupm-scenario-11",
         "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "scrolltide-skill-brief",
+      "sourceId": "scrolltide-skill",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Scroll review",
+      "sourceCategoryLabel": {
+        "zh": "滚动验收",
+        "en": "Scroll review"
+      },
+      "sourceKey": "README.md#L15-L16",
+      "url": "https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/README.md#L15-L16",
+      "title": {
+        "zh": "一句话定义滚动变化",
+        "en": "Define the scroll event in one sentence"
+      },
+      "when": {
+        "zh": "规划叙事页",
+        "en": "Planning a narrative page"
+      },
+      "recommendation": {
+        "zh": "先说明滚动时什么发生变化，再按动作与页面形态选参考。",
+        "en": "Name what changes during scrolling before choosing references by action and page shape."
+      },
+      "counterexample": {
+        "zh": "仅按配色选择参考",
+        "en": "Choosing by palette alone"
+      },
+      "tags": [
+        "滚动",
+        "scroll",
+        "brief"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "scrolltide-skill-stall",
+      "sourceId": "scrolltide-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Scroll review",
+      "sourceCategoryLabel": {
+        "zh": "滚动验收",
+        "en": "Scroll review"
+      },
+      "sourceKey": "README.md#L37-L38",
+      "url": "https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/README.md#L37-L38",
+      "title": {
+        "zh": "对比固定区域是否停滞",
+        "en": "Detect stalled pinned scenes"
+      },
+      "when": {
+        "zh": "页面滚动而主画面固定",
+        "en": "A pinned scene spans scroll positions"
+      },
+      "recommendation": {
+        "zh": "比较相邻检查点，确认应变化的场景确实推进。",
+        "en": "Compare consecutive checkpoints for expected changes inside the pinned area."
+      },
+      "counterexample": {
+        "zh": "只验首帧",
+        "en": "Checking the first frame alone"
+      },
+      "tags": [
+        "滚动",
+        "scroll",
+        "pinned"
+      ],
+      "appliesTo": [
+        "uupm-scenario-11",
+        "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "scrolltide-skill-handoff",
+      "sourceId": "scrolltide-skill",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Scroll review",
+      "sourceCategoryLabel": {
+        "zh": "滚动验收",
+        "en": "Scroll review"
+      },
+      "sourceKey": "README.md#L19-L22",
+      "url": "https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/README.md#L19-L22",
+      "title": {
+        "zh": "交付前标明待替换项",
+        "en": "Identify replacements before delivery"
+      },
+      "when": {
+        "zh": "交接滚动页面",
+        "en": "Handing over a scrolling page"
+      },
+      "recommendation": {
+        "zh": "附上检查截图和发布前待替换清单，核查字体、视频和外链资源。",
+        "en": "Include screenshots and a prelaunch replacement list. Check fonts, videos and externally linked assets."
+      },
+      "counterexample": {
+        "zh": "只交付首屏截图",
+        "en": "Delivering only a hero screenshot"
+      },
+      "tags": [
+        "交接",
+        "scroll",
+        "handoff"
+      ],
+      "appliesTo": [
+        "uupm-scenario-181",
+        "uupm-scenario-11"
       ]
     },
     {

@@ -1,6 +1,6 @@
 use super::super::{active, registry_at, rollback, signed};
 use super::fixture::*;
-use super::inventory::{CURRENT, EXTENDED, NINETEEN_NOTICES, NOTICE, check_inventory};
+use super::inventory::{CURRENT, EXTENDED, NOTICE, PREVIOUS_NOTICES, check_inventory};
 use super::{budget, verify, verify_readable};
 use serde_json::json;
 use std::fs;
@@ -22,7 +22,7 @@ fn current_release_requires_lf_notices() {
 
 #[test]
 fn signed_twenty_source_release_with_previous_icons_is_readable_only() {
-    let files = previous_icons();
+    let files = twenty();
     let f = Fixture::new();
     let dir = f.install(&files);
     let manifest = signed(&dir, &f.key).unwrap().0;
@@ -50,13 +50,22 @@ fn mixed_icon_generations_are_rejected() {
 }
 
 #[test]
-fn signed_nineteen_source_notices_support_upgrade_lock_and_rollback() {
+fn signed_catalogs_support_upgrade_lock_and_rollback() {
+    for files in [previous(), twenty()] {
+        check_upgrade(&files);
+    }
+}
+
+fn check_upgrade(original: &Files) {
     let [lf, crlf] = notices();
     for (notice, replacement) in [(&lf, &crlf), (&crlf, &lf)] {
         let f = Fixture::new();
-        let mut files = previous();
+        let mut files = original.clone();
         files.insert(NOTICE, notice.clone());
         let dir = f.install(&files);
+        let manifest = signed(&dir, &f.key).unwrap().0;
+        assert!(budget(&manifest).is_err());
+        assert!(verify(&dir, &manifest).is_err());
         assert_eq!(f.upgrade().unwrap()["current"], NEW);
         let (registry, version) = f.locked().unwrap().unwrap();
         assert_eq!(version, OLD);
@@ -76,13 +85,42 @@ fn signed_nineteen_source_notices_support_upgrade_lock_and_rollback() {
 }
 
 #[test]
-fn signed_nineteen_source_package_is_not_an_install_target() {
-    let f = Fixture::new();
-    fs::create_dir(f.home().join("releases")).unwrap();
-    let error = f.apply_package(&previous()).unwrap_err();
-    assert_eq!(error.to_string(), "Unapproved release asset digest");
-    assert!(active(f.home()).unwrap().is_null());
-    assert!(!f.home().join("releases").join(NEW).exists());
+fn signed_catalogs_reject_mixed_release_assets() {
+    for files in [previous(), twenty()] {
+        for path in [
+            NOTICE,
+            EXTENDED,
+            "packages/design-knowledge/extensions/uiverse-galaxy/NOTICE.md",
+        ] {
+            let mut old = files.clone();
+            let mut new = current();
+            std::mem::swap(old.get_mut(path).unwrap(), new.get_mut(path).unwrap());
+            reject_mixed(&old);
+            reject_mixed(&new);
+        }
+        let mut old = files;
+        let mut new = current();
+        for (path, _, _) in crate::registry::PREVIOUS_ICONS {
+            std::mem::swap(old.get_mut(path).unwrap(), new.get_mut(path).unwrap());
+        }
+        reject_mixed(&old);
+        reject_mixed(&new);
+        std::mem::swap(old.get_mut(NOTICE).unwrap(), new.get_mut(NOTICE).unwrap());
+        reject_mixed(&old);
+        reject_mixed(&new);
+    }
+}
+
+#[test]
+fn signed_old_packages_are_not_install_targets() {
+    for files in [previous(), twenty()] {
+        let f = Fixture::new();
+        fs::create_dir(f.home().join("releases")).unwrap();
+        let error = f.apply_package(&files).unwrap_err();
+        assert_eq!(error.to_string(), "Unapproved release asset digest");
+        assert!(active(f.home()).unwrap().is_null());
+        assert!(!f.home().join("releases").join(NEW).exists());
+    }
 }
 
 #[test]
@@ -98,7 +136,7 @@ fn signed_notice_requires_a_matching_length_and_digest() {
     let f = Fixture::new();
     let dir = f.install(&previous());
     let mut manifest = signed(&dir, &f.key).unwrap().0;
-    let [(lf, lf_hash), (crlf, crlf_hash)] = NINETEEN_NOTICES;
+    let [(lf, lf_hash), (crlf, crlf_hash)] = PREVIOUS_NOTICES;
     for (size, digest) in [(crlf, lf_hash), (lf, crlf_hash), (lf + 1, lf_hash)] {
         let files = &mut manifest.files;
         let spec = files.iter_mut().find(|v| v.path == NOTICE).unwrap();
@@ -112,14 +150,6 @@ fn signed_notice_requires_a_matching_length_and_digest() {
 
 #[test]
 fn signed_mixed_inventories_and_changed_assets_are_rejected() {
-    let mut old = previous();
-    let mut new = current();
-    std::mem::swap(
-        old.get_mut(EXTENDED).unwrap(),
-        new.get_mut(EXTENDED).unwrap(),
-    );
-    reject_mixed(&old);
-    reject_mixed(&new);
     let mut files = previous();
     let notice = "packages/design-knowledge/extensions/lucian-uxui/NOTICE.md";
     let data = files.remove(notice).unwrap();

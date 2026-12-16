@@ -8,11 +8,11 @@
     "ref": "adbd2adde0a299a3956ea288fb444ec01891ca41",
     "license": "MIT",
     "coverage": {
-      "zh": "仅选 AbanoubMagdy1 的翻面开关，转述状态与位移。未引入示例标记、样式、图标或字体。",
-      "en": "One flip switch by AbanoubMagdy1. Only the checked state and movement are described. No markup, stylesheets, icons or fonts."
+      "zh": "独立 HTML 与 CSS 示例中的按钮、输入、选择和等待反馈。作者逐件列于署名文件。",
+      "en": "Button, input, selection and loading feedback from standalone HTML and CSS examples. Individual credits appear in the notice."
     }
   },
-  "author": "Uiverse.io · AbanoubMagdy1",
+  "author": "Uiverse.io · AbanoubMagdy1 · Botwe-Felix5820 · BurgiSimon · Javierrocadev · Alaner-xs · Praashoo7 · SanthoshSJ-Dev · A-nshuman · AHMED-MIT · Adir-SL",
   "licensePath": "LICENSE",
   "files": [
     {
@@ -22,6 +22,50 @@
     {
       "path": "Toggle-switches/AbanoubMagdy1_fluffy-octopus-90.html",
       "sha256": "9b6f5481f69b6e1cf4c771abe5ee9c9475a93ec8a34a1783008e1f8fb2b3c1c1"
+    },
+    {
+      "path": "Buttons/Botwe-Felix5820_big-baboon-67.html",
+      "sha256": "7bc15cd7ea7858bd445e123abd59649495b339f68cdfaa92b6f46767252a1fcd"
+    },
+    {
+      "path": "Buttons/BurgiSimon_strange-hound-0.html",
+      "sha256": "d9bb671a30609835a275bce6874d53ce2d6d1ff0c7c5708f168b739513af0849"
+    },
+    {
+      "path": "Cards/Javierrocadev_brave-emu-25.html",
+      "sha256": "7621360a5fa166eb50ae814a32af5128a7bc873a2752f89aad1a97d968070b23"
+    },
+    {
+      "path": "Checkboxes/AbanoubMagdy1_ugly-dog-26.html",
+      "sha256": "56fc7a51758ec63c2a992a0b0de80958e254211963b87d302d03ce1290497317"
+    },
+    {
+      "path": "Checkboxes/Alaner-xs_white-parrot-57.html",
+      "sha256": "3fbeb4afd14bb0833d5da7017b38ac9cbc4810c0cc0c603121999ee35d7b3b41"
+    },
+    {
+      "path": "Inputs/AbanoubMagdy1_afraid-yak-99.html",
+      "sha256": "c6d57ff2af73d470d743f01c041c0d3145424f3acae0b48a937904fb22d954c3"
+    },
+    {
+      "path": "Inputs/Praashoo7_tame-sloth-39.html",
+      "sha256": "859b4988569a807c134679f8ff70ac02337e1a677c6f8a70850b19415f898ce5"
+    },
+    {
+      "path": "Inputs/SanthoshSJ-Dev_mean-wolverine-8.html",
+      "sha256": "69f4e701c40a50e04640b703e64d06a646f32649f1ea0b102fdde83d3a42797e"
+    },
+    {
+      "path": "loaders/A-nshuman_fluffy-fox-90.html",
+      "sha256": "d107d72f81f6d18d584e989dd6dff5cdad5318fae67c732601fef732e4e1eb00"
+    },
+    {
+      "path": "loaders/AHMED-MIT_cold-ape-73.html",
+      "sha256": "c231f8d9a68d99085642e2f2c165910c563706e4744e82a0f1a6a451ebdf1403"
+    },
+    {
+      "path": "Toggle-switches/Adir-SL_warm-falcon-58.html",
+      "sha256": "49380f5def42332d5616e13bf7bfb5fc8629fe07d4378321138cd872cfefba12"
     }
   ],
   "entries": [
@@ -67,6 +111,394 @@
         "duration": "400ms",
         "easing": "ease"
       }
+    },
+    {
+      "id": "uiverse-galaxy-big-baboon",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Buttons/Botwe-Felix5820_big-baboon-67.html#L17-L56",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/Botwe-Felix5820_big-baboon-67.html#L17-L56",
+      "title": {
+        "zh": "悬停时挤压回弹",
+        "en": "Squash and settle on hover"
+      },
+      "when": {
+        "zh": "趣味操作按钮",
+        "en": "Playful action button"
+      },
+      "recommendation": {
+        "zh": "在 0.9 秒内交替拉宽和拉高，逐步缩小变形幅度并回到原尺寸。",
+        "en": "Alternate width and height scaling over 0.9 s, damping each swing back to actual size."
+      },
+      "counterexample": {
+        "zh": "反复拉伸正文按钮",
+        "en": "Looping distortion on reading controls"
+      },
+      "tags": [
+        "按钮",
+        "button",
+        "hover"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-strange-hound",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Buttons/BurgiSimon_strange-hound-0.html#L36-L59",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Buttons/BurgiSimon_strange-hound-0.html#L36-L59",
+      "title": {
+        "zh": "分开悬停光边与按压阴影",
+        "en": "Separate hover glow from press shadow"
+      },
+      "when": {
+        "zh": "深色背景上的主操作",
+        "en": "Primary action on a dark surface"
+      },
+      "recommendation": {
+        "zh": "悬停时显示模糊的移动边光，按下时改变按钮阴影。",
+        "en": "Reveal a moving blurred rim on hover and change the button shadow on press."
+      },
+      "counterexample": {
+        "zh": "光边盖住标签",
+        "en": "Glow obscures the label"
+      },
+      "tags": [
+        "按钮",
+        "button",
+        "press"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-brave-emu",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Cards/Javierrocadev_brave-emu-25.html#L62-L73",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Cards/Javierrocadev_brave-emu-25.html#L62-L73",
+      "title": {
+        "zh": "卡片角部联动",
+        "en": "Coordinate card corners"
+      },
+      "when": {
+        "zh": "作品卡片需要悬停反馈",
+        "en": "Portfolio card hover"
+      },
+      "recommendation": {
+        "zh": "同步调整外框与内层左上圆角，叠加偏移阴影并旋转装饰层。",
+        "en": "Round the upper left of both layers, stack offset shadows and rotate the accent."
+      },
+      "counterexample": {
+        "zh": "阴影压住相邻卡片",
+        "en": "Shadows cover adjacent cards"
+      },
+      "tags": [
+        "卡片",
+        "card",
+        "hover"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-ugly-dog",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Checkboxes/AbanoubMagdy1_ugly-dog-26.html#L39-L48",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Checkboxes/AbanoubMagdy1_ugly-dog-26.html#L39-L48",
+      "title": {
+        "zh": "旋转一笔切换加减号",
+        "en": "Rotate one stroke between plus and minus"
+      },
+      "when": {
+        "zh": "复选状态控制展开标记",
+        "en": "A checkbox drives a disclosure glyph"
+      },
+      "recommendation": {
+        "zh": "将竖笔旋转到与横笔重合，选中后只剩一条横线。",
+        "en": "Rotate the vertical stroke onto the horizontal one so a single bar remains when checked."
+      },
+      "counterexample": {
+        "zh": "用加减号表示同意条款",
+        "en": "Using plus and minus for legal consent"
+      },
+      "tags": [
+        "复选",
+        "checkbox",
+        "rotate"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-white-parrot",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Checkboxes/Alaner-xs_white-parrot-57.html#L38-L63",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Checkboxes/Alaner-xs_white-parrot-57.html#L38-L63",
+      "title": {
+        "zh": "用勾形确认选中",
+        "en": "Confirm selection with a tick"
+      },
+      "when": {
+        "zh": "彩色复选框",
+        "en": "Colored checkboxes"
+      },
+      "recommendation": {
+        "zh": "选中后显示由两条边旋成的勾形，并为底色加同色光晕。",
+        "en": "Reveal a tick made from two rotated borders and add a glow matching the fill."
+      },
+      "counterexample": {
+        "zh": "只改变发光强度",
+        "en": "Only glow intensity changes"
+      },
+      "tags": [
+        "复选",
+        "checkbox",
+        "tick"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-102"
+      ]
+    },
+    {
+      "id": "uiverse-galaxy-afraid-yak",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Inputs/AbanoubMagdy1_afraid-yak-99.html#L42-L51",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Inputs/AbanoubMagdy1_afraid-yak-99.html#L42-L51",
+      "title": {
+        "zh": "逐字抬起输入标签",
+        "en": "Lift a label character by character"
+      },
+      "when": {
+        "zh": "短标签与输入共用空间",
+        "en": "Short inline labels"
+      },
+      "recommendation": {
+        "zh": "聚焦或值有效时上移标签，每字延迟 50 毫秒。",
+        "en": "Lift the label on focus or valid input with a 50 ms delay per character."
+      },
+      "counterexample": {
+        "zh": "长标签逐字等待数秒",
+        "en": "Long labels take seconds to finish"
+      },
+      "tags": [
+        "输入",
+        "input",
+        "focus"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-tame-sloth",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Inputs/Praashoo7_tame-sloth-39.html#L9-L18",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Inputs/Praashoo7_tame-sloth-39.html#L9-L18",
+      "title": {
+        "zh": "从内凹切到浮起",
+        "en": "Raise an inset field"
+      },
+      "when": {
+        "zh": "单个重点输入框",
+        "en": "One prominent input"
+      },
+      "recommendation": {
+        "zh": "聚焦时提亮背景，将内阴影改为外阴影并放大至 1.05 倍。",
+        "en": "Brighten the focused field, swap inset for outer shadows and scale to 1.05."
+      },
+      "counterexample": {
+        "zh": "放大后遮挡相邻标签",
+        "en": "Scaling overlaps a nearby label"
+      },
+      "tags": [
+        "输入",
+        "input",
+        "focus"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-mean-wolverine",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Inputs/SanthoshSJ-Dev_mean-wolverine-8.html#L32-L43",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Inputs/SanthoshSJ-Dev_mean-wolverine-8.html#L32-L43",
+      "title": {
+        "zh": "展开输入底线",
+        "en": "Expand an input underline"
+      },
+      "when": {
+        "zh": "紧凑表单需要焦点提示",
+        "en": "Dense form focus"
+      },
+      "recommendation": {
+        "zh": "让相邻底线在聚焦时用 0.3 秒从零宽伸展至全宽。",
+        "en": "Scale the adjacent underline horizontally from zero to full width over 0.3 s on focus."
+      },
+      "counterexample": {
+        "zh": "通过加粗边框挤动表单",
+        "en": "A thicker border shifts the form"
+      },
+      "tags": [
+        "输入",
+        "input",
+        "focus"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-fluffy-fox",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "loaders/A-nshuman_fluffy-fox-90.html#L26-L46",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/loaders/A-nshuman_fluffy-fox-90.html#L26-L46",
+      "title": {
+        "zh": "轮流伸展加载块",
+        "en": "Stretch loading blocks in sequence"
+      },
+      "when": {
+        "zh": "等待时长未知",
+        "en": "An unbounded wait"
+      },
+      "recommendation": {
+        "zh": "四块依次错开 200 毫秒，每秒循环一次，中点将伸展权重从 1 提至 4。",
+        "en": "Offset four blocks by 200 ms and raise each flex weight from 1 to 4 halfway through a one-second cycle."
+      },
+      "counterexample": {
+        "zh": "把循环当作实际进度",
+        "en": "Reading a loop as measured progress"
+      },
+      "tags": [
+        "加载",
+        "loader",
+        "stagger"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-cold-ape",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "loaders/AHMED-MIT_cold-ape-73.html#L11-L36",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/loaders/AHMED-MIT_cold-ape-73.html#L11-L36",
+      "title": {
+        "zh": "双层错峰旋转",
+        "en": "Offset two spinner layers"
+      },
+      "when": {
+        "zh": "小型忙碌标志",
+        "en": "Compact busy indicator"
+      },
+      "recommendation": {
+        "zh": "叠放两个圆环，先拉开投影，再分别延迟 0.5 和 1.25 秒开始旋转。",
+        "en": "Stack two circles, extend their shadows and start rotations after 0.5 and 1.25 s respectively."
+      },
+      "counterexample": {
+        "zh": "两个投影始终重合",
+        "en": "Both shadows coincide throughout"
+      },
+      "tags": [
+        "加载",
+        "loader",
+        "spinner"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "uiverse-galaxy-warm-falcon",
+      "sourceId": "uiverse-galaxy",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Control feedback",
+      "sourceCategoryLabel": {
+        "zh": "控件反馈",
+        "en": "Control feedback"
+      },
+      "sourceKey": "Toggle-switches/Adir-SL_warm-falcon-58.html#L22-L43",
+      "url": "https://github.com/uiverse-io/galaxy/blob/adbd2adde0a299a3956ea288fb444ec01891ca41/Toggle-switches/Adir-SL_warm-falcon-58.html#L22-L43",
+      "title": {
+        "zh": "同步滑块与轨道颜色",
+        "en": "Synchronize switch thumb and track"
+      },
+      "when": {
+        "zh": "紧凑偏好开关",
+        "en": "Compact settings switch"
+      },
+      "recommendation": {
+        "zh": "选中时滑块移动一个轨道高度，位移与两层换色共用 150 毫秒缓出。",
+        "en": "Move the checked thumb one track height. Match its travel and both color changes with a 150 ms ease-out."
+      },
+      "counterexample": {
+        "zh": "固定像素位移不随尺寸变化",
+        "en": "Fixed travel ignores control size"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "checked"
+      ],
+      "appliesTo": []
     }
   ]
 }

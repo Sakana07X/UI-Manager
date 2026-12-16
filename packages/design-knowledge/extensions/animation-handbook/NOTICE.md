@@ -1,5 +1,26 @@
 # Animation Handbook
 
+Matin Monshizadeh · [License](LICENSE.txt) · MIT
+
+Timing, triggers and interruptions from microinteraction guides. No demos or assets.
+
+微交互指南的时序、触发与中断处理。仅转述文字，不含演示或素材。
+
+Additional selections summarized and translated by UI-Manager. No code or media included.
+
+- [Enlarge a hovered card slightly](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/hover-state/README.md#L15-L28)
+- [Shrink a modal back to its trigger](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/modal-expand/README.md#L32-L61)
+- [Open a drawer more slowly than it closes](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/drawer-slide/README.md#L20-L54)
+- [Close toast gaps immediately](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/toast-notification/README.md#L17-L27)
+- [Smooth accordion expansion](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/accordion/README.md#L34-L51)
+- [Fit a sliding highlight to unequal tabs](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/segmented-control/README.md#L23-L65)
+- [Match track fill to thumb travel](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/toggle-switch/README.md#L27-L54)
+- [Grow a tooltip as it fades in](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/tooltip-reveal/README.md#L18-L42)
+- [Swap the label after copy succeeds](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/copy-to-clipboard/README.md#L15-L45)
+- [Keep submission feedback in place](https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/button-loading-states/README.md#L20-L44)
+
+## Original selection
+
 Author: Matin Monshizadeh · [MIT license](LICENSE.txt)
 [Upstream revision 02ef1f4dd387203d696a925f856fc8217309f8fa](https://github.com/matinmonshizadeh/animation-handbook/tree/02ef1f4dd387203d696a925f856fc8217309f8fa)
 

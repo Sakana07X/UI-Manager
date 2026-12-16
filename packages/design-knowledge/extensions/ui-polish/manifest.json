@@ -8,8 +8,8 @@
     "ref": "1131843e5f3e76c86e1e5bcb33ec2496eb55c668",
     "license": "MIT",
     "coverage": {
-      "zh": "仅收录对齐、空态与本地化检查，不替代项目规则。",
-      "en": "Alignment, empty-state and localization checks, not global project rules."
+      "zh": "信息取舍、操作层级、状态和实测检查。",
+      "en": "Checks for content, action hierarchy, states and measurements."
     }
   },
   "author": "lipeiyu898-hub",
@@ -147,6 +147,234 @@
       "appliesTo": [
         "uupm-scenario-17",
         "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "ui-polish-prune",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L10-L11",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L10-L11",
+      "title": {
+        "zh": "筛掉冗余信息",
+        "en": "Trim redundant information"
+      },
+      "when": {
+        "zh": "卡片层层嵌套",
+        "en": "Cards nest inside cards"
+      },
+      "recommendation": {
+        "zh": "逐项检查缺失风险、重复程度和当下用途，优先删重复说明。",
+        "en": "Check the risk of omission, duplication and immediate use. Trim redundant hints first."
+      },
+      "counterexample": {
+        "zh": "给重复信息再加分组",
+        "en": "Grouping duplicates again"
+      },
+      "tags": [
+        "信息",
+        "review",
+        "hierarchy"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-101"
+      ]
+    },
+    {
+      "id": "ui-polish-priority",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L15-L17",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L15-L17",
+      "title": {
+        "zh": "让主操作突出",
+        "en": "Give the main action priority"
+      },
+      "when": {
+        "zh": "筛选与提交同时出现",
+        "en": "Filters accompany submission"
+      },
+      "recommendation": {
+        "zh": "保留一个突出的主按钮，降低视图切换与筛选的视觉权重。",
+        "en": "Emphasize one primary button and give filters and view switches less weight."
+      },
+      "counterexample": {
+        "zh": "每个筛选都用主色填满",
+        "en": "Every filter has primary fill"
+      },
+      "tags": [
+        "按钮",
+        "action",
+        "hierarchy"
+      ],
+      "appliesTo": [
+        "uupm-scenario-102",
+        "uupm-scenario-3"
+      ]
+    },
+    {
+      "id": "ui-polish-prerequisite",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L17-L19",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L17-L19",
+      "title": {
+        "zh": "提前暴露生效条件",
+        "en": "Expose prerequisites early"
+      },
+      "when": {
+        "zh": "后续功能依赖配置",
+        "en": "A feature needs prior setup"
+      },
+      "recommendation": {
+        "zh": "在首屏就地说明必做步骤，让用户进入流程前知道条件。",
+        "en": "Explain required setup inline on the first screen before users enter the flow."
+      },
+      "counterexample": {
+        "zh": "提交后才提示尚未配置",
+        "en": "Revealing missing setup after submission"
+      },
+      "tags": [
+        "引导",
+        "onboarding",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-163",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "ui-polish-measure",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L24-L28",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L24-L28",
+      "title": {
+        "zh": "实测布局偏差",
+        "en": "Measure layout drift"
+      },
+      "when": {
+        "zh": "改动前后对齐存疑",
+        "en": "Checking alignment changes"
+      },
+      "recommendation": {
+        "zh": "读取预览中的尺寸与间距，按原始像素标注并比较前后截图。",
+        "en": "Measure dimensions and gaps in preview. Compare captures with annotations at native resolution."
+      },
+      "counterexample": {
+        "zh": "凭缩略图估算间距",
+        "en": "Estimating gaps from thumbnails"
+      },
+      "tags": [
+        "对齐",
+        "review",
+        "spacing"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "ui-polish-states",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L35-L38",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L35-L38",
+      "title": {
+        "zh": "检查窄屏与异常状态",
+        "en": "Check narrow screens and edge states"
+      },
+      "when": {
+        "zh": "组件即将交付",
+        "en": "Component handoff"
+      },
+      "recommendation": {
+        "zh": "带超长文案检查窄屏横溢，补查焦点、禁用、加载与错误状态。",
+        "en": "Check narrow widths with long strings and inspect focus, disabled, loading and error states."
+      },
+      "counterexample": {
+        "zh": "只看默认成功态",
+        "en": "Reviewing only the default success state"
+      },
+      "tags": [
+        "窄屏",
+        "states",
+        "overflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "ui-polish-triage",
+      "sourceId": "ui-polish",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Page review",
+      "sourceCategoryLabel": {
+        "zh": "页面审查",
+        "en": "Page review"
+      },
+      "sourceKey": "SKILL.md#L24-L25",
+      "url": "https://github.com/lipeiyu898-hub/ui-polish/blob/1131843e5f3e76c86e1e5bcb33ec2496eb55c668/SKILL.md#L24-L25",
+      "title": {
+        "zh": "按影响组织审查记录",
+        "en": "Rank findings by impact"
+      },
+      "when": {
+        "zh": "页面问题较多",
+        "en": "A crowded review backlog"
+      },
+      "recommendation": {
+        "zh": "把每个现象连到原因和改法，按影响排序，优先考虑能否删减。",
+        "en": "Connect each symptom to a cause and remedy. Rank by impact and consider removal first."
+      },
+      "counterexample": {
+        "zh": "罗列偏好却无原因",
+        "en": "Listing preferences without causes"
+      },
+      "tags": [
+        "审查",
+        "review",
+        "triage"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
       ]
     }
   ]

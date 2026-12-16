@@ -1,5 +1,24 @@
 # UI Moments
 
+观默 (Guanmo) · guanmo-ai · [License](LICENSE.txt) · MIT
+
+Action, gesture and feedback states from Guanmo’s original controls. Nested libraries are excluded.
+
+仅取观默原创控件的操作、手势与反馈状态，排除嵌套组件库。
+
+Additional selections summarized and translated by UI-Manager. No code or media included.
+
+- [Restart the copy confirmation timer](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L335-L343)
+- [Gate repeat sends while busy](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L396-L416)
+- [Let a download button cancel](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L440-L455)
+- [Explain how to retry verification](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L470-L487)
+- [Mirror notification toggle state in text](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L521-L525)
+- [Transfer focus in a radial menu](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/gestures.html#L651-L659)
+- [Match step dots to spoken progress](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/gestures.html#L668-L678)
+- [Decay release velocity after a pause](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/interaction.mjs#L78-L93)
+
+## Original selection
+
 Author: 观默 (Guanmo) · guanmo-ai · [MIT license](LICENSE.txt)
 [Upstream revision a82d4693aa965034e676f0abf3bd4fcbdac8243c](https://github.com/guanmo-ai/ui-moments/tree/a82d4693aa965034e676f0abf3bd4fcbdac8243c)
 

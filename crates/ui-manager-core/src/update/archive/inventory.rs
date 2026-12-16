@@ -74,18 +74,36 @@ pub(super) const EXTENDED: &str = "packages/design-knowledge/extended.json";
 pub(super) const NINETEEN_BYTES: u64 = 333771;
 pub(super) const NINETEEN_SHA256: &str =
     "9b87f64fe0db65058b7912cebfe75bf7c42178ff8eb142117172106552eaa764";
+pub(super) const TWENTY_BYTES: u64 = 364902;
+pub(super) const TWENTY_SHA256: &str =
+    "ef0256eda4a58d68d39ab5028d2d7bad3adce15ae0a798938950d6ba51a86676";
+#[rustfmt::skip]
+pub(super) const ORIGINAL_NOTICES: &[(&str, u64, &str)] = &[
+    ("packages/design-knowledge/extensions/meta-astryx/NOTICE.md", 1684, "e48d8263d525990c3090d8d24cf5d11954880258a87d89eca5121d4d9d26e75c"),
+    ("packages/design-knowledge/extensions/unslop/NOTICE.md", 1790, "67826cc5465605c77b73fb388ee4fdf50cad004384b90ad1cd3328865057ccd6"),
+    ("packages/design-knowledge/extensions/ui-polish/NOTICE.md", 1153, "7fd6a9702197ee31788f12d3306b3381027442d0f3ca6a4e2348d7130eba07c1"),
+    ("packages/design-knowledge/extensions/apple-design-skill/NOTICE.md", 1478, "677d946fb2bb345c3df795228a98223961e07741455beab079d3be36bbc30f52"),
+    ("packages/design-knowledge/extensions/reka-ui/NOTICE.md", 1242, "47bf2533f75a37ea51fb1c8b88a809b348e6bedaa4ea1b22ffd6ecfe1355b0b3"),
+    ("packages/design-knowledge/extensions/motion-v/NOTICE.md", 1345, "1f0e80226fbd507f803a5a1433077afa83036a5c88b09bc901f22fc3295caadb"),
+    ("packages/design-knowledge/extensions/uiverse-galaxy/NOTICE.md", 1194, "ddb8151ed11b3a82a06a5d8fe3800e08781cd86687885aa8f78b2e492eb3f1b6"),
+    ("packages/design-knowledge/extensions/ui-moments/NOTICE.md", 1383, "c8e26a9f5cd2330a4300424a12a375a661539663a8b96ded3e50ddb3bc7c37b1"),
+    ("packages/design-knowledge/extensions/animation-handbook/NOTICE.md", 1328, "b01b7af359ccbc2cfe38e3bd7ee70096eadaf2d24eaed14cbce31febd2e8543f"),
+    ("packages/design-knowledge/extensions/scrolltide-skill/NOTICE.md", 1274, "708fe68207d849ba5a98b3b4274dcad0d88ce919c3b60bc888b5ad5fd33c56e6"),
+];
 pub(super) const NOTICE: &str = "THIRD_PARTY_NOTICES.md";
-pub(super) const NINETEEN_NOTICES: [(u64, &str); 2] = {
+pub(super) const PREVIOUS_NOTICES: [(u64, &str); 2] = {
     let lf = "be6f0f04214f139c4b00121e18367a41d22de490698cd90bc587c5476923a0e9";
     let crlf = "e5afab848665dc0cc58f3821c0e12f950406b82c842c8eb17fa08927e005cc7c";
     [(9350, lf), (9515, crlf)]
 };
-fn nineteen_notice(m: &Manifest) -> io::Result<(u64, String)> {
+fn previous_notice(m: &Manifest, catalog: &str) -> (u64, String) {
+    let [lf, crlf] = PREVIOUS_NOTICES;
     let notice = m.files.iter().find(|f| f.path == NOTICE);
-    let file = notice.ok_or_else(|| invalid("Missing release notice"))?;
-    let pair = NINETEEN_NOTICES.into_iter().find(|p| p.0 == file.bytes);
-    let (size, digest) = pair.ok_or_else(|| invalid("Invalid release notice size"))?;
-    Ok((size, digest.to_string()))
+    let (size, digest) = match notice {
+        Some(f) if catalog == EXTENDED && f.bytes == crlf.0 => crlf,
+        _ => lf,
+    };
+    (size, digest.into())
 }
 pub(super) fn require(valid: bool, message: &str) -> io::Result<()> {
     valid.then_some(()).ok_or_else(|| invalid(message))
@@ -94,15 +112,18 @@ pub(super) fn require(valid: bool, message: &str) -> io::Result<()> {
 pub(super) fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::Result<()> {
     let rows = CURRENT.iter().map(|&(p, b)| (p, (b.len() as u64, hash(b))));
     let mut expected: BTreeMap<_, _> = rows.collect();
-    if previous.is_some() {
-        for (path, size, digest) in crate::registry::PREVIOUS_ICONS {
-            expected.insert(path, (size, digest.into()));
-        }
-        let (size, digest) = NINETEEN_NOTICES[0];
-        expected.insert(NOTICE, (size, digest.into()));
+    let Some(file) = previous else {
+        return verify_inventory(m, expected);
+    };
+    expected.insert(NOTICE, previous_notice(m, &file.path));
+    for &(path, size, digest) in crate::registry::PREVIOUS_ICONS
+        .iter()
+        .chain(ORIGINAL_NOTICES)
+    {
+        expected.insert(path, (size, digest.into()));
     }
-    match previous.map(|f| (f.path.as_str(), f.bytes)) {
-        Some((CATALOG, size)) => {
+    match (file.path.as_str(), file.bytes) {
+        (CATALOG, size) => {
             let digest = match size {
                 155341 => "55c2507941184387db385ac2248fd521f5bd0e062ef25693c1efbf58f40d9a73",
                 152941 => "49190fde2101f26777b3414d312db1aad1d4d385fa0272d8c491efdd42048eef",
@@ -112,14 +133,15 @@ pub(super) fn check_inventory(m: &Manifest, previous: Option<&FileSpec>) -> io::
             expected.remove(EXTENDED);
             expected.insert(CATALOG, (size, digest.into()));
         }
-        Some((EXTENDED, NINETEEN_BYTES)) => {
+        (EXTENDED, NINETEEN_BYTES) => {
             let prefix = "packages/design-knowledge/extensions/emil-design-skills/";
             expected.retain(|p, _| !p.starts_with(prefix));
             expected.insert(EXTENDED, (NINETEEN_BYTES, NINETEEN_SHA256.into()));
-            expected.insert(NOTICE, nineteen_notice(m)?);
         }
-        Some((NOTICE, _)) | None => {}
-        Some(_) => return Err(invalid("Invalid previous catalog")),
+        (EXTENDED, TWENTY_BYTES) => {
+            expected.insert(EXTENDED, (TWENTY_BYTES, TWENTY_SHA256.into()));
+        }
+        _ => return Err(invalid("Invalid previous catalog")),
     }
     verify_inventory(m, expected)
 }

@@ -102,6 +102,181 @@
         "对比度"
       ],
       "appliesTo": []
+    },
+    {
+      "id": "glisse-radius",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/rules/glass.md#L86-L106",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/rules/glass.md#L86-L106",
+      "title": {
+        "zh": "让折射沿真实圆角弯曲",
+        "en": "Bend the rim along actual corners"
+      },
+      "when": {
+        "zh": "圆形镜片或圆角卡片",
+        "en": "Round lenses or rounded cards"
+      },
+      "recommendation": {
+        "zh": "直接在玻璃层设置圆角，让折射读取计算后的形状。",
+        "en": "Set radius on the glass itself so refraction follows its computed shape."
+      },
+      "counterexample": {
+        "zh": "父级剪裁切断边光",
+        "en": "Parent clipping cuts off rim light"
+      },
+      "tags": [
+        "玻璃",
+        "glass",
+        "radius"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-toolbar",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/rules/glass.md#L111-L129",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/rules/glass.md#L111-L129",
+      "title": {
+        "zh": "避免工具栏双层折射",
+        "en": "Avoid double refraction in toolbars"
+      },
+      "when": {
+        "zh": "并排编辑操作",
+        "en": "Adjacent edit actions"
+      },
+      "recommendation": {
+        "zh": "单控件已有玻璃表面，多按钮用工具栏分组共享材质。",
+        "en": "Use a single control’s own surface or a toolbar group for several actions."
+      },
+      "counterexample": {
+        "zh": "在玻璃按钮外再套玻璃",
+        "en": "Wrapping a glass button in more glass"
+      },
+      "tags": [
+        "玻璃",
+        "glass",
+        "toolbar"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-contrast",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/rules/glass.md#L134-L156",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/rules/glass.md#L134-L156",
+      "title": {
+        "zh": "按背景复杂度选择磨砂",
+        "en": "Choose frost for busy backgrounds"
+      },
+      "when": {
+        "zh": "照片上叠加说明",
+        "en": "Captions overlay photography"
+      },
+      "recommendation": {
+        "zh": "小字说明用磨砂表面，透明材质留给短而醒目的标识。",
+        "en": "Frost behind fine print. Reserve clear glass for short, bold labels."
+      },
+      "counterexample": {
+        "zh": "细字直接叠在复杂照片上",
+        "en": "Fine print over a busy image"
+      },
+      "tags": [
+        "对比",
+        "glass",
+        "contrast"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-refraction",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/theming.md#L65-L75",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/theming.md#L65-L75",
+      "title": {
+        "zh": "单独关闭高成本折射",
+        "en": "Disable costly refraction separately"
+      },
+      "when": {
+        "zh": "大面积玻璃拖慢页面",
+        "en": "Large glass surfaces slow the page"
+      },
+      "recommendation": {
+        "zh": "在共同祖先关闭折射，保留磨砂、着色与边缘亮光。",
+        "en": "Disable refraction on a common ancestor while retaining frost, tint and rim lighting."
+      },
+      "counterexample": {
+        "zh": "仅把弯曲强度设为零",
+        "en": "Only setting bend strength to zero"
+      },
+      "tags": [
+        "降级",
+        "glass",
+        "fallback"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "glisse-sidebar",
+      "sourceId": "glisse",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass surfaces",
+      "sourceCategoryLabel": {
+        "zh": "玻璃表面",
+        "en": "Glass surfaces"
+      },
+      "sourceKey": "skills/glisse/theming.md#L87-L92",
+      "url": "https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/skills/glisse/theming.md#L87-L92",
+      "title": {
+        "zh": "为导航栏保留两种宽度",
+        "en": "Reserve two sidebar widths"
+      },
+      "when": {
+        "zh": "导航可折叠为图标",
+        "en": "Navigation collapses to icons"
+      },
+      "recommendation": {
+        "zh": "分别设置展开与图标态宽度，示例默认值为 240 与 50 像素。",
+        "en": "Set separate open and icon widths. The documented defaults are 240 and 50 px."
+      },
+      "counterexample": {
+        "zh": "收起文字仍占用原宽度",
+        "en": "Hidden text still reserves the full width"
+      },
+      "tags": [
+        "侧栏",
+        "sidebar",
+        "theme"
+      ],
+      "appliesTo": []
     }
   ]
 }

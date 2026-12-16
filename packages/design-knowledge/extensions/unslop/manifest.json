@@ -8,8 +8,8 @@
     "ref": "896748a3220f50b16070b065941d9abba9e9b4f3",
     "license": "CC-BY-4.0",
     "coverage": {
-      "zh": "改编自 Damir Sokolovsky（@heydamir）的 unslop，仅作界面文案审查。",
-      "en": "Adapted from unslop by Damir Sokolovsky (@heydamir); interface copy review only."
+      "zh": "改编自 Damir Sokolovsky（@heydamir）的 unslop，涵盖文案、图表和动效审查。",
+      "en": "Adapted from unslop by Damir Sokolovsky (@heydamir) for copy, chart and motion review."
     }
   },
   "author": "Damir Sokolovsky (@heydamir)",
@@ -110,6 +110,158 @@
         "uupm-scenario-1",
         "uupm-scenario-5",
         "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "unslop-icons",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L96-L100",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L96-L100",
+      "title": {
+        "zh": "统一图标列与文字起点",
+        "en": "Align icon slots and labels"
+      },
+      "when": {
+        "zh": "列表行带不同图标",
+        "en": "Rows use different icons"
+      },
+      "recommendation": {
+        "zh": "给图标固定列宽，统一描边与文字间距，去掉没有信息作用的装饰。",
+        "en": "Fix slot width, stroke and label gap across rows. Remove redundant decoration."
+      },
+      "counterexample": {
+        "zh": "图标轮廓决定文字起点",
+        "en": "Glyph outlines determine text alignment"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "alignment"
+      ],
+      "appliesTo": [
+        "uupm-scenario-165",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "unslop-chart",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L144-L146",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L144-L146",
+      "title": {
+        "zh": "用强调色标出比较重点",
+        "en": "Reserve chart accents for the comparison"
+      },
+      "when": {
+        "zh": "单系列图表",
+        "en": "Single-series chart"
+      },
+      "recommendation": {
+        "zh": "弱化网格和次要数据，把强调色留给当前关注的时段或系列。",
+        "en": "Mute grid lines and secondary data. Reserve the accent for the period or series under review."
+      },
+      "counterexample": {
+        "zh": "每根柱子颜色不同",
+        "en": "Each bar has a different color"
+      },
+      "tags": [
+        "图表",
+        "chart",
+        "accent"
+      ],
+      "appliesTo": [
+        "uupm-scenario-6",
+        "uupm-scenario-7"
+      ]
+    },
+    {
+      "id": "unslop-encoding",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L147-L149",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L147-L149",
+      "title": {
+        "zh": "按数据关系选择图形",
+        "en": "Match charts to data relationships"
+      },
+      "when": {
+        "zh": "审查分析看板",
+        "en": "Auditing a dashboard"
+      },
+      "recommendation": {
+        "zh": "趋势用线，比较用条，单一目标用进度条。",
+        "en": "Use lines for trends, bars for comparisons and progress for a single goal."
+      },
+      "counterexample": {
+        "zh": "用折线串联无序类别",
+        "en": "Connecting unordered categories with a line"
+      },
+      "tags": [
+        "图表",
+        "chart",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-102"
+      ]
+    },
+    {
+      "id": "unslop-motion",
+      "sourceId": "unslop",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Interface review",
+      "sourceCategoryLabel": {
+        "zh": "界面审查",
+        "en": "Interface review"
+      },
+      "sourceKey": "skills/unslop/SKILL.md#L170-L174",
+      "url": "https://github.com/heydamir/unslop/blob/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop/SKILL.md#L170-L174",
+      "title": {
+        "zh": "审查无意义的循环",
+        "en": "Audit decorative loops"
+      },
+      "when": {
+        "zh": "多个区域持续闪动",
+        "en": "Several areas pulse continuously"
+      },
+      "recommendation": {
+        "zh": "移除静态信息的循环强调，显式列出需要过渡的属性。",
+        "en": "Remove loops on static information and name the properties that need transitions."
+      },
+      "counterexample": {
+        "zh": "所有属性一起过渡",
+        "en": "Transitioning every property"
+      },
+      "tags": [
+        "动效",
+        "motion",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-7"
       ]
     }
   ]

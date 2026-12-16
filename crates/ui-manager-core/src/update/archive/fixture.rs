@@ -1,6 +1,7 @@
 use super::super::{active, apply, registry_at, rollback, signed};
 use super::inventory::{
-    CURRENT, EXTENDED, NINETEEN_BYTES, NINETEEN_NOTICES, NINETEEN_SHA256, NOTICE,
+    CURRENT, EXTENDED, NINETEEN_BYTES, NINETEEN_SHA256, NOTICE, ORIGINAL_NOTICES, PREVIOUS_NOTICES,
+    TWENTY_BYTES, TWENTY_SHA256,
 };
 use super::{budget, verify_previous};
 use crate::storage::hash;
@@ -25,7 +26,7 @@ pub(super) fn current() -> Files {
         .map(|&(p, data)| (p, data.to_vec()))
         .collect()
 }
-pub(super) fn previous_icons() -> Files {
+fn previous_icons() -> Files {
     let mut files = current();
     let mut notice = String::from_utf8(files.remove(NOTICE).unwrap()).unwrap();
     for (path, size, digest) in crate::registry::PREVIOUS_ICONS {
@@ -56,8 +57,83 @@ pub(super) fn previous_icons() -> Files {
     files.insert(NOTICE, notice.into_bytes());
     files
 }
-pub(super) fn previous() -> Files {
+
+#[rustfmt::skip]
+const ORIGINAL_COVERAGE: &[(&str, &str, &str)] = &[
+    ("meta-astryx", "分析看板的六区结构投影，非官方视觉或 React 组件。", "Six-region analytics layout projection, not the original visual design or a React component."),
+    ("unslop", "改编自 Damir Sokolovsky（@heydamir）的 unslop，仅作界面文案审查。", "Adapted from unslop by Damir Sokolovsky (@heydamir); interface copy review only."),
+    ("ui-polish", "仅收录对齐、空态与本地化检查，不替代项目规则。", "Alignment, empty-state and localization checks, not global project rules."),
+    ("reka-ui", "仅收录组合框的焦点、键盘与虚拟化说明，不嵌入组件或外部示例。", "Combobox focus, keyboard and virtualization guidance only; no embedded components or external examples."),
+    ("motion-v", "仅收录 Vue 拖动控制语义，不包含运行库、代码示例或虚构的动画参数。", "Vue drag-control semantics only. No runtime, code samples or inferred timing values."),
+    ("uiverse-galaxy", "仅选 AbanoubMagdy1 的翻面开关，转述状态与位移。未引入示例标记、样式、图标或字体。", "One flip switch by AbanoubMagdy1. Only the checked state and movement are described. No markup, stylesheets, icons or fonts."),
+    ("ui-moments", "只选原作共用交互样式中的焦点与按压反馈。按上游署名表排除 Fluent UI、Astryx 等第三方示例和依赖。", "Only focus and press behavior from the original controls stylesheet. Third-party examples and dependencies, including Fluent UI and Astryx, are excluded per the credits."),
+    ("animation-handbook", "仅选按钮按压缩放指南中的时间、取消和减弱动效规则。不含演示、复刻案例、脚本或另行授权的字体。", "Only timing, cancellation and reduced-motion rules from the button press guide. No demos, famous-effect reproductions, scripts or separately licensed fonts."),
+    ("scrolltide-skill", "仅采用根说明第 19–21 行的双端滚动验收方法，适用根许可第一部分 MIT。未访问、复制或转换模板目录、成品及其素材。", "Only the cross-device scroll review in README lines 19–21, under section 1 (MIT) of the root license. No template directory, builds or media were accessed, copied or adapted."),
+];
+
+fn original_entry(entry: &Value) -> bool {
+    let unchanged = [
+        "ui-ux-pro-max",
+        "modern-web-guidance",
+        "lucian-uxui",
+        "emil-design-skills",
+    ];
+    let original = "meta-astryx-dashboard stitch-skills-color-roles stitch-skills-states
+        stitch-skills-breakpoints unslop-comparison unslop-claims
+        ui-polish-scroll ui-polish-empty ui-polish-localize
+        apple-design-skill-evidence apple-design-skill-scope kubai-icons-vue-trigger
+        kubai-icons-vue-variants reka-ui-focus reka-ui-virtual
+        reka-ui-keyboard motion-v-handle motion-v-cancel
+        uiverse-galaxy-face-switch ui-moments-visible-focus ui-moments-press-opacity
+        animation-handbook-press-scale animation-handbook-cancel-press sakuga-vfx-switch-origin
+        sakuga-vfx-effect-overlay pixelfx-sprite-metadata pixelfx-time-models
+        bilal-liquid-glass-fallback bilal-liquid-glass-panel-scope glisse-backdrop
+        glisse-preferences scrolltide-skill-scroll-checkpoints";
+    unchanged.contains(&entry["sourceId"].as_str().unwrap())
+        || original.split_whitespace().any(|id| entry["id"] == id)
+}
+
+fn restore_catalog(doc: &mut Value) {
+    let entries = doc["entries"].as_array_mut().unwrap();
+    entries.retain(original_entry);
+    assert_eq!(entries.len(), 213);
+    for entry in entries {
+        if matches!(entry["sourceId"].as_str(), Some("motion-v" | "pixelfx")) {
+            entry.as_object_mut().unwrap().remove("timing");
+        }
+    }
+    let sources = doc["sources"].as_array_mut().unwrap();
+    for &(id, zh, en) in ORIGINAL_COVERAGE {
+        let src = sources.iter_mut().find(|v| v["id"] == id).unwrap();
+        src["coverage"] = json!({"zh":zh,"en":en});
+        if id == "uiverse-galaxy" {
+            src["author"] = json!("Uiverse.io · AbanoubMagdy1");
+        }
+    }
+}
+
+pub(super) fn twenty() -> Files {
     let mut files = previous_icons();
+    for &(path, size, digest) in ORIGINAL_NOTICES {
+        let notice = std::str::from_utf8(&files[path]).unwrap();
+        let (title, _) = notice.split_once("\n\n").unwrap();
+        let (_, initial) = notice.split_once("## Original selection\n\n").unwrap();
+        let original = format!("{title}\n\n{initial}").into_bytes();
+        assert_eq!(original.len() as u64, size);
+        assert_eq!(hash(&original), digest);
+        files.insert(path, original);
+    }
+    let mut doc: Value = serde_json::from_slice(&files[EXTENDED]).unwrap();
+    restore_catalog(&mut doc);
+    let extended = format!("{doc:#}\n").into_bytes();
+    assert_eq!(extended.len() as u64, TWENTY_BYTES);
+    assert_eq!(hash(&extended), TWENTY_SHA256);
+    files.insert(EXTENDED, extended);
+    files
+}
+
+pub(super) fn previous() -> Files {
+    let mut files = twenty();
     files.retain(|p, _| !p.contains("/emil-design-skills/"));
     let mut doc: Value = serde_json::from_slice(&files[EXTENDED]).unwrap();
     for (list, field) in [("entries", "sourceId"), ("sources", "id")] {
@@ -185,7 +261,7 @@ pub(super) fn notices() -> [Vec<u8>; 2] {
     let lf = text.replace("\r\n", "\n");
     let crlf = lf.replace('\n', "\r\n");
     let notices = [lf.into_bytes(), crlf.into_bytes()];
-    for (bytes, (size, digest)) in notices.iter().zip(NINETEEN_NOTICES) {
+    for (bytes, (size, digest)) in notices.iter().zip(PREVIOUS_NOTICES) {
         assert_eq!(bytes.len() as u64, size);
         assert_eq!(hash(bytes), digest.to_string());
     }

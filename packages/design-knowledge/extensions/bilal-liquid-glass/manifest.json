@@ -94,6 +94,181 @@
         "面板"
       ],
       "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-tint",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L68-L71",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L68-L71",
+      "title": {
+        "zh": "按明暗调整玻璃卡片",
+        "en": "Tune glass cards for each theme"
+      },
+      "when": {
+        "zh": "小卡片覆盖动态背景",
+        "en": "A small card overlays motion"
+      },
+      "recommendation": {
+        "zh": "分别检查浅色 0.85 与深色 0.62 的着色参数，背景运动时启用实时更新。",
+        "en": "Check tint at 0.85 in light mode and 0.62 in dark mode. Use live updates for moving backdrops."
+      },
+      "counterexample": {
+        "zh": "两套主题照搬相同着色",
+        "en": "Copying one tint across themes"
+      },
+      "tags": [
+        "玻璃",
+        "glass",
+        "card"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-group",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L120-L122",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L120-L122",
+      "title": {
+        "zh": "按钮组共用一层玻璃",
+        "en": "Share one glass button group"
+      },
+      "when": {
+        "zh": "多个操作紧邻",
+        "en": "Actions sit side by side"
+      },
+      "recommendation": {
+        "zh": "让组容器绘制连续材质，内部使用普通分项，统一调整组着色。",
+        "en": "Draw one continuous material on the group. Keep items plain and tint the group together."
+      },
+      "counterexample": {
+        "zh": "每项叠一层独立玻璃",
+        "en": "Adding a glass layer per item"
+      },
+      "tags": [
+        "工具栏",
+        "glass",
+        "toolbar"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-popover",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L124-L131",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L124-L131",
+      "title": {
+        "zh": "玻璃浮层保留关闭入口",
+        "en": "Keep an exit from a glass popover"
+      },
+      "when": {
+        "zh": "浮层展开后触发器隐藏",
+        "en": "Opening hides the trigger"
+      },
+      "recommendation": {
+        "zh": "从按钮边缘展开，提供关闭控件或外部点击路径，菜单支持 Esc。",
+        "en": "Expand from the trigger edge. Allow closing inside or by outside press and support Escape for menus."
+      },
+      "counterexample": {
+        "zh": "依赖已隐藏的原按钮关闭",
+        "en": "Requiring the hidden trigger to close"
+      },
+      "tags": [
+        "浮层",
+        "glass",
+        "popover"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-dialog",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L137-L143",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L137-L143",
+      "title": {
+        "zh": "固定玻璃对话框外层",
+        "en": "Keep the glass dialog shell stable"
+      },
+      "when": {
+        "zh": "确认框内容很长",
+        "en": "Long confirmation content"
+      },
+      "recommendation": {
+        "zh": "标题留在面板内，长内容交给子区域滚动，必须回答时优先聚焦取消。",
+        "en": "Title the pane and scroll long content inside a child region. Put Cancel first for required decisions."
+      },
+      "counterexample": {
+        "zh": "整块面板连同操作滚走",
+        "en": "Scrolling the whole pane offscreen"
+      },
+      "tags": [
+        "对话框",
+        "glass",
+        "dialog"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "bilal-liquid-glass-toolbar",
+      "sourceId": "bilal-liquid-glass",
+      "kind": "material",
+      "topicId": "material",
+      "sourceCategory": "Glass controls",
+      "sourceCategoryLabel": {
+        "zh": "玻璃控件",
+        "en": "Glass controls"
+      },
+      "sourceKey": "skills/liquid-glass/SKILL.md#L202-L212",
+      "url": "https://github.com/bilalgursen/liquid-glass/blob/ce60ac1563d41a28db965233eeb793e6608b7774/skills/liquid-glass/SKILL.md#L202-L212",
+      "title": {
+        "zh": "按工具行高度组合控件",
+        "en": "Size controls to their toolbar"
+      },
+      "when": {
+        "zh": "搜索与按钮同排",
+        "en": "Search and buttons share a row"
+      },
+      "recommendation": {
+        "zh": "根据组件支持的尺寸配齐行高，搜索所在行用 48 像素，小开关垂直居中。",
+        "en": "Match supported sizes to row height. Use a 48 px search row and center smaller switches vertically."
+      },
+      "counterexample": {
+        "zh": "缩放搜索框硬塞进矮行",
+        "en": "Scaling search into a short row"
+      },
+      "tags": [
+        "工具栏",
+        "toolbar",
+        "glass"
+      ],
+      "appliesTo": []
     }
   ]
 }

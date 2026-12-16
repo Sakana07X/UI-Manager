@@ -101,6 +101,158 @@
         "accessibility"
       ],
       "appliesTo": []
+    },
+    {
+      "id": "apple-design-skill-report",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L315-L322",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L315-L322",
+      "title": {
+        "zh": "把问题连到可执行修复",
+        "en": "Tie findings to actionable fixes"
+      },
+      "when": {
+        "zh": "跨职能交接审查结果",
+        "en": "Sharing findings across disciplines"
+      },
+      "recommendation": {
+        "zh": "给出问题和实测数值、判断依据以及当前框架能落实的改法。",
+        "en": "Include measured facts, rationale and a remedy supported by the current framework."
+      },
+      "counterexample": {
+        "zh": "只说体验不佳",
+        "en": "Saying only that it feels wrong"
+      },
+      "tags": [
+        "审查",
+        "review",
+        "evidence"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "apple-design-skill-preserve",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L328-L336",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L328-L336",
+      "title": {
+        "zh": "指出应保留的设计",
+        "en": "Record what to preserve"
+      },
+      "when": {
+        "zh": "复审成熟界面",
+        "en": "Revisiting a mature interface"
+      },
+      "recommendation": {
+        "zh": "具体点出有效模式，保留相关平台差异，省略没有内容的章节。",
+        "en": "Name successful patterns and relevant platform differences. Omit empty sections."
+      },
+      "counterexample": {
+        "zh": "改版误删有效路径",
+        "en": "Losing a working path during redesign"
+      },
+      "tags": [
+        "复审",
+        "review",
+        "strengths"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "apple-design-skill-severity",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L338-L348",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L338-L348",
+      "title": {
+        "zh": "按可用性后果分级",
+        "en": "Rank by usability consequences"
+      },
+      "when": {
+        "zh": "缺陷优先级争议",
+        "en": "Defect priorities are disputed"
+      },
+      "recommendation": {
+        "zh": "把设备上无法使用的情况与轻微不一致、细节打磨分级记录。",
+        "en": "Separate device-level blockers from minor inconsistencies and cosmetic issues."
+      },
+      "counterexample": {
+        "zh": "圆角差异与无法操作同级",
+        "en": "Rating corner differences like blocked tasks"
+      },
+      "tags": [
+        "分级",
+        "severity",
+        "review"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ]
+    },
+    {
+      "id": "apple-design-skill-sequence",
+      "sourceId": "apple-design-skill",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Review method",
+      "sourceCategoryLabel": {
+        "zh": "审查方法",
+        "en": "Review method"
+      },
+      "sourceKey": "SKILL.md#L432-L438",
+      "url": "https://github.com/dickwu/apple-design-skill/blob/244c4464ceac61de5aedbf5e406fe4734bade999/SKILL.md#L432-L438",
+      "title": {
+        "zh": "按修复顺序复查",
+        "en": "Sequence fixes and recheck"
+      },
+      "when": {
+        "zh": "提出改进方案后",
+        "en": "After proposing improvements"
+      },
+      "recommendation": {
+        "zh": "优先处理可访问性，再检查惯例和细节，复查最小宽度与键盘焦点。",
+        "en": "Resolve accessibility first, then conventions and detail. Recheck minimum width and keyboard focus."
+      },
+      "counterexample": {
+        "zh": "只在宽屏复查配色",
+        "en": "Rechecking colors only on a wide screen"
+      },
+      "tags": [
+        "无障碍",
+        "review",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-17"
+      ]
     }
   ]
 }

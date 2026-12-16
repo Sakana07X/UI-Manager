@@ -97,17 +97,16 @@ pub(super) fn verify_previous(root: &Path, m: &Manifest) -> io::Result<()> {
     }
     verify_files(root, m)
 }
-// Installed releases may predate either the twentieth source or the icon expansion.
+// Historical catalogs are read-only. New installs still require the current inventory.
 pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
-    let previous = |f: &&FileSpec| f.path == EXTENDED && f.sha256 == NINETEEN_SHA256;
-    let old_notice =
-        |f: &&FileSpec| f.path == inventory::NOTICE && f.sha256 == inventory::NINETEEN_NOTICES[0].1;
-    let installed = m
-        .files
-        .iter()
-        .find(previous)
-        .or_else(|| m.files.iter().find(old_notice));
-    check_inventory(m, installed)?;
+    let previous = |f: &&FileSpec| {
+        f.path == EXTENDED
+            && matches!(
+                f.sha256.as_str(),
+                NINETEEN_SHA256 | inventory::TWENTY_SHA256
+            )
+    };
+    check_inventory(m, m.files.iter().find(previous))?;
     preflight(root, m)
 }
 pub fn verify(root: &Path, m: &Manifest) -> io::Result<()> {

@@ -39,6 +39,37 @@ test('every accepted source contributes traceable, non-executable records to one
   }
 })
 
+test('multi-source comparisons retain depth, layout geometry and motion timing',()=>{
+  const minimum={
+    'reka-ui':12,'uiverse-galaxy':10,'ui-moments':7,'meta-astryx':7,
+    'motion-v':8,'animation-handbook':8,'bilal-liquid-glass':5,glisse:5,
+    'sakuga-vfx':4,'kubai-icons-vue':4,pixelfx:4,'ui-polish':7,unslop:5,
+    'apple-design-skill':5,'stitch-skills':5,'scrolltide-skill':4
+  }
+  for(const [id,count] of Object.entries(minimum)){
+    const {entries}=manifest(id)
+    assert(entries.length>=count,id)
+    assert(entries.every(e=>e.url.endsWith('/'+e.sourceKey)),id)
+    assert(entries.every(e=>e.kind!=='motion'||e.timing),id)
+  }
+  for(const entry of manifest('meta-astryx').entries){
+    assert.equal(entry.kind,'layout')
+    assert.equal(entry.geometry.length,entry.sections.length)
+    assert.equal(new Set(entry.geometry.map(box=>box.key)).size,entry.sections.length)
+  }
+})
+
+test('selected interaction examples preserve original authors and file boundaries',()=>{
+  const notice=readFileSync(new URL('extensions/uiverse-galaxy/NOTICE.md',root),'utf8')
+  for(const entry of manifest('uiverse-galaxy').entries){
+    const [,author]=entry.sourceKey.match(/^[\w-]+\/([\w-]+)_[-\w]+\.html#L/)
+    assert(notice.includes(author) && notice.includes(entry.url),entry.id)
+  }
+  const moments=manifest('ui-moments')
+  assert(moments.files.every(f=>f.path==='CREDITS.md'||f.path.startsWith('gallery/originals/')))
+  assert(manifest('reka-ui').files.every(f=>/^docs\/content\/docs\/components\/[a-z-]+\.md$/.test(f.path)))
+})
+
 test('reject unverifiable sources, locators, scope and non-data fields',()=>{
   for (const mutate of [
     m=>m.source.ref='f'.repeat(40),
@@ -57,9 +88,17 @@ test('reject unverifiable sources, locators, scope and non-data fields',()=>{
     mutate(m)
     assert.throws(()=>validateExtension('lucian-uxui',m))
   }
-  const restricted=manifest('scrolltide-skill')
-  restricted.files[0].path='skills/scrolltide-ai-studio/library/INDEX.md'
-  assert.throws(()=>validateExtension('scrolltide-skill',restricted),/Disallowed/)
+  for(const [id,path] of [
+    ['scrolltide-skill','skills/scrolltide-ai-studio/library/INDEX.md'],
+    ['ui-moments','gallery/fluent-ui/index.html'],
+    ['ui-moments','gallery/astryx/README.md'],
+    ['kubai-icons-vue','LICENSING.md'],
+    ['apple-design-skill','references/hig/buttons.md']
+  ]){
+    const restricted=manifest(id)
+    restricted.files[0].path=path
+    assert.throws(()=>validateExtension(id,restricted),/Disallowed/)
+  }
 })
 
 test('Emil design guidance accepts only reviewed Web files',()=>{

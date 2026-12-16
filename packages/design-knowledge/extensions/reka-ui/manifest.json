@@ -8,8 +8,8 @@
     "ref": "0259b2b67eeb664887d52924a0160a57a5ecaa95",
     "license": "MIT",
     "coverage": {
-      "zh": "仅收录组合框的焦点、键盘与虚拟化说明，不嵌入组件或外部示例。",
-      "en": "Combobox focus, keyboard and virtualization guidance only; no embedded components or external examples."
+      "zh": "组件键盘操作、焦点与状态语义。仅转述组件文档。",
+      "en": "Keyboard, focus and state guidance from component documentation."
     }
   },
   "author": "UnoVue",
@@ -18,6 +18,78 @@
     {
       "path": "docs/content/docs/components/combobox.md",
       "sha256": "0179d92a5f70bb93dd6ad871477634ca0926de82fe4ce37ef443a750bf334c90"
+    },
+    {
+      "path": "docs/content/docs/components/dialog.md",
+      "sha256": "9603a97a0649a25a6b05e897295b6a2dbd12efad3dd2faf10e24280d05a9a173"
+    },
+    {
+      "path": "docs/content/docs/components/popover.md",
+      "sha256": "81c1ddc036bd0c2023fe697845cdd3edbc4dbaab14be1b41289ab4725773f7a9"
+    },
+    {
+      "path": "docs/content/docs/components/tabs.md",
+      "sha256": "7411b54b81951cbb914e871a90ca6ca67adf9806ecccccc5229eb5cc217a4fbd"
+    },
+    {
+      "path": "docs/content/docs/components/select.md",
+      "sha256": "13ec9827ff45b7bb7524e2a1c7dee03c2b34d34e332cf57aa775f161e54b231f"
+    },
+    {
+      "path": "docs/content/docs/components/dropdown-menu.md",
+      "sha256": "bbac1ebe51fd8dd73bdde2582c9d8fa611082110475662d1700b4e50bbbf97c9"
+    },
+    {
+      "path": "docs/content/docs/components/tooltip.md",
+      "sha256": "c055e60de80b5ee8cd82ad22b75e41abd176be58d9d7204a05b7ef7ec2bff1dc"
+    },
+    {
+      "path": "docs/content/docs/components/accordion.md",
+      "sha256": "a467ea460cf274efe267c2255874f27e3b6d7731e4ad53699b031342f964a449"
+    },
+    {
+      "path": "docs/content/docs/components/switch.md",
+      "sha256": "0b6bb19cc8880507e8d9273f8d5fb81616d471522e8053e2c6649b05c8081f13"
+    },
+    {
+      "path": "docs/content/docs/components/toast.md",
+      "sha256": "30749964052f9bdfbc4f5f105d0e976e68847db2a8ef5da8ef6393dff020eaff"
+    },
+    {
+      "path": "docs/content/docs/components/checkbox.md",
+      "sha256": "56d8bd72544d1f040e2dc52f5c0388c42d52032ee8f254baa140dcea1760337c"
+    },
+    {
+      "path": "docs/content/docs/components/radio-group.md",
+      "sha256": "df811a43567a31447158532ce61536925cbbb90f38c6da9d7892f2506ae18791"
+    },
+    {
+      "path": "docs/content/docs/components/slider.md",
+      "sha256": "d0f5e94d13497e131559803763c80290a65cad1f32d1174323982042f808c1bb"
+    },
+    {
+      "path": "docs/content/docs/components/progress.md",
+      "sha256": "6b4d8d575e00928298e4e611db97cac53c7008327000c9d875f712c9a9b2e31c"
+    },
+    {
+      "path": "docs/content/docs/components/alert-dialog.md",
+      "sha256": "c56e3678a22369552ab66053a803d2ce9d4dc45ee30aaee8d45abb2195a3203a"
+    },
+    {
+      "path": "docs/content/docs/components/toggle-group.md",
+      "sha256": "ba25630f48d5d2732915cc06ead61142ac3726019a4a8ab07f4f3e7dfe7b5c26"
+    },
+    {
+      "path": "docs/content/docs/components/navigation-menu.md",
+      "sha256": "12b022795fc1e38355a1a4fd1de5e97bad71739284d6b11ea14d46ab5239580b"
+    },
+    {
+      "path": "docs/content/docs/components/menubar.md",
+      "sha256": "ebd5730672ec85b082806c88ad95e5643e82a99d577f1e717f27ebb252293e51"
+    },
+    {
+      "path": "docs/content/docs/components/context-menu.md",
+      "sha256": "331c37530cade887ec081488de24fec69ffcd9bf1194c5098d2a504ef38c76c9"
     }
   ],
   "entries": [
@@ -149,6 +221,690 @@
         "uupm-scenario-17",
         "uupm-scenario-81",
         "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "reka-ui-dialog",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/dialog.md#L387-L396",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/dialog.md#L387-L396",
+      "title": {
+        "zh": "对话框退出后归还焦点",
+        "en": "Return focus after a dialog"
+      },
+      "when": {
+        "zh": "从工具栏打开编辑框",
+        "en": "Editing from a toolbar"
+      },
+      "recommendation": {
+        "zh": "用 Tab 和 Shift+Tab 遍历控件，按 Esc 关闭并回到打开按钮。",
+        "en": "Cycle through controls with Tab and Shift+Tab. Escape closes the dialog and refocuses its trigger."
+      },
+      "counterexample": {
+        "zh": "关闭后焦点落到页首",
+        "en": "Focus jumps to the page top"
+      },
+      "tags": [
+        "对话框",
+        "dialog",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "reka-ui-popover",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/popover.md#L348-L350",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/popover.md#L348-L350",
+      "title": {
+        "zh": "解除隐藏浮层的交互限制",
+        "en": "Release hidden popover constraints"
+      },
+      "when": {
+        "zh": "关闭时保留表单节点",
+        "en": "Keeping form nodes mounted"
+      },
+      "recommendation": {
+        "zh": "收起后解除焦点限制、外部指针拦截与页面滚动锁。",
+        "en": "Release focus trapping, outside pointer blocking and scroll locks when closed."
+      },
+      "counterexample": {
+        "zh": "透明层仍拦截点击",
+        "en": "An invisible layer intercepts clicks"
+      },
+      "tags": [
+        "浮层",
+        "popover",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-110"
+      ]
+    },
+    {
+      "id": "reka-ui-tabs",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/tabs.md#L202-L227",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/tabs.md#L202-L227",
+      "title": {
+        "zh": "按方向切换标签面板",
+        "en": "Navigate tabs by orientation"
+      },
+      "when": {
+        "zh": "多个视图共享同一位置",
+        "en": "Views share one panel area"
+      },
+      "recommendation": {
+        "zh": "Tab 进入当前标签，沿排列方向用箭头切换，Home 和 End 直达两端。",
+        "en": "Tab into the active trigger. Use arrows along the tab axis and Home or End to jump to either end."
+      },
+      "counterexample": {
+        "zh": "竖排标签只响应左右键",
+        "en": "Vertical tabs only accept horizontal keys"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "reka-ui-select",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/select.md#L660-L677",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/select.md#L660-L677",
+      "title": {
+        "zh": "选择框打开时定位选项",
+        "en": "Place focus when opening a select"
+      },
+      "when": {
+        "zh": "重新选择已有值",
+        "en": "Revisiting a selected value"
+      },
+      "recommendation": {
+        "zh": "空格打开时定位已选项，回车打开时定位首项，Esc 返回触发器。",
+        "en": "Space opens on the selected item, Enter on the first. Escape returns to the trigger."
+      },
+      "counterexample": {
+        "zh": "每次打开都丢失已选位置",
+        "en": "Opening always loses the current position"
+      },
+      "tags": [
+        "选择",
+        "select",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ]
+    },
+    {
+      "id": "reka-ui-dropdown-menu",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/dropdown-menu.md#L929-L959",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/dropdown-menu.md#L929-L959",
+      "title": {
+        "zh": "按阅读方向开合子菜单",
+        "en": "Respect reading direction in submenus"
+      },
+      "when": {
+        "zh": "命令含多级分组",
+        "en": "Commands have nested groups"
+      },
+      "recommendation": {
+        "zh": "上下键移动，左右键按阅读方向进出子菜单，Esc 返回菜单按钮。",
+        "en": "Move vertically between items. Reverse horizontal submenu keys for RTL and return to the button on Escape."
+      },
+      "counterexample": {
+        "zh": "在从右向左界面硬编码右键展开",
+        "en": "Hardcoding Right to open in RTL"
+      },
+      "tags": [
+        "菜单",
+        "dropdown",
+        "rtl"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-93"
+      ]
+    },
+    {
+      "id": "reka-ui-tooltip",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/tooltip.md#L370-L383",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/tooltip.md#L370-L383",
+      "title": {
+        "zh": "键盘提示免等待",
+        "en": "Show keyboard hints immediately"
+      },
+      "when": {
+        "zh": "图标按钮用提示补充说明",
+        "en": "Hints explain icon buttons"
+      },
+      "recommendation": {
+        "zh": "Tab 进出时立即显隐提示，空格、回车或 Esc 可立即关闭。",
+        "en": "Toggle hints immediately on Tab navigation and dismiss on Space, Enter or Escape."
+      },
+      "counterexample": {
+        "zh": "键盘也要等悬停计时器",
+        "en": "Keyboard users wait for a hover timer"
+      },
+      "tags": [
+        "提示",
+        "tooltip",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "reka-ui-accordion",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/accordion.md#L376-L397",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/accordion.md#L376-L397",
+      "title": {
+        "zh": "在折叠标题间跳转",
+        "en": "Jump between accordion headings"
+      },
+      "when": {
+        "zh": "长文档按章节折叠",
+        "en": "Long documents collapse by section"
+      },
+      "recommendation": {
+        "zh": "竖排用上下键，横排用左右键，Home 和 End 定位首尾标题。",
+        "en": "Use Up and Down vertically or Left and Right horizontally. Home and End reach the first and last triggers."
+      },
+      "counterexample": {
+        "zh": "跳到面板末尾的链接",
+        "en": "Jumping to the last link inside a panel"
+      },
+      "tags": [
+        "折叠",
+        "accordion",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "reka-ui-switch",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/switch.md#L131-L136",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/switch.md#L131-L136",
+      "title": {
+        "zh": "两种按键切换开关",
+        "en": "Support both switch keys"
+      },
+      "when": {
+        "zh": "设置项可独立开关",
+        "en": "Independent settings"
+      },
+      "recommendation": {
+        "zh": "让聚焦的开关响应空格和回车，每次操作切换一次。",
+        "en": "Let Space and Enter each toggle the focused switch once."
+      },
+      "counterexample": {
+        "zh": "回车提交整个表单",
+        "en": "Enter submits the whole form"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "reka-ui-toast",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/toast.md#L667-L671",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/toast.md#L667-L671",
+      "title": {
+        "zh": "给短暂提示提供替代操作",
+        "en": "Offer another route to toast actions"
+      },
+      "when": {
+        "zh": "通知里有撤销操作",
+        "en": "A toast offers undo"
+      },
+      "recommendation": {
+        "zh": "为读屏用户说明常驻入口。若使用快捷键，立即播报并留足响应时间。",
+        "en": "Describe a persistent route for screen readers. Announce shortcuts immediately and allow time to respond."
+      },
+      "counterexample": {
+        "zh": "通知消失后操作也消失",
+        "en": "The action vanishes with the toast"
+      },
+      "tags": [
+        "通知",
+        "toast",
+        "undo"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21"
+      ]
+    },
+    {
+      "id": "reka-ui-checkbox",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/checkbox.md#L182-L186",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/checkbox.md#L182-L186",
+      "title": {
+        "zh": "全选框表达部分选中",
+        "en": "Show partial selection"
+      },
+      "when": {
+        "zh": "批量勾选受限项目",
+        "en": "Selecting a constrained set"
+      },
+      "recommendation": {
+        "zh": "按受控集合计算三态。批量操作保留禁用值并遵守数量上限。",
+        "en": "Derive three states from the controlled set. Respect disabled values and selection limits in bulk changes."
+      },
+      "counterexample": {
+        "zh": "全选覆盖禁用项",
+        "en": "Select all overwrites disabled items"
+      },
+      "tags": [
+        "复选",
+        "checkbox",
+        "mixed"
+      ],
+      "appliesTo": [
+        "uupm-scenario-102",
+        "uupm-scenario-101"
+      ]
+    },
+    {
+      "id": "reka-ui-radio-group",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/radio-group.md#L117-L130",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/radio-group.md#L117-L130",
+      "title": {
+        "zh": "单选组从已选值进入",
+        "en": "Enter a radio group on its selection"
+      },
+      "when": {
+        "zh": "用户修改单选偏好",
+        "en": "Revising one preference"
+      },
+      "recommendation": {
+        "zh": "Tab 定位已选项，无值时定位首项。向下或向右移到下一项并选中。",
+        "en": "Tab lands on the checked item or the first if empty. Down or Right moves and selects together."
+      },
+      "counterexample": {
+        "zh": "每项占一个 Tab 停靠点",
+        "en": "Every item is a separate tab stop"
+      },
+      "tags": [
+        "单选",
+        "radio",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-3"
+      ]
+    },
+    {
+      "id": "reka-ui-slider",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/slider.md#L291-L312",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/slider.md#L291-L312",
+      "title": {
+        "zh": "滑块支持大步与端点",
+        "en": "Navigate large slider ranges"
+      },
+      "when": {
+        "zh": "数值跨度大",
+        "en": "Values span a wide range"
+      },
+      "recommendation": {
+        "zh": "用 PageUp 和 PageDown 大步调节，Home 和 End 直接设为最小和最大值。",
+        "en": "Take larger steps with PageUp and PageDown. Home and End set the minimum and maximum."
+      },
+      "counterexample": {
+        "zh": "只能拖到精确端点",
+        "en": "Endpoints require precise dragging"
+      },
+      "tags": [
+        "滑块",
+        "slider",
+        "range"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "reka-ui-progress",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/progress.md#L59-L78",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/progress.md#L59-L78",
+      "title": {
+        "zh": "区分未知进度与完成",
+        "en": "Distinguish unknown progress from completion"
+      },
+      "when": {
+        "zh": "任务总量可能未知",
+        "en": "Work totals may be unavailable"
+      },
+      "recommendation": {
+        "zh": "分开表达加载中、进度未知和完成。已知时传递当前值和最大值。",
+        "en": "Expose loading, indeterminate and complete states. Supply current and maximum values when known."
+      },
+      "counterexample": {
+        "zh": "用虚构百分比表示等待",
+        "en": "A fabricated percentage indicates waiting"
+      },
+      "tags": [
+        "进度",
+        "progress",
+        "loading"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "reka-ui-alert-dialog",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/alert-dialog.md#L153-L161",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/alert-dialog.md#L153-L161",
+      "title": {
+        "zh": "为中断式确认命名",
+        "en": "Name interrupting confirmations"
+      },
+      "when": {
+        "zh": "删除前需确认后果",
+        "en": "Confirming destructive actions"
+      },
+      "recommendation": {
+        "zh": "提供可播报的标题和描述，省略可见部件时仍关联名称与说明。",
+        "en": "Announce a title and description. Associate equivalent labels when visible parts are omitted."
+      },
+      "counterexample": {
+        "zh": "只播报两个按钮名",
+        "en": "Only button names are announced"
+      },
+      "tags": [
+        "确认",
+        "alert",
+        "dialog"
+      ],
+      "appliesTo": [
+        "uupm-scenario-101",
+        "uupm-scenario-102"
+      ]
+    },
+    {
+      "id": "reka-ui-toggle-group",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/toggle-group.md#L133-L143",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/toggle-group.md#L133-L143",
+      "title": {
+        "zh": "工具组保留按下项入口",
+        "en": "Enter a toggle group at its pressed item"
+      },
+      "when": {
+        "zh": "文字格式工具成组排列",
+        "en": "Grouped text formatting controls"
+      },
+      "recommendation": {
+        "zh": "Tab 进入已按下项或首项，空格和回车切换当前按钮。",
+        "en": "Tab to the pressed or first item. Space and Enter toggle the current button."
+      },
+      "counterexample": {
+        "zh": "焦点一进入就改变格式",
+        "en": "Focus alone changes formatting"
+      },
+      "tags": [
+        "工具",
+        "toggle",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-93",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "reka-ui-navigation-menu",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/navigation-menu.md#L629-L658",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/navigation-menu.md#L629-L658",
+      "title": {
+        "zh": "沿垂直于导航栏的方向进入内容",
+        "en": "Enter content across the navigation axis"
+      },
+      "when": {
+        "zh": "导航项已有展开内容",
+        "en": "A navigation item is expanded"
+      },
+      "recommendation": {
+        "zh": "横向导航用下键进入内容，纵向导航用水平箭头进入。",
+        "en": "Enter open content with Down in a horizontal bar or a horizontal arrow in vertical navigation."
+      },
+      "counterexample": {
+        "zh": "箭头始终只在标题间循环",
+        "en": "Arrows cycle through headings forever"
+      },
+      "tags": [
+        "导航",
+        "navigation",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "reka-ui-menubar",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/menubar.md#L821-L823",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/menubar.md#L821-L823",
+      "title": {
+        "zh": "排除隐藏菜单的键入匹配",
+        "en": "Exclude hidden menus from typeahead"
+      },
+      "when": {
+        "zh": "菜单关闭后仍保留节点",
+        "en": "Menu content stays mounted"
+      },
+      "recommendation": {
+        "zh": "将关闭菜单从焦点、键盘导航和首字母匹配范围移除。",
+        "en": "Exclude closed menus from focus, keyboard traversal and typeahead matching."
+      },
+      "counterexample": {
+        "zh": "输入首字母命中隐藏命令",
+        "en": "A typed letter selects a hidden command"
+      },
+      "tags": [
+        "菜单",
+        "menubar",
+        "typeahead"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "reka-ui-context-menu",
+      "sourceId": "reka-ui",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Accessible controls",
+      "sourceCategoryLabel": {
+        "zh": "可访问控件",
+        "en": "Accessible controls"
+      },
+      "sourceKey": "docs/content/docs/components/context-menu.md#L806-L832",
+      "url": "https://github.com/unovue/reka-ui/blob/0259b2b67eeb664887d52924a0160a57a5ecaa95/docs/content/docs/components/context-menu.md#L806-L832",
+      "title": {
+        "zh": "右键菜单也能键盘执行",
+        "en": "Activate context actions by keyboard"
+      },
+      "when": {
+        "zh": "文件操作菜单已打开",
+        "en": "A file action menu is open"
+      },
+      "recommendation": {
+        "zh": "上下键定位，空格或回车执行焦点项，Esc 退出菜单。",
+        "en": "Navigate with Up and Down, activate with Space or Enter and dismiss with Escape."
+      },
+      "counterexample": {
+        "zh": "移动焦点就执行命令",
+        "en": "Moving focus executes a command"
+      },
+      "tags": [
+        "菜单",
+        "context",
+        "keyboard"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-16"
       ]
     }
   ]

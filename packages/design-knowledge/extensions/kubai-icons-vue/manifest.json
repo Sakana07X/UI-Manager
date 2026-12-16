@@ -105,6 +105,120 @@
       "appliesTo": [
         "uupm-scenario-17"
       ]
+    },
+    {
+      "id": "kubai-icons-vue-loading",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon behavior",
+      "sourceCategoryLabel": {
+        "zh": "图标行为",
+        "en": "Icon behavior"
+      },
+      "sourceKey": "packages/vue/README.md#L3-L20",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L3-L20",
+      "title": {
+        "zh": "按名称来源选择加载方式",
+        "en": "Choose loading by name availability"
+      },
+      "when": {
+        "zh": "既有固定工具栏也有配置菜单",
+        "en": "Static toolbar and configurable menu"
+      },
+      "recommendation": {
+        "zh": "固定图标独立导入，名称运行时才确定的入口按名加载。",
+        "en": "Import known icons individually and resolve runtime names through the dynamic component."
+      },
+      "counterexample": {
+        "zh": "固定按钮也依赖字符串查找",
+        "en": "Resolving fixed buttons by string"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "dynamic"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "kubai-icons-vue-stroke",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon behavior",
+      "sourceCategoryLabel": {
+        "zh": "图标行为",
+        "en": "Icon behavior"
+      },
+      "sourceKey": "packages/vue/README.md#L28-L32",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L28-L32",
+      "title": {
+        "zh": "只在线条风格调整描边",
+        "en": "Adjust stroke on line icons"
+      },
+      "when": {
+        "zh": "同一图标有多个风格",
+        "en": "One icon has several styles"
+      },
+      "recommendation": {
+        "zh": "在线条入口使用正描边宽度，以默认值 2 为比较起点。",
+        "en": "Use positive stroke widths on the line entry and compare against its default of 2."
+      },
+      "counterexample": {
+        "zh": "给分层图标套用线条参数",
+        "en": "Applying line settings to layered icons"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "stroke"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-16"
+      ]
+    },
+    {
+      "id": "kubai-icons-vue-title",
+      "sourceId": "kubai-icons-vue",
+      "kind": "icon",
+      "topicId": "icon",
+      "sourceCategory": "Icon behavior",
+      "sourceCategoryLabel": {
+        "zh": "图标行为",
+        "en": "Icon behavior"
+      },
+      "sourceKey": "packages/vue/README.md#L14-L20",
+      "url": "https://github.com/kubai087/kubai-icons/blob/e3d9896061d564325def60f0a2e8be1131af212a/packages/vue/README.md#L14-L20",
+      "title": {
+        "zh": "用标题描述图标状态",
+        "en": "Describe icon state in its title"
+      },
+      "when": {
+        "zh": "静音状态用图标呈现",
+        "en": "An icon shows muted status"
+      },
+      "recommendation": {
+        "zh": "把当前含义写入图标标题，独立配置尺寸和颜色。",
+        "en": "Give the icon a title describing its state. Configure size and color independently."
+      },
+      "counterexample": {
+        "zh": "把颜色名当状态名称",
+        "en": "Using a color as the status name"
+      },
+      "tags": [
+        "图标",
+        "icon",
+        "title"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-21"
+      ]
     }
   ]
 }

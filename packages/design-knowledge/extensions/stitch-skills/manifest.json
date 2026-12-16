@@ -143,6 +143,158 @@
       "appliesTo": [
         "uupm-scenario-17"
       ]
+    },
+    {
+      "id": "stitch-skills-type",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L291-L303",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L291-L303",
+      "title": {
+        "zh": "把字号层级映射到用途",
+        "en": "Map type levels to usage"
+      },
+      "when": {
+        "zh": "整理排版规范",
+        "en": "Documenting typography"
+      },
+      "recommendation": {
+        "zh": "记录标题和正文的字号、字重、字距与行高，关联卡片和首屏实例。",
+        "en": "Record size, weight, tracking and leading for headings and body. Link each to card and hero uses."
+      },
+      "counterexample": {
+        "zh": "只列字体家族",
+        "en": "Listing only font families"
+      },
+      "tags": [
+        "排版",
+        "typography",
+        "workflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-181"
+      ]
+    },
+    {
+      "id": "stitch-skills-inputs",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L328-L334",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L328-L334",
+      "title": {
+        "zh": "提取表单控件约束",
+        "en": "Extract form control constraints"
+      },
+      "when": {
+        "zh": "规范化输入组件",
+        "en": "Documenting input components"
+      },
+      "recommendation": {
+        "zh": "对照按钮检查圆角，记录边框、焦点、内边距与触控目标。",
+        "en": "Compare corners with buttons and capture borders, focus behavior, padding and target size."
+      },
+      "counterexample": {
+        "zh": "只抄默认边框色",
+        "en": "Recording only the resting border color"
+      },
+      "tags": [
+        "表单",
+        "input",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "stitch-skills-grid",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L347-L359",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L347-L359",
+      "title": {
+        "zh": "记录网格收拢规则",
+        "en": "Document grid collapse"
+      },
+      "when": {
+        "zh": "页面跨多个宽度",
+        "en": "Page spans several widths"
+      },
+      "recommendation": {
+        "zh": "分开记录基础间距、区段间隔和边距，说明列如何收拢与内边距如何变化。",
+        "en": "Separate base spacing, section gaps and edge margins. Describe column collapse and padding changes."
+      },
+      "counterexample": {
+        "zh": "只提供桌面列数",
+        "en": "Listing only desktop columns"
+      },
+      "tags": [
+        "布局",
+        "grid",
+        "workflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-165"
+      ]
+    },
+    {
+      "id": "stitch-skills-cards",
+      "sourceId": "stitch-skills",
+      "kind": "workflow",
+      "topicId": "workflow",
+      "sourceCategory": "Design extraction",
+      "sourceCategoryLabel": {
+        "zh": "设计提取",
+        "en": "Design extraction"
+      },
+      "sourceKey": "plugins/stitch-design/skills/extract-design-md/SKILL.md#L315-L320",
+      "url": "https://github.com/google-labs-code/stitch-skills/blob/953d8f86cb1d19517afc93350e376b56778ee73e/plugins/stitch-design/skills/extract-design-md/SKILL.md#L315-L320",
+      "title": {
+        "zh": "分解卡片表面规则",
+        "en": "Describe card surfaces"
+      },
+      "when": {
+        "zh": "同一页面有多种卡片",
+        "en": "A page mixes card treatments"
+      },
+      "recommendation": {
+        "zh": "区分常驻与悬停阴影，记录边框、圆角、留白和图片是否贴边。",
+        "en": "Distinguish persistent from hover shadows. Record borders, radius, padding and edge-to-edge imagery."
+      },
+      "counterexample": {
+        "zh": "只写卡片有层次感",
+        "en": "Calling cards layered without detail"
+      },
+      "tags": [
+        "卡片",
+        "card",
+        "workflow"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-17"
+      ]
     }
   ]
 }

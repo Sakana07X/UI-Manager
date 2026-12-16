@@ -66,7 +66,8 @@ function pathAllowed(path, id) {
   assert(!path.split('/').some(v => v.startsWith('.') || v.endsWith('.')), 'Unsafe relative path')
   // Keep the entire restricted library out, including its index.
   if (id==='scrolltide-skill') assert.equal(path==='README.md'||path==='LICENSE',true,'Disallowed path')
-  if (id==='kubai-icons-vue') assert(/^(packages\/vue\/|licenses\/LICENSE-ICONS$|LICENSING\.md$)/.test(path),'Disallowed path')
+  if (id==='kubai-icons-vue') assert(/^(packages\/vue\/|licenses\/LICENSE-ICONS$)/.test(path),'Disallowed path')
+  if (id==='ui-moments') assert(path==='LICENSE'||path==='CREDITS.md'||path.startsWith('gallery/originals/'),'Disallowed path')
   if (id==='apple-design-skill') assert(!path.startsWith('references/hig/'),'Disallowed path')
   if (id==='lucian-uxui') assert(['api/v1/en/catalog.tsv','README.md','LICENSE'].includes(path),'Disallowed path')
   if (id==='emil-design-skills') assert([
@@ -228,7 +229,7 @@ function combined(raw) {
   return {bytes,proof,assets}
 }
 
-const reviewed = '059e786bcafb04ee7a815a302b0f5770f735dc1793cb0153f667df052a84af70'
+const reviewed = '421a5e12a6c9d33ac701e3e713a2a5ce93926ff176746e0a513f1b3e8f279db4'
 export function verifiedExtensions() {
   const proof = file(base+'extended-evidence.json')
   assert.equal(hash(proof),reviewed,'Extension evidence was not reviewed')
@@ -252,10 +253,13 @@ function inspect() {
 }
 function run(mode) {
   if (mode==='--inspect') return inspect()
-  if (mode==='--lock') {
+  const rewrite = mode==='--raw' && process.argv[3]==='--write'
+  if (mode==='--lock' || rewrite) {
     const {bytes,proof} = combined(true)
-    for (const [name,data] of [['extended.json',bytes],['extended-evidence.json',proof]]) {
-      writeFileSync(join(root,base,name),data,{flag:'wx'})
+    const outputs = [['extended.json',bytes],['extended-evidence.json',proof]]
+    if (rewrite) outputs.forEach(([name])=>file(base+name))
+    for (const [name,data] of outputs) {
+      writeFileSync(join(root,base,name),data,{flag:rewrite?'w':'wx'})
       console.log(name,hash(data))
     }
   } else {

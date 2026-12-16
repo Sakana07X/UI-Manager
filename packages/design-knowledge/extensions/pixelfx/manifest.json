@@ -57,7 +57,12 @@
         "精灵图",
         "帧时长"
       ],
-      "appliesTo": []
+      "appliesTo": [],
+      "timing": {
+        "trigger": "playback",
+        "duration": "per-frame durations",
+        "easing": "discrete frames"
+      }
     },
     {
       "id": "pixelfx-time-models",
@@ -93,6 +98,121 @@
         "seed",
         "刷新率",
         "随机种子"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "time sample or simulation tick",
+        "duration": "sample time or 120 Hz step",
+        "easing": "time function or fixed step"
+      }
+    },
+    {
+      "id": "pixelfx-snap",
+      "sourceId": "pixelfx",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Time models",
+      "sourceCategoryLabel": {
+        "zh": "时间模型",
+        "en": "Time models"
+      },
+      "sourceKey": "README.md#L111-L119",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L111-L119",
+      "title": {
+        "zh": "关键时刻使用离散切换",
+        "en": "Step at a marked key"
+      },
+      "when": {
+        "zh": "状态变化需要精确对时",
+        "en": "State changes need exact timing"
+      },
+      "recommendation": {
+        "zh": "以首帧为零点，允许负时间预备段。标记跳变的关键帧前保持上一状态。",
+        "en": "Anchor time at frame zero and allow a negative lead-in. Hold the previous state until a snap key."
+      },
+      "counterexample": {
+        "zh": "对离散切换强行插值",
+        "en": "Interpolating across a snap"
+      },
+      "tags": [
+        "关键帧",
+        "timing",
+        "snap"
+      ],
+      "appliesTo": [],
+      "timing": {
+        "trigger": "snap key",
+        "duration": "hold until key",
+        "easing": "step"
+      }
+    },
+    {
+      "id": "pixelfx-seed",
+      "sourceId": "pixelfx",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Time models",
+      "sourceCategoryLabel": {
+        "zh": "时间模型",
+        "en": "Time models"
+      },
+      "sourceKey": "README.md#L202-L207",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L202-L207",
+      "title": {
+        "zh": "按种子复查同一帧",
+        "en": "Replay the same frame by seed"
+      },
+      "when": {
+        "zh": "比较随机效果的时间变化",
+        "en": "Comparing randomized playback"
+      },
+      "recommendation": {
+        "zh": "固定种子和目标帧后再比较输出，用一致的时间条件排查差异。",
+        "en": "Fix the seed and target frame before comparing output under identical timing conditions."
+      },
+      "counterexample": {
+        "zh": "每次回放都换种子",
+        "en": "Changing the seed on each replay"
+      },
+      "tags": [
+        "回放",
+        "timing",
+        "seed"
+      ],
+      "appliesTo": []
+    },
+    {
+      "id": "pixelfx-sampling",
+      "sourceId": "pixelfx",
+      "kind": "review",
+      "topicId": "review",
+      "sourceCategory": "Time models",
+      "sourceCategoryLabel": {
+        "zh": "时间模型",
+        "en": "Time models"
+      },
+      "sourceKey": "README.md#L176-L181",
+      "url": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/README.md#L176-L181",
+      "title": {
+        "zh": "连续逐帧检查时间缺陷",
+        "en": "Inspect consecutive timing samples"
+      },
+      "when": {
+        "zh": "稀疏采样看不出异常",
+        "en": "Sparse samples miss defects"
+      },
+      "recommendation": {
+        "zh": "按每秒 12 步连续检查动作，定位抽样遗漏的接缝或慢帧。",
+        "en": "Inspect consecutive steps at 12 fps to catch seams or slow frames missed by sampling."
+      },
+      "counterexample": {
+        "zh": "只检查首尾帧",
+        "en": "Checking only the endpoints"
+      },
+      "tags": [
+        "采样",
+        "timing",
+        "frames"
       ],
       "appliesTo": []
     }

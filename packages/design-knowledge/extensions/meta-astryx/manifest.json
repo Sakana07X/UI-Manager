@@ -8,8 +8,8 @@
     "ref": "1809c3b178b085c80d99a14c80a764270dae0e74",
     "license": "MIT",
     "coverage": {
-      "zh": "分析看板的六区结构投影，非官方视觉或 React 组件。",
-      "en": "Six-region analytics layout projection, not the original visual design or a React component."
+      "zh": "页面模板的区块顺序与分栏示意。格数用于表达相对占位。",
+      "en": "Template regions and ordering with schematic grid proportions."
     }
   },
   "author": "Meta Platforms, Inc. and affiliates",
@@ -22,6 +22,50 @@
     {
       "path": "packages/cli/assets/templates/blocks/components/Grid/GridDashboardLayout.doc.mjs",
       "sha256": "3f7e8cded46ab08ba12e01e066e0ca9221c031b892c00e3a05c72041a011ea9a"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/detail-page/page.tsx",
+      "sha256": "5ebea3f328061eabf0904a14a27754463b8446ce8f6170dd435428f38514698a"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/checkout-wizard/page.tsx",
+      "sha256": "e8ada727fcd883b0160af9b6de10e85bb39651d98a6e6bd1cc2e657c23c40d13"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/form-wizard-vertical/page.tsx",
+      "sha256": "5b58c06f3792f20594aae9c33f3c058420c6670522bfa563619103bcb04c01c7"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/settings-sidebar/page.tsx",
+      "sha256": "1f065681b26f1b848f9c84a2432993bd81f36805cfd521da01d752b98efc9c70"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/dashboard-scorecard/page.tsx",
+      "sha256": "3774ebb7bcd8b0d3b1796967391e12ef75fbb2d23780b8d65ccaa102d91a196e"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/table-filter/page.tsx",
+      "sha256": "e3574c28345c2b9b695db4750271f205d9ec2358e35b3569e05336738e4a41c2"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/table-page/page.tsx",
+      "sha256": "15863225c43e6e7d2e5a7b1d96167b2531f0c8a02164f404eda11066311609ce"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/table-inbox/page.tsx",
+      "sha256": "b748757256962eb0e7f105165436ad9781f49a1964a3833f6d419d0ab78e4a76"
+    },
+    {
+      "path": "packages/cli/assets/templates/blocks/components/EmptyState/EmptyStateActions.tsx",
+      "sha256": "f514041fddcbc80459ef63e7e8f35cf17dec6cc0365defb3154afa4a2058680c"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/file-explorer/page.tsx",
+      "sha256": "a64d7394cba28a93f364bf3af20d3145e3ec3ab66efd114a4c3a605bf896e4fb"
+    },
+    {
+      "path": "packages/cli/assets/templates/pages/kanban-board/page.tsx",
+      "sha256": "f2db398c6210451e5a96d8f670da01f41948006d2f1f507d7279db9a6b8fe49e"
     }
   ],
   "entries": [
@@ -122,6 +166,924 @@
           "key": "activity",
           "cols": 4,
           "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-detail-page",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/detail-page/page.tsx#L671-L715",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/detail-page/page.tsx#L671-L715",
+      "title": {
+        "zh": "订单详情与时间线",
+        "en": "Order details and timeline"
+      },
+      "when": {
+        "zh": "核查订单履历",
+        "en": "Reviewing order history"
+      },
+      "recommendation": {
+        "zh": "宽屏把详情放在右栏，主栏依次放商品、发票、时间线。窄屏将详情接在时间线后。",
+        "en": "Keep details beside items, invoice and timeline. On narrow screens move details below the timeline."
+      },
+      "counterexample": {
+        "zh": "窄屏直接隐藏详情",
+        "en": "Dropping details on mobile"
+      },
+      "tags": [
+        "订单",
+        "detail",
+        "split"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "订单标题",
+          "en": "Order header"
+        },
+        {
+          "zh": "商品",
+          "en": "Items"
+        },
+        {
+          "zh": "详情",
+          "en": "Details"
+        },
+        {
+          "zh": "发票",
+          "en": "Invoice"
+        },
+        {
+          "zh": "时间线",
+          "en": "Timeline"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "order-header",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "items",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "details",
+          "cols": 1,
+          "rows": 3
+        },
+        {
+          "key": "invoice",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "timeline",
+          "cols": 3,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-checkout-wizard",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/checkout-wizard/page.tsx#L670-L708",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/checkout-wizard/page.tsx#L670-L708",
+      "title": {
+        "zh": "分步结账与订单摘要",
+        "en": "Checkout beside an order summary"
+      },
+      "when": {
+        "zh": "结账时核对金额",
+        "en": "Checking costs during checkout"
+      },
+      "recommendation": {
+        "zh": "标题下并排放分步表单和摘要。窄屏先展示摘要，键盘顺序也随之调整。",
+        "en": "Pair the step form and summary below the title. Stack the summary first on narrow screens in both reading and focus order."
+      },
+      "counterexample": {
+        "zh": "仅用视觉顺序调换两栏",
+        "en": "Reversing columns visually only"
+      },
+      "tags": [
+        "结账",
+        "checkout",
+        "wizard"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "结账标题",
+          "en": "Checkout"
+        },
+        {
+          "zh": "步骤",
+          "en": "Steps"
+        },
+        {
+          "zh": "订单摘要",
+          "en": "Order summary"
+        },
+        {
+          "zh": "当前表单",
+          "en": "Current form"
+        },
+        {
+          "zh": "操作",
+          "en": "Actions"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "checkout",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "steps",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "order-summary",
+          "cols": 2,
+          "rows": 3
+        },
+        {
+          "key": "current-form",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "actions",
+          "cols": 2,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-form-wizard-vertical",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/form-wizard-vertical/page.tsx#L6-L21",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/form-wizard-vertical/page.tsx#L6-L21",
+      "title": {
+        "zh": "常驻步骤栏与底部操作",
+        "en": "Persistent step rail and footer"
+      },
+      "when": {
+        "zh": "步骤名称需要解释",
+        "en": "Step names need explanations"
+      },
+      "recommendation": {
+        "zh": "让带说明的五步侧栏与表单独立滚动，底部操作横跨两栏。",
+        "en": "Scroll the five annotated steps independently of the form. Span both columns with the action footer."
+      },
+      "counterexample": {
+        "zh": "长表单滚到底才能继续",
+        "en": "Continue disappears below long forms"
+      },
+      "tags": [
+        "表单",
+        "wizard",
+        "steps"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "步骤说明",
+          "en": "Step guide"
+        },
+        {
+          "zh": "当前表单",
+          "en": "Form"
+        },
+        {
+          "zh": "流程操作",
+          "en": "Flow actions"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "step-guide",
+          "cols": 1,
+          "rows": 3
+        },
+        {
+          "key": "form",
+          "cols": 3,
+          "rows": 3
+        },
+        {
+          "key": "flow-actions",
+          "cols": 4,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-settings-sidebar",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/settings-sidebar/page.tsx#L349-L397",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/settings-sidebar/page.tsx#L349-L397",
+      "title": {
+        "zh": "窄屏账户设置",
+        "en": "Narrow account settings"
+      },
+      "when": {
+        "zh": "手机上编辑登录设置",
+        "en": "Editing login settings on mobile"
+      },
+      "recommendation": {
+        "zh": "用返回键与一级标题替代常驻侧栏，再按标签区分登录与共享访问。",
+        "en": "Replace persistent navigation with Back and a primary heading. Separate login and shared access with tabs."
+      },
+      "counterexample": {
+        "zh": "详情页没有返回分类入口",
+        "en": "No way back to categories"
+      },
+      "tags": [
+        "设置",
+        "settings",
+        "tabs"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "返回与标题",
+          "en": "Back and title"
+        },
+        {
+          "zh": "访问标签",
+          "en": "Access tabs"
+        },
+        {
+          "zh": "登录设置",
+          "en": "Login settings"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "back-and-title",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "access-tabs",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "login-settings",
+          "cols": 4,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-dashboard-scorecard",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/dashboard-scorecard/page.tsx#L817-L933",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/dashboard-scorecard/page.tsx#L817-L933",
+      "title": {
+        "zh": "指标、目标和趋势侧注",
+        "en": "Scorecards with a narrative rail"
+      },
+      "when": {
+        "zh": "周期性复盘经营指标",
+        "en": "Periodic operations review"
+      },
+      "recommendation": {
+        "zh": "周期工具栏下依次排列指标、目标达成和趋势，宽屏在侧栏解读，窄屏把解读移到前面。",
+        "en": "Order metrics, goal attainment and trends under period controls. Move the side narrative above them on narrow screens."
+      },
+      "counterexample": {
+        "zh": "缩窄时丢弃解读",
+        "en": "Dropping commentary at small widths"
+      },
+      "tags": [
+        "指标",
+        "dashboard",
+        "metrics"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "周期",
+          "en": "Period"
+        },
+        {
+          "zh": "指标",
+          "en": "Metrics"
+        },
+        {
+          "zh": "解读",
+          "en": "Narrative"
+        },
+        {
+          "zh": "目标",
+          "en": "Goals"
+        },
+        {
+          "zh": "趋势",
+          "en": "Trends"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "period",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "metrics",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "narrative",
+          "cols": 1,
+          "rows": 4
+        },
+        {
+          "key": "goals",
+          "cols": 3,
+          "rows": 1
+        },
+        {
+          "key": "trends",
+          "cols": 3,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-table-filter",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-filter/page.tsx#L6-L24",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-filter/page.tsx#L6-L24",
+      "title": {
+        "zh": "筛选、批量编辑与行详情",
+        "en": "Filters, bulk edits and row details"
+      },
+      "when": {
+        "zh": "多选工单并核查单条记录",
+        "en": "Inspecting jobs while editing a selection"
+      },
+      "recommendation": {
+        "zh": "筛选与批量操作共用工具行。点行开侧栏，复选框独立控制批量选择。",
+        "en": "Share one row between filtering and bulk actions. Open details on row click and reserve checkboxes for selection."
+      },
+      "counterexample": {
+        "zh": "读详情改变批量范围",
+        "en": "Inspection changes the edit set"
+      },
+      "tags": [
+        "数据表",
+        "table",
+        "selection"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "筛选或批量操作",
+          "en": "Filters or bulk actions"
+        },
+        {
+          "zh": "工单表",
+          "en": "Jobs"
+        },
+        {
+          "zh": "行详情",
+          "en": "Row details"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "filters-or-bulk-actions",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "jobs",
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "key": "row-details",
+          "cols": 1,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-saved-view",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-filter/page.tsx#L4594-L4664",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-filter/page.tsx#L4594-L4664",
+      "title": {
+        "zh": "新建与维护数据表视图",
+        "en": "Create and manage saved table views"
+      },
+      "when": {
+        "zh": "保存可复用筛选",
+        "en": "Saving reusable filters"
+      },
+      "recommendation": {
+        "zh": "名称下展示配置摘要，创建时拦截空名，编辑时把删除与保存分置两端。",
+        "en": "Preview settings below the name. Block blank names at creation and separate Delete from Save when editing."
+      },
+      "counterexample": {
+        "zh": "保存和删除紧挨排列",
+        "en": "Placing Save next to Delete"
+      },
+      "tags": [
+        "数据表",
+        "table",
+        "CRUD"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "视图名",
+          "en": "View name"
+        },
+        {
+          "zh": "配置摘要",
+          "en": "Configuration"
+        },
+        {
+          "zh": "删除",
+          "en": "Delete"
+        },
+        {
+          "zh": "保存",
+          "en": "Save"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "view-name",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "configuration",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "key": "delete",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "save",
+          "cols": 2,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-table-page",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-page/page.tsx#L877-L993",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-page/page.tsx#L877-L993",
+      "title": {
+        "zh": "带局部合计的发票表",
+        "en": "Invoice table with partial totals"
+      },
+      "when": {
+        "zh": "按范围筛选发票行",
+        "en": "Filtering invoice lines"
+      },
+      "recommendation": {
+        "zh": "单据资料下先选范围再搜索，行表后放合计，筛选时提示金额只覆盖部分明细。",
+        "en": "Scope then search below invoice facts. Follow the line table with totals and flag partial sums when filtered."
+      },
+      "counterexample": {
+        "zh": "将当前小计当整单金额",
+        "en": "Presenting a subtotal as the full invoice"
+      },
+      "tags": [
+        "发票",
+        "table",
+        "totals"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "单据资料",
+          "en": "Invoice facts"
+        },
+        {
+          "zh": "范围",
+          "en": "Scope"
+        },
+        {
+          "zh": "搜索",
+          "en": "Search"
+        },
+        {
+          "zh": "明细",
+          "en": "Lines"
+        },
+        {
+          "zh": "合计",
+          "en": "Totals"
+        },
+        {
+          "zh": "筛选提示",
+          "en": "Partial totals warning"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "invoice-facts",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "scope",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "search",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "lines",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "key": "totals",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "partial-totals-warning",
+          "cols": 4,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-table-inbox",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/table-inbox/page.tsx#L2683-L2824",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/table-inbox/page.tsx#L2683-L2824",
+      "title": {
+        "zh": "会话队列与阅读窗",
+        "en": "Queue and reading pane"
+      },
+      "when": {
+        "zh": "逐条处理消息",
+        "en": "Triaging messages"
+      },
+      "recommendation": {
+        "zh": "分类标签下并排展示队列和可调宽阅读窗，空分类提供返回收件箱的操作。",
+        "en": "Pair the queue with a resizable reader below category tabs. Offer a route to the inbox from an empty category."
+      },
+      "counterexample": {
+        "zh": "把清空的队列报成搜索失败",
+        "en": "Calling a clear queue a failed search"
+      },
+      "tags": [
+        "收件箱",
+        "list",
+        "split"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "分类",
+          "en": "Categories"
+        },
+        {
+          "zh": "会话列表",
+          "en": "Threads"
+        },
+        {
+          "zh": "阅读窗",
+          "en": "Reader"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "categories",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "threads",
+          "cols": 2,
+          "rows": 2
+        },
+        {
+          "key": "reader",
+          "cols": 2,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-empty-actions",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/blocks/components/EmptyState/EmptyStateActions.tsx#L14-L37",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/blocks/components/EmptyState/EmptyStateActions.tsx#L14-L37",
+      "title": {
+        "zh": "无结果时清除筛选",
+        "en": "Clear filters from an empty search"
+      },
+      "when": {
+        "zh": "列表没有匹配项",
+        "en": "No list matches"
+      },
+      "recommendation": {
+        "zh": "用图标、标题和解释说明无结果，主操作清空筛选，次操作返回。",
+        "en": "Pair a search icon and empty title with an explanation. Prioritize resetting filters over going back."
+      },
+      "counterexample": {
+        "zh": "只放一张空白插图",
+        "en": "An illustration with no recovery"
+      },
+      "tags": [
+        "空态",
+        "empty",
+        "list"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "搜索图标",
+          "en": "Search icon"
+        },
+        {
+          "zh": "无结果",
+          "en": "No matches"
+        },
+        {
+          "zh": "调整建议",
+          "en": "Search advice"
+        },
+        {
+          "zh": "返回",
+          "en": "Back"
+        },
+        {
+          "zh": "清除筛选",
+          "en": "Clear filters"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "search-icon",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "no-matches",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "search-advice",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "back",
+          "cols": 2,
+          "rows": 1
+        },
+        {
+          "key": "clear-filters",
+          "cols": 2,
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-file-explorer",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/file-explorer/page.tsx#L354-L596",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/file-explorer/page.tsx#L354-L596",
+      "title": {
+        "zh": "层级列与文件信息",
+        "en": "Hierarchy columns and file facts"
+      },
+      "when": {
+        "zh": "浏览多级目录",
+        "en": "Browsing nested folders"
+      },
+      "recommendation": {
+        "zh": "横向可滚区域按层排列紧凑列表，末列显示选中文件的日期和类型。",
+        "en": "Arrange compact hierarchy lists in a horizontal scroller. End with dates and type for the selected file."
+      },
+      "counterexample": {
+        "zh": "每选文件就切走目录",
+        "en": "Replacing the directory on selection"
+      },
+      "tags": [
+        "文件",
+        "explorer",
+        "columns"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "文件工具",
+          "en": "File tools"
+        },
+        {
+          "zh": "文件层级",
+          "en": "Folder columns"
+        },
+        {
+          "zh": "文件信息",
+          "en": "File info"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "file-tools",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "folder-columns",
+          "cols": 2,
+          "rows": 2
+        },
+        {
+          "key": "file-info",
+          "cols": 2,
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "id": "meta-astryx-kanban-board",
+      "sourceId": "meta-astryx",
+      "kind": "layout",
+      "topicId": "layout",
+      "sourceCategory": "Page structure",
+      "sourceCategoryLabel": {
+        "zh": "页面结构",
+        "en": "Page structure"
+      },
+      "sourceKey": "packages/cli/assets/templates/pages/kanban-board/page.tsx#L765-L862",
+      "url": "https://github.com/meta/astryx/blob/1809c3b178b085c80d99a14c80a764270dae0e74/packages/cli/assets/templates/pages/kanban-board/page.tsx#L765-L862",
+      "title": {
+        "zh": "看板工具与状态列",
+        "en": "Board toolbar and status lanes"
+      },
+      "when": {
+        "zh": "按阶段跟踪任务",
+        "en": "Tracking work by stage"
+      },
+      "recommendation": {
+        "zh": "将计数、选择器和操作放入顶部工具栏，下方横排工作流各列。",
+        "en": "Group counts, selection controls and actions above horizontal workflow columns."
+      },
+      "counterexample": {
+        "zh": "每列重复全局筛选",
+        "en": "Duplicating global filters in every lane"
+      },
+      "tags": [
+        "看板",
+        "kanban",
+        "board"
+      ],
+      "appliesTo": [],
+      "sections": [
+        {
+          "zh": "看板工具",
+          "en": "Board tools"
+        },
+        {
+          "zh": "待办",
+          "en": "To do"
+        },
+        {
+          "zh": "进行中",
+          "en": "In progress"
+        },
+        {
+          "zh": "审核",
+          "en": "In review"
+        },
+        {
+          "zh": "完成",
+          "en": "Done"
+        }
+      ],
+      "geometry": [
+        {
+          "key": "board-tools",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "key": "to-do",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "key": "in-progress",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "key": "in-review",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "key": "done",
+          "cols": 1,
+          "rows": 2
         }
       ]
     }

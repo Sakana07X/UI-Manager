@@ -8,8 +8,8 @@
     "ref": "a82d4693aa965034e676f0abf3bd4fcbdac8243c",
     "license": "MIT",
     "coverage": {
-      "zh": "只选原作共用交互样式中的焦点与按压反馈。按上游署名表排除 Fluent UI、Astryx 等第三方示例和依赖。",
-      "en": "Only focus and press behavior from the original controls stylesheet. Third-party examples and dependencies, including Fluent UI and Astryx, are excluded per the credits."
+      "zh": "仅取观默原创控件的操作、手势与反馈状态，排除嵌套组件库。",
+      "en": "Action, gesture and feedback states from Guanmo’s original controls. Nested libraries are excluded."
     }
   },
   "author": "观默 (Guanmo) · guanmo-ai",
@@ -22,6 +22,18 @@
     {
       "path": "gallery/originals/interaction.css",
       "sha256": "87f4db71a890b1948f94d8b48b118fc2caedf4977193d18410c76a4f8aa9dd9e"
+    },
+    {
+      "path": "gallery/originals/actions.html",
+      "sha256": "9b2c97244c80168e46416bb0b38f339e57724986b40da6831607a1cd209f7670"
+    },
+    {
+      "path": "gallery/originals/gestures.html",
+      "sha256": "b922bfdc713457e2b8e1f3276946787601ec2c36bc593cee7b55125df45510ce"
+    },
+    {
+      "path": "gallery/originals/interaction.mjs",
+      "sha256": "5fa745bec6b0b8310b73893f0c5174010df12c1432d6be6a16f6293ced8243a4"
     }
   ],
   "entries": [
@@ -107,6 +119,310 @@
         "duration": "45ms",
         "easing": "cubic-bezier(.2,.8,.2,1)"
       }
+    },
+    {
+      "id": "ui-moments-actions-copy",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L335-L343",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L335-L343",
+      "title": {
+        "zh": "重置复制提示计时器",
+        "en": "Restart the copy confirmation timer"
+      },
+      "when": {
+        "zh": "连续复制链接",
+        "en": "Repeated link copies"
+      },
+      "recommendation": {
+        "zh": "再次复制时清除旧计时器，1.6 秒后一起清除完成标记和播报文本。",
+        "en": "Clear the earlier timer on repeat copies. Reset the done state and status text together after 1.6 s."
+      },
+      "counterexample": {
+        "zh": "写入失败仍提示成功",
+        "en": "Announcing success after a failed write"
+      },
+      "tags": [
+        "复制",
+        "copy",
+        "status"
+      ],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-163"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-send",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L396-L416",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L396-L416",
+      "title": {
+        "zh": "发送期间拦截重复操作",
+        "en": "Gate repeat sends while busy"
+      },
+      "when": {
+        "zh": "短时连按发送",
+        "en": "Rapid send taps"
+      },
+      "recommendation": {
+        "zh": "进入忙碌状态后忽略重复触发，收起发送反馈后再解除限制。",
+        "en": "Ignore further presses while busy and release the guard after resetting sent feedback."
+      },
+      "counterexample": {
+        "zh": "每次点击都排队发送",
+        "en": "Every tap queues another send"
+      },
+      "tags": [
+        "发送",
+        "button",
+        "busy"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-18"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-download",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L440-L455",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L440-L455",
+      "title": {
+        "zh": "下载按钮兼作取消入口",
+        "en": "Let a download button cancel"
+      },
+      "when": {
+        "zh": "下载中可以终止",
+        "en": "Cancelable download"
+      },
+      "recommendation": {
+        "zh": "加载时更新可访问名称以提示再次按下可取消，分别播报开始、取消和完成。",
+        "en": "Rename the loading control to explain cancellation. Announce start, cancellation and completion separately."
+      },
+      "counterexample": {
+        "zh": "加载后禁用唯一取消入口",
+        "en": "Disabling the only cancel route"
+      },
+      "tags": [
+        "下载",
+        "loading",
+        "cancel"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-81"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-hint",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L470-L487",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L470-L487",
+      "title": {
+        "zh": "验证失败给出重试提示",
+        "en": "Explain how to retry verification"
+      },
+      "when": {
+        "zh": "分格验证码输入",
+        "en": "Segmented verification code"
+      },
+      "recommendation": {
+        "zh": "验证通过和失败时更新同一提示区，失败文字明确可以重试。",
+        "en": "Update the same hint for success and failure. Explicitly invite retry after a mismatch."
+      },
+      "counterexample": {
+        "zh": "仅晃动输入框",
+        "en": "Shaking the fields alone"
+      },
+      "tags": [
+        "提示",
+        "hint",
+        "error"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-175"
+      ]
+    },
+    {
+      "id": "ui-moments-actions-bell",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/actions.html#L521-L525",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L521-L525",
+      "title": {
+        "zh": "同步通知开关与状态文案",
+        "en": "Mirror notification toggle state in text"
+      },
+      "when": {
+        "zh": "铃铛按钮控制提醒",
+        "en": "A bell controls alerts"
+      },
+      "recommendation": {
+        "zh": "每次切换按下状态时同步更新通知已开启或已关闭的文案。",
+        "en": "Update the on or off message with each change to the pressed state."
+      },
+      "counterexample": {
+        "zh": "铃铛静音后文字仍说已开启",
+        "en": "A muted bell still reads on"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "notification"
+      ],
+      "appliesTo": [
+        "uupm-scenario-92",
+        "uupm-scenario-21"
+      ]
+    },
+    {
+      "id": "ui-moments-gestures-radial",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/gestures.html#L651-L659",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/gestures.html#L651-L659",
+      "title": {
+        "zh": "展开径向菜单并移交焦点",
+        "en": "Transfer focus in a radial menu"
+      },
+      "when": {
+        "zh": "单按钮展开一组操作",
+        "en": "A button reveals actions"
+      },
+      "recommendation": {
+        "zh": "展开时聚焦首项，Esc 收起后让选项不可交互并将焦点交回主按钮。",
+        "en": "Focus the first action on open. Escape makes the group inert and returns focus to its trigger."
+      },
+      "counterexample": {
+        "zh": "隐藏选项继续接收 Tab",
+        "en": "Hidden actions still receive Tab"
+      },
+      "tags": [
+        "展开",
+        "menu",
+        "focus"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-17"
+      ]
+    },
+    {
+      "id": "ui-moments-gestures-step",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/gestures.html#L668-L678",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/gestures.html#L668-L678",
+      "title": {
+        "zh": "进度点与步骤播报同步",
+        "en": "Match step dots to spoken progress"
+      },
+      "when": {
+        "zh": "分步表单前后导航",
+        "en": "Step form navigation"
+      },
+      "recommendation": {
+        "zh": "限制步骤范围，标记当前点，播报当前步与总步数，在两端禁用越界按钮。",
+        "en": "Clamp the step, mark its dot, announce position and count, and disable navigation past either end."
+      },
+      "counterexample": {
+        "zh": "最后一步仍可前进",
+        "en": "Next remains enabled at the end"
+      },
+      "tags": [
+        "步骤",
+        "step",
+        "progress"
+      ],
+      "appliesTo": [
+        "uupm-scenario-3",
+        "uupm-scenario-189"
+      ]
+    },
+    {
+      "id": "ui-moments-interaction-release",
+      "sourceId": "ui-moments",
+      "kind": "interaction",
+      "topicId": "interaction",
+      "sourceCategory": "Original controls",
+      "sourceCategoryLabel": {
+        "zh": "原创控件",
+        "en": "Original controls"
+      },
+      "sourceKey": "gallery/originals/interaction.mjs#L78-L93",
+      "url": "https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/interaction.mjs#L78-L93",
+      "title": {
+        "zh": "拖动暂停后衰减惯性",
+        "en": "Decay release velocity after a pause"
+      },
+      "when": {
+        "zh": "拖动后停住再松手",
+        "en": "A drag pauses before release"
+      },
+      "recommendation": {
+        "zh": "按最后采样距松手的时间降低速度权重，达到 100 毫秒或取消时归零。",
+        "en": "Weight velocity by the age of the last sample. Zero it at 100 ms or on cancellation."
+      },
+      "counterexample": {
+        "zh": "停住后仍按峰值速度滑出",
+        "en": "A paused item flies off at peak speed"
+      },
+      "tags": [
+        "拖动",
+        "drag",
+        "velocity"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-110"
+      ]
     }
   ]
 }

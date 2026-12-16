@@ -8,8 +8,8 @@
     "ref": "02ef1f4dd387203d696a925f856fc8217309f8fa",
     "license": "MIT",
     "coverage": {
-      "zh": "仅选按钮按压缩放指南中的时间、取消和减弱动效规则。不含演示、复刻案例、脚本或另行授权的字体。",
-      "en": "Only timing, cancellation and reduced-motion rules from the button press guide. No demos, famous-effect reproductions, scripts or separately licensed fonts."
+      "zh": "微交互指南的时序、触发与中断处理。仅转述文字，不含演示或素材。",
+      "en": "Timing, triggers and interruptions from microinteraction guides. No demos or assets."
     }
   },
   "author": "Matin Monshizadeh",
@@ -18,6 +18,46 @@
     {
       "path": "animations/04-micro-interactions/button-press-scale/README.md",
       "sha256": "0942dec74b67a074f7a2ec2ac1b5f1bfaf9436e9137b494d5c24857be1978374"
+    },
+    {
+      "path": "animations/04-micro-interactions/hover-state/README.md",
+      "sha256": "6456949fb67e135bcbcbfd8d7b1155929ab484d711ebd2cc460dba43f2016319"
+    },
+    {
+      "path": "animations/04-micro-interactions/modal-expand/README.md",
+      "sha256": "1fc5dcecd3d6edb3024b3e97208ad1dbea918588673a3ac0098de2bad4b3c090"
+    },
+    {
+      "path": "animations/04-micro-interactions/drawer-slide/README.md",
+      "sha256": "00da2d0922ee906d2535706572a8d16fa31d094257fec392f9e88f3f3a907eb7"
+    },
+    {
+      "path": "animations/04-micro-interactions/toast-notification/README.md",
+      "sha256": "01753f36b7fc71f757ea6906674f10069828835ea445deef84d1223b6b6a9dda"
+    },
+    {
+      "path": "animations/04-micro-interactions/accordion/README.md",
+      "sha256": "36d52cbdd465401f59edc05cca25d38addea305709a5421cfb7a818c6b79a392"
+    },
+    {
+      "path": "animations/04-micro-interactions/segmented-control/README.md",
+      "sha256": "975c6f0a0485027523c6aea6f85b9dde18ec4f61e1f02c8a0f1075f543511f72"
+    },
+    {
+      "path": "animations/04-micro-interactions/toggle-switch/README.md",
+      "sha256": "c43b510181c6d573f6019c68908649f3caf21e7d66e5f7e4f012d74b90397bb0"
+    },
+    {
+      "path": "animations/04-micro-interactions/tooltip-reveal/README.md",
+      "sha256": "cb600ed7fc786096b713a27f1e60b84c30c092c58147b0d38b02e9cda0c58e89"
+    },
+    {
+      "path": "animations/04-micro-interactions/copy-to-clipboard/README.md",
+      "sha256": "2eefe793e5ce650c73ffadc14e09c576bc362665809511b86b80f8ef1eac6039"
+    },
+    {
+      "path": "animations/04-micro-interactions/button-loading-states/README.md",
+      "sha256": "cb0d0ab40efcd28019f9bc19fa0392b3a659d02b4400437e44b241efb1e7f9c8"
     }
   ],
   "entries": [
@@ -104,6 +144,436 @@
         "uupm-scenario-17",
         "uupm-scenario-189"
       ]
+    },
+    {
+      "id": "animation-handbook-hover-state",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/hover-state/README.md#L15-L28",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/hover-state/README.md#L15-L28",
+      "title": {
+        "zh": "卡片轻微放大",
+        "en": "Enlarge a hovered card slightly"
+      },
+      "when": {
+        "zh": "可点击卡片",
+        "en": "Clickable cards"
+      },
+      "recommendation": {
+        "zh": "可悬停设备上放大到 1.03 倍，为按压和键盘焦点提供同等反馈。",
+        "en": "Scale to 1.03 on hover-capable devices and mirror the feedback for active and visible focus states."
+      },
+      "counterexample": {
+        "zh": "触屏点击后悬停不消失",
+        "en": "Hover sticks after touch"
+      },
+      "tags": [
+        "卡片",
+        "hover",
+        "card"
+      ],
+      "appliesTo": [
+        "uupm-scenario-165",
+        "uupm-scenario-3"
+      ],
+      "timing": {
+        "trigger": "hover, press or focus",
+        "duration": "180 ms",
+        "easing": "ease"
+      }
+    },
+    {
+      "id": "animation-handbook-modal-expand",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/modal-expand/README.md#L32-L61",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/modal-expand/README.md#L32-L61",
+      "title": {
+        "zh": "弹窗向触发点收回",
+        "en": "Shrink a modal back to its trigger"
+      },
+      "when": {
+        "zh": "不同按钮共用弹窗",
+        "en": "Triggers share a modal"
+      },
+      "recommendation": {
+        "zh": "每次打开重算缩放原点，窗口稍微越过终值后落定，关闭时缩回最近触发点。",
+        "en": "Recompute the origin on open. Grow past full size briefly and shrink toward the last trigger on close."
+      },
+      "counterexample": {
+        "zh": "缩放窗口后沿用旧坐标",
+        "en": "Reusing coordinates after resize"
+      },
+      "tags": [
+        "弹窗",
+        "modal",
+        "scale"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-16"
+      ],
+      "timing": {
+        "trigger": "open or dismiss",
+        "duration": "320 ms scale, 200 ms opacity",
+        "easing": "cubic-bezier(.34,1.3,.64,1), opacity ease"
+      }
+    },
+    {
+      "id": "animation-handbook-drawer-slide",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/drawer-slide/README.md#L20-L54",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/drawer-slide/README.md#L20-L54",
+      "title": {
+        "zh": "抽屉打开慢于关闭",
+        "en": "Open a drawer more slowly than it closes"
+      },
+      "when": {
+        "zh": "侧边抽屉配有遮罩",
+        "en": "A drawer has a scrim"
+      },
+      "recommendation": {
+        "zh": "滑入时减速，滑出时加速，让遮罩明暗跟随同一组时序。",
+        "en": "Decelerate on entry and accelerate on exit. Match scrim opacity to the slide timings."
+      },
+      "counterexample": {
+        "zh": "抽屉消失后遮罩仍停留",
+        "en": "A lingering scrim after exit"
+      },
+      "tags": [
+        "抽屉",
+        "drawer",
+        "slide"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-3"
+      ],
+      "timing": {
+        "trigger": "open or close",
+        "duration": "280 ms in, 220 ms out",
+        "easing": "ease-out in, ease-in out"
+      }
+    },
+    {
+      "id": "animation-handbook-toast-notification",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/toast-notification/README.md#L17-L27",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/toast-notification/README.md#L17-L27",
+      "title": {
+        "zh": "通知退出时立即补位",
+        "en": "Close toast gaps immediately"
+      },
+      "when": {
+        "zh": "多条通知堆叠",
+        "en": "Stacked notifications"
+      },
+      "recommendation": {
+        "zh": "记录各条位置，将离场项移出文档流，其余通知按前后位置差平移归位。",
+        "en": "Record positions, take the leaving toast out of flow and translate remaining toasts from their previous offsets."
+      },
+      "counterexample": {
+        "zh": "等退出结束才突然跳位",
+        "en": "Snapping after exit completes"
+      },
+      "tags": [
+        "通知",
+        "toast",
+        "FLIP"
+      ],
+      "appliesTo": [
+        "uupm-scenario-21",
+        "uupm-scenario-92"
+      ],
+      "timing": {
+        "trigger": "toast removal",
+        "duration": "340 ms",
+        "easing": "cubic-bezier(.22,1,.36,1)"
+      }
+    },
+    {
+      "id": "animation-handbook-accordion",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/accordion/README.md#L34-L51",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/accordion/README.md#L34-L51",
+      "title": {
+        "zh": "折叠面板平滑展开",
+        "en": "Smooth accordion expansion"
+      },
+      "when": {
+        "zh": "答案长度不固定",
+        "en": "Variable answer lengths"
+      },
+      "recommendation": {
+        "zh": "用实测高度过渡，或通过网格行折叠内容，两向采用相同缓入缓出。",
+        "en": "Transition measured height or collapse a grid row with symmetric easing in both directions."
+      },
+      "counterexample": {
+        "zh": "任意设置最大高度截断长答案",
+        "en": "An arbitrary height cap clips answers"
+      },
+      "tags": [
+        "折叠",
+        "accordion",
+        "height"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ],
+      "timing": {
+        "trigger": "expand or collapse",
+        "duration": "300 ms",
+        "easing": "ease-in-out"
+      }
+    },
+    {
+      "id": "animation-handbook-segmented-control",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/segmented-control/README.md#L23-L65",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/segmented-control/README.md#L23-L65",
+      "title": {
+        "zh": "滑动标签底板适应不同宽度",
+        "en": "Fit a sliding highlight to unequal tabs"
+      },
+      "when": {
+        "zh": "分段标签宽度不同",
+        "en": "Unequal segment widths"
+      },
+      "recommendation": {
+        "zh": "测量目标项，用平移与横向缩放移动一块底板，标签换色与底板同时结束。",
+        "en": "Measure the target and translate and scale one highlight horizontally. Finish label tinting as it arrives."
+      },
+      "counterexample": {
+        "zh": "逐帧修改宽度触发布局",
+        "en": "Changing width every frame"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "segmented"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "selection",
+        "duration": "340 ms",
+        "easing": "springy overshoot"
+      }
+    },
+    {
+      "id": "animation-handbook-toggle-switch",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/toggle-switch/README.md#L27-L54",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/toggle-switch/README.md#L27-L54",
+      "title": {
+        "zh": "轨道填色跟随开关滑块",
+        "en": "Match track fill to thumb travel"
+      },
+      "when": {
+        "zh": "切换二元选项",
+        "en": "Toggling a binary option"
+      },
+      "recommendation": {
+        "zh": "让背景和位移共用时长与曲线，弹性变体只调整滑块。",
+        "en": "Share duration and easing across fill and travel. Apply elastic easing to the thumb alone for a bouncier variant."
+      },
+      "counterexample": {
+        "zh": "底色在滑块移动前跳变",
+        "en": "Fill snaps before travel starts"
+      },
+      "tags": [
+        "开关",
+        "switch",
+        "toggle"
+      ],
+      "appliesTo": [
+        "uupm-scenario-1",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "checked change",
+        "duration": "200 ms",
+        "easing": "cubic-bezier(.4,0,.2,1)"
+      }
+    },
+    {
+      "id": "animation-handbook-tooltip-reveal",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/tooltip-reveal/README.md#L18-L42",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/tooltip-reveal/README.md#L18-L42",
+      "title": {
+        "zh": "提示浮现时轻微放大",
+        "en": "Grow a tooltip as it fades in"
+      },
+      "when": {
+        "zh": "短提示显隐",
+        "en": "Short hints"
+      },
+      "recommendation": {
+        "zh": "让透明度与变换同步过渡，指向关系在淡入时保持稳定。",
+        "en": "Transition opacity and transform together so the hint stays aligned as it appears."
+      },
+      "counterexample": {
+        "zh": "提示先闪现再移位",
+        "en": "Flashing before moving"
+      },
+      "tags": [
+        "提示",
+        "tooltip",
+        "fade"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "tooltip visibility",
+        "duration": "150 ms",
+        "easing": "ease"
+      }
+    },
+    {
+      "id": "animation-handbook-copy-to-clipboard",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/copy-to-clipboard/README.md#L15-L45",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/copy-to-clipboard/README.md#L15-L45",
+      "title": {
+        "zh": "复制成功后原位换字",
+        "en": "Swap the label after copy succeeds"
+      },
+      "when": {
+        "zh": "复制代码片段",
+        "en": "Copying a snippet"
+      },
+      "recommendation": {
+        "zh": "等待写入成功，原位替换图标和标签并播报，1.5 秒后复原。",
+        "en": "Wait for clipboard success, swap icon and label in place, announce and reset after 1.5 s."
+      },
+      "counterexample": {
+        "zh": "点击即显示成功",
+        "en": "Reporting success on click"
+      },
+      "tags": [
+        "复制",
+        "copy",
+        "success"
+      ],
+      "appliesTo": [
+        "uupm-scenario-81",
+        "uupm-scenario-163"
+      ],
+      "timing": {
+        "trigger": "clipboard success",
+        "duration": "280 ms change, 1.5 s hold",
+        "easing": "springy tick"
+      }
+    },
+    {
+      "id": "animation-handbook-button-loading-states",
+      "sourceId": "animation-handbook",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Microinteractions",
+      "sourceCategoryLabel": {
+        "zh": "微交互动效",
+        "en": "Microinteractions"
+      },
+      "sourceKey": "animations/04-micro-interactions/button-loading-states/README.md#L20-L44",
+      "url": "https://github.com/matinmonshizadeh/animation-handbook/blob/02ef1f4dd387203d696a925f856fc8217309f8fa/animations/04-micro-interactions/button-loading-states/README.md#L20-L44",
+      "title": {
+        "zh": "提交反馈原位切换",
+        "en": "Keep submission feedback in place"
+      },
+      "when": {
+        "zh": "表单请求等待结果",
+        "en": "A form request is pending"
+      },
+      "recommendation": {
+        "zh": "裁切按钮背景，原位交叉淡化标签与加载器，结果用不同图形和播报区分。",
+        "en": "Clip the background, crossfade label and spinner in place and distinguish outcomes with icons and announcements."
+      },
+      "counterexample": {
+        "zh": "仅靠颜色提示错误",
+        "en": "Using color alone for errors"
+      },
+      "tags": [
+        "加载",
+        "button",
+        "loading"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-104"
+      ],
+      "timing": {
+        "trigger": "submit",
+        "duration": "300 ms shape",
+        "easing": "cubic-bezier(.22,1,.36,1)"
+      }
     }
   ]
 }

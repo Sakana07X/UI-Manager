@@ -8,8 +8,8 @@
     "ref": "b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e",
     "license": "MIT",
     "coverage": {
-      "zh": "仅收录 Vue 拖动控制语义，不包含运行库、代码示例或虚构的动画参数。",
-      "en": "Vue drag-control semantics only. No runtime, code samples or inferred timing values."
+      "zh": "拖动、弹簧、共享布局、退出、滚动与减弱动效的 Vue 行为。",
+      "en": "Vue drag, spring, shared layout, exit, scroll and reduced motion behavior."
     }
   },
   "author": "Rick Huang",
@@ -18,6 +18,30 @@
     {
       "path": "packages/motion/src/features/gestures/drag/use-drag-controls.ts",
       "sha256": "877a5c3878bd67ef25c86d6676e7b59baf11741df7ba4ec886e938feacdd481a"
+    },
+    {
+      "path": "playground/nuxt/pages/feedback/index.vue",
+      "sha256": "07de570e0e0d3dce6527e2e1eb04ffffed134f32ee7eac591284dbd31bdb4acb"
+    },
+    {
+      "path": "playground/nuxt/pages/layout-id-tabs/index.vue",
+      "sha256": "87a0e108266b6815de7ab0aef453fb704965e885966b5eaf1b81e2c2932cd0b4"
+    },
+    {
+      "path": "playground/nuxt/pages/animate-variants/index.vue",
+      "sha256": "db70868ea05e8f67bb1753d3c946ec5a7fae20c0d3dd10d24a0b515a94d155a2"
+    },
+    {
+      "path": "playground/vite/src/views/animate-presence/index.vue",
+      "sha256": "c0928e4843e6430f45ebc34ad39433cb798938fa0aa2df9ad7e3f363a655964b"
+    },
+    {
+      "path": "playground/nuxt/pages/scroll-progress/index.vue",
+      "sha256": "fb785050a02413a046862cb4cc0ec9496d20910a91b8f15757e3348ce48336aa"
+    },
+    {
+      "path": "packages/motion/src/animation/hooks/use-reduced-motion.ts",
+      "sha256": "8b0d144233d1209bcbdfaf9dda253ac3e402ada8910f2d0657f75480c930c037"
     }
   ],
   "entries": [
@@ -62,7 +86,12 @@
         "uupm-scenario-16",
         "uupm-scenario-110",
         "uupm-scenario-189"
-      ]
+      ],
+      "timing": {
+        "trigger": "pointer down",
+        "duration": "until stop or cancel",
+        "easing": "pointer driven"
+      }
     },
     {
       "id": "motion-v-cancel",
@@ -104,7 +133,356 @@
       "appliesTo": [
         "uupm-scenario-110",
         "uupm-scenario-189"
-      ]
+      ],
+      "timing": {
+        "trigger": "cancel or stop",
+        "duration": "gesture ends",
+        "easing": "no timed curve"
+      }
+    },
+    {
+      "id": "motion-v-spring",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/feedback/index.vue#L187-L199",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/feedback/index.vue#L187-L199",
+      "title": {
+        "zh": "按钮状态弹簧入场",
+        "en": "Spring in button status"
+      },
+      "when": {
+        "zh": "提交按钮切到加载中",
+        "en": "Submit enters loading"
+      },
+      "recommendation": {
+        "zh": "用状态作为键，新内容从上方 25 像素淡入，旧内容向下退出，弹簧不回弹。",
+        "en": "Key by form state. Fade in from 25 px above and exit downward with zero bounce."
+      },
+      "counterexample": {
+        "zh": "每次渲染都重播入场",
+        "en": "Replaying on every render"
+      },
+      "tags": [
+        "按钮",
+        "spring",
+        "loading"
+      ],
+      "appliesTo": [
+        "uupm-scenario-189",
+        "uupm-scenario-1"
+      ],
+      "timing": {
+        "trigger": "form state",
+        "duration": "300 ms",
+        "easing": "spring, bounce 0"
+      }
+    },
+    {
+      "id": "motion-v-underline",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/layout-id-tabs/index.vue#L14-L25",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/layout-id-tabs/index.vue#L14-L25",
+      "title": {
+        "zh": "标签共享一条下划线",
+        "en": "Share one tab underline"
+      },
+      "when": {
+        "zh": "在同组标签间切换",
+        "en": "Switching tabs in one group"
+      },
+      "recommendation": {
+        "zh": "只给选中标签渲染下划线，切换前后沿用同一个布局标识。",
+        "en": "Render the underline only on the selected tab and carry the same layout ID across changes."
+      },
+      "counterexample": {
+        "zh": "各标签常驻同名指示条",
+        "en": "All tabs mount the same indicator ID"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "layout"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "tab click",
+        "duration": "layout transition",
+        "easing": "default transition"
+      }
+    },
+    {
+      "id": "motion-v-panel",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/layout-id-tabs/index.vue#L29-L39",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/layout-id-tabs/index.vue#L29-L39",
+      "title": {
+        "zh": "标签内容先退后进",
+        "en": "Sequence tab panels"
+      },
+      "when": {
+        "zh": "标签内容互斥",
+        "en": "Mutually exclusive tab panels"
+      },
+      "recommendation": {
+        "zh": "用标签键区分面板，等待旧内容上移淡出，再让新内容从下方淡入。",
+        "en": "Key panels by tab. Wait for the upward fade out before bringing new content in from below."
+      },
+      "counterexample": {
+        "zh": "离场期间叠印两段文字",
+        "en": "Both labels overlap during exit"
+      },
+      "tags": [
+        "标签",
+        "tabs",
+        "exit"
+      ],
+      "appliesTo": [
+        "uupm-scenario-7",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "tab key change",
+        "duration": "wait for exit",
+        "easing": "default transition"
+      }
+    },
+    {
+      "id": "motion-v-stagger",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/animate-variants/index.vue#L20-L44",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/animate-variants/index.vue#L20-L44",
+      "title": {
+        "zh": "菜单项反序收起",
+        "en": "Reverse menu stagger on close"
+      },
+      "when": {
+        "zh": "侧栏有多个入口",
+        "en": "Sidebar navigation"
+      },
+      "recommendation": {
+        "zh": "打开先等 200 毫秒，逐项间隔 70 毫秒，关闭时从尾项起间隔 50 毫秒。",
+        "en": "Wait 200 ms before opening at 70 ms intervals. Close from the end in 50 ms steps."
+      },
+      "counterexample": {
+        "zh": "关闭时仍沿用入场等待",
+        "en": "Reusing the opening pause on close"
+      },
+      "tags": [
+        "菜单",
+        "stagger",
+        "list"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-81"
+      ],
+      "timing": {
+        "trigger": "menu toggle",
+        "duration": "70 ms in, 50 ms out per step",
+        "easing": "y stiffness 1000"
+      }
+    },
+    {
+      "id": "motion-v-reveal",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/animate-variants/index.vue#L46-L63",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/animate-variants/index.vue#L46-L63",
+      "title": {
+        "zh": "侧栏圆形遮罩收放",
+        "en": "Spring a sidebar mask"
+      },
+      "when": {
+        "zh": "圆形入口展开侧栏",
+        "en": "A circular trigger reveals navigation"
+      },
+      "recommendation": {
+        "zh": "从固定圆心按高度扩展遮罩，收起延迟 200 毫秒并切换到更硬的弹簧。",
+        "en": "Expand from a fixed center using panel height. Delay closure by 200 ms and switch to a stiffer spring."
+      },
+      "counterexample": {
+        "zh": "用同一半径裁切所有屏幕",
+        "en": "One radius clips tall screens"
+      },
+      "tags": [
+        "侧栏",
+        "spring",
+        "reveal"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-17"
+      ],
+      "timing": {
+        "trigger": "sidebar toggle",
+        "duration": "spring settling, 200 ms close delay",
+        "easing": "stiffness 20 in, 400 out with damping 40"
+      }
+    },
+    {
+      "id": "motion-v-exit",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/vite/src/views/animate-presence/index.vue#L24-L40",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/vite/src/views/animate-presence/index.vue#L24-L40",
+      "title": {
+        "zh": "条件卸载前平移淡出",
+        "en": "Slide out before removal"
+      },
+      "when": {
+        "zh": "隐藏列表中的内容块",
+        "en": "Hiding a list block"
+      },
+      "recommendation": {
+        "zh": "将存在性容器留在条件之外，跳过初次入场，退出时右移 50 像素并淡出。",
+        "en": "Keep the presence wrapper outside the condition. Skip initial entry and fade out 50 px to the right."
+      },
+      "counterexample": {
+        "zh": "父容器先卸载",
+        "en": "Removing the wrapper first"
+      },
+      "tags": [
+        "退出",
+        "exit",
+        "presence"
+      ],
+      "appliesTo": [
+        "uupm-scenario-16",
+        "uupm-scenario-21"
+      ],
+      "timing": {
+        "trigger": "hide",
+        "duration": "exit lifecycle",
+        "easing": "default transition"
+      }
+    },
+    {
+      "id": "motion-v-scroll",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "playground/nuxt/pages/scroll-progress/index.vue#L118-L146",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/playground/nuxt/pages/scroll-progress/index.vue#L118-L146",
+      "title": {
+        "zh": "滚动进度与停顿分开计算",
+        "en": "Separate scroll progress and idle detection"
+      },
+      "when": {
+        "zh": "长文阅读进度",
+        "en": "Long article progress"
+      },
+      "recommendation": {
+        "zh": "用偏移量除以可滚距离实时更新比例，150 毫秒无事件才标记停止。",
+        "en": "Divide offset by scrollable distance on each event. Mark idle after 150 ms without another event."
+      },
+      "counterexample": {
+        "zh": "用停顿计时器延迟进度",
+        "en": "Delaying progress until idle"
+      },
+      "tags": [
+        "滚动",
+        "scroll",
+        "progress"
+      ],
+      "appliesTo": [
+        "uupm-scenario-30",
+        "uupm-scenario-163"
+      ],
+      "timing": {
+        "trigger": "scroll",
+        "duration": "scroll linked, 150 ms idle",
+        "easing": "linear ratio"
+      }
+    },
+    {
+      "id": "motion-v-reduce",
+      "sourceId": "motion-v",
+      "kind": "motion",
+      "topicId": "motion",
+      "sourceCategory": "Transitions and gestures",
+      "sourceCategoryLabel": {
+        "zh": "过渡与手势",
+        "en": "Transitions and gestures"
+      },
+      "sourceKey": "packages/motion/src/animation/hooks/use-reduced-motion.ts#L5-L12",
+      "url": "https://github.com/motiondivision/motion-vue/blob/b686c11b5a8bb9a2c5625ab4a9b0c8247c80d87e/packages/motion/src/animation/hooks/use-reduced-motion.ts#L5-L12",
+      "title": {
+        "zh": "响应系统减弱动效设置",
+        "en": "React to reduced motion changes"
+      },
+      "when": {
+        "zh": "运行中改变系统偏好",
+        "en": "Preferences change during use"
+      },
+      "recommendation": {
+        "zh": "订阅系统媒体查询，用响应式布尔值选择静态反馈。",
+        "en": "Observe the system media query and use the reactive flag to select static feedback."
+      },
+      "counterexample": {
+        "zh": "仅在首次载入时读取",
+        "en": "Sampling only on page load"
+      },
+      "tags": [
+        "无障碍",
+        "reduced",
+        "motion"
+      ],
+      "appliesTo": [
+        "uupm-scenario-17",
+        "uupm-scenario-1"
+      ],
+      "timing": {
+        "trigger": "preference change",
+        "duration": "reactive update",
+        "easing": "no interpolation"
+      }
     }
   ]
 }
