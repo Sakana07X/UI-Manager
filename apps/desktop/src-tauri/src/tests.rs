@@ -143,19 +143,20 @@ fn staged_package() {
     let mcp = "ui-manager-mcp.exe";
     fs::copy(root.join(cli), cli_only.join(cli)).unwrap();
     fs::copy(root.join(mcp), mcp_only.join(mcp)).unwrap();
-    let cli_check = |folder: &std::path::Path| {
-        serde_json::to_value(diagnostics::report(&managed, folder)).unwrap()["checks"]["cli"]
-            == true
+    let companions = |folder: &std::path::Path| {
+        let report = serde_json::to_value(diagnostics::report(&managed, folder)).unwrap();
+        ["cli", "mcp"].map(|key| report["checks"][key].as_bool().unwrap())
     };
-    assert!(cli_check(&cli_only));
+    assert_eq!(companions(&cli_only), [true, false]);
     assert!(project::verified(&cli_only, cli).is_ok());
     assert!(project::verified(&cli_only, mcp).is_err());
-    assert!(!cli_check(&mcp_only));
+    assert_eq!(companions(&mcp_only), [false, true]);
     assert!(project::verified(&mcp_only, mcp).is_ok());
     fs::write(mcp_only.join(cli), b"not the bundled CLI").unwrap();
     assert!(project::verified(&mcp_only, cli).is_err());
-    assert!(
-        !cli_check(&mcp_only),
+    assert_eq!(
+        companions(&mcp_only),
+        [false, true],
         "a valid MCP does not authenticate a different CLI"
     );
 
@@ -172,7 +173,7 @@ fn staged_package() {
         report["layoutDetail"]["matchedCount"],
         report["layoutDetail"]["expectedCount"]
     );
-    assert_eq!(report["checks"].as_object().unwrap().len(), 5);
+    assert_eq!(report["checks"].as_object().unwrap().len(), 6);
     assert!(
         report["checks"]
             .as_object()

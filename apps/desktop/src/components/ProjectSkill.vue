@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { UiButton } from '@ui-manager/components'
-import { bound, choosing, dirty, project, recoveryNeeded, selectedPage, skillClient, useHandoffCopy, writing } from '../host'
+import { bound, choosing, diagnostics, dirty, project, recoveryNeeded, selectedPage, skillClient, type SkillState, useHandoffCopy, writing } from '../host'
 import { t } from '../preferences'
 
 type Client = 'codex'|'dsh'|'manual'
-type State = 'new'|'exact'|'conflict'|'manual'
+type State = SkillState|'manual'
+const emit = defineEmits<{state:[value:SkillState|undefined]}>()
 type SkillFile = {path:string;state:State;content:string;sha256:string}
 type Workspace='app'|'choose'|'selected'
 type Scope={
@@ -25,6 +26,15 @@ const dshRequest=computed(()=>scoped.value && scope.value && plan.value?.state==
   ? '/ui-manager '+t('只读检查 ','Check only the saved source binding for ')+selectedPage.value.id+t(' 的布局绑定',' without edits') : '')
 const {target:requestLine,feedback:requestFeedback,copy:copyRequest}=useHandoffCopy(()=>dshRequest.value)
 const notice = ref<'cancelled'|'stale'|'unavailable'|'conflict'|'unknown'|'workspace'>()
+const key = computed(()=>clientChoice.value==='dsh'?'dshApp':'codex')
+const local = computed(()=>diagnostics.value?.skillStatus?.[key.value])
+const readiness = computed(()=>{
+  if(notice.value==='conflict')return 'conflict'
+  if(notice.value && notice.value!=='cancelled')return undefined
+  const result = plan.value
+  return result && result.client===clientChoice.value && result.state!=='manual' ? result.state : local.value
+})
+watch(readiness,value=>emit('state',value),{immediate:true})
 const copied = ref<string>()
 const root = ref<HTMLElement>()
 const summary = ref<HTMLElement>()
@@ -79,6 +89,9 @@ const status = computed(()=>{
     case 'conflict':return t('目录中有缺失、改动或额外的文件。请手动比较，不会合并或覆盖。','The folder contains missing, changed or extra files. Compare it manually. Nothing will be merged or overwritten.')
     case 'manual':return t('按客户端要求选择 Skill 目录，保留下面的相对路径，分别复制两个文件，保存为 UTF-8、LF 换行。这里只提供文本，不会写入。','Use your client’s Skill directory. Copy both files with the relative paths below, using UTF-8 and LF. This preview writes nothing.')
   }
+  if(local.value==='exact')return t('当前应用内的 Skill 文件已安装，可预览核对。','Skill files are installed in this app. Preview to review them.')
+  if(local.value==='new')return t('当前应用尚未安装 Skill。','Skill not installed in this app.')
+  if(local.value==='conflict')return t('当前应用的 Skill 有差异或不可用，请预览核对。','The app Skill differs or is unavailable. Preview to check.')
   return t('尚未检查项目中的 Skill。','Project Skill not checked.')
 })
 // The session owns the chosen directory. Only basename labels and relative
@@ -108,6 +121,10 @@ function verified(data:Plan,client:Client,workspace:Workspace,prior?:Scope) {
       && (data.state==='conflict' ? ['new','exact','conflict'].includes(file.state):file.state===data.state))) throw Error('INVALID_PLAN')
   return data
 }
+function checkInstalled(result:Plan,previous?:Plan) {
+  if(result.state!=='exact' || result.files.some((f,i)=>f.sha256!==previous?.files[i]?.sha256))
+    throw Error('NOT_VERIFIED')
+}
 async function inspect(client:Client,install=false,workspace:Workspace='app') {
   if(!scoped.value || working.value || writing.value)return
   const previous=plan.value
@@ -124,13 +141,16 @@ async function inspect(client:Client,install=false,workspace:Workspace='app') {
   try {
     if(install && previous){
       const result=verified(await bound<Plan>('project_skill_install',{client,revision:previous.revision}),client,workspace,previous.scope)
-      if (run!==epoch)return
-      if(result.state!=='exact' || result.files.some((f,i)=>f.sha256!==previous.files[i]?.sha256))throw Error('NOT_VERIFIED')
+      checkInstalled(result,previous)
     }
+    if(run!==epoch)return
     const args=client==='dsh'?{client,workspace}:{client}
     const result=verified(await bound<Plan>('project_skill_preview',args),client,workspace,previous?.scope)
     if(run!==epoch)return
-    if(install && (result.state!=='exact' || result.files.some((f,i)=>f.sha256!==previous?.files[i]?.sha256)))throw Error('NOT_VERIFIED')
+    if(install)checkInstalled(result,previous)
+    if(result.scope?.kind!=='parent' && result.state!=='manual' && diagnostics.value?.skillStatus){
+      diagnostics.value={...diagnostics.value,skillStatus:{...diagnostics.value.skillStatus,[key.value]:result.state}}
+    }
     plan.value=result
     installed.value=install
   } catch(error) {
@@ -140,17 +160,17 @@ async function inspect(client:Client,install=false,workspace:Workspace='app') {
       :/STALE_REVISION|INVALID_SESSION/.test(code)?'stale':install?'unknown':'unavailable'
   } finally {
     if(install)writing.value=false
-    if(run===epoch){
-      working.value=undefined
-      await nextTick()
-      if(run===epoch){
-        if(notice.value==='cancelled')focusOpener()
-        else summary.value?.focus({preventScroll:true})
-        if(client==='dsh' && plan.value?.state==='exact')
-          summary.value?.scrollIntoView({block:'center',behavior:'instant'})
-      }
-    }
+    if(run===epoch)await finish(run,client)
   }
+}
+async function finish(run:number,client:Client) {
+  working.value=undefined
+  await nextTick()
+  if(run!==epoch)return
+  if(notice.value==='cancelled')focusOpener()
+  else summary.value?.focus({preventScroll:true})
+  if(client==='dsh' && plan.value?.state==='exact')
+    summary.value?.scrollIntoView({block:'center',behavior:'instant'})
 }
 async function copyFile(file:SkillFile) {
   if(plan.value?.client!=='manual' || !plan.value.files.includes(file))return
@@ -175,7 +195,7 @@ async function copyFile(file:SkillFile) {
         {{t('选择 DSH 会话实际打开的工作区','Choose the workspace open in DSH')}}
       </UiButton>
       <UiButton data-install-skill :variant="clientChoice==='dsh'?'secondary':undefined" :disabled="!!working || writing || !scoped" @click="inspect(clientChoice)">
-        {{clientChoice==='dsh'?t('预览当前应用目录','Preview current app folder'):plan?.client===clientChoice?t('重新核对 Skill','Check Skill again'):t('安装 UI-Manager Skill','Install UI-Manager Skill')}}
+        {{clientChoice==='dsh'?t('预览当前应用目录','Preview current app folder'):(plan?.client===clientChoice || local==='exact' || local==='conflict')?t('重新核对 Skill','Check Skill again'):t('安装 UI-Manager Skill','Install UI-Manager Skill')}}
       </UiButton>
       <UiButton variant="secondary" data-manual-skill :disabled="!!working || writing || !scoped" @click="inspect('manual')">
         {{t('其他客户端：手动安装','Other clients: manual setup')}}

@@ -43,9 +43,11 @@ async function exercise(browser, production) {
       const answers=['cancel','invalid']
       let reject=true
       let consent=false
+      window.previews=0
       window.mcpRequests=0
       window.cliRequests=0
       window.__TAURI__.core.invoke=async(name,args)=>{
+        if(name==='project_skill_preview')window.previews++
         if(name==='project_choose' && answers.length){
           if(answers.shift()==='cancel')return null
           throw Error('NOT_PROJECT')
@@ -156,12 +158,24 @@ async function exercise(browser, production) {
     await external.waitFor()
     assert.match(await help.innerText(),/UI-Manager CLI \+ Skill[\s\S]*Playwright CLI 只用于浏览器验收/)
     assert.equal(await help.locator('[data-agent-cli]').textContent(),'已找到程序')
-    assert.equal(await help.locator('[data-agent-config]').textContent(),'未生成')
+    assert.equal(await help.locator('[data-agent-config],[data-agent-mcp]').count(),0)
+    assert.equal(await help.locator('[data-agent-skill]').innerText(),'未检查')
+    assert.equal(await help.locator('[data-agent-ready]').innerText(),'手动模板待确认')
+    const progress=help.locator('[data-agent-progress]')
+    assert.match(await progress.innerText(),/1\/3/)
+    await help.locator('[data-copy-first]').click()
+    assert.match(await page.evaluate(()=>window.copied),/不要修改文件。 ui-manager context --page review --json$/)
+    assert.doesNotMatch(await page.evaluate(()=>window.copied),/O'Brien|Vue 项目/)
     assert.equal(await help.locator('[data-agent-settings],[data-copy-probe]').count(),0)
     assert.equal(await page.evaluate(()=>window.mcpRequests),0)
     const stdio=help.getByRole('radio',{name:/MCP stdio/})
     const viaCli=help.getByRole('radio',{name:/CLI \+ Skill/})
     await stdio.check()
+    assert.equal(await help.locator('[data-agent-cli],[data-agent-skill]').count(),0)
+    assert.equal(await help.locator('[data-agent-mcp]').innerText(),'未确认')
+    assert.equal(await help.locator('[data-agent-ready]').innerText(),'待生成配置')
+    assert.equal(await help.locator('[data-agent-config]').innerText(),'未生成')
+    assert.match(await progress.innerText(),/0\/3/)
     assert.match(await help.innerText(),/仅在没有终端时：MCP stdio[\s\S]*check\(fix=true\)[\s\S]*review_resolve[\s\S]*tools\/list/)
     assert.equal(await help.locator('[data-agent-settings]').count(),0)
     assert.equal(await page.evaluate(()=>window.mcpRequests),0)
@@ -169,13 +183,14 @@ async function exercise(browser, production) {
     await help.locator('[data-path-error]').filter({hasText:/取消/}).waitFor()
     assert.equal(await help.locator('[data-agent-settings],[data-show-cli],[data-project-cli]').count(),0)
     assert.equal(await help.locator('[data-agent-config]').textContent(),'未生成')
-    assert.equal(await help.locator('[data-agent-cli]').textContent(),'已找到程序')
     await viaCli.check()
+    assert.equal(await help.locator('[data-agent-cli]').textContent(),'已找到程序')
     assert.match(await help.locator('[data-agent-probe]').innerText(),/^ui-manager context --page review --json$/)
     await help.locator('[data-load-cli]').click()
     await help.locator('[data-copy-probe]').waitFor()
-    assert.equal(await help.locator('[data-agent-config]').textContent(),'未生成')
-    assert.equal(await help.locator('[data-agent-mcp]').textContent(),'未确认')
+    assert.equal(await help.locator('[data-agent-config],[data-agent-mcp]').count(),0)
+    assert.equal(await help.locator('[data-agent-ready]').innerText(),'已生成含路径命令')
+    assert.match(await progress.innerText(),/2\/3/)
     assert.equal(await help.locator('[data-agent-cli]').textContent(),'程序已核验')
     assert.deepEqual(await page.evaluate(()=>[window.cliRequests,window.mcpRequests]),[1,1])
     assert.equal(await help.locator('[data-project-cli]').count(),0)
@@ -183,6 +198,8 @@ async function exercise(browser, production) {
     const exe="C:\\Tools O'Brien\\ui-manager-mcp.exe"
     const expected=['context','review pull','binding status','check'].map(op =>
       "& 'C:\\Tools O''Brien\\ui-manager.exe' "+op+" --workspace-dir 'D:\\Vue 项目''s folder' --page review --json")
+    await help.locator('[data-copy-first]').click()
+    assert.ok((await page.evaluate(()=>window.copied)).endsWith(expected[0]))
     await help.locator('[data-copy-probe]').click()
     assert.equal(await page.evaluate(()=>window.copied),expected[0])
     await help.locator('[data-show-cli]').press('Enter')
@@ -191,9 +208,14 @@ async function exercise(browser, production) {
     await help.getByRole('button',{name:'复制含本机路径的命令'}).click()
     assert.equal(await page.evaluate(()=>window.copied),cli)
     await stdio.check()
+    assert.equal(await help.locator('[data-agent-config]').innerText(),'未生成')
+    assert.equal(await help.locator('[data-agent-mcp]').innerText(),'未确认')
+    assert.doesNotMatch(await help.innerText(),/O'Brien|Vue 项目/)
     assert.equal(await help.locator('[data-agent-settings]').count(),0)
     await help.locator('[data-load-mcp]').click()
     await help.locator('[data-mcp-approved]').waitFor()
+    assert.match(await progress.innerText(),/3\/3/)
+    assert.equal(await help.locator('[data-agent-ready]').innerText(),'已就绪可复制')
     assert.equal(await help.locator('[data-agent-config]').textContent(),'已生成，未写入客户端')
     assert.equal(await help.locator('[data-agent-mcp]').textContent(),'程序已核验')
     assert.deepEqual(JSON.parse(await help.locator('[data-agent-settings]').textContent()).mcpServers['ui-manager'],{command:exe,args})
@@ -233,8 +255,10 @@ async function exercise(browser, production) {
     await trigger.press('Enter')
     assert.match(await help.innerText(),/UI-Manager CLI \+ Skill[\s\S]*Playwright CLI is for browser testing only/)
     assert.equal(await external.textContent(),'External client unverified')
-    assert.equal(await help.locator('[data-agent-config]').textContent(),'Not generated')
+    assert.equal(await help.locator('[data-agent-config]').count(),0)
     await stdio.check()
+    assert.equal(await help.locator('[data-agent-config]').textContent(),'Not generated')
+    assert.equal(await page.evaluate(()=>window.previews),0)
     assert.match(await help.innerText(),/Only without a terminal: MCP stdio/)
     await trigger.click()
     await page.locator('[data-copy-handoff]:enabled').click()

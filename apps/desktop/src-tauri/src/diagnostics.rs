@@ -47,12 +47,7 @@ fn activity() -> Value {
 }
 /// The desktop status payload; `usage` is always present, so a reader can tell
 /// an unknown figure (`null`) apart from an unused quota (`0`).
-fn status_payload(
-    version: String,
-    source_id: Option<&str>,
-    ready: bool,
-    project: Value,
-) -> Value {
+fn status_payload(version: String, source_id: Option<&str>, ready: bool, project: Value) -> Value {
     json!({
         "appVersion": version,
         "sourceId": source_id,
@@ -65,10 +60,19 @@ fn status_payload(
 }
 
 #[derive(Serialize)]
+struct DesktopChecks {
+    #[serde(flatten)]
+    workspace: WorkspaceChecks,
+    mcp: bool,
+}
+
+#[derive(Serialize)]
 pub struct Doctor {
     kind: &'static str,
     scope: &'static str,
-    checks: WorkspaceChecks,
+    checks: DesktopChecks,
+    #[serde(rename = "skillStatus")]
+    skill_status: Value,
     #[serde(rename = "layoutDetail")]
     layout_detail: workspace_checks::LayoutDetail,
 }
@@ -101,7 +105,14 @@ pub fn report(root: &Path, desktop: &Path) -> Doctor {
     Doctor {
         kind: "doctor",
         scope: "selected-workspace",
-        checks,
+        checks: DesktopChecks {
+            workspace: checks,
+            mcp: crate::project::verified(desktop, "ui-manager-mcp.exe").is_ok(),
+        },
+        skill_status: json!({
+            "codex": crate::project::skill::status(root, "codex"),
+            "dshApp": crate::project::skill::status(root, "dsh")
+        }),
         layout_detail,
     }
 }
@@ -141,6 +152,56 @@ pub async fn desktop_status<R: tauri::Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(windows)]
+    #[test]
+    fn doctor_reports_only_local_skill_states_and_verified_companions() {
+        use crate::project::skill::publish;
+        use std::fs;
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        let doctor = || serde_json::to_value(report(&root, &root)).unwrap();
+        let empty = doctor();
+        assert_eq!(empty["checks"]["mcp"], false);
+        assert!(empty["checks"]["cli"].is_boolean());
+        assert_eq!(empty["skillStatus"], json!({"codex":"new","dshApp":"new"}));
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
+        fs::write(root.join("ui-manager-mcp.exe"), b"tampered").unwrap();
+        assert_eq!(doctor()["checks"]["mcp"], false);
+        for client in ["codex", "dsh"] {
+            publish(&root, client, || Ok(()), || Ok(Value::Null)).unwrap();
+        }
+        let status = || doctor()["skillStatus"].clone();
+        assert_eq!(status(), json!({"codex":"exact","dshApp":"exact"}));
+        let folder = root.join(".agents/skills/ui-manager");
+        fs::write(folder.join("extra"), b"private").unwrap();
+        assert_eq!(status(), json!({"codex":"conflict","dshApp":"exact"}));
+        fs::remove_file(folder.join("extra")).unwrap();
+        fs::remove_file(folder.join("SKILL.md")).unwrap();
+        fs::write(root.join(".dsh/skills/ui-manager/SKILL.md"), b"changed").unwrap();
+        assert_eq!(status(), json!({"codex":"conflict","dshApp":"conflict"}));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn doctor_rejects_linked_skill_directories() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        let target = root.join("elsewhere");
+        std::fs::create_dir(&target).unwrap();
+        let linked = std::process::Command::new("node")
+            .args([
+                "-e",
+                "require('node:fs').symlinkSync(process.argv[1],process.argv[2],'junction')",
+            ])
+            .arg(&target)
+            .arg(root.join(".agents"))
+            .status()
+            .unwrap();
+        assert!(linked.success());
+        assert_eq!(crate::project::skill::status(&root, "codex"), "conflict");
+    }
+
     #[test]
     fn logs_only_bounded_known_operations() {
         for _ in 0..10 {

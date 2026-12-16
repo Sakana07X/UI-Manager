@@ -2,15 +2,13 @@
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { UiButton, UiRadioGroup } from '@ui-manager/components'
 import { t } from '../preferences'
+import AgentReadiness from './agent/AgentReadiness.vue'
 import ProjectSkill from './ProjectSkill.vue'
-import { bound, choosing, diagnostics, project, selectedPage, recoveryNeeded, useHandoffCopy } from '../host'
+import { bound, choosing, diagnostics, project, selectedPage, recoveryNeeded, type SkillState, useHandoffCopy } from '../host'
 
 defineEmits<{close:[]}>()
-const mode = ref('cli')
-const methods = computed(() => [
-  {value:'cli', label:t('CLI + Skill（推荐）','CLI + Skill (recommended)')},
-  {value:'mcp', label:t('MCP stdio（无终端）','MCP stdio (no terminal)')},
-])
+const mode = ref<'cli'|'mcp'>('cli')
+const skill = ref<SkillState>()
 const format = ref('json')
 const formats = [{ value:'json', label:'JSON' }, { value:'toml', label:'TOML' }]
 type Configuration = { command:string; args:['--workspace-dir',string] }
@@ -32,7 +30,7 @@ const failureText = computed(()=>{
   }
 })
 const showCli = ref(false)
-const cli = computed(() => diagnostics.value?.checks.cli)
+const found = computed(() => diagnostics.value?.checks[mode.value])
 const active = computed(() => project.value?.ready && !project.value.readOnly && !recoveryNeeded.value && selectedPage.value)
 const copied = ref<'settings'|'workflow'|'manual'|'cli'|'probe'>()
 let generation = 0
@@ -54,10 +52,9 @@ function clear() {
 onUnmounted(clear)
 watch([recoveryNeeded,choosing,mode,()=>project.value?.id,()=>project.value?.revision,
   ()=>project.value?.ready,()=>project.value?.readOnly,()=>selectedPage.value?.id],clear,{flush:'sync'})
-// Only a failed CLI check invalidates an earlier CLI grant or an in-flight
-// request. An unfinished check is not a failure, and MCP is verified separately.
-watch(cli,verified=>{
-  if (verified===false && mode.value==='cli' && (pending.value || cliGrant.value)) clear()
+// A failed recheck revokes only the current method. Pending diagnostics grant nothing.
+watch(found,verified=>{
+  if (verified===false && (pending.value || grant.value)) clear()
 },{flush:'sync'})
 watch(format,()=>{copied.value=undefined})
 function restoreControl(run:number){
@@ -76,7 +73,7 @@ async function reveal() {
   const run = generation
   pending.value = true
   try {
-    const kind = mode.value==='cli'?'cli':'mcp'
+    const kind = mode.value
     const result = await bound<Configuration>(kind==='cli'?'project_cli':'project_mcp')
     if (run !== generation) return
     const expected = kind==='cli'?/[\\/]ui-manager\.exe$/i:/[\\/]ui-manager-mcp\.exe$/i
@@ -118,6 +115,14 @@ const bindingCommand=computed(()=>command('binding status'))
 const commands=computed(()=>bindingCommand.value
   ? [command('context'),command('review pull'),bindingCommand.value,command('check')].join('\n') : '')
 const probe = computed(() => command('context') || 'ui-manager context --page ' + selectedPage.value?.id + ' --json')
+const handshake = computed(()=>{
+  if(mode.value!=='cli' || !active.value || failure.value || pending.value)return ''
+  const intro = commands.value
+    ? t('在 PowerShell 中只运行下方命令。','Run only the command below in PowerShell. ')
+    : t('确认项目根目录和 CLI 路径后，从根目录运行下方模板。无法确认时请先询问。','Confirm the project root and CLI path before running this template from that root. Ask if unsure. ')
+  return intro + t('只读核对并返回 page、view 和 rows，不要修改文件。 ','Return page, view and rows without editing files. ')
+})
+const {target:firstLine,feedback:firstFeedback,copy:copyFirst}=useHandoffCopy(()=>handshake.value?handshake.value+probe.value:'')
 const {target:bindingLine,feedback:bindingFeedback,copy:copyBinding,clear:clearBinding}=useHandoffCopy(()=>bindingCommand.value)
 async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
   clearBinding()
@@ -135,30 +140,16 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
 
 <template>
   <section id="agent-setup" class="copy-sample" aria-labelledby="agent-heading" @keydown.esc.stop="$emit('close')">
-    <header class="bar">
-      <h2 id="agent-heading">{{ t('连接 Agent','Connect agent') }}<template v-if="active"> · {{project?.name}} / {{selectedPage?.id}}</template></h2>
-      <span data-agent-external="unverified">{{ t('外部客户端未验证','External client unverified') }}</span>
-    </header>
+    <AgentReadiness v-model="mode" :active="!!active" :found="found" :failed="failure==='dependency'"
+      :verified="!!grant" :ready="mode==='cli'?!!commands:!!workflow" :skill="skill" />
     <p v-if="!active" data-agent-inactive>
       {{ project?.readOnly || recoveryNeeded ? t('请先恢复可编辑的项目。当前不能生成接入配置。','Recover an editable project before generating a configuration.')
         : t('先打开本地项目并完成初始化，再为该项目选择 CLI + Skill 或 MCP stdio。','Open and set up a local project first. Then choose CLI + Skill or MCP stdio for that project.') }}
     </p>
     <template v-else>
-      <dl class="local-state" aria-live="polite">
-        <div><dt>{{ t('本机 CLI','Local CLI') }}</dt>
-          <dd data-agent-cli>{{ cliGrant ? t('程序已核验','Executable verified') : mode==='cli' && failure==='dependency' ? t('核验未通过','Verification failed') : cli===true ? t('已找到程序','Program found') : cli===false ? t('未找到或核验失败','Missing or verification failed') : t('未确认','Not checked') }}</dd></div>
-        <div><dt>{{ t('本机 MCP','Local MCP') }}</dt>
-          <dd data-agent-mcp>{{ approved ? t('程序已核验','Executable verified') : mode==='mcp' && failure==='dependency' ? t('核验未通过','Verification failed') : t('未确认','Not checked') }}</dd></div>
-        <div><dt>{{ t('MCP 项目配置','MCP project config') }}</dt>
-          <dd data-agent-config>{{ approved ? t('已生成，未写入客户端','Generated, not applied') : t('未生成','Not generated') }}</dd></div>
-      </dl>
-      <h3 class="step">{{t('步骤 1 · 确认 Agent 能否使用终端','Step 1 · Check whether your agent has a terminal')}}</h3>
-      <UiRadioGroup v-model="mode" :options="methods" :label="t('选择一种接入方式','Choose one method')" />
-      <p v-if="mode==='cli'">{{t('有终端时优先使用 UI-Manager CLI + Skill。Skill 提供工作步骤，CLI 负责读取项目和执行检查。两者可以分别核对。','With a terminal, prefer UI-Manager CLI + Skill. The Skill guides the workflow. The CLI reads the project and runs checks. Verify each separately.')}}</p>
-      <p v-else>{{t('让可信客户端以 stdio 启动随包服务。只注册当前项目，不要同时启用两种方式。','Let a trusted client start the bundled server over stdio. Register only this project and use one method at a time.')}}</p>
-      <h3 class="step">{{mode==='cli' ? t('步骤 2 · 准备本机 CLI 或项目 Skill','Step 2 · Prepare the local CLI or project Skill') : t('步骤 2 · 准备项目配置','Step 2 · Prepare the project configuration')}}</h3>
+      <h3 class="step">{{mode==='cli' ? t('步骤 2 · 准备本机 CLI 和项目 Skill','Step 2 · Prepare the local CLI and project Skill') : t('步骤 2 · 准备项目配置','Step 2 · Prepare the project configuration')}}</h3>
       <template v-if="mode==='cli'">
-        <ProjectSkill @change="clear" />
+        <ProjectSkill @change="clear" @state="skill=$event" />
         <h3>{{t('验证本机 CLI','Verify the local CLI')}}</h3>
       </template>
       <div class="authorization" ref="controls" :aria-busy="pending">
@@ -171,10 +162,13 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
       <p v-if="failure" data-path-error :role="failure==='cancelled'?'status':'alert'">{{ failureText }}</p>
       <section v-if="mode==='cli'">
         <h3 class="step">{{t('步骤 3 · 让 Agent 只读核对当前页','Step 3 · Ask the agent to verify this page without edits')}}</h3>
-        <p v-if="!commands && !failure && !pending">{{t('以下是手动模板。请从项目根目录运行，将 ui-manager 换成已确认的程序路径。安装版不设置 PATH。','Manual template: run from the project root and replace ui-manager with the confirmed executable path. Setup does not change PATH.')}}</p>
-        <p v-if="!commands && !failure && !pending && cli!==true">{{t('请先检查 CLI 安装文件并重新诊断，确认核验通过后再使用。','Check the installed CLI files and rerun workspace checks. Verify the CLI before using it.')}}</p>
-        <p v-else-if="commands">{{t('让 Agent 在 PowerShell 执行下方 context 命令，核对返回的 page、view 和 rows 是否对应本页。','Have the agent run this context command in PowerShell. Check page, view and rows against this page.')}}</p>
-        <pre v-if="!failure && !pending" data-agent-probe>{{ probe }}</pre>
+        <p v-if="!commands && handshake">{{t('安装版不设置 PATH。请将模板中的 ui-manager 换成已确认的程序路径。','Setup does not change PATH. Replace ui-manager with the confirmed executable path.')}}</p>
+        <p v-if="!commands && !failure && !pending && found!==true">{{t('请先检查 CLI 安装文件并重新诊断，确认核验通过后再使用。','Check the installed CLI files and rerun workspace checks. Verify the CLI before using it.')}}</p>
+        <div v-if="handshake" data-handoff="first">
+          <code ref="firstLine" tabindex="-1">{{handshake}}<span data-agent-probe>{{probe}}</span></code>
+          <UiButton data-copy-first @click="copyFirst">{{commands?t('复制首条指令（含本机路径）','Copy first instruction with local paths'):t('复制首条指令','Copy first instruction')}}</UiButton>
+          <small role="status">{{firstFeedback==='copied'?t('已复制指令，未发送。','Copied instruction. Nothing sent.'):firstFeedback==='manual'?t('请按 Ctrl+C 复制指令。','Press Ctrl+C to copy the instruction.'):''}}</small>
+        </div>
         <div v-if="commands" class="actions">
           <UiButton variant="secondary" data-copy-probe @click="copy('probe')">{{t('复制验证命令','Copy verification command')}}</UiButton>
           <UiButton data-show-cli :aria-expanded="showCli" variant="quiet" @click="showCli=!showCli;copied=undefined">
@@ -221,33 +215,15 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
 <style scoped>
 .copy-sample { min-inline-size:0; padding:clamp(.875rem,2vw,1.5rem); border:1px solid var(--rule); background:var(--paper);
   border-radius:var(--panel-radius); font-size:var(--ui-body); overflow-wrap:anywhere; margin-block-end:1rem }
-.copy-sample h2 { min-inline-size:0; font-size:1rem }
 .copy-sample h3 { font-size:.9375rem }
 .copy-sample p { max-inline-size:80ch; margin-block:.5rem }
-.copy-sample small, .copy-sample [data-agent-external] { display:block; font-size:.8125rem; color:var(--ui-text-secondary) }
-.copy-sample [data-handoff="binding"] code {display:block;user-select:all}
-.copy-sample pre,.copy-sample [data-handoff="binding"] code { font:.8125rem/1.55 var(--ui-mono); white-space:pre-wrap; overflow-wrap:anywhere;
+.copy-sample small { display:block; font-size:.8125rem; color:var(--ui-text-secondary) }
+.copy-sample [data-handoff] code {display:block;user-select:all}
+.copy-sample pre,.copy-sample [data-handoff] code { font:.8125rem/1.55 var(--ui-mono); white-space:pre-wrap; overflow-wrap:anywhere;
   max-block-size:18rem; overflow:auto; margin-block:.625rem; padding:.75rem; background:var(--wash); border-radius:var(--ui-control-radius) }
-.copy-sample > .bar span {
-  padding: .25rem .625rem;
-  border-radius: var(--ui-control-radius);
-  background: var(--ui-warning-subtle);
-  color: var(--ui-warning);
-}
+.copy-sample [data-agent-probe] {font-weight:600}
 .step { margin-block:1rem .625rem; padding-block-start:.875rem; border-block-start:1px solid var(--rule); color:var(--ui-brand) }
 .copy-sample > p:not([data-path-error]) { font-size:var(--small); color:var(--ui-text-secondary) }
-.local-state {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: .75rem;
-  margin-block: var(--ui-gap);
-}
-.local-state > div {
-  padding: .75rem;
-  border-radius: var(--ui-control-radius);
-  background: var(--ui-bg-canvas);
-}
-.local-state dd { margin-block-start: .25rem }
 .copy-sample pre { user-select: all }
 .copy-sample .actions { margin-block: .75rem }
 .authorization { display:flex; flex-wrap:wrap; gap:.625rem; margin-block:.875rem; align-items:center }

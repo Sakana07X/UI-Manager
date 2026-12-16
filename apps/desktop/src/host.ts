@@ -62,7 +62,11 @@ export const noteDrafts = ref(new Map<string,Map<string,string>>())
 export const skillClient = ref<'codex'|'dsh'>('codex')
 export const selectedPage = computed(() => project.value?.pages.find(p => p.id === pageId.value))
 export const context = shallowRef<Context>()
-export const diagnostics = shallowRef<{layoutDetail?:LayoutCheck;checks:Partial<Record<'layout'|'lock'|'project'|'cli'|'writable',boolean>>}>()
+export type SkillState = 'exact'|'new'|'conflict'
+export const diagnostics = shallowRef<{
+  layoutDetail?:LayoutCheck; skillStatus?:{codex?:SkillState;dshApp?:SkillState}
+  checks:Partial<Record<'layout'|'lock'|'project'|'cli'|'mcp'|'writable',boolean>>
+}>()
 export const contextBusy = ref(false)
 export const contextFailed = ref(false)
 export const recoveryNeeded = ref(false)
@@ -112,11 +116,10 @@ export async function readStatus() {
     status.value = value
     statusUnavailable.value = false
   } catch (error) {
-    if (run === generation) {
-      status.value = undefined
-      statusUnavailable.value = true
-      if (String(error).includes('PENDING_RECOVERY')) recoveryNeeded.value = true
-    }
+    if (run !== generation) return
+    status.value = undefined
+    statusUnavailable.value = true
+    if (String(error).includes('PENDING_RECOVERY')) recoveryNeeded.value = true
   } finally {
     clearTimeout(timeout)
     statusBusy.value = false
@@ -157,12 +160,11 @@ async function openSelected() {
   while (isList(value)) {
     const current=value
     const choice=await new Promise<string|null>(done=>{answer=done;folderChoices.value=current})
-    if (current.items.length) {
-      try { value=await native!.invoke('project_pick',{id:choice==='retry'?null:choice}) }
-      catch (error) {
-        value=recoverFolderChoice(error)
-        continue
-      }
+    try {
+      value=current.items.length ? await native!.invoke('project_pick',{id:choice==='retry'?null:choice}) : current
+    } catch (error) {
+      value=recoverFolderChoice(error)
+      continue
     }
     if (!choice) return null
     if (choice==='retry') value=await native!.invoke('project_choose')

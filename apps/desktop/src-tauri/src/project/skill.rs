@@ -206,6 +206,73 @@ struct Placement<'a> {
     child: Option<&'a str>,
 }
 
+struct Inspection {
+    parents: Vec<[u32; 3]>,
+    states: [&'static str; 2],
+    state: &'static str,
+}
+
+fn inspect(root: &Path, client: &str, docs: &Documents) -> Result<Inspection> {
+    let mut pins = vec![pin(root)?];
+    if client == "manual" {
+        return Ok(Inspection {
+            parents: vec![],
+            states: ["manual"; 2],
+            state: "manual",
+        });
+    }
+    let (base, _) = destination(client)?;
+    reject_home(directory_key(root)?)?;
+    let mut folder = root.to_owned();
+    let mut parents = Vec::new();
+    for part in [base, "skills", "ui-manager"] {
+        folder.push(part);
+        if !exists(&folder)? {
+            return Ok(Inspection {
+                parents,
+                states: ["new"; 2],
+                state: "new",
+            });
+        }
+        pins.push(pin(&folder)?);
+        parents.push(directory_key(&folder)?);
+        if client == "dsh" && part == "skills" && exists(&folder.join("ui-manager.md"))? {
+            return Err(CONFLICT);
+        }
+    }
+    compare(&folder, docs, parents)
+}
+
+fn compare(folder: &Path, docs: &Documents, parents: Vec<[u32; 3]>) -> Result<Inspection> {
+    let refs = folder.join("references");
+    let guard = exists(&refs)?.then(|| pin(&refs)).transpose()?;
+    let complete = guard.is_some()
+        && only(&refs, &["browser-verification.md"])?
+        && only(folder, &["SKILL.md", "references"])?;
+    let mut states = ["conflict"; 2];
+    for (i, (name, text)) in docs.iter().enumerate() {
+        if (i == 0 || guard.is_some()) && matches_document(&folder.join(name), text)? {
+            states[i] = "exact";
+        }
+    }
+    let state = if complete && states == ["exact"; 2] {
+        "exact"
+    } else {
+        "conflict"
+    };
+    Ok(Inspection {
+        parents,
+        states,
+        state,
+    })
+}
+
+pub(crate) fn status(root: &Path, client: &str) -> &'static str {
+    documents(None)
+        .and_then(|docs| inspect(root, client, &docs))
+        .map_or("conflict", |result| result.state)
+}
+
 impl Project {
     fn placement(&self, client: &str) -> Result<Placement<'_>> {
         let mut target = Placement {
@@ -288,76 +355,33 @@ impl Project {
         let revision = self.skill_scope(id)?;
         let target = self.placement(client)?;
         let docs = documents(target.child)?;
-        let mut pins = vec![pin(target.root)?];
-        let mut parents = Vec::new();
-        let mut states = ["manual"; 2];
-        let (prefix, state) = match client {
-            "manual" => ("ui-manager", "manual"),
-            "codex" | "dsh" => {
-                let (base, _) = destination(client)?;
-                let prefix = if client == "dsh" {
-                    ".dsh/skills/ui-manager"
-                } else {
-                    ".agents/skills/ui-manager"
-                };
-                // A managed project at HOME must never become a global install.
-                reject_home(target.key)?;
-                let mut folder = target.root.to_owned();
-                for name in [base, "skills", "ui-manager"] {
-                    folder.push(name);
-                    if !exists(&folder)? {
-                        break;
-                    }
-                    pins.push(pin(&folder)?);
-                    parents.push(directory_key(&folder)?);
-                }
-                if parents.len() < 3 {
-                    states.fill("new");
-                    (prefix, "new")
-                } else {
-                    let refs = folder.join("references");
-                    let complete = if exists(&refs)? {
-                        pins.push(pin(&refs)?);
-                        only(&refs, &["browser-verification.md"])?
-                            && only(&folder, &["SKILL.md", "references"])?
-                    } else {
-                        false
-                    };
-                    for (i, (name, text)) in docs.iter().enumerate() {
-                        states[i] = if matches_document(&folder.join(name), text)? {
-                            "exact"
-                        } else {
-                            "conflict"
-                        };
-                    }
-                    let exact = complete && states == ["exact"; 2];
-                    (prefix, if exact { "exact" } else { "conflict" })
-                }
-            }
+        let prefix = match client {
+            "manual" => "ui-manager",
+            "codex" => ".agents/skills/ui-manager",
+            "dsh" => ".dsh/skills/ui-manager",
             _ => return Err(INVALID),
         };
+        let check = inspect(target.root, client, &docs)?;
+        let state = check.state;
         let files: Vec<_> = docs
             .iter()
-            .zip(states)
+            .zip(check.states)
             .map(|((name, text), status)| {
                 json!({"path":format!("{prefix}/{name}"),"state":status,
                 "content":text,"sha256":hash(text.as_bytes())})
             })
             .collect();
-        let token = hash(
-            json!([
-                id,
-                revision,
-                target.key,
-                target.scope,
-                parents,
-                client,
-                state,
-                files
-            ])
-            .to_string()
-            .as_bytes(),
-        );
+        let identity = json!([
+            id,
+            revision,
+            target.key,
+            target.scope,
+            check.parents,
+            client,
+            state,
+            files
+        ]);
+        let token = hash(identity.to_string().as_bytes());
         let mut report = json!({"client":client,"revision":token,"state":state,"files":files});
         if client == "dsh" {
             report["scope"] = target.scope;

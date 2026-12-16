@@ -66,7 +66,8 @@ test('mode changes expose only technical detail and preserve project, page, draf
           approved=true
           return settings
         }
-        if(name==='workspace_doctor')return {kind:'doctor',checks:window.cliUnverified?{...doctor.checks,cli:false}:doctor.checks}
+        if(name==='workspace_doctor')return {kind:'doctor',checks:{...doctor.checks,...window.localChecks,
+          ...(window.cliUnverified?{cli:false}:{})},skillStatus:window.localSkills}
         if(name==='project_review' && args.op==='context')return contexts[args.payload.pageId]
       }
       throw Error('Unexpected command '+name)
@@ -146,6 +147,7 @@ test('mode changes expose only technical detail and preserve project, page, draf
   const prefs=await page.evaluate(()=>localStorage.getItem('ui-manager:workbench:v1'))
   assert.equal(JSON.parse(prefs).expert,true)
   for(const value of [text,project.id,project.revision,project.lock.sha256])assert(!prefs.includes(value))
+  await exerciseReadiness(page)
   await exercisePaths(page,'zh',project.pages.map(p=>p.id))
   // Native confirmation is simulated; paths and CLI/MCP replies are checked using fixed local binaries.
   await agent.press('Enter')
@@ -194,6 +196,8 @@ test('mode changes expose only technical detail and preserve project, page, draf
   await page.evaluate(()=>window.lateApproval())
   await page.locator('.switch-project').filter({hasText:'Project B'}).waitFor()
   await agent.press('Enter')
+  assert.equal(await setup.locator('[data-agent-config]').count(),0)
+  await setup.getByRole('radio',{name:/MCP stdio/}).check()
   assert.equal(await setup.locator('[data-agent-config]').textContent(),'未生成')
   assert(!(await setup.innerText()).includes(settings.args[1]))
   assert(!await page.evaluate(path=>[localStorage,sessionStorage].some(s=>Object.values(s).some(value=>value.includes(path))),settings.args[1]))
@@ -233,6 +237,45 @@ test('mode changes expose only technical detail and preserve project, page, draf
   assert.deepEqual(errors,[])
 })
 
+async function exerciseReadiness(page){
+  const panel=page.locator('#agent-setup')
+  const agent=page.locator('[data-connect-agent]')
+  const progress=panel.locator('[data-agent-progress]')
+  const recheck=async (mcp,skills)=>{
+    await page.evaluate(([mcp,skills])=>{window.localChecks={mcp};window.localSkills=skills},[mcp,skills])
+    await page.getByRole('button',{name:'重新诊断'}).press('Enter')
+    await page.locator('#project-checks.settled').waitFor({state:'attached'})
+  }
+  await agent.press('Enter')
+  await page.keyboard.press('Tab')
+  const cli=panel.getByRole('radio',{name:/CLI \+ Skill/})
+  assert.ok(await cli.evaluate(el=>el.matches(':focus-visible')))
+  await page.keyboard.press('ArrowRight')
+  assert.ok(await panel.getByRole('radio',{name:/MCP stdio/}).isChecked())
+  await page.keyboard.press('ArrowLeft')
+  assert.ok(await cli.isChecked())
+  await recheck(true,{codex:'exact',dshApp:'new'})
+  assert.equal(await panel.locator('[data-agent-skill]').innerText(),'已安装')
+  assert.match(await progress.innerText(),/2\/3/)
+  await panel.getByRole('radio',{name:/DeepSeek Harness/}).check()
+  assert.equal(await panel.locator('[data-agent-skill]').innerText(),'未安装')
+  assert.match(await progress.innerText(),/1\/3/)
+  await recheck(false,{codex:'exact',dshApp:'conflict'})
+  assert.equal(await panel.locator('[data-agent-skill]').innerText(),'有差异')
+  await panel.getByRole('radio',{name:'Codex',exact:true}).check()
+  await panel.getByRole('radio',{name:/MCP stdio/}).check()
+  assert.equal(await panel.locator('[data-agent-mcp]').innerText(),'核验未通过')
+  await recheck(true)
+  assert.equal(await panel.locator('[data-agent-mcp]').innerText(),'已找到程序')
+  assert.equal(await panel.locator('[data-agent-config]').innerText(),'未生成')
+  assert.match(await progress.innerText(),/1\/3/)
+  await recheck()
+  assert.equal(await panel.locator('[data-agent-mcp]').innerText(),'未确认')
+  assert.equal(await panel.locator('[data-agent-settings]').count(),0)
+  assert.ok(await page.evaluate(()=>window.probeEvents.every(([name])=>!['project_cli','project_mcp','project_skill_preview'].includes(name))))
+  await agent.press('Enter')
+}
+
 // The CLI inventory flag covers both a missing binary and a failed integrity check.
 async function exerciseCliStatus(page,lang){
   const trigger=page.locator('[data-connect-agent]')
@@ -247,7 +290,10 @@ async function exerciseCliStatus(page,lang){
   if(folder)await page.screenshot({path:join(folder,'cli-check-'+lang+'.png'),animations:'disabled'})
   assert.equal(await label.innerText(),lang==='zh'?'未找到或核验失败':'Missing or verification failed',
     'A failed CLI integrity check does not prove the executable is absent')
+  assert.equal(await page.locator('[data-agent-mcp]').count(),0)
+  await page.getByRole('radio',{name:/MCP stdio/}).check()
   assert.equal(await page.locator('[data-agent-mcp]').innerText(),lang==='zh'?'未确认':'Not checked')
+  await page.getByRole('radio',{name:/CLI \+ Skill/}).check()
   await page.evaluate(()=>window.cliUnverified=false)
   await again.press('Enter')
   await label.filter({hasText:/已找到程序|Program found/}).waitFor()
@@ -275,7 +321,7 @@ async function singleHandoff(page,kind,expected,lang){
     return [window.pathProbe?.calls.length,window.skillFixture?.calls.length,window.probeEvents.filter(([name])=>name!=='desktop_status').length]
   })
   try{
-    await page.locator(kind==='dsh'?'[data-skill-state]':'[data-show-cli]').focus()
+    await page.locator(kind==='dsh'?'[data-skill-state]':kind==='first'?'[data-hide-paths]':'[data-show-cli]').focus()
     await page.keyboard.press('Tab')
     assert.ok(await copy.evaluate(el=>document.activeElement===el))
     await page.keyboard.press('Enter')
@@ -351,23 +397,27 @@ async function exercisePaths(page,lang,ids){
     if(folder)await page.screenshot({path:join(folder,'paths-'+lang+'-'+scenario+'.png'),animations:'disabled'})
     return {requested:await page.evaluate(()=>window.pathProbe.calls.at(-1)[0]),
       fullCli:await setup.locator('[data-copy-probe]').count(),
-      mcpGenerated:await setup.locator('[data-agent-config]').innerText()}
+      mcpRows:await setup.locator('[data-agent-config],[data-agent-mcp]').count()}
   }
   const valid=await inspect('cli-only')
+  const first=await setup.locator('[data-handoff="first"] code').textContent()
+  assert.match(first,/PowerShell.*context.*--page /)
+  await singleHandoff(page,'first',first,lang)
   await singleHandoff(page,'binding',"& 'C:\\Verified CLI\\ui-manager.exe' binding status --workspace-dir 'D:\\Local sample' --page "+initial+" --json",lang)
   assert.equal(await setup.locator('[data-project-cli]').count(),0)
   if(valid.fullCli)await setup.locator('[data-hide-paths]').click()
   const broken=await inspect('mcp-only')
   const none=lang==='zh'?'未生成':'Not generated'
   assert.deepEqual({valid,broken},{
-    valid:{requested:'project_cli',fullCli:1,mcpGenerated:none},
-    broken:{requested:'project_cli',fullCli:0,mcpGenerated:none},
+    valid:{requested:'project_cli',fullCli:1,mcpRows:0},
+    broken:{requested:'project_cli',fullCli:0,mcpRows:0},
   },'CLI must not depend on or borrow approval from the MCP executable')
   assert.ok(await pathButton.evaluate(el=>el===document.activeElement))
   assert.match(await setup.locator('[data-path-error]').innerText(),/ui-manager\.exe/)
   assert.doesNotMatch(await setup.locator('[data-path-error]').innerText(),/ui-manager-mcp/)
   await checkHidden()
   await asMcp.check()
+  assert.equal(await setup.locator('[data-agent-config]').innerText(),none)
   assert.equal(await setup.locator('[data-path-error]').count(),0)
   await setup.locator('[data-load-mcp]').press('Enter')
   assert.match(await setup.locator('[data-agent-settings]').innerText(),/Separate tools/)
@@ -439,7 +489,8 @@ async function exercisePaths(page,lang,ids){
   const mcpConfig=await setup.locator('[data-agent-settings]').innerText()
   assert.match(mcpConfig,/Separate tools/)
   await recheck(true)
-  assert.equal(await cliState.innerText(),failedLabel)
+  assert.equal(await cliState.count(),0)
+  assert.match(await setup.locator('[data-agent-mcp]').innerText(),/程序已核验|Executable verified/)
   assert.equal(await setup.locator('[data-agent-settings]').innerText(),mcpConfig)
   await recheck(false)
   assert.equal(await setup.locator('[data-agent-settings]').innerText(),mcpConfig)
@@ -524,8 +575,10 @@ async function exerciseSkill(page,lang) {
   assert.match(await open.textContent(),/安装 UI-Manager Skill|Install UI-Manager Skill/)
   assert.equal(await page.evaluate(()=>window.skillFixture.calls.length),0)
   await open.press('Enter')
+  const skill=panel.locator('[data-agent-skill]')
   const pending=review('new')
   await pending.waitFor()
+  assert.match(await skill.innerText(),/未安装|Not installed/)
   assert.equal(await pending.locator('summary').count(),2)
   assert.deepEqual(await pending.locator('summary').allTextContents(),
     ['SKILL.md','references/browser-verification.md'].map(file=>'.agents/skills/ui-manager/'+file))
@@ -552,6 +605,7 @@ async function exerciseSkill(page,lang) {
   await mode('conflict')
   await open.press('Enter')
   await review('conflict').waitFor()
+  assert.match(await skill.innerText(),/有差异|Differences found/)
   assert.equal(await confirm.count(),0)
   assert.equal((await writes()).length,0)
   for(const [action,re] of [['cancel',/取消|Cancelled/],['stale',/变化|changed/],['unsafe',/目录|destination/],['new',/已安装并核对|Installed and verified/]]){
@@ -561,6 +615,8 @@ async function exerciseSkill(page,lang) {
     await status.filter({hasText:re}).waitFor()
     assert.equal(await confirm.count(),0)
   }
+  assert.match(await skill.innerText(),/已安装|Installed/)
+  assert.match(await panel.locator('[data-agent-progress]').innerText(),/2\/3/)
   assert.equal((await writes()).length,4)
   assert.deepEqual(await page.evaluate(()=>window.skillFixture.calls.at(-1)),['project_skill_preview',{projectId:'isolated-project',client:'codex'}])
   await open.press('Enter')
@@ -570,6 +626,7 @@ async function exerciseSkill(page,lang) {
   assert.equal((await writes()).length,4)
   const dsh=panel.getByRole('radio',{name:/DeepSeek Harness/})
   await dsh.press('Space')
+  assert.match(await skill.innerText(),/未检查|Not checked/)
   await panel.locator('[data-dsh-guide]').waitFor()
   const choose=panel.locator('[data-dsh-choose]')
   const request=panel.locator('[data-dsh-request]')
@@ -721,7 +778,10 @@ async function exerciseSkill(page,lang) {
   assert.ok(await page.evaluate(()=>window.skillFixture.calls.every(([,args])=>Object.keys(args).every(key=>['workspace','projectId','client','revision'].includes(key)))))
   assert.match(await panel.locator('[data-agent-external]').innerText(),/未验证|unverified/)
   assert.match(await panel.locator('[data-agent-cli]').innerText(),/已找到程序|Program found/)
+  assert.equal(await panel.locator('[data-agent-config]').count(),0)
+  await panel.getByRole('radio',{name:/MCP stdio/}).check()
   assert.match(await panel.locator('[data-agent-config]').innerText(),/未生成|Not generated/)
+  await panel.getByRole('radio',{name:/CLI \+ Skill/}).check()
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   assert(!await page.evaluate(()=>JSON.stringify(localStorage).includes('Bundled file')))
   // Only the chosen client survives temporarily. A reopened panel has no prior review or authority.
