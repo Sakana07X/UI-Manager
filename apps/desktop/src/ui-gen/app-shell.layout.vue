@@ -1,4 +1,4 @@
-<!-- ui-manager sha256:9ed911f421b99554ab6c56ab196145def535ef17a82a98181bd20365b06e1fb4 -->
+<!-- ui-manager sha256:d00edda0c5875fddae6038783f0752f818c7cd2deacfbd2b7bf17f1f6b9ad962 -->
 <script lang="ts">
 import type {MotionPreset} from './motion'
 const pages: [string,string,string][] = [["connect","","default"],["studio","","default"],["library","","default"],["review","","default"]]
@@ -21,10 +21,9 @@ export default {name:'AppShellLayout'}
     <slot name="topbar" />
     <slot name="navigation">
     <nav aria-label="主导航">
-      <RouterLink to="/connect">连接中心</RouterLink>
-      <RouterLink to="/studio">页面编排</RouterLink>
+      <RouterLink to="/connect">项目工作区</RouterLink>
+      <RouterLink to="/studio">页面工作台</RouterLink>
       <RouterLink to="/library">设计库</RouterLink>
-      <RouterLink to="/review">实景批注</RouterLink>
     </nav>
     </slot>
     <main><slot name="current-view" /></main>

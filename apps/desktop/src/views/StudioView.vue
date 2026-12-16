@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, provide, reactive, ref } from 'vue'
+import { computed, nextTick, onActivated, provide, reactive, ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
+import WorkbenchModeBar from '../workbench/WorkbenchModeBar.vue'
+import { useSharedPreview } from '../review/useSharedPreview'
 import { UiBadge, UiButton, UiToolbar } from '@ui-manager/components'
 import StudioLayout from '../ui-gen/studio.layout.vue'
 import { lang, t } from '../preferences'
@@ -34,6 +37,19 @@ const {theme,canvasTheme,seeds,colors,validSeeds,swatches,download}=useStudioThe
 const dialog=ref<InstanceType<typeof StudioReview>>()
 const guide=ref<HTMLElement>()
 const pageSearch=ref('')
+const {link}=useSharedPreview()
+let position:{top:number;page:string;draftPage:string}|undefined
+onBeforeRouteLeave(to=>{
+  position=to.name==='review' ? {top:window.scrollY,page:pageId.value,draftPage:current.value} : undefined
+})
+onActivated(()=>{
+  if(!position || position.page!==pageId.value)return
+  const {top,draftPage}=position
+  if(draft.value?.pages.some(item=>item.id===draftPage))current.value=draftPage
+  requestAnimationFrame(()=>{
+    if(guide.value?.isConnected)window.scrollTo({top,behavior:'instant'})
+  })
+})
 function revealGuide() {
   guide.value?.focus({preventScroll:true})
   guide.value?.scrollIntoView({block:'center'})
@@ -125,6 +141,7 @@ const sync = () => canSync.value && show(false)
 defineExpose({undo,sync,canSync,canUndo,syncReason,syncLabel,revealGuide})
 function apply(proof:Review & {pageId?:string},opener?:HTMLElement) {
   if (project.value?.readOnly) return
+  const live=proof.kind==='apply' && !!link.value
   return run(async () => {
     try {
       const result = await call(proof.kind==='undo' ? 'studio undo':'studio apply',{
@@ -138,6 +155,7 @@ function apply(proof:Review & {pageId?:string},opener?:HTMLElement) {
       } else {
         status.value = proof.kind === 'undo' ? t('已撤回并重新编译。','Restored and recompiled.') : t('已同步并重新编译。','Saved and recompiled.')
       }
+      if(live)status.value+=t(' Vite 会热更新已同步的文件。在「本机实景联动」中重新连接即可核对版本。',' Vite will hot-reload synced files. Reconnect in Live preview to verify the revision.')
     } finally {
       dialog.value?.close()
     }
@@ -176,8 +194,8 @@ async function exportTokens() {
 
 <template>
   <section class="studio" :aria-busy="busy">
+    <WorkbenchModeBar/>
     <div class="studio-line">
-      <h1>{{ t('页面编排','Page studio') }}</h1>
       <template v-if="project">
         <code>{{ project.projectName }}</code>
         <UiBadge :tone="changed?'brand':'neutral'">{{ changed ? t('草稿未同步','Unsynced draft') : t('已读取','Loaded') }}</UiBadge>
@@ -237,6 +255,7 @@ async function exportTokens() {
 </template>
 
 <style scoped>
+.studio > .studio-line > .uic-badge {margin-inline-end:auto}
 .sync-guide {font-size:.85rem;line-height:1.55;display:flex;flex-wrap:wrap;gap:.25rem 1rem;scroll-margin-top:4rem;margin-block-end:.65rem}
 .sync-guide summary {color:var(--ui-brand)}
 </style>

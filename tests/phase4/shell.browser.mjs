@@ -121,33 +121,51 @@ async function run(browser,url,isolated) {
   await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'})
   await page.setViewportSize({width:320,height:690})
   await noOverflow()
+  await checkNavigation(page,url,noOverflow)
+  assert.deepEqual(errors,[])
+  await page.close()
+  console.log('Desktop shell: projected activity, unknown usage, keyboard, focus, theme, language, preferences, slots and four routes passed')
+}
+
+async function checkNavigation(page,url,noOverflow) {
   const rail = page.getByRole('navigation',{name:'Main navigation'})
+  assert.equal(await rail.getByRole('link').count(),3)
+  const mode=id=>page.locator('[data-workbench-mode="'+id+'"]')
   for (const [id,label,slots] of [
-    ['studio','Studio',['tree','stage','properties']],
+    ['studio','Page studio',['tree','stage','properties']],
     ['library','Design library',['knowledge-library']],
-    ['review','Review',['preview-host','review-panel']],
+    ['review','Page studio',['preview-host','review-panel']],
     ['connect','Workspace',['clients','diagnostics','activity']],
   ]) {
     const target = rail.getByRole('link',{name:label,exact:true})
     await target.press('Enter')
+    if(id==='review')await mode('review').press('Enter')
     await page.waitForURL(url + '/#/' + id)
     await page.locator('main [data-page="' + id + '"]').waitFor({state:'attached'})
     if (id==='studio') {
+      assert.equal(await mode('edit').getAttribute('aria-current'),'page')
       await page.locator('.studio-panel').first().waitFor()
-      assert.ok(await button('Review changes').isDisabled())
+      assert.ok(await page.getByRole('button',{name:'Review changes',exact:true}).isDisabled())
       assert.ok(await page.getByRole('button',{name:/^Review undo/}).isDisabled())
     }
     assert.equal(await target.getAttribute('aria-current'),'page')
+    assert.equal(await rail.locator('[aria-current=page]').count(),1)
     for(const slot of slots) assert.equal(await page.locator('main [data-slot="' + slot + '"]').count(),1)
     await noOverflow()
   }
   await page.goBack()
   await page.waitForURL(url + '/#/review')
+  assert.equal(await mode('review').getAttribute('aria-current'),'page')
+  await page.goBack()
+  await page.waitForURL(url + '/#/studio')
+  await page.goForward()
+  await page.waitForURL(url + '/#/review')
   await page.goForward()
   await page.waitForURL(url + '/#/connect')
-  assert.deepEqual(errors,[])
-  await page.close()
-  console.log('Desktop shell: projected activity, unknown usage, keyboard, focus, theme, language, preferences, slots and four routes passed')
+  await page.goto(url+'/#/preview')
+  await page.waitForURL(url+'/#/review')
+  await mode('edit').press('Enter')
+  await page.waitForURL(url+'/#/studio')
 }
 async function appearance(browser,url,isolated) {
   const page=await browser.newPage({colorScheme:'light',reducedMotion:'reduce'})

@@ -9,12 +9,15 @@ import AppShell from './ui-gen/app-shell.layout.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import ProjectPicker from './components/ProjectPicker.vue'
 import { navigation } from './shell'
+import { usePreviewLifetime } from './review/useSharedPreview'
 import ConnectView from './views/ConnectView.vue'
 import { appearance, dark, t, toggleTheme, collapsed } from './preferences'
 import { chooseProject, choosing, dirty, writing, native, project, readStatus, recoveryNeeded } from './host'
 
 const route = useRoute()
 const router = useRouter()
+usePreviewLifetime()
+const section = computed(() => route.name === 'review' ? 'studio' : route.name)
 const settings = ref(false)
 const settingsPanel = ref<{ openPrivate():void }>()
 provide('open-private-library', () => settingsPanel.value?.openPrivate())
@@ -37,7 +40,7 @@ const themeAction = computed(() => [
   themeLabel.value,
 ].join(' · '))
 watchEffect(() => {
-  const page = navigation.value.find(n => n.id === route.name)
+  const page = navigation.value.find(n => n.id === section.value)
   document.title = (page?.title ?? t('工作台', 'Workbench')) + ' · UI-Manager'
 })
 const surface = ref<HTMLElement>()
@@ -116,6 +119,7 @@ onMounted(readStatus)
       <aside id="primary-rail" class="workspace-rail">
         <nav :aria-label="t('主导航', 'Main navigation')">
           <RouterLink v-for="item in navigation" :key="item.id" :to="item.path"
+            :aria-current="section===item.id ? 'page' : undefined"
             :title="item.title" :aria-label="item.title">
             <ToolIcon :name="item.id" />
             <span class="rail-label">{{ item.title }}</span>
@@ -151,6 +155,7 @@ onMounted(readStatus)
 </template>
 
 <style scoped>
+@media(max-width:800px) { #primary-rail nav {grid-template-columns:repeat(3,minmax(0,1fr))} }
 .sync-explain { position:relative }
 .sync-explain button { color:var(--ui-brand); white-space:nowrap }
 .sync-explain span { position:absolute; inset-inline-end:0; inset-block-start:100%; inline-size:min(18rem,50vw); padding:.75rem; line-height:1.55; color:var(--ui-text-primary); background:var(--ui-bg-elevated); border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius) }

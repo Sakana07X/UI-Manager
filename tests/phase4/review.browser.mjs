@@ -56,7 +56,8 @@ try{
   const leaveAndReturn=async()=>{
     await page.locator('#primary-rail a[href$="/library"]').press('Enter')
     await page.locator('[data-design-entry]').first().waitFor()
-    await page.locator('#primary-rail a[href$="/review"]').press('Enter')
+    await page.locator('#primary-rail a[href$="/studio"]').press('Enter')
+    await page.locator('[data-workbench-mode=review]').press('Enter')
     await page.locator('.wireframe button').first().waitFor()
     await editor.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
   }
@@ -87,6 +88,7 @@ try{
   await page.getByLabel('批注内容',{exact:true}).fill(note)
   await button('添加批注').click()
   await page.getByText(note,{exact:true}).waitFor()
+  await page.locator('[data-workbench-mode=review] span').filter({hasText:'1'}).waitFor()
   assert.equal(events.filter(e=>e[1]==='review add').length,1)
   const select=page.getByRole('combobox',{name:/项目页面/})
   await select.selectOption('studio')

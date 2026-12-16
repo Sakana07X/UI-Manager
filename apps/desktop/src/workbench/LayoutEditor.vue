@@ -17,7 +17,7 @@ const panel = ref<HTMLElement>()
 function reveal(id:string) {
   const item=Array.from(panel.value?.querySelectorAll<HTMLDetailsElement>('[data-edit-block]') ?? [])
     .find(el=>el.dataset.editBlock===id)
-  if (!item) return
+  if (!item?.isConnected) return
   active.value=id
   item.open=true
   item.querySelector('summary')?.focus({preventScroll:true})
@@ -198,6 +198,7 @@ kbd {white-space:nowrap}
 .grids button[aria-pressed=true] {color:var(--ui-brand); background:var(--ui-brand-subtle); border-color:currentColor}
 .grids button:disabled i {border-style:dashed; background:transparent}
 .selected > summary {color:var(--ui-brand); font-weight:600; text-decoration:underline}
+[data-edit-block] {scroll-margin-block:calc(var(--bar-height) + .5rem) 1rem}
 .single-import {display:grid; gap:.4rem; font-size:.875rem}
 .single-import :is(a,button) {text-align:start; padding:.5rem .7rem; background:var(--ui-bg-surface); border:1px solid var(--ui-border-subtle); border-radius:var(--ui-control-radius)}
 </style>

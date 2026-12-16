@@ -4,14 +4,20 @@ import ReviewLayout from '../ui-gen/review.layout.vue'
 import {expert, t} from '../preferences'
 import {context, pageId, project, selectedPage} from '../host'
 import ProjectPreview from '../components/ProjectPreview.vue'
-import ToolIcon from '../components/ToolIcon.vue'
+import WorkbenchModeBar from '../workbench/WorkbenchModeBar.vue'
+import {useSharedPreview} from '../review/useSharedPreview'
 import ReviewCanvas from '../review/ReviewCanvas.vue'
 import ReviewTimeline from '../review/ReviewTimeline.vue'
 import {useReviewNotes} from '../review/useReviewNotes'
 
-const viewport = ref('desktop')
+const {viewport} = useSharedPreview()
 const timeline = ref<InstanceType<typeof ReviewTimeline>>()
 const notes = useReviewNotes()
+const openNotes = computed(() => {
+  const {queue} = notes
+  if (queue.busy || queue.cursor || queue.disconnected) return
+  return queue.items.filter(item => item.pageId === pageId.value && item.status === 'open').length
+})
 const pageChoices = computed(() => {
   const pages = project.value?.pages ?? []
   const counts = new Map<string, number>()
@@ -24,13 +30,8 @@ const pageChoices = computed(() => {
 </script>
 
 <template>
-  <header class="intro">
-    <div>
-      <h1>{{t('页面批注','Page review')}}</h1>
-      <p>{{t('选择页面或区块，标出希望修改的地方。','Choose a page or section and describe what needs to change.')}}</p>
-    </div>
-    <RouterLink to="/studio"><ToolIcon name="studio"/> {{t('编辑页面布局','Edit layout')}}</RouterLink>
-  </header>
+  <WorkbenchModeBar :open-notes="openNotes"/>
+  <p class="hint">{{t('选择页面或区块，标出希望修改的地方。','Choose a page or section and describe what needs to change.')}}</p>
   <ReviewLayout>
     <template #preview-host>
       <section class="review-area" :aria-label="t('结构预览','Structure preview')">
@@ -61,8 +62,8 @@ const pageChoices = computed(() => {
 </template>
 
 <style scoped>
-.intro {padding-block-end:.75rem;border-block-end:1px solid var(--rule)}
-.intro p,code {color:var(--ui-text-secondary);font-size:var(--small)}
+.hint {margin-block-end:.75rem}
+.hint,code {color:var(--ui-text-secondary);font-size:var(--small)}
 .review-area {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
 label {display:flex;align-items:center;gap:.625rem;max-inline-size:100%;white-space:nowrap}
 select {padding:.45rem .65rem;background:var(--paper);border:1px solid var(--ui-border-default);border-radius:var(--ui-control-radius)}

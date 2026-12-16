@@ -6,7 +6,7 @@ import brief from '../.ui-manager.json'
 // Workspace loads immediately. Other routes use explicit lazy imports.
 const views = {
   connect: { component: ConnectView, label: () => t('项目工作区', 'Workspace') },
-  studio: { component: () => import('./views/StudioView.vue'), label: () => t('页面编排', 'Studio') },
+  studio: { component: () => import('./views/StudioView.vue'), label: () => t('页面工作台', 'Page studio') },
   library: { component: () => import('./views/LibraryView.vue'), label: () => t('设计库', 'Design library') },
   review: { component: () => import('./views/ReviewView.vue'), label: () => t('页面批注', 'Review') }
 } satisfies Record<string, { component: Component | (() => Promise<{default: Component}>); label: () => string }>

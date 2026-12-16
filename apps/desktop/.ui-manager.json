@@ -30,23 +30,18 @@
     "navigation": [
       {
         "id": "nav-connect",
-        "label": "连接中心",
+        "label": "项目工作区",
         "route": "/connect"
       },
       {
         "id": "nav-studio",
-        "label": "页面编排",
+        "label": "页面工作台",
         "route": "/studio"
       },
       {
         "id": "nav-library",
         "label": "设计库",
         "route": "/library"
-      },
-      {
-        "id": "nav-review",
-        "label": "实景批注",
-        "route": "/review"
       }
     ],
     "persistentSlots": [
