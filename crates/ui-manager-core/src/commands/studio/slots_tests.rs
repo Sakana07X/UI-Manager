@@ -1,5 +1,9 @@
 use super::*;
 
+fn parse<'a>(source: &str, expected: &BTreeSet<&'a str>) -> Option<Slots<'a>> {
+    page_slots(source, expected, &mut Vec::new())
+}
+
 #[test]
 fn headings_omit_local_paths_after_entity_decoding() {
     let mut summary = Summary::default();

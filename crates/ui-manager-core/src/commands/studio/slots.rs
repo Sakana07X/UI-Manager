@@ -1,63 +1,16 @@
 use super::*;
 use quick_xml::{
     Reader,
-    escape::unescape,
     events::{BytesStart, Event},
 };
 use std::sync::LazyLock;
 
-#[derive(Default, serde::Serialize)]
-struct Summary {
-    components: Vec<String>,
-    headings: Vec<String>,
-    controls: Vec<String>,
-}
-
-fn add(list: &mut Vec<String>, value: &str, limit: usize) {
-    if list.len() < limit && !list.iter().any(|v| v == value) {
-        list.push(value.to_owned());
-    }
-}
-
-impl Summary {
-    fn tag(&mut self, name: &str) {
-        const CONTROLS: &[&str] = &[
-            "table", "form", "input", "select", "textarea", "button", "dialog", "nav", "details",
-            "ul", "ol",
-        ];
-        if CONTROLS.contains(&name) {
-            add(&mut self.controls, name, 5);
-        } else if name.len() <= 96
-            && (name.starts_with(|c: char| c.is_ascii_uppercase()) || name.contains('-'))
-            && name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
-        {
-            add(&mut self.components, name, 6);
-        }
-    }
-
-    fn heading(&mut self, raw: &str) {
-        static LOCAL_PATH: LazyLock<regex::Regex> = LazyLock::new(|| {
-            regex::Regex::new(
-                r"(?ix)[a-z]:[\\/]|\\\\|//|/@fs/|(?:^|\W)/\S
-                |/(?:users|home|etc|var|tmp|opt|usr|mnt|volumes)/",
-            )
-            .unwrap()
-        });
-        if raw.len() > 512 || raw.contains("{{") || raw.contains('<') {
-            return;
-        }
-        let Ok(decoded) = unescape(raw) else {
-            return;
-        };
-        let text = decoded.split_whitespace().collect::<Vec<_>>().join(" ");
-        if !text.is_empty() && text.chars().count() <= 40 && !LOCAL_PATH.is_match(&text) {
-            add(&mut self.headings, &text, 3);
-        }
-    }
-}
+mod child;
+mod summary;
+use summary::Summary;
 
 // Skip raw SFC blocks without interpreting script text as markup.
-fn template(mut source: &str) -> Option<&str> {
+fn template<'s>(mut source: &'s str, scripts: &mut Vec<&'s str>) -> Option<&'s str> {
     loop {
         let mut reader = Reader::from_str(source);
         let event = reader.read_event().ok()?;
@@ -71,7 +24,11 @@ fn template(mut source: &str) -> Option<&str> {
                 });
                 return (!external).then_some(source);
             }
-            Event::Start(tag) => rest.split_once(&format!("</{}>", tag.name().0))?.1,
+            Event::Start(tag) => {
+                let (body, tail) = rest.split_once(&format!("</{}>", tag.name().0))?;
+                child::script(&tag, body, scripts);
+                tail
+            }
             Event::Comment(_) | Event::Text(_) | Event::Empty(_) => rest,
             _ => return None,
         };
@@ -114,7 +71,7 @@ impl<'a> Scan<'a> {
             Some((_, slot, _)) => *slot,
             None => "",
         };
-        self.slots.entry(active).or_default().tag(name);
+        self.slots.entry(active).or_default().tag(tag);
         if !empty && !VOID.contains(&name) {
             self.stack.push((name.to_owned(), active, offset));
         }
@@ -125,20 +82,31 @@ impl<'a> Scan<'a> {
         if name != end {
             return None;
         }
-        if matches!(end, "h1" | "h2" | "h3" | "h4" | "h5" | "h6") {
+        let header_text = matches!(end, "span" | "strong")
+            && self.stack.last().is_some_and(|(tag, ..)| tag == "header");
+        if header_text || matches!(end, "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "header") {
             self.slots.get_mut(active)?.heading(source.get(offset..)?);
         }
         Some(())
     }
 }
 
-fn parse<'a>(source: &str, expected: &BTreeSet<&'a str>) -> Option<Slots<'a>> {
-    static COMMENT: LazyLock<regex::Regex> =
-        LazyLock::new(|| regex::Regex::new(r"(?s)<!--.*?-->").unwrap());
-    static EXPRESSION: LazyLock<regex::Regex> =
-        LazyLock::new(|| regex::Regex::new(r"(?s)\{\{.*?\}\}").unwrap());
-    let markup = COMMENT.replace_all(template(source)?, "");
-    let source = EXPRESSION.replace_all(&markup, "{{}}");
+// Preserve byte offsets so scripts after the template come from the original SFC.
+fn masked(source: &str) -> String {
+    static MASK: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"(?s)<!--.*?-->|\{\{.*?\}\}").unwrap());
+    MASK.replace_all(source, |cap: &regex::Captures| {
+        if cap[0].starts_with("{{") {
+            format!("{{{{}}}}{}", " ".repeat(cap[0].len() - 4))
+        } else {
+            " ".repeat(cap[0].len())
+        }
+    })
+    .into_owned()
+}
+
+fn scan<'a>(markup: &str, expected: &BTreeSet<&'a str>) -> Option<(Slots<'a>, usize)> {
+    let source = masked(markup);
     let mut reader = Reader::from_str(&source);
     reader.config_mut().allow_dangling_amp = true;
     reader.config_mut().check_end_names = false; // Vue also accepts HTML void elements.
@@ -162,7 +130,20 @@ fn parse<'a>(source: &str, expected: &BTreeSet<&'a str>) -> Option<Slots<'a>> {
             break;
         }
     }
-    let mut slots = scan.slots;
+    for slot in scan.slots.values_mut() {
+        slot.include_labels();
+    }
+    Some((scan.slots, reader.buffer_position() as usize))
+}
+
+fn page_slots<'a, 's>(
+    source: &'s str,
+    expected: &BTreeSet<&'a str>,
+    scripts: &mut Vec<&'s str>,
+) -> Option<Slots<'a>> {
+    let markup = template(source, scripts)?;
+    let (mut slots, end) = scan(markup, expected)?;
+    let _ = template(markup.get(end..)?, scripts);
     let fallback = slots.remove("")?;
     if expected.len() == 1 && expected.contains("content") {
         slots.entry("content").or_insert(fallback);
@@ -185,7 +166,9 @@ fn describe_page(root: &Path, page: &Value) -> Option<Value> {
         .chain(array(&page["overlays"]))
         .filter_map(|block| block["id"].as_str())
         .collect();
-    let slots = parse(std::str::from_utf8(&bytes).ok()?, &expected)?;
+    let mut scripts = Vec::new();
+    let mut slots = page_slots(std::str::from_utf8(&bytes).ok()?, &expected, &mut scripts)?;
+    child::enrich(root, view, &scripts, &mut slots);
     Some(json!({"view":view,"slots":slots}))
 }
 
@@ -199,6 +182,8 @@ pub(super) fn summaries(root: &Path, pages: &[Value]) -> Value {
     out
 }
 
+#[cfg(test)]
+mod child_tests;
 #[cfg(test)]
 #[path = "slots_tests.rs"]
 mod tests;
