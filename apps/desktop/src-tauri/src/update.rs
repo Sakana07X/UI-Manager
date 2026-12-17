@@ -4,7 +4,7 @@ use crate::{
 };
 use serde_json::{Value, json};
 use std::{path::PathBuf, time::Instant};
-use ui_manager_core::{storage, update};
+use ui_manager_core::update;
 
 fn decode(text: &str) -> Option<Vec<u8>> {
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -25,16 +25,12 @@ fn decode(text: &str) -> Option<Vec<u8>> {
     (bits & ((1 << count) - 1) == 0).then_some(bytes)
 }
 
-fn fingerprint(config: &Value) -> Option<String> {
-    let key = config["pubkey"].as_str()?;
+fn parse_pubkey(key: &str) -> Option<()> {
     let text = String::from_utf8(decode(key)?).ok()?;
     let mut lines = text.lines();
     lines.next()?.strip_prefix("untrusted comment: ")?;
     let packet = decode(lines.next()?)?;
-    if lines.next().is_some() || packet.len() != 42 || !packet.starts_with(b"Ed") {
-        return None;
-    }
-    Some(storage::hash(key.as_bytes())[..12].to_ascii_uppercase())
+    (lines.next().is_none() && packet.len() == 42 && packet.starts_with(b"Ed")).then_some(())
 }
 
 fn endpoint(value: &Value) -> bool {
@@ -65,7 +61,8 @@ fn endpoint(value: &Value) -> bool {
 }
 
 pub(crate) fn info(config: &Value, home: std::io::Result<PathBuf>) -> Value {
-    let key = fingerprint(config);
+    let key = config.get("pubkey");
+    let valid = key.and_then(Value::as_str).and_then(parse_pubkey).is_some();
     let count = config["endpoints"]
         .as_array()
         .filter(|urls| urls.iter().all(endpoint))
@@ -77,9 +74,9 @@ pub(crate) fn info(config: &Value, home: std::io::Result<PathBuf>) -> Value {
             "rollbackAvailable":false,"cliBackupAvailable":false})
         });
     json!({
-        "mode": if key.is_some() && count > 0 { "configured" } else { "offline-only" },
-        "pubkeyConfigured": key.is_some(),
-        "pubkeyFingerprint": key,
+        "mode": if valid && count > 0 { "configured" } else { "offline-only" },
+        "pubkeyConfigured": valid,
+        "pubkeyInvalid": !valid && key.is_some_and(|value| value != ""),
         "endpointsCount": count,
         "requireSignedVersion": config["requireSignedVersion"] == true,
         "offlineRelease": releases

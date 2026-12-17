@@ -21,13 +21,13 @@ function desktop() {
     }
     if (args[0] !== 'desktop_status') throw Error('Unexpected IPC')
     if (window.hold) await new Promise(resolve => { window.resume = resolve })
-    const configured = !!window.feed
+    const configured = !!window.feed && !window.invalidKey
     const offlineRelease = window.unavailable ? {unavailable:true,current:null,staged:[]} :
       {current:'0.1.2',previous:'0.1.1',staged:['0.1.1','0.1.2'],
       rollbackAvailable:true,cliBackupAvailable:true}
     return {appVersion:'0.1.0',sourceId:'ABC123DEF456',project:null,updates:'unconfigured',
       updateInfo:{mode:configured?'configured':'offline-only',pubkeyConfigured:configured,
-        pubkeyFingerprint:configured?'AB1234CD5678':null,endpointsCount:configured?1:0,
+        pubkeyInvalid:!!window.invalidKey,endpointsCount:window.feed?1:0,
         requireSignedVersion:true,offlineRelease}}
   }}}
 }
@@ -44,8 +44,20 @@ async function open(page, url, native) {
   await dialog.locator('[data-updates-open]').press('Space')
   const center = dialog.locator('[data-update-center]')
   await center.getByText(native?'Offline only':'仅离线').waitFor()
+  assert.equal(await center.getByRole('alert').count(),0)
   assert.equal(await dialog.locator('[data-updates-open]').getAttribute('aria-pressed'),'true')
   return center
+}
+
+async function checkWarning(container, message) {
+  await container.locator('.uic-badge[data-tone="danger"]').waitFor()
+  const alert = container.getByRole('alert')
+  assert.equal(await alert.innerText(),message)
+  assert(await alert.evaluate(el => {
+    const bounds = el.getBoundingClientRect()
+    const dialog = el.closest('dialog').getBoundingClientRect()
+    return bounds.top >= dialog.top && bounds.bottom <= dialog.bottom
+  }))
 }
 
 async function inspect(page, center) {
@@ -59,10 +71,16 @@ async function inspect(page, center) {
   await button.press('Space')
   const result = center.locator('[data-update-result]')
   await result.getByText(/No offline trust root/).waitFor()
+  assert.equal(await result.getByRole('alert').count(),0)
   assert.match(await result.innerText(),/0\.1\.3/)
   await page.evaluate(() => { window.bundle.signatureStatus='invalid' })
   await button.click()
-  await result.getByText(/Invalid signature/).waitFor()
+  await checkWarning(result,
+    'Signature verification failed. Files may have been tampered with. Do not install.')
+  await page.evaluate(() => { window.bundle.signatureStatus='verified' })
+  await button.click()
+  await result.getByText('Signature verified').waitFor()
+  assert.equal(await result.getByRole('alert').count(),0)
   await page.evaluate(() => { window.bundle.filesComplete=false })
   await button.click()
   await center.getByText(/Inspection failed/).waitFor()
@@ -72,7 +90,7 @@ async function inspect(page, center) {
   await center.getByText(/Inspection failed/).waitFor()
   assert.doesNotMatch(await center.innerText(),/private details|0\.1\.3/)
   const calls = await page.evaluate(() => window.calls.filter(([cmd])=>cmd!=='desktop_status'))
-  assert.deepEqual(calls,Array(5).fill(['desktop_update_inspect_offline']))
+  assert.deepEqual(calls,Array(6).fill(['desktop_update_inspect_offline']))
 }
 
 async function refresh(page, center) {
@@ -88,7 +106,18 @@ async function refresh(page, center) {
   await page.evaluate(()=>{ window.hold=false; window.resume() })
   await center.getByText('Local status refreshed.').waitFor()
   await center.getByText('Signed feed configured').waitFor()
-  await center.getByText('AB1234CD5678').waitFor()
+  assert.doesNotMatch(await center.innerText(),/公钥|密钥|指纹|public key|pubkey|fingerprint/i)
+  assert.equal(await center.locator('code:not([data-source-id])').count(),0)
+  assert.equal(await center.getByRole('alert').count(),0)
+  await center.getByText('The version must match the signed version.').waitFor()
+  await page.evaluate(()=>{ window.invalidKey=true })
+  await button.click()
+  await checkWarning(center,
+    'Update verification config is invalid and may have been tampered with. Do not install updates.')
+  await page.evaluate(()=>{ window.invalidKey=false })
+  await button.click()
+  await center.getByText('Signed feed configured').waitFor()
+  assert.equal(await center.getByRole('alert').count(),0)
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button',{name:'Appearance & theme'}).click()
   await dialog.getByText('Signed feed configured.',{exact:true}).waitFor()

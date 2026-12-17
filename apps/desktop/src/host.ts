@@ -32,7 +32,7 @@ type HostStatus = {
   activity?: {events:ActivityEvent[];usage:null}; appVersion:string; sourceId?:string|null
   updates:'unconfigured'|'verified'|'invalid'; project:Project|null
   updateInfo?: {
-    mode:'offline-only'|'configured'; pubkeyConfigured:boolean; pubkeyFingerprint:string|null; endpointsCount:number; requireSignedVersion:boolean
+    mode:'offline-only'|'configured'; pubkeyConfigured:boolean; pubkeyInvalid:boolean; endpointsCount:number; requireSignedVersion:boolean
     offlineRelease:{unavailable?:boolean; current:string|null; previous:string|null; staged:string[]; rollbackAvailable:boolean; cliBackupAvailable:boolean}
   }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { UiBadge, UiButton, UiCard } from '@ui-manager/components'
+import { computed, ref, type VNode } from 'vue'
+import { UiAlert, UiBadge, UiButton, UiCard } from '@ui-manager/components'
 import { native, readStatus, status, statusBusy, statusUnavailable } from '../host'
 import { t } from '../preferences'
 
@@ -25,13 +25,16 @@ const feed = computed(() => {
 const signature = computed(() => {
   switch (result.value?.signatureStatus) {
     case 'verified': return t('签名已验证','Signature verified')
-    case 'invalid': return t('签名无效，请勿安装。','Invalid signature. Do not install.')
+    case 'invalid': return t('签名无效','Invalid signature')
     default: return t('缺少离线信任根，无法验证签名。','No offline trust root. Signature unverified.')
   }
 })
 function availability(value?:boolean) {
   if (value === undefined) return '—'
   return value ? t('可用','Available') : t('无','None')
+}
+function revealWarning({ el }:VNode) {
+  if (el instanceof HTMLElement) el.scrollIntoView({block:'center',behavior:'instant'})
 }
 async function refresh() {
   if (busy.value) return
@@ -74,13 +77,13 @@ async function inspect() {
     <UiCard>
       <div class="bar">
         <h3>{{ t('在线发布源','Release feed') }}</h3>
-        <UiBadge :tone="configured ? 'success' : 'neutral'">{{ feed }}</UiBadge>
+        <UiBadge v-if="info?.pubkeyInvalid" tone="danger">{{ t('校验配置异常','Invalid verification config') }}</UiBadge>
+        <UiBadge v-else :tone="configured ? 'success' : 'neutral'">{{ feed }}</UiBadge>
       </div>
+      <UiAlert v-if="info?.pubkeyInvalid" tone="danger" @vue:mounted="revealWarning">
+        {{ t('更新校验配置异常，文件可能已被篡改，请勿安装更新。','Update verification config is invalid and may have been tampered with. Do not install updates.') }}
+      </UiAlert>
       <p>{{ t('刷新仅读取本机状态，不联网、不下载。','Refresh reads local status only. No network access or downloads.') }}</p>
-      <div v-if="info?.pubkeyConfigured" class="bar">
-        <div><small>{{ t('公钥指纹','Key fingerprint') }}</small><code>{{ info.pubkeyFingerprint }}</code></div>
-        <div><small>{{ t('端点','Endpoints') }}</small><strong>{{ info.endpointsCount }}</strong></div>
-      </div>
       <p v-if="info">{{ info.requireSignedVersion
         ? t('版本号必须与签名中的版本一致。','The version must match the signed version.')
         : t('未强制验证签名中的版本号。','Signed version matching is optional.') }}</p>
@@ -110,15 +113,18 @@ async function inspect() {
       <p v-if="statusUnavailable">{{ t('无法读取桌面状态。','Desktop status unavailable.') }}</p>
       <p v-else-if="statusBusy">{{ t('正在刷新本机状态…','Refreshing local status…') }}</p>
       <p v-else-if="refreshed">{{ t('已刷新本机状态。','Local status refreshed.') }}</p>
-      <UiCard v-if="result" data-update-result>
-        <div class="bar">
-          <h3>{{ t('离线包核验','Bundle inspection') }}</h3>
-          <UiBadge :tone="result.signatureStatus==='verified' ? 'success' : result.signatureStatus==='invalid' ? 'danger' : 'warning'">{{ signature }}</UiBadge>
-        </div>
-        <p>{{ result.version }} · {{ result.channel==='stable' ? t('稳定版','Stable') : t('测试版','Beta') }}</p>
-        <p>{{ t('制品数量','Artifacts') }} {{ result.artifactCount }} · {{ t('声明文件完整','Declared files complete') }}</p>
-      </UiCard>
     </div>
+    <UiCard v-if="result" data-update-result :role="result.signatureStatus==='invalid' ? undefined : 'status'">
+      <div class="bar">
+        <h3>{{ t('离线包核验','Bundle inspection') }}</h3>
+        <UiBadge :tone="result.signatureStatus==='verified' ? 'success' : result.signatureStatus==='invalid' ? 'danger' : 'warning'">{{ signature }}</UiBadge>
+      </div>
+      <UiAlert v-if="result.signatureStatus==='invalid'" tone="danger" @vue:mounted="revealWarning">
+        {{ t('签名校验失败，文件可能已被篡改，请勿安装。','Signature verification failed. Files may have been tampered with. Do not install.') }}
+      </UiAlert>
+      <p>{{ result.version }} · {{ result.channel==='stable' ? t('稳定版','Stable') : t('测试版','Beta') }}</p>
+      <p>{{ t('制品数量','Artifacts') }} {{ result.artifactCount }} · {{ t('声明文件完整','Declared files complete') }}</p>
+    </UiCard>
   </section>
 </template>
 

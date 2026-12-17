@@ -55,34 +55,49 @@ fn cancelled_and_rejected_packages_do_not_expose_paths() {
 }
 
 fn feed_config() -> Value {
-    let packet = B64.encode([b"Ed".as_slice(), &[1; 40]].concat());
-    let key = B64.encode(format!("untrusted comment: temporary\n{packet}\n"));
-    json!({"pubkey":key,"requireSignedVersion":true,
-        "endpoints":["https://example.invalid/latest.json"]})
+    let config: Value = serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
+    config["plugins"]["updater"].clone()
 }
 
 #[test]
-fn only_a_public_key_and_https_endpoint_enable_the_feed() {
-    use sha2::{Digest, Sha256};
-    let mut config = feed_config();
+fn signed_release_feed_exposes_only_status() {
+    let config = feed_config();
+    let url = "https://github.com/Sakana07X/UI-Manager/releases/latest/download/latest.json";
+    assert_eq!(config["endpoints"], json!([url]));
     let payload = diagnostics::status_payload("0.1.0".into(), None, false, Value::Null, &config);
     assert_eq!(payload["updates"], "unconfigured");
     let data = &payload["updateInfo"];
     assert_eq!(data["mode"], "configured");
-    assert_eq!(
-        data["pubkeyFingerprint"],
-        Sha256::digest(config["pubkey"].as_str().unwrap())[..6]
-            .iter()
-            .map(|b| format!("{b:02X}"))
-            .collect::<String>()
-    );
+    assert_eq!(data["pubkeyConfigured"], true);
+    assert_eq!(data["pubkeyInvalid"], false);
     assert_eq!(data["endpointsCount"], 1);
     assert_eq!(data["requireSignedVersion"], true);
-    assert!(!data.to_string().contains("example.invalid"));
-    config["pubkey"] = json!("invalid");
+    assert_eq!(data.as_object().unwrap().len(), 6);
+    assert!(data["offlineRelease"].is_object());
+    assert!(data.get("pubkey").is_none());
+    assert!(data.get("pubkeyFingerprint").is_none());
+    let serialized = data.to_string();
+    assert!(!serialized.contains(config["pubkey"].as_str().unwrap()));
+    assert!(!serialized.contains(url));
+}
+
+#[test]
+fn malformed_keys_warn_but_absent_keys_are_offline_only() {
+    let mut config = feed_config();
+    config.as_object_mut().unwrap().remove("pubkey");
     let data = info(&config, ui_manager_core::storage::home());
     assert_eq!(data["mode"], "offline-only");
-    assert!(data["pubkeyFingerprint"].is_null());
+    assert_eq!(data["pubkeyConfigured"], false);
+    assert_eq!(data["pubkeyInvalid"], false);
+    let packet = B64.encode([0; 42]);
+    let wrong_algorithm = B64.encode(format!("untrusted comment: test\n{packet}\n"));
+    for key in ["", " ", "invalid", &wrong_algorithm] {
+        config["pubkey"] = json!(key);
+        let data = info(&config, ui_manager_core::storage::home());
+        assert_eq!(data["mode"], "offline-only");
+        assert_eq!(data["pubkeyConfigured"], false);
+        assert_eq!(data["pubkeyInvalid"], !key.is_empty());
+    }
 }
 
 #[test]

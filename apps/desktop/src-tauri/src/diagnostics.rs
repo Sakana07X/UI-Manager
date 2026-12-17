@@ -241,7 +241,7 @@ mod tests {
         let status = status_payload("0.0.0".into(), None, false, Value::Null, &Value::Null);
         assert_eq!(status["updates"], "unconfigured");
         assert_eq!(status["updateInfo"]["mode"], "offline-only");
-        assert_eq!(status["updateInfo"]["pubkeyFingerprint"], Value::Null);
+        assert_eq!(status["updateInfo"]["pubkeyInvalid"], false);
         assert!(status["updateInfo"]["offlineRelease"]["staged"].is_array());
         let top = status.get("usage").expect("status publishes usage");
         assert_eq!(top, &Value::Null);
