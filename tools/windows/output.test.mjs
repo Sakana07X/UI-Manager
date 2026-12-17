@@ -39,7 +39,9 @@ test('previous version is derived from the release version',()=>{
     assert.throws(()=>previousVersion(invalid),/Invalid version/)
   }
   assert.match(currentVersion(),/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/)
-  const base=mkdtempSync(join(target,'version-check-'))
+  const parent=confined(root,target)
+  mkdirSync(parent,{recursive:true})
+  const base=mkdtempSync(join(parent,'version-check-'))
   try{
     const config=join(base,'apps/desktop/src-tauri/tauri.conf.json')
     mkdirSync(join(base,'apps/desktop/src-tauri'),{recursive:true})
@@ -49,7 +51,7 @@ test('previous version is derived from the release version',()=>{
     }
     writeFileSync(config,JSON.stringify({version:'4294967295.0.0'}))
     assert.equal(currentVersion(base),'4294967295.0.0')
-  }finally{rmSync(base,{recursive:true,maxRetries:3})}
+  }finally{rmSync(confined(root,base),{recursive:true,maxRetries:3})}
 })
 
 test('only upstream prebuilt native addons skip the user profile check',()=>{
