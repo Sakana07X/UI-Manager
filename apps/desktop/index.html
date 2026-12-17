@@ -21,39 +21,34 @@
     })()
   </script>
   <style>
-    html { --boot-bg:#f5f7fa; --boot-ink:#2457b8; --boot-pane:#fff; background:var(--boot-bg) }
-    html[data-theme=dark] { --boot-bg:#10151e; --boot-ink:#91b9ff; --boot-pane:#0e192b }
-    html[data-ink=swiss-ink] { --boot-ink:#172338 }
-    html[data-ink=swiss-ink][data-theme=dark] { --boot-ink:#f1f5fc }
-    [data-ui-brand] { color:var(--ink,var(--boot-ink)); --pane:var(--ui-text-inverse,var(--boot-pane)) }
+    html { --boot-bg:#f5f7fa; --boot-glass:rgba(245,247,250,.68); --boot-ink:#172338; background:var(--boot-bg) }
+    html[data-theme=dark] { --boot-bg:#10151e; --boot-glass:rgba(16,21,30,.72); --boot-ink:#f1f5fc }
     #app-splash {
       position:fixed; inset:0; z-index:100; display:grid; place-content:center; justify-items:center;
-      gap:1rem; background:var(--boot-bg); color:var(--boot-ink); font:650 1.125rem system-ui,sans-serif;
+      gap:1.125rem; background:var(--boot-glass); color:var(--boot-ink); font:650 1.25rem system-ui,sans-serif;
+      -webkit-backdrop-filter:blur(22px) saturate(145%);
+      backdrop-filter:blur(22px) saturate(145%);
       transition:opacity 220ms ease-out;
     }
-    #app-splash svg {
-      animation:arrive 300ms cubic-bezier(.34,1.45,.64,1) both; border-radius:14px;
-      box-shadow:0 0 0 10px #ffffff12, 0 12px 30px #142d561f;
+    .splash-logo {
+      display:grid; place-content:center; width:112px; height:112px; overflow:hidden; border-radius:25px;
+      animation:arrive 300ms cubic-bezier(.34,1.45,.64,1) both;
+      box-shadow:0 0 0 1px #7996b84d, 0 12px 30px #142d5626;
     }
+    .splash-logo img { width:160px; height:160px }
     #app-splash[data-leaving] { opacity:0; pointer-events:none }
-    @keyframes arrive { from { opacity:0; transform:scale(.88) } to { opacity:1; transform:scale(1) } }
+    @keyframes arrive { from { opacity:0; transform:scale(.86) } to { opacity:1; transform:scale(1) } }
     @media (prefers-reduced-motion:reduce), (forced-colors:active) {
-      #app-splash, #app-splash svg { animation:none; transition:none }
+      #app-splash, .splash-logo { animation:none; transition:none }
     }
-    @media (forced-colors:active) {
-      [data-ui-brand] { forced-color-adjust:none; color:CanvasText; --pane:Canvas }
+    @media (prefers-reduced-transparency:reduce), (forced-colors:active) {
+      #app-splash { background:var(--boot-bg); -webkit-backdrop-filter:none; backdrop-filter:none }
     }
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="brand-mark" viewBox="0 0 28 28">
-      <rect width="28" height="28" rx="7" fill="currentColor" />
-      <path fill="var(--pane)" d="M5 5h18v4H5zM5 11h5v12H5zM12 11h11v7H12zM12 20h8v3h-8z" />
-    </symbol>
-  </svg>
   <div id="app-splash" aria-hidden="true">
-    <svg width="60" height="60" data-ui-brand><use href="#brand-mark" /></svg>
+    <div class="splash-logo"><img src="/src/assets/ui-manager-logo.png" alt="" draggable="false" /></div>
     UI-Manager
   </div>
   <script>setTimeout(() => document.getElementById('app-splash')?.remove(), 1200)</script>

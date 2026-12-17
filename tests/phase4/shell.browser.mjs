@@ -40,7 +40,10 @@ async function run(browser,url,isolated) {
     new MutationObserver(() => {
       const splash=document.getElementById('app-splash')
       if(!splash || splash.dataset.leaving!=='true' || state.length)return
-      state.push(getComputedStyle(splash).pointerEvents,!!document.querySelector('.brand svg'))
+      const style=getComputedStyle(splash)
+      state.push(style.pointerEvents,style.backdropFilter,style.backgroundColor,
+        splash.querySelector('img').src,document.querySelector('.brand img').src,
+        splash.querySelector('.splash-logo').offsetWidth)
     }).observe(document,{attributes:true,subtree:true,attributeFilter:['data-leaving']})
   })
   await page.goto(url)
@@ -61,8 +64,15 @@ async function run(browser,url,isolated) {
   const trigger=page.locator('.settings-open')
   const home=page.locator('#primary-rail a[href$="/connect"]')
   await page.locator('#app-splash').waitFor({state:'detached'})
-  assert.deepEqual(await page.evaluate(()=>window.splashState),['none',true])
-  assert.equal(await page.locator('.brand svg use').getAttribute('href'),'#brand-mark')
+  const icon=await page.locator('link[rel="icon"]').evaluate(link=>link.href)
+  const [pointer,filter,background,...brand]=await page.evaluate(()=>window.splashState)
+  assert.equal(pointer,'none')
+  assert.match(filter,/^blur\(22px\) saturate\((1\.45|145%)\)$/)
+  assert.match(background,/^rgba\(.+, 0\.\d+\)$/)
+  assert.deepEqual(brand,[icon,icon,112])
+  assert.deepEqual(await page.locator('.brand img').evaluate(img=>[
+    img.naturalWidth,img.parentElement.offsetWidth,img.parentElement.offsetHeight
+  ]),[256,30,30])
   assert.deepEqual(await page.locator('.rail-heading').allTextContents(),['工作流','资产库','系统'])
   assert.equal(await page.locator('#primary-rail a').count(),6)
   const toggleExpert = async expected => {

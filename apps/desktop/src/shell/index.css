@@ -51,6 +51,24 @@
   font-size: 1rem;
   letter-spacing: -.03em;
 }
+.brand-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--ui-brand-subtle);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ui-border-strong) 34%, transparent), var(--shadow-sm);
+}
+.brand-mark img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  filter: brightness(.92) contrast(1.2) saturate(1.2);
+}
 .workspace-id, .workspace-tools { font-size: var(--small); color: var(--ui-text-secondary) }
 .workspace-id { padding-inline: .75rem; gap: .5rem }
 .workspace-id strong {
