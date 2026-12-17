@@ -1,4 +1,6 @@
 import test from 'node:test'
+import fs from 'node:fs'
+import {syncBuiltinESMExports} from 'node:module'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync} from 'node:fs'
@@ -225,7 +227,15 @@ test('HTML renders a real project symbol, refuses changed SVG and missing pack k
   assert.equal(read('src/views/HomeView.html'),view)
 })
 
-for (const license of ['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','CC-BY-4.0']) {
+const clauses={
+  'MIT':'Permission is hereby granted, free of charge. Provided "as is" without warranty.',
+  'Apache-2.0':'Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.',
+  'BSD-2-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.',
+  'BSD-3-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors',
+  'ISC':'Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.',
+  'CC-BY-4.0':'Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.',
+}
+for (const [license,body] of Object.entries(clauses)) {
   test('private attribution through CLI, list and desktop copy · '+license,t=>{
     const {workspace,home}=setup(t)
     const run=(...argv)=>cli(workspace,home,...argv)
@@ -234,7 +244,9 @@ for (const license of ['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','C
     writeFileSync(join(workspace,file),'#123456')
     const stage=()=>run('source','stage',file,'--scope','user','--author',args.author,'--license',license)
     assert.throws(stage)
-    const notice='Copyright '+args.author+' · '+license+'\nPermission is hereby granted. Provided as is.'
+    writeFileSync(join(workspace,file+'.license.txt'),args.author)
+    assert.throws(stage)
+    const notice='Copyright '+args.author+' · '+license+'\n'+body
     writeFileSync(join(workspace,file+'.license.txt'),notice)
     run('source','commit',stage().stagingId)
     const act=(op,data,extra)=>desktop({workspace,home,op,args:data,...extra})
@@ -246,7 +258,8 @@ for (const license of ['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','C
     assert.equal(asset.rights.notice,notice)
     assert.equal(asset.rights.license,license)
     assert.equal(asset.provenance[0].license,license)
-    for(const invalid of [undefined,'   ','Other author',notice+'界'.repeat(22000)]){
+    const wrong=license==='BSD-3-Clause'?'BSD-2-Clause':license==='BSD-2-Clause'?'BSD-3-Clause':license==='MIT'?'ISC':'MIT'
+    for(const invalid of [undefined,'   ',args.author,body,'Copyright '+args.author+' '+clauses[wrong],notice+'界'.repeat(22000)]){
       assert.throws(()=>act('stage',{...args,license,notice:invalid},{source:'#123456',ext:'hex'}),/MIT_NOTICE_REQUIRED/)
     }
   })
@@ -258,3 +271,34 @@ test('unsupported or combined licenses cannot authorize private staging',t=>{
     assert.throws(()=>desktop({...env,op:'stage',args:{...args,license},source:'#123456',ext:'hex'}),/RIGHTS_REQUIRED/)
   }
 })
+
+for (const failure of ['lock','stage','both','temporary']) {
+  test('published private asset survives cleanup failure · '+failure,t=>{
+    const env=setup(t)
+    const act=(op,args)=>desktop({...env,op,args,source:mark,ext:'svg'})
+    const {stagingId}=act('stage',args)
+    const stage=join(env.home,'staging/private',stagingId+'.json')
+    const lock=join(env.workspace,'.ui-manager/overrides/import-lock.tmp')
+    const unlink=fs.unlinkSync
+    let attempts=0
+    const fault=t.mock.method(fs,'unlinkSync',path=>{
+      const matches=(path===lock && ['lock','both'].includes(failure)) ||
+        (path===stage && ['stage','both'].includes(failure)) ||
+        (failure==='temporary' && path.includes('.round-mark.svg.') && !attempts++)
+      if(matches)throw Object.assign(Error('busy'),{syscall:'unlink',path})
+      return unlink(path)
+    })
+    syncBuiltinESMExports()
+    let receipt
+    try { receipt=act('commit',{stagingId}) }
+    finally { fault.mock.restore(); syncBuiltinESMExports() }
+    assert.equal(receipt.status,'committed')
+    assert.equal(receipt.cleanupWarning,true)
+    assert.equal(receipt.id,'custom:round-mark')
+    assert.equal(act('list',{}).items[0].id,receipt.id)
+    assert.equal(existsSync(lock),['lock','both'].includes(failure))
+    assert.equal(existsSync(stage),['stage','both'].includes(failure))
+    assert.equal(!!receipt.stageCleanupPending,existsSync(stage))
+    if(existsSync(stage))assert.equal(act('cancel',{stagingId}).status,'cancelled')
+  })
+}

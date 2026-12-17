@@ -3,7 +3,7 @@ import {computed,onBeforeUnmount,ref,watch} from 'vue'
 import {UiButton} from '@ui-manager/components'
 import {native, project, writing, choosing, dirty} from '../host'
 import {t} from '../preferences'
-import {explain,intake,target,type BatchReceipt,type Entry,type Library,type Result,type Scope} from '../assetBridge'
+import {cleanupNote,explain,intake,target,type BatchReceipt,type Entry,type Library,type Result,type Scope} from '../assetBridge'
 import SourceIntake from './SourceIntake.vue'
 
 const scope=ref<Scope>(project.value?.ready && !project.value.readOnly?'project':'global')
@@ -13,15 +13,15 @@ const importing=ref(false)
 const fromGlobal=ref<Entry>()
 const receipt=ref('')
 function admitted(item:Result){
-  receipt.value=(item.status==='committed'?t('已收录：','Added: '):t('已存在：','Already present: '))+item.id
+  receipt.value=(item.status==='committed'?t('已收录：','Added: '):t('已存在：','Already present: '))+item.id+cleanupNote(item)
   importing.value=false
   fromGlobal.value=undefined
   void refresh()
 }
 function batchAdmitted(result:BatchReceipt){
   receipt.value=t('已收录 ','Added ')+result.added.length+t(' 项。',' items.')
-  if(result.failed.length)receipt.value+=t(' 未写入：',' Failed: ')+result.failed.join(', ')
-  if(!result.cleanup)receipt.value+=t(' 部分暂存未清理。',' Some staged items remain.')
+  if(result.failed.length)receipt.value+=t(' 未确认写入：',' Write unconfirmed: ')+result.failed.join(', ')
+  receipt.value+=cleanupNote(result)
   importing.value=false
   void refresh()
 }

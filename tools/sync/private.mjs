@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync, unlinkSync} from 'node:fs'
+import {existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync, unlinkSync} from 'node:fs'
 import {basename, extname, isAbsolute, join, dirname} from 'node:path'
 import {bytes, clean, decode, hash, immutable, inside, isHash, isSlug, read, readJSON, relativeFile, requireThat, safeURL, write} from './io.mjs'
 import {convertPrivate, entryBytes, privateLicenses, validRights, materialHandoff} from './convert.mjs'
@@ -15,9 +15,7 @@ function context(workspace, home, native=false, readonly=false) {
 }
 const namespace = scope => scope==='user' ? 'user-registry' : '.ui-manager/overrides'
 const staged = id => 'staging/private/' + id + '.json'
-function targets(candidate) {
-  return candidate.entries.map(entry => [candidate.folder ? candidate.folder+'/'+entry.path : entry.path, entry])
-}
+const targets = ({entries,folder}) => entries.map(entry => [folder ? folder+'/'+entry.path : entry.path, entry])
 
 async function inputBytes(ctx, input, options, request) {
   if (/^https:/i.test(input)) {
@@ -153,17 +151,28 @@ function disjoint(root,prefix,entries) {
   walk(prefix)
 }
 
+function cleanup(path) {
+  try { unlinkSync(path); return true } catch { return false }
+}
+function publishFile(root,path,data,receipt) {
+  try { write(root,path,data) } catch (error) {
+    if (error.syscall!=='unlink' || !error.path) throw error
+    const dest=lstatSync(inside(root,path),{bigint:true}), temp=lstatSync(error.path,{bigint:true})
+    if (!dest.isFile() || dest.ino!==temp.ino || dest.dev!==temp.dev) throw error
+    receipt.cleanupWarning=true
+    cleanup(error.path)
+  }
+}
 function publish(root,prefix,candidate) {
-  const dest=inside(root,prefix+'/import-lock.tmp',true)
-  write(root,prefix+'/import-lock.tmp',Buffer.from('import'))
+  const dest=write(root,prefix+'/import-lock.tmp',Buffer.from('import')), receipt={status:'duplicate'}
   try {
     const {status}=inspect(root,prefix,candidate)
-    if (status==='duplicate') return status
+    if (status==='duplicate') return receipt
     requireThat(status==='ready','CONFLICT')
     disjoint(root,prefix,candidate.entries)
     if (!candidate.folder) {
-      const [entry]=candidate.entries
-      write(root,prefix+'/'+entry.path,entryBytes(entry))
+      const entry=candidate.entries[0]
+      publishFile(root,prefix+'/'+entry.path,entryBytes(entry),receipt)
     } else {
       const final=inside(root,prefix+'/'+candidate.folder,true)
       // Keep the partial pack outside the recursively scanned registry.
@@ -174,8 +183,9 @@ function publish(root,prefix,candidate) {
         renameSync(temp,final)
       } finally {if (existsSync(temp)) rmSync(temp,{recursive:true})}
     }
-    return 'committed'
-  } finally {unlinkSync(dest)}
+    receipt.status='committed'
+    return receipt
+  } finally {if (!cleanup(dest)) receipt.cleanupWarning=true}
 }
 
 export function commit({workspace,home,input:stagingId,cancel=false},native=false) {
@@ -187,21 +197,18 @@ export function commit({workspace,home,input:stagingId,cancel=false},native=fals
     const {raw}=globalSource(ctx,doc.metadata.original)
     requireThat(raw.equals(Buffer.from(doc.source,'base64')),'CONFLICT')
   }
-  const {scope}=doc.metadata
-  const prefix=namespace(scope)
-  const root=scope==='user'?ctx.home:ctx.root
+  const scope=doc.metadata.scope, prefix=namespace(scope), root=scope==='user'?ctx.home:ctx.root
   if(native){
     const fresh=inspect(root,prefix,candidate)
     requireThat(doc.review===hash(bytes(fresh)) && ['ready','duplicate'].includes(fresh.status),'CONFLICT')
   }
-  const status=publish(root,prefix,candidate)
-  unlinkSync(path)
-  return {status,stagingId,scope,id:candidate.id,paths:targets(candidate).map(([path])=>prefix+'/'+path)}
+  const receipt=publish(root,prefix,candidate)
+  if (!cleanup(path)) Object.assign(receipt,{cleanupWarning:true,stageCleanupPending:true})
+  return {...receipt,stagingId,scope,id:candidate.id,paths:targets(candidate).map(([path])=>prefix+'/'+path)}
 }
 
 function listed(root,dir,relative,target,row) {
-  const raw=read(inside(root,relative),2**21)
-  const text=decode(raw)
+  const raw=read(inside(root,relative),2**21), text=decode(raw)
   let kind,id,rights,version,allowCopy=false
   if (row.name.endsWith('.svg')){
     if(target!=='project'||dir!==namespace(target)+'/icons'||!isSlug(row.name.slice(0,-4)))return

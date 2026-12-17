@@ -3,13 +3,29 @@ import {native, project, choosing, type IntakeCommand} from './host'
 import {t} from './preferences'
 
 export const openLicenses=['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','CC-BY-4.0']
+export function validNotice(license:string,author:string,notice:string) {
+  if (!author || !notice.includes(author) || new TextEncoder().encode(notice).length>65536) return false
+  const body=notice.toLowerCase().replace(/[\s,]+/g,' ')
+  const has=(...terms:string[])=>terms.every(term=>body.includes(term))
+  switch(license){
+    case 'MIT': return has('copyright','permission is hereby granted') &&
+      (has('without warranty') || has('provided','as is'))
+    case 'Apache-2.0': return has('apache license version 2.0','terms and conditions for use reproduction and distribution','grant of copyright license')
+    case 'BSD-2-Clause':
+    case 'BSD-3-Clause': return has('redistribution and use in source and binary forms','redistributions of source code must retain',
+      'redistributions in binary form must reproduce','this disclaimer') && has('neither the name')===(license==='BSD-3-Clause')
+    case 'ISC': return has('permission to use copy modify','distribute this software','disclaims all warranties')
+    case 'CC-BY-4.0': return has('creative commons','attribution 4.0 international','licensed rights','license conditions')
+    default: return false
+  }
+}
 export const libraryRevision=shallowRef(0)
 export type BatchItem={
   name:string; fileName:string; id:string; kind:string; digest:string|null
   status:Preview['status']|'skipped'
 }
 export type Batch={review:string;scope:Scope;items:BatchItem[];truncated:boolean}
-export type BatchReceipt={scope:Scope;added:string[];failed:string[];cleanup:boolean}
+export type BatchReceipt={scope:Scope;added:string[];failed:string[];cleanup:boolean;cleanupWarning?:boolean}
 export type Scope='global'|'project'
 export type Target={scope:Scope;projectId?:string}
 export type Row={path:string;status:string;sha256:string;version?:string;previousVersion?:string}
@@ -21,7 +37,11 @@ export type Preview=Identity & {
 }
 export type Entry=Identity & {copyable?:boolean;path:string;sha256:string;sourceSha256:string;version?:string}
 export type Library={items:Entry[];truncated:boolean}
-export type Result={status:'committed'|'duplicate';id:string;scope:Scope}
+export type Result={status:'committed'|'duplicate';id:string;scope:Scope;cleanupWarning?:boolean}
+export function cleanupNote(receipt:Result|BatchReceipt) {
+  if (!receipt.cleanupWarning && !('cleanup' in receipt && receipt.cleanup===false)) return ''
+  return t(' 部分临时文件未清理，请检查后再导入。',' Some temporary files remain. Check before importing again.')
+}
 export type IconHit={id:string;aliases:string[];usage:string}
 export const iconId=/^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*$/
 

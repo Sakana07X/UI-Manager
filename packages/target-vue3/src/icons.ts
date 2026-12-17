@@ -50,22 +50,33 @@ function license(index: Index, assets: Assets) {
   const text = (src.upstreamRef + '\n' + notice).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   return '<metadata>' + text + '</metadata>'
 }
+const markers = new Map([
+  ['MIT','permission is hereby granted'], ['Apache-2.0','apache license version 2.0'],
+  ['BSD-2-Clause','redistribution and use in source and binary forms'],
+  ['BSD-3-Clause','redistribution and use in source and binary forms'],
+  ['ISC','permission to use copy modify'], ['CC-BY-4.0','attribution 4.0 international'],
+])
+function customNotice(source: string) {
+  const match = /^<!-- (\{.*\}) -->\r?\n/.exec(source)
+  if (!match) return ''
+  const { license, author, notice } = JSON.parse(match[1]!)
+  if (license === 'owned' && notice === undefined) return ''
+  const marker = markers.get(license)
+  if (!marker ||
+      typeof author !== 'string' || !author.trim() || typeof notice !== 'string' ||
+      !notice.includes(author) || Buffer.byteLength(notice) > 65536 ||
+      !notice.toLowerCase().replace(/[\s,]+/g,' ').includes(marker)) {
+    throw new Error('Invalid custom icon notice')
+  }
+  return '<metadata>' + notice.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') + '</metadata>'
+}
 function symbol(name: string, project: Project, assets: Assets, index?: Index) {
   const [prefix,id] = name.split(':')
   slug(id)
   if (name !== prefix + ':' + id) throw new Error('Malformed icon: ' + name)
   if (prefix === 'custom') {
     const source = assets.read('icons/' + id + '.svg','0.0.0-local')
-    const match = /^<!-- (\{.*\}) -->\r?\n/.exec(source)
-    let notice = ''
-    if (match) {
-      const rights = JSON.parse(match[1]!)
-      if (rights.license === 'MIT') {
-        if (typeof rights.notice !== 'string' || !rights.notice) throw new Error('Missing custom icon notice')
-        notice = '<metadata>' + rights.notice.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') + '</metadata>'
-      }
-    }
-    return notice + custom(name, source)
+    return customNotice(source) + custom(name, source)
   }
   if (!index || prefix !== index.prefix) throw new Error('Missing offline icon: ' + name)
   const entry = index.icons[id]

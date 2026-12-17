@@ -78,9 +78,14 @@ impl Batch {
         Ok(())
     }
 
-    fn commit(&mut self) -> Value {
+    fn commit(
+        &mut self,
+        publish: impl Fn(&Pending) -> Result<Value>,
+        discard: impl Fn(&Pending) -> Result<()>,
+    ) -> Value {
         let mut added = Vec::new();
         let mut failed = Vec::new();
+        let mut warning = false;
         for entry in self
             .entries
             .iter_mut()
@@ -88,26 +93,41 @@ impl Batch {
         {
             let result = entry
                 .check(&self.target, &self.review)
-                .and_then(|_| self.target.call("commit", &entry.args(), None));
-            if result.is_ok_and(|v| v["status"] == "committed" && v["id"] == entry.id) {
+                .and_then(|_| publish(entry));
+            if let Ok(v) = result
+                && v["status"] == "committed"
+                && v["id"] == entry.id
+            {
                 added.push(entry.id.clone());
-                entry.status = "committed".into();
+                warning |= v["cleanupWarning"] == true;
+                entry.status = published_status(&v).into();
             } else {
                 failed.push(entry.id.clone());
             }
         }
         self.entries.retain(|item| item.status != "committed");
-        let cleanup = self.cancel(Pending::cancel).is_ok();
-        json!({"scope":self.target.scope,"added":added,"failed":failed,"cleanup":cleanup})
+        warning |= self.cancel(discard).is_err();
+        json!({"scope":self.target.scope,"added":added,"failed":failed,
+            "cleanup":!warning,"cleanupWarning":warning})
     }
 }
 
-pub(super) fn clear() {
-    if let Ok(mut lock) = PENDING_BATCH.try_lock()
-        && let Some(mut old) = lock.take()
-    {
-        let _ = old.cancel(Pending::cancel);
+fn published_status(receipt: &Value) -> &'static str {
+    if receipt["stageCleanupPending"] == true {
+        "cleanup"
+    } else {
+        "committed"
     }
+}
+
+fn drain(batch: &mut Option<Batch>) -> Vec<Pending> {
+    batch.take().map(|b| b.entries).unwrap_or_default()
+}
+
+pub(super) fn clear(single: &mut Option<Pending>) -> Result<()> {
+    let mut lock = PENDING_BATCH.try_lock().map_err(|_| FAILED)?;
+    retire(single.take().into_iter().chain(drain(&mut lock)));
+    Ok(())
 }
 
 fn stage_one(
@@ -144,9 +164,7 @@ fn stage_one(
 
 fn prepare(target: Target, files: scan::Scan, mut args: Value, prefix: &str) -> Result<Value> {
     let mut lock = PENDING_BATCH.lock().map_err(|_| FAILED)?;
-    if let Some(old) = lock.as_mut() {
-        old.cancel(Pending::cancel)?
-    }
+    retire(drain(&mut lock));
     let mut batch = Batch {
         target,
         review: fresh_review()?,
@@ -223,10 +241,11 @@ pub async fn intake_commit_batch<R: tauri::Runtime>(
         let batch = lock.as_mut().ok_or("INVALID_STAGE")?;
         batch.check(&target, &data.review)?;
         batch.approve(owner)?;
-        let result = batch.commit();
-        if batch.entries.is_empty() {
-            *lock = None
-        }
+        let result = batch.commit(
+            |entry| target.call("commit", &entry.args(), None),
+            Pending::cancel,
+        );
+        retire(drain(&mut lock));
         Ok(result)
     })
     .await
@@ -239,6 +258,7 @@ pub async fn intake_cancel_batch<R: tauri::Runtime>(
 ) -> Result<Value> {
     let data: Request = parse(&window, &request)?;
     scoped("intake cancel".into(), move |_| {
+        retire([]);
         let mut lock = PENDING_BATCH.lock().map_err(|_| FAILED)?;
         let batch = lock.as_mut().ok_or("INVALID_STAGE")?;
         if batch.target.scope != data.scope

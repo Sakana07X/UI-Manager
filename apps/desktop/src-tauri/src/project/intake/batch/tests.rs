@@ -44,26 +44,49 @@ fn scratch() -> tempfile::TempDir {
         .unwrap()
 }
 
+#[cfg(test)]
+const LICENSES: [(&str, &str); 6] = [
+    (
+        "MIT",
+        "Permission is hereby granted, free of charge. Provided \"as is\" without warranty.",
+    ),
+    (
+        "Apache-2.0",
+        "Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.",
+    ),
+    (
+        "BSD-2-Clause",
+        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.",
+    ),
+    (
+        "BSD-3-Clause",
+        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors",
+    ),
+    (
+        "ISC",
+        "Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.",
+    ),
+    (
+        "CC-BY-4.0",
+        "Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.",
+    ),
+];
+
 #[test]
 fn licenses_require_bounded_attribution_and_no_paths() {
-    for license in [
-        "MIT",
-        "Apache-2.0",
-        "BSD-2-Clause",
-        "BSD-3-Clause",
-        "ISC",
-        "CC-BY-4.0",
-    ] {
+    for (license, body) in LICENSES {
         let mut choice: Choice = serde_json::from_value(
             json!({"scope":"global","name":"test","author":"Owner","license":license}),
         )
         .unwrap();
         assert_eq!(choice.args().unwrap_err(), "RIGHTS_REQUIRED");
         choice.notice = Some("Owner".into());
+        assert_eq!(choice.args().unwrap_err(), "RIGHTS_REQUIRED");
+        choice.notice = Some(format!("Copyright Owner\n{body}"));
         assert_eq!(choice.args().unwrap()["license"], license);
-        choice.notice = Some(format!("Owner{}", "界".repeat(22000)));
+        choice.notice = Some(format!("Copyright Owner\n{body}{}", "界".repeat(22000)));
         assert!(choice.args().is_err());
-        choice.notice = Some("Other".into());
+        choice.notice = Some(format!("Copyright Other\n{body}"));
         assert!(choice.args().is_err());
     }
     let choice = json!({"scope":"global","name":"","author":"Owner","license":"owned"});
@@ -199,6 +222,43 @@ fn cancelled_batch_discards_all_and_retains_only_failures_for_retry() {
     );
     assert_eq!(calls, ["ready", "conflict", "material-only"]);
     assert_eq!(batch.entries.len(), 1);
+    batch.cancel(|_| Ok(())).unwrap();
+    assert!(batch.entries.is_empty());
+}
+
+#[test]
+fn switched_reviews_keep_only_failed_handles_until_retry() {
+    let mut single = fixture().entries.pop().unwrap();
+    single.staging = "single".into();
+    let mut batch = Some(fixture());
+    let mut queue = Vec::new();
+    let retired = std::iter::once(single).chain(drain(&mut batch));
+    retry(&mut queue, retired, |entry| match entry.staging.as_str() {
+        "single" | "ready" => Err(FAILED),
+        _ => Ok(()),
+    });
+    assert!(batch.is_none());
+    assert_eq!(queue.len(), 2);
+    assert_eq!(queue[0].staging, "single");
+    assert_eq!(queue[1].staging, "ready");
+    retry(&mut queue, [], |_| Err(STALE));
+    assert_eq!(queue.len(), 2);
+    retry(&mut queue, [], |_| Ok(()));
+    assert!(queue.is_empty());
+}
+
+#[test]
+fn committed_batch_distinguishes_cleanup_from_write_failure() {
+    let mut batch = fixture();
+    batch.entries[1].status = "ready".into();
+    let receipt = batch.commit(|item| {
+        if item.id == "conflict" { return Err(FAILED); }
+        Ok(json!({"status":"committed","id":item.id,"cleanupWarning":true,"stageCleanupPending":true}))
+    }, |_| Err(FAILED));
+    assert_eq!(receipt["added"], json!(["ready"]));
+    assert_eq!(receipt["failed"], json!(["conflict"]));
+    assert_eq!(receipt["cleanupWarning"], true);
+    assert_eq!(batch.entries[0].status, "cleanup");
     batch.cancel(|_| Ok(())).unwrap();
     assert!(batch.entries.is_empty());
 }

@@ -5,6 +5,7 @@ import {join} from 'node:path'
 import ts from 'typescript'
 import {build, check, inspect, lock, repair, rowSpans, validate} from '../dist/index.js'
 import {validateProject} from '../../../schemas/validate.mjs'
+import {icons} from '../dist/icons.js'
 import {copy, fixture, lockFile, read, save, settings, state, sum, write} from './compiler.support.mjs'
 
 const layout = 'src/ui-gen/orders-list.layout.vue'
@@ -150,6 +151,31 @@ test('Vue warnings are located and unambiguous fixes alone are idempotent', t =>
   assert.throws(() => inspect('<template><section></template>','invalid.vue'))
   assert.throws(() => repair(root,layout,true),/Not a business/)
 })
+test('private sprites preserve the supplied attribution for each license', () => {
+  const clauses={
+  'MIT':'Permission is hereby granted, free of charge. Provided "as is" without warranty.',
+  'Apache-2.0':'Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.',
+  'BSD-2-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.',
+  'BSD-3-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors',
+  'ISC':'Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.',
+  'CC-BY-4.0':'Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.',
+  }
+  const render=rights=>{
+    const read=()=>'<!-- '+JSON.stringify(rights)+' -->\n<svg><path/></svg>'
+    return icons({icons:{}},new Set(['custom:mark']),{read})['icons-sprite.svg']
+  }
+  assert.doesNotMatch(render({license:'owned',author:'Ada'}),/metadata/)
+  for (const [license,body] of Object.entries(clauses)) {
+    const notice='Copyright Ada & <Team>\n'+body
+    const sprite=render({license,author:'Ada',notice})
+    assert.ok(sprite.includes('<metadata>Copyright Ada &amp; &lt;Team&gt;\n'+body+'</metadata>'))
+    assert.doesNotMatch(sprite,/MIT/)
+    assert.throws(()=>render({license,author:'Ada'}),/notice/)
+    assert.throws(()=>render({license,author:'Other',notice}),/notice/)
+  }
+  assert.throws(()=>render({license:'unknown',author:'Ada',notice:'Ada'}),/notice/)
+})
+
 test('custom symbol, duplicate names, malformed SVG and unknown icon diagnostics', t => {
   const root = copy(t)
   const path = '.ui-manager/overrides/icons'

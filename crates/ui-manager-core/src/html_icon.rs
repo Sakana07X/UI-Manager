@@ -85,23 +85,32 @@ pub(super) fn symbol(id: &str, source: &str) -> Result<String, String> {
     {
         return Err(ERR.into());
     }
-    let mut output = String::new();
-    match text(&rights["license"])? {
-        "owned" => {}
-        "MIT" => {
-            let notice = text(&rights["notice"])?;
-            if !notice.contains(author)
-                || !notice
-                    .to_ascii_lowercase()
-                    .contains("permission is hereby granted")
-            {
-                return Err(ERR.into());
-            }
-            writeln!(output, "<metadata>{}</metadata>", esc(notice)).unwrap()
-        }
+    render_symbol(id, raw, metadata(&rights, author)?)
+}
+
+fn metadata(rights: &Value, author: &str) -> Result<String, String> {
+    let marker = match text(&rights["license"])? {
+        "owned" if rights.get("notice").is_none() => return Ok(String::new()),
+        "MIT" => "permission is hereby granted",
+        "Apache-2.0" => "apache license version 2.0",
+        "BSD-2-Clause" | "BSD-3-Clause" => "redistribution and use in source and binary forms",
+        "ISC" => "permission to use copy modify",
+        "CC-BY-4.0" => "attribution 4.0 international",
         _ => return Err(ERR.into()),
+    };
+    let notice = text(&rights["notice"])?;
+    if author.trim().is_empty() || !notice.contains(author) || notice.len() > 65536 {
+        return Err(ERR.into());
     }
-    render_symbol(id, raw, output)
+    let body = notice
+        .replace(',', " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    if !body.to_ascii_lowercase().contains(marker) {
+        return Err(ERR.into());
+    }
+    Ok(format!("<metadata>{}</metadata>\n", esc(notice)))
 }
 
 fn attributes(el: &BytesStart<'_>, output: &mut String) -> Result<(), String> {
@@ -168,6 +177,59 @@ fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, Stri
             _ => return Err(ERR.into()),
         }
     }
+}
+
+#[cfg(test)]
+const LICENSES: [(&str, &str); 6] = [
+    (
+        "MIT",
+        "Permission is hereby granted, free of charge. Provided \"as is\" without warranty.",
+    ),
+    (
+        "Apache-2.0",
+        "Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.",
+    ),
+    (
+        "BSD-2-Clause",
+        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.",
+    ),
+    (
+        "BSD-3-Clause",
+        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors",
+    ),
+    (
+        "ISC",
+        "Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.",
+    ),
+    (
+        "CC-BY-4.0",
+        "Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.",
+    ),
+];
+
+#[test]
+fn private_symbol_retains_attribution_as_escaped_text() {
+    let render = |rights: &Value| {
+        symbol(
+            "custom:mark",
+            &format!("<!-- {rights} -->\n<svg><path/></svg>"),
+        )
+    };
+    let mut rights =
+        json!({"author":"Ada","scope":"project","sourceSha256":"a".repeat(64),"license":"owned"});
+    assert!(!render(&rights).unwrap().contains("metadata"));
+    for (license, body) in LICENSES {
+        rights["license"] = json!(license);
+        rights["notice"] = Value::Null;
+        assert!(render(&rights).is_err());
+        rights["notice"] = json!(format!("Copyright Ada & <Team>\n{body}"));
+        let output = render(&rights).unwrap();
+        let expected = format!("<metadata>Copyright Ada &amp; &lt;Team&gt;\n{body}</metadata>\n");
+        assert!(output.starts_with(&expected));
+        assert!(!output.contains("MIT"));
+    }
+    rights["license"] = json!("unknown");
+    assert!(render(&rights).is_err());
 }
 
 #[test]

@@ -42,8 +42,19 @@ export function validRights({license,author,notice}) {
   if (!clean(author) || !privateLicenses.has(license)) return false
   if (license==='owned') return notice===undefined
   if (typeof notice!=='string' || !notice.trim() || !notice.includes(author) || Buffer.byteLength(notice)>65536) return false
-  return license!=='MIT' || (/permission is hereby granted/i.test(notice) &&
-    /without warranty|provided .*as is/i.test(notice) && /copyright/i.test(notice))
+  const body=notice.toLowerCase().replace(/[\s,]+/g,' ')
+  const has=(...terms)=>terms.every(term=>body.includes(term))
+  switch(license){
+    case 'MIT': return has('copyright','permission is hereby granted') &&
+      (has('without warranty') || has('provided','as is'))
+    case 'Apache-2.0': return has('apache license version 2.0','terms and conditions for use reproduction and distribution','grant of copyright license')
+    case 'BSD-2-Clause':
+    case 'BSD-3-Clause': return has('redistribution and use in source and binary forms','redistributions of source code must retain',
+      'redistributions in binary form must reproduce','this disclaimer') && has('neither the name')===(license==='BSD-3-Clause')
+    case 'ISC': return has('permission to use copy modify','distribute this software','disclaims all warranties')
+    case 'CC-BY-4.0': return has('creative commons','attribution 4.0 international','licensed rights','license conditions')
+    default: return false
+  }
 }
 
 function privateAsset(asset, rights) {

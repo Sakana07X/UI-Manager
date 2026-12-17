@@ -4,7 +4,7 @@ import {UiButton} from '@ui-manager/components'
 import {t} from '../preferences'
 import {native, project, writing, choosing, dirty} from '../host'
 import {assetRevision,cancelStage,explain,intake,target,validPreview,type Entry,type Preview,type Result,type Scope,type Target} from '../assetBridge'
-import {libraryRevision,openLicenses,validBatch,type Batch,type BatchReceipt} from '../assetBridge'
+import {cleanupNote,libraryRevision,openLicenses,validBatch,validNotice,type Batch,type BatchReceipt} from '../assetBridge'
 import BatchIntakeReview from './intake/BatchIntakeReview.vue'
 import ToolIcon from './ToolIcon.vue'
 
@@ -31,8 +31,7 @@ const allowed=computed(()=>!!native && !choosing.value && !writing.value &&
   (props.scope==='global' || (!!project.value?.ready && !dirty.value)))
 const valid=computed(()=>(!name.value || /^[a-z][a-z0-9-]{0,95}$/.test(name.value)) && !!author.value.trim() &&
   author.value.length<=256 && !/[<>\u0000-\u001f\u007f]/.test(author.value) &&
-  (license.value==='owned' || (openLicenses.includes(license.value) && notice.value.includes(author.value.trim()) &&
-   new TextEncoder().encode(notice.value).length<=65536)))
+  (license.value==='owned' || validNotice(license.value,author.value.trim(),notice.value)))
 const statusLabels=computed(()=>({
   ready:t('可收录','Ready for review'),duplicate:t('已有相同内容','Already present'),
   conflict:t('存在冲突，不能覆盖','Conflict. Existing asset preserved.'),
@@ -112,7 +111,7 @@ async function save(current:Target,item:Preview|Batch,request:number) {
     throw Error('Invalid receipt')
   if(result.status==='committed')changed(current)
   if(request!==generation)return
-  reporting.value=(result.status==='committed' ? t('已收录：','Added: ') : t('已存在：','Already present: '))+result.id
+  reporting.value=(result.status==='committed' ? t('已收录：','Added: ') : t('已存在：','Already present: '))+result.id+cleanupNote(result)
   emit('admitted',result)
 }
 function changed(current:Target) {

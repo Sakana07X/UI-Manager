@@ -68,6 +68,54 @@ fn safe(label: &str) -> bool {
         })
 }
 
+fn valid_notice(license: &str, author: &str, note: &str) -> bool {
+    if note.len() > 65536 || !note.contains(author) {
+        return false;
+    }
+    let body = note
+        .replace(',', " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_ascii_lowercase();
+    license_terms(license, &body)
+}
+
+fn license_terms(license: &str, body: &str) -> bool {
+    let has = |terms: &[&str]| terms.iter().all(|s| body.contains(s));
+    match license {
+        "MIT" => {
+            has(&["copyright", "permission is hereby granted"])
+                && (has(&["without warranty"]) || has(&["provided", "as is"]))
+        }
+        "Apache-2.0" => has(&[
+            "apache license version 2.0",
+            "terms and conditions for use reproduction and distribution",
+            "grant of copyright license",
+        ]),
+        "BSD-2-Clause" | "BSD-3-Clause" => {
+            has(&[
+                "redistribution and use in source and binary forms",
+                "redistributions of source code must retain",
+                "redistributions in binary form must reproduce",
+                "this disclaimer",
+            ]) && has(&["neither the name"]) == (license == "BSD-3-Clause")
+        }
+        "ISC" => has(&[
+            "permission to use copy modify",
+            "distribute this software",
+            "disclaims all warranties",
+        ]),
+        "CC-BY-4.0" => has(&[
+            "creative commons",
+            "attribution 4.0 international",
+            "licensed rights",
+            "license conditions",
+        ]),
+        _ => false,
+    }
+}
+
 impl Choice {
     fn args(&self) -> Result<Value> {
         if self.name.len() > 96
@@ -84,13 +132,7 @@ impl Choice {
         let mut v = json!({"scope":self.scope.native(),"name":self.name,"author":self.author,"license":self.license});
         match (self.license.as_str(), &self.notice) {
             ("owned", None) => {}
-            (
-                "MIT" | "Apache-2.0" | "BSD-2-Clause" | "BSD-3-Clause" | "ISC" | "CC-BY-4.0",
-                Some(note),
-            ) if !note.trim().is_empty()
-                && note.len() <= 65536
-                && note.contains(self.author.trim()) =>
-            {
+            (license, Some(note)) if valid_notice(license, &self.author, note) => {
                 v["notice"] = json!(note)
             }
             _ => return Err("RIGHTS_REQUIRED"),
@@ -227,6 +269,22 @@ struct Pending {
     status: String,
 }
 static PENDING: Mutex<Option<Pending>> = Mutex::new(None);
+static CLEANUP: Mutex<Vec<Pending>> = Mutex::new(Vec::new());
+
+fn retry(
+    queue: &mut Vec<Pending>,
+    items: impl IntoIterator<Item = Pending>,
+    discard: impl Fn(&Pending) -> Result<()>,
+) {
+    queue.extend(items);
+    queue.retain(|item| discard(item).is_err());
+}
+
+// Retired reviews can only be cancelled, using their original target and nonce.
+fn retire(items: impl IntoIterator<Item = Pending>) {
+    let mut queue = CLEANUP.lock().unwrap_or_else(|e| e.into_inner());
+    retry(&mut queue, items, Pending::cancel);
+}
 
 impl Pending {
     fn args(&self) -> Value {
@@ -246,34 +304,19 @@ impl Pending {
     }
 }
 
-// A new selection always invalidates the prior review, even if its staged
-// copy expired on disk. Only a desktop-created nonce is ever cancelled.
 pub(super) fn on_switch(_previous: Option<&Project>) -> Result<()> {
-    batch::clear();
-    if let Some(old) = PENDING.lock().map_err(|_| FAILED)?.take() {
-        let _ = old.cancel();
-    }
-    Ok(())
+    let mut single = PENDING.lock().map_err(|_| FAILED)?;
+    batch::clear(&mut single)
 }
 
 // Never wait on an in-flight OS dialog while the event loop exits.
-// Only the current desktop nonce belongs to this process; no sweeps.
 pub(crate) fn on_exit() {
-    batch::clear();
-    if let Ok(mut lock) = PENDING.try_lock()
-        && let Some(old) = lock.take()
-    {
-        let _ = old.cancel();
+    if let Ok(mut single) = PENDING.try_lock() {
+        let _ = batch::clear(&mut single);
     }
 }
 
-fn stage(
-    target: Target,
-    choice: Option<&Choice>,
-    review: Option<&str>,
-    path: &Path,
-) -> Result<Value> {
-    let path = local(path)?;
+fn source_leaf(path: &Path, scope: Scope, candidate: bool) -> Result<&str> {
     let leaf = path
         .file_name()
         .and_then(|s| s.to_str())
@@ -287,17 +330,28 @@ fn stage(
     if !matches!(
         ext.as_str(),
         "svg" | "css" | "hex" | "json" | "txt" | "md" | "html" | "vue"
-    ) || (choice.is_none() && ext != "json")
+    ) || (candidate && ext != "json")
     {
         return Err("INVALID_INPUT");
     }
-    if ext == "svg" && target.scope != Scope::Project {
+    if ext == "svg" && scope != Scope::Project {
         return Err("CUSTOM_ICON_PROJECT_ONLY");
     }
-    let bytes = fs::metadata(&path).map_err(|_| INVALID)?.len();
-    if bytes == 0 || bytes > if choice.is_some() { 1_048_576 } else { 262_144 } {
+    let bytes = fs::metadata(path).map_err(|_| INVALID)?.len();
+    if bytes == 0 || bytes > if candidate { 262_144 } else { 1_048_576 } {
         return Err("INVALID_INPUT");
     }
+    Ok(leaf)
+}
+
+fn stage(
+    target: Target,
+    choice: Option<&Choice>,
+    review: Option<&str>,
+    path: &Path,
+) -> Result<Value> {
+    let path = local(path)?;
+    let leaf = source_leaf(&path, target.scope, choice.is_none())?;
     let mut pending = PENDING.lock().map_err(|_| FAILED)?;
     let nonce = fresh_review()?;
     let preview = if let Some(choice) = choice {
@@ -305,9 +359,7 @@ fn stage(
             return Err(STALE);
         }
         let args = choice.args()?;
-        if let Some(old) = pending.take() {
-            let _ = old.cancel();
-        }
+        retire(pending.take());
         target.call("stage", &args, Some(&path))?
     } else {
         let old = pending.as_ref().ok_or("INVALID_STAGE")?;
@@ -333,7 +385,7 @@ fn fresh_review() -> Result<String> {
     Ok(format!("{:032x}", u128::from_le_bytes(nonce)))
 }
 
-fn copy_selected(target: Target, data: &CopyRequest) -> Result<Value> {
+fn check_copy(target: &Target, data: &CopyRequest) -> Result<()> {
     if data.scope != Scope::Project
         || target.scope != Scope::Project
         || target.session.as_deref() != Some(data.project_id.as_str())
@@ -355,6 +407,11 @@ fn copy_selected(target: Target, data: &CopyRequest) -> Result<Value> {
     {
         return Err(INVALID);
     }
+    Ok(())
+}
+
+fn copy_selected(target: Target, data: &CopyRequest) -> Result<Value> {
+    check_copy(&target, data)?;
     let nonce = fresh_review()?;
     let args = json!({"id":data.id, "kind":data.kind, "sha256":data.sha256});
     let mut pending = PENDING.lock().map_err(|_| FAILED)?;
@@ -363,9 +420,7 @@ fn copy_selected(target: Target, data: &CopyRequest) -> Result<Value> {
     {
         return Err("UNVERIFIED_PROVENANCE");
     }
-    if let Some(old) = pending.take() {
-        let _ = old.cancel();
-    }
+    retire(pending.take());
     record_preview(
         target,
         &mut pending,
@@ -425,6 +480,7 @@ fn finish(
     cancel: bool,
     approve: impl FnOnce(&Path, &str, bool) -> bool,
 ) -> Result<Value> {
+    retire([]);
     let mut pending = PENDING.lock().map_err(|_| FAILED)?;
     let old = pending.as_ref().ok_or("INVALID_STAGE")?;
     if old.target != *target || old.review != review {
@@ -435,6 +491,24 @@ fn finish(
         *pending = None;
         return Ok(json!({"status":"cancelled"}));
     }
+    authorize(old, target, review, approve)?;
+    let v = target.call("commit", &old.args(), None)?;
+    let result = json!({"scope":target.scope,"status":v["status"],"id":v["id"],
+        "paths":v["paths"],"cleanupWarning":v["cleanupWarning"] == true});
+    if v["stageCleanupPending"] == true {
+        retire(pending.take());
+    } else {
+        *pending = None;
+    }
+    Ok(result)
+}
+
+fn authorize(
+    old: &Pending,
+    target: &Target,
+    review: &str,
+    approve: impl FnOnce(&Path, &str, bool) -> bool,
+) -> Result<()> {
     old.check(target, review)?;
     match old.status.as_str() {
         "ready" => {}
@@ -456,11 +530,7 @@ fn finish(
     {
         return Err("STALE_REVISION");
     }
-    old.check(target, review)?;
-    let v = target.call("commit", &old.args(), None)?;
-    let result = json!({"scope":target.scope,"status":v["status"],"id":v["id"],"paths":v["paths"]});
-    *pending = None;
-    Ok(result)
+    old.check(target, review)
 }
 
 fn picked(owner: isize, pick: picker::Pick) -> Result<Option<PathBuf>> {

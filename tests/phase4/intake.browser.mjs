@@ -42,6 +42,14 @@ const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFil
   join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')].find(path=>path&&existsSync(path))
 const binary=join(root,'target/debug/ui-manager'+(process.platform==='win32'?'.exe':''))
 const issues=[]
+const clauses={
+  'MIT':'Permission is hereby granted, free of charge. Provided "as is" without warranty.',
+  'Apache-2.0':'Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.',
+  'BSD-2-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.',
+  'BSD-3-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors',
+  'ISC':'Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.',
+  'CC-BY-4.0':'Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.',
+}
 const svg='<svg viewBox="0 0 20 20"><script>ignored()</script><circle cx="10" cy="10" r="7"/></svg>'
 try{
   server=await preview({configFile:false,build:{outDir:rendererBuild.outDir??join(root,'apps/desktop/dist')},
@@ -120,7 +128,7 @@ try{
     if(name==='intake_commit' && decline){decline=false;throw Error('operation cancelled')}
     const result=act(name==='intake_cancel'?'cancel':'commit',payload)
     stage=undefined
-    return {...result,scope:args.scope}
+    return {...result,scope:args.scope,cleanupWarning:name==='intake_commit'}
   }
   let batch
   function batchFixture(name,args,act){
@@ -151,7 +159,7 @@ try{
       if(write)added.push(id)
     }
     batch=undefined
-    return commit?{scope:'global',added,failed:[],cleanup:true}:{status:'cancelled'}
+    return commit?{scope:'global',added,failed:[],cleanup:false,cleanupWarning:true}:{status:'cancelled'}
   }
   await page.exposeBinding('intakeFixture',({frame},name,args)=>{
     assert.equal(frame,page.mainFrame())
@@ -232,6 +240,7 @@ try{
   await page.getByText('已取消，未写入资产。').waitFor()
   await commit()
   await el('asset').first().waitFor()
+  assert.match(await el('private-assets').innerText(),/已收录：idea.*部分临时文件未清理/)
   await el('asset').first().locator('summary').click()
   await el('review-copy').click()
   await staged('ready')
@@ -349,9 +358,13 @@ async function checkBatch(page,el){
     await el('intake-license').selectOption(license)
     assert.ok(await el('intake-notice').isVisible())
     assert.ok(await el('intake-files').isDisabled())
+    await el('intake-notice').fill('Local designer')
+    assert.ok(await el('intake-files').isDisabled())
+    await el('intake-notice').fill('Copyright Local designer\n'+clauses[license])
+    assert.ok(await el('intake-files').isEnabled())
   }
   await el('intake-license').selectOption('Apache-2.0')
-  await el('intake-notice').fill('Copyright Local designer · Apache License, Version 2.0')
+  await el('intake-notice').fill('Copyright Local designer\n'+clauses['Apache-2.0'])
   await el('intake-files').click()
   await el('intake-batch').waitFor()
   assert.equal(await el('batch-status=ready').count(),2)
@@ -365,6 +378,7 @@ async function checkBatch(page,el){
   await el('batch-approved').check()
   await el('batch-commit').click()
   await el('asset=mist').waitFor()
+  assert.match(await el('private-assets').innerText(),/已收录 2 项。.*部分临时文件未清理/)
   assert.equal(desktop({workspace,home,op:'list',args:{scope:'user'}}).items.length,3)
   await page.keyboard.press('Escape')
 }
