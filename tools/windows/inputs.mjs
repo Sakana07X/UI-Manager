@@ -9,12 +9,16 @@ export const target=join(root,'target')
 export const native=join(root,'apps/desktop/src-tauri')
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
 export const versionPattern=/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/
-export function previousVersion(version){
+export function parseVersion(version){
   assert.equal(typeof version,'string','Invalid version: '+version)
   assert.match(version,versionPattern,'Invalid version: '+version)
-  const [major,minor,patch]=version.split('.').map(Number)
-  assert([major,minor,patch].every(part=>Number.isSafeInteger(part)&&part<=4294967295),'Invalid version: '+version)
-  assert(major||minor||patch,'Invalid version: '+version)
+  const parts=version.split('.').map(Number)
+  assert(parts.every(part=>Number.isSafeInteger(part)&&part<=4294967295),'Invalid version: '+version)
+  assert(parts.some(part=>part!==0),'Invalid version: '+version)
+  return parts
+}
+export function previousVersion(version){
+  const [major,minor,patch]=parseVersion(version)
   if(patch>0)return major+'.'+minor+'.'+(patch-1)
   if(minor>0)return major+'.'+(minor-1)+'.9'
   return (major-1)+'.9.9'
@@ -22,8 +26,7 @@ export function previousVersion(version){
 // Read lazily so isolated test checkouts can supply their own config.
 export function currentVersion(base=root){
   const config=JSON.parse(readFileSync(join(base,'apps/desktop/src-tauri/tauri.conf.json'),'utf8'))
-  assert.equal(typeof config.version,'string','Invalid release version in tauri.conf.json')
-  assert.match(config.version,versionPattern,'Invalid release version in tauri.conf.json')
+  parseVersion(config.version)
   return config.version
 }
 export function allowedVersions(version=currentVersion()){
