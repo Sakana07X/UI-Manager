@@ -496,6 +496,7 @@
   "tests/phase1/recipes.test.mjs",
   "tests/phase1/scaffold.support.mjs",
   "tests/phase1/scaffold.test.mjs",
+  "tests/phase1/upstream-monitor-security.test.mjs",
   "tests/phase1/upstream-monitor.test.mjs",
   "tests/phase2/connect.browser.mjs",
   "tests/phase2/connect.test.mjs",

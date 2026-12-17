@@ -1,6 +1,7 @@
 // Scheduled upstream monitoring CLI and pure report API. Never writes baseline files.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { loadBaseline } from './upstream-baseline.mjs'
 import { compareUpstream } from './upstream-compare.mjs'
 import { collectLiveSnapshot, DEFAULT_TIMEOUT_MS } from './upstream-live.mjs'
@@ -86,9 +87,10 @@ function checkBaseline() {
 
 function runScan(baseline, snapshot, options) {
   const result = compareUpstream(baseline, snapshot)
-  const markdown = renderMarkdownReport(result)
+  const secrets = process.env.GITHUB_TOKEN ? [process.env.GITHUB_TOKEN] : []
+  const markdown = renderMarkdownReport(result, secrets)
   if (options.outMd) writeOutput(options.outMd, markdown)
-  if (options.outJson) writeOutput(options.outJson, renderJsonReport(result))
+  if (options.outJson) writeOutput(options.outJson, renderJsonReport(result, secrets))
   process.stdout.write(markdown)
 }
 
@@ -103,7 +105,8 @@ async function main(argv) {
   runScan(baseline, snapshot, options)
 }
 
-if (import.meta.main) {
+const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (invoked) {
   const secrets = process.env.GITHUB_TOKEN ? [process.env.GITHUB_TOKEN] : []
   try {
     await main(process.argv.slice(2))

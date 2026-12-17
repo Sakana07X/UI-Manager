@@ -3,6 +3,7 @@ const ALLOWED_HOSTS = new Set(['api.github.com', 'registry.npmjs.org'])
 const REPO_PART = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/
 const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]{0,99}\/)?[a-z0-9][a-z0-9._-]{0,99}$/
 const BRANCH_NAME = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/
+const SPDX_EXPRESSION = /^[A-Za-z0-9][A-Za-z0-9.+-]*(?:\s+(?:AND|OR|WITH)\s+[A-Za-z0-9][A-Za-z0-9.+-]*)*$/i
 
 const SECRET_PATTERNS = [
   [/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [redacted]'],
@@ -125,8 +126,8 @@ export function normalizeLicense(value) {
   if (typeof value !== 'string') return null
   const text = value.trim()
   if (!text || text.length > 120 || /[\x00-\x1f]/.test(text)) return null
-  if (/^(?:noassertion|unknown)$/i.test(text)) return null
-  return text
+  if (/^(?:noassertion|unknown|none|other)$/i.test(text)) return null
+  return SPDX_EXPRESSION.test(text) ? text.toLowerCase() : null
 }
 
 function applyPatterns(input, secrets = []) {

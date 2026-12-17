@@ -1,11 +1,19 @@
 // Public baseline loader: extension manifests and official icon package pins only.
-import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
+import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 
 const DEFAULT_ROOT = resolve(import.meta.dirname, '../..')
 const SOURCE_REF = /^[0-9a-f]{40}$/
 const REPO_URL = /^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})$/
 const ICON_REF = /^(@iconify-json\/[a-z0-9][a-z0-9._-]*)@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/
+const LICENSE_DIR = 'registry/core/shared/icons/licenses'
+const MIT_GRANT = 'Permission is hereby granted, free of charge, to any person obtaining a copy'
+const ICON_RULES = new Map([
+  ['lucide', { sourceId: 'lucide-icons', license: 'ISC', header: 'ISC License', marker: 'The MIT License (MIT) (for the icons listed above)' }],
+  ['tabler', { sourceId: 'tabler-icons', license: 'MIT', header: 'MIT License', marker: MIT_GRANT }],
+  ['ph', { sourceId: 'phosphor-icons', license: 'MIT', header: 'MIT License', marker: MIT_GRANT }],
+  ['heroicons', { sourceId: 'heroicons', license: 'MIT', header: 'MIT License', marker: MIT_GRANT }],
+])
 
 function readJson(path, label) {
   const stat = lstatSync(path, { throwIfNoEntry: false })
@@ -55,56 +63,57 @@ function loadSources(root) {
   return sources
 }
 
-function safeRelativePath(value) {
-  const parts = typeof value === 'string' ? value.split('/') : []
-  const unsafe = typeof value !== 'string' || !value || value.startsWith('/') || /^[A-Za-z]:/.test(value) ||
-    value.includes('\\') || parts.some(part => !part || part === '.' || part === '..')
-  if (unsafe) throw new Error('Unsafe baseline license path')
-  return value
+export function resolveIconRule(sourceId, upstreamRef) {
+  const match = ICON_REF.exec(upstreamRef)
+  if (!match) throw new Error('Invalid icon upstreamRef: ' + sourceId)
+  const pack = match[1].slice('@iconify-json/'.length)
+  const rule = ICON_RULES.get(pack)
+  if (!rule || rule.sourceId !== sourceId) throw new Error('Unregistered icon package: ' + sourceId)
+  return {
+    packageName: match[1], version: match[2], pack, rule, licensePath: LICENSE_DIR + '/' + pack + '.txt',
+  }
 }
 
-function detectLicense(text) {
-  const head = text.slice(0, 4096).toLowerCase()
-  if (head.includes('isc license') || head.includes('permission to use, copy, modify, and/or distribute')) return 'ISC'
-  if (head.includes('mit license') || head.includes('permission is hereby granted, free of charge')) return 'MIT'
-  if (head.includes('apache license') && head.includes('version 2.0')) return 'Apache-2.0'
-  if (head.includes('bsd 3-clause')) return 'BSD-3-Clause'
-  if (head.includes('bsd 2-clause')) return 'BSD-2-Clause'
-  return null
+function readVerifiedFile(root, relative, label) {
+  const parts = relative.split('/')
+  let current = root
+  for (let index = 0; index < parts.length; index += 1) {
+    current = join(current, parts[index])
+    const stat = lstatSync(current, { throwIfNoEntry: false })
+    const last = index === parts.length - 1
+    if (!stat || stat.isSymbolicLink() || (last ? !stat.isFile() : !stat.isDirectory())) {
+      throw new Error(label + ': invalid or linked path')
+    }
+  }
+  if (!resolve(current).startsWith(resolve(root) + sep)) throw new Error(label + ': path escapes root')
+  const size = lstatSync(current).size
+  if (size === 0 || size > 1024 * 1024) throw new Error(label + ': file size is invalid')
+  return readFileSync(current, 'utf8')
 }
 
-function readLicense(root, licensePath) {
-  const relative = safeRelativePath(licensePath)
-  const base = realpathSync(root)
-  const full = resolve(base, relative)
-  if (!full.startsWith(base + sep)) throw new Error('Baseline license path escapes root')
-  const stat = lstatSync(full, { throwIfNoEntry: false })
-  if (!stat || stat.isSymbolicLink() || !stat.isFile()) throw new Error('Missing public license file: ' + relative)
-  const real = realpathSync(full)
-  if (!real.startsWith(base + sep)) throw new Error('Baseline license path escapes root')
-  if (stat.size === 0 || stat.size > 1024 * 1024) throw new Error('Invalid public license file size: ' + relative)
-  return readFileSync(real, 'utf8')
+function verifyLicenseText(rule, text, sourceId) {
+  const lines = text.replaceAll('\r\n', '\n').split('\n').map(line => line.trim()).filter(Boolean)
+  if (lines[0] !== rule.header || !lines.includes(rule.marker)) {
+    throw new Error('Unexpected public license text: ' + sourceId)
+  }
+  return rule.license
 }
 
 function validateIcon(entry, root) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('Invalid icon lock entry')
   const sourceId = assertText(entry.sourceId, 'icon.sourceId', 100)
   const upstreamRef = assertText(entry.upstreamRef, 'icon.upstreamRef', 200)
-  const match = ICON_REF.exec(upstreamRef)
-  if (!match) throw new Error('Invalid icon upstreamRef: ' + sourceId)
+  const resolved = resolveIconRule(sourceId, upstreamRef)
   const version = assertText(entry.version, 'icon.version', 80)
-  if (match[2] !== version) throw new Error('Icon upstreamRef version mismatch: ' + sourceId)
-  const text = readLicense(root, entry.licensePath)
+  if (resolved.version !== version) throw new Error('Icon upstreamRef version mismatch: ' + sourceId)
+  if (entry.licensePath !== resolved.licensePath) throw new Error('Unexpected icon license path: ' + sourceId)
+  const text = readVerifiedFile(root, resolved.licensePath, 'icon license')
+  const license = verifyLicenseText(resolved.rule, text, sourceId)
   const declared = typeof entry.license === 'string' ? entry.license.trim() : ''
-  const registered = declared || detectLicense(text)
+  if (declared && declared.toLowerCase() !== license.toLowerCase()) throw new Error('Icon license mismatch: ' + sourceId)
   return {
-    kind: 'npm',
-    sourceId,
-    upstreamRef,
-    package: match[1],
-    version,
-    licensePath: entry.licensePath,
-    license: registered || null,
+    kind: 'npm', sourceId, upstreamRef, package: resolved.packageName, version,
+    licensePath: resolved.licensePath, license,
   }
 }
 
@@ -120,6 +129,6 @@ function loadIcons(root) {
 export function loadBaseline(root = DEFAULT_ROOT) {
   const base = resolve(root)
   const stat = lstatSync(base, { throwIfNoEntry: false })
-  if (!stat || !stat.isDirectory()) throw new Error('Baseline root is not a directory')
+  if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('Baseline root is not a directory')
   return { schemaVersion: 1, sources: loadSources(base), icons: loadIcons(base) }
 }

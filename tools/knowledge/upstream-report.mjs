@@ -4,8 +4,13 @@ import { sanitizeDocument, sanitizeText } from './upstream-security.mjs'
 const REPORT_ORDER = ['license-drift', 'update-available', 'fetch-error', 'up-to-date']
 const SUMMARY_ORDER = ['up-to-date', 'update-available', 'license-drift', 'fetch-error']
 
-function field(value) {
-  return sanitizeText(value ?? 'n/a')
+function escapeMarkdown(text) {
+  return text.replace(/\\/g, '\\\\').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/([`*_[\]()|])/g, '\\$1')
+}
+
+function field(value, secrets = []) {
+  return escapeMarkdown(sanitizeText(value ?? 'n/a', secrets))
 }
 
 function summaryLines(result) {
@@ -26,6 +31,16 @@ function blockingLines(result) {
   ]
 }
 
+function warningLines(result) {
+  const count = Number(result?.summary?.['fetch-error'] ?? 0)
+  if (!count) return []
+  return [
+    '## Verification warnings', '',
+    `> **WARNING:** ${count} upstream check(s) failed or were incomplete; results may be partial.`,
+    '> Do not treat missing upstream data as an up-to-date result.', '',
+  ]
+}
+
 function formatRegistered(entry) {
   const value = entry?.registered ?? {}
   if (entry?.kind === 'github') {
@@ -38,26 +53,26 @@ function formatUpstream(entry) {
   const value = entry?.upstream ?? {}
   if (entry?.kind === 'github') {
     const branch = value.defaultBranch ? `, branch ${value.defaultBranch}` : ''
-    return `ref ${value.ref}, license ${value.license ?? 'UNKNOWN'}${branch}`
+    return `ref ${value.ref ?? 'UNKNOWN'}, license ${value.license ?? 'UNKNOWN'}${branch}`
   }
-  return `version ${value.version}, license ${value.license ?? 'UNKNOWN'}`
+  return `version ${value.version ?? 'UNKNOWN'}, license ${value.license ?? 'UNKNOWN'}`
 }
 
-function entryLines(entry) {
-  const lines = [`- **${field(entry.id)}** (\`${field(entry.kind)}\`) — ${field(entry.detail)}`]
-  lines.push(`  - registered: ${field(formatRegistered(entry))}`)
-  if (entry.upstream) lines.push(`  - upstream: ${field(formatUpstream(entry))}`)
+function entryLines(entry, secrets) {
+  const lines = [`- **${field(entry.id, secrets)}** (\`${field(entry.kind, secrets)}\`) — ${field(entry.detail, secrets)}`]
+  lines.push(`  - registered: ${field(formatRegistered(entry), secrets)}`)
+  if (entry.upstream) lines.push(`  - upstream: ${field(formatUpstream(entry), secrets)}`)
   if (Array.isArray(entry.changes) && entry.changes.length) {
-    lines.push(`  - changes: ${entry.changes.map(change => field(change)).join('; ')}`)
+    lines.push(`  - changes: ${entry.changes.map(change => field(change, secrets)).join('; ')}`)
   }
-  if (entry.error) lines.push(`  - error: ${field(entry.error)}`)
+  if (entry.error) lines.push(`  - error: ${field(entry.error, secrets)}`)
   return lines
 }
 
-function statusSection(status, rows) {
+function statusSection(status, rows, secrets) {
   const lines = [`## ${status} (${rows.length})`, '']
   if (!rows.length) return [...lines, '_None._', '']
-  for (const entry of rows) lines.push(...entryLines(entry))
+  for (const entry of rows) lines.push(...entryLines(entry, secrets))
   lines.push('')
   return lines
 }
@@ -75,42 +90,47 @@ function checklistLines() {
   ]
 }
 
-export function renderMarkdownReport(result) {
+export function renderMarkdownReport(result, secrets = []) {
   const rows = Array.isArray(result?.results) ? result.results : []
   const lines = [
     '# Upstream Monitor Report', '',
-    `- Mode: \`${field(result?.mode ?? 'unknown')}\``,
-    `- Generated: ${field(result?.generatedAt ?? 'unknown')}`,
+    `- Mode: \`${field(result?.mode ?? 'unknown', secrets)}\``,
+    `- Generated: ${field(result?.generatedAt ?? 'unknown', secrets)}`,
     `- Blocking license drift: ${result?.blocking ? 'yes' : 'no'}`, '',
     '## Summary', '',
     ...summaryLines(result), '',
     ...blockingLines(result),
+    ...warningLines(result),
   ]
   for (const status of REPORT_ORDER) {
-    lines.push(...statusSection(status, rows.filter(row => row.status === status)))
+    lines.push(...statusSection(status, rows.filter(row => row.status === status), secrets))
   }
   lines.push(...checklistLines())
-  return sanitizeDocument(lines.join('\n') + '\n')
+  return sanitizeDocument(lines.join('\n') + '\n', secrets)
 }
 
-function cleanValue(value) {
-  if (typeof value === 'string') return sanitizeText(value)
-  if (Array.isArray(value)) return value.map(cleanValue)
+function cleanValue(value, secrets = []) {
+  if (typeof value === 'string') return sanitizeText(value, secrets)
+  if (Array.isArray(value)) return value.map(item => cleanValue(item, secrets))
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [sanitizeText(key), cleanValue(item)]))
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+      sanitizeText(key, secrets), cleanValue(item, secrets),
+    ]))
   }
   return value
 }
 
-export function renderJsonReport(result) {
+export function renderJsonReport(result, secrets = []) {
   const payload = {
     schemaVersion: 1,
     mode: result?.mode ?? 'unknown',
     generatedAt: result?.generatedAt ?? null,
     summary: result?.summary ?? {},
     blocking: Boolean(result?.blocking),
+    degraded: Boolean(result?.degraded),
     needsReview: Boolean(result?.needsReview),
     results: Array.isArray(result?.results) ? result.results : [],
   }
-  return JSON.stringify(cleanValue(payload), null, 2) + '\n'
+  const text = JSON.stringify(cleanValue(payload, secrets), null, 2) + '\n'
+  return sanitizeDocument(text, secrets)
 }

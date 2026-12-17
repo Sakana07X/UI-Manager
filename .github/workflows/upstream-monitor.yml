@@ -26,6 +26,7 @@ jobs:
       needs_review: ${{ steps.findings.outputs.needs_review }}
       drift_ids: ${{ steps.findings.outputs.drift_ids }}
       update_ids: ${{ steps.findings.outputs.update_ids }}
+      error_ids: ${{ steps.findings.outputs.error_ids }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -55,10 +56,12 @@ jobs:
           const ids = status => rows.filter(row => row.status === status).map(row => row.id).join(",");
           const drift = ids("license-drift");
           const updates = ids("update-available");
+          const errors = ids("fetch-error");
           const lines = [
-            `needs_review=${drift || updates ? "true" : "false"}`,
+            `needs_review=${drift || updates || errors ? "true" : "false"}`,
             `drift_ids=${drift}`,
             `update_ids=${updates}`,
+            `error_ids=${errors}`,
           ];
           appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
           '
@@ -90,8 +93,10 @@ jobs:
       - name: Update single tracking issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           DRIFT_IDS: ${{ needs.monitor.outputs.drift_ids }}
           UPDATE_IDS: ${{ needs.monitor.outputs.update_ids }}
+          ERROR_IDS: ${{ needs.monitor.outputs.error_ids }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -101,14 +106,23 @@ jobs:
             '' \
             "- License drift (blocking): ${DRIFT_IDS:-none}" \
             "- Updates available: ${UPDATE_IDS:-none}" \
+            "- Fetch errors: ${ERROR_IDS:-none}" \
             '' \
             'Review the workflow run summary and report artifact. No repository files were modified automatically.' \
             '' \
             "Run: ${RUN_URL}")"
-          number="$(gh issue list --state all --limit 100 --json number,title \
-            --jq '.[] | select(.title == "[Upstream Monitor] Scheduled review") | .number' | sed -n '1p')"
-          if [ -n "$number" ]; then
-            gh issue edit "$number" --body "$body"
-          else
-            gh issue create --title "$title" --body "$body"
+          match="$(gh issue list --repo "$GH_REPO" --state all --limit 20 \
+            --search 'in:title "Upstream Monitor" author:app/github-actions' \
+            --json number,title,author,state \
+            --jq '.[] | select(.title == "[Upstream Monitor] Scheduled review" and .author.login == "github-actions[bot]") | "\(.number) \(.state)"' \
+            | sed -n '1p')"
+          number="${match%% *}"
+          state="${match##* }"
+          if [ -z "$number" ]; then
+            gh issue create --repo "$GH_REPO" --title "$title" --body "$body"
+            exit 0
           fi
+          if [ "$state" = "CLOSED" ]; then
+            gh issue reopen "$number" --repo "$GH_REPO"
+          fi
+          gh issue edit "$number" --repo "$GH_REPO" --body "$body"

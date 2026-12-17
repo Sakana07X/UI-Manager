@@ -70,27 +70,30 @@ export function extractVersion(value) {
   return VERSION_PATTERN.test(text) ? text : null
 }
 
-function repoFromUrl(url) {
-  const match = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/.exec(String(url ?? ''))
-  if (!match) throw new Error('Invalid GitHub source URL')
-  return match[1]
-}
-
 export async function fetchGitHubObservation(source, options = {}) {
-  const repoText = typeof source.repo === 'string' ? source.repo : repoFromUrl(source.url)
-  const { owner, name } = validateRepo(repoText)
+  const { owner, name } = validateRepo(source.repo)
   const repo = owner + '/' + name
   const timeoutMs = resolveTimeout(options.timeoutMs)
   const deadline = Date.now() + timeoutMs
   const info = await fetchJson(githubRepoUrl(repo), { ...options, timeoutMs })
-  const branch = validateBranch(info?.default_branch)
   const license = extractLicense(info?.license)
-  const remaining = deadline - Date.now()
-  if (remaining < 1) throw new Error('Upstream request timed out')
-  const commit = await fetchJson(githubCommitUrl(repo, branch), { ...options, timeoutMs: remaining })
-  const ref = commit?.sha
-  if (typeof ref !== 'string' || !SHA_PATTERN.test(ref)) throw new Error('Upstream commit SHA is invalid')
-  return { status: 'ok', defaultBranch: branch, ref, license }
+  let branch = null
+  try {
+    branch = validateBranch(info?.default_branch)
+    const remaining = deadline - Date.now()
+    if (remaining < 1) throw new Error('Upstream request timed out')
+    const commit = await fetchJson(githubCommitUrl(repo, branch), { ...options, timeoutMs: remaining })
+    const ref = commit?.sha
+    if (typeof ref !== 'string' || !SHA_PATTERN.test(ref)) throw new Error('Upstream commit SHA is invalid')
+    return { status: 'ok', defaultBranch: branch, ref, license }
+  } catch (error) {
+    const secrets = typeof options.token === 'string' ? [options.token] : []
+    return {
+      status: 'partial', license,
+      ...(branch ? { defaultBranch: branch } : {}),
+      error: sanitizeText(error, secrets) || 'Upstream commit request failed',
+    }
+  }
 }
 
 export async function fetchNpmObservation(icon, options = {}) {
