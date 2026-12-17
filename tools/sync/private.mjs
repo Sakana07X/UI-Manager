@@ -50,8 +50,7 @@ function current(root, path) {
 
 function inspect(root, prefix, candidate) {
   const rows=targets(candidate).map(([path,entry])=>{
-    const old=current(root,prefix+'/'+path)
-    const data=entryBytes(entry)
+    const old=current(root,prefix+'/'+path), data=entryBytes(entry)
     const status=old===null ? 'new' : old.equals(data) ? 'duplicate' : 'conflict'
     let previousVersion
     try { previousVersion=JSON.parse(decode(old)).version } catch {}
@@ -75,8 +74,7 @@ export async function stage({workspace,home,input,scope='project',license,author
   name ??= basename(input,extname(input)).toLowerCase().replace(/[^a-z0-9-]+/g,'-')
   requireThat(isSlug(name) && clean(author) && privateLicenses.has(license),'RIGHTS_REQUIRED')
   const {source,notice,url}=await inputBytes(ctx,input,{author,license},request)
-  const metadata={scope,name,ext,license,author,notice,url}
-  return prepare(ctx,source,metadata,false)
+  return prepare(ctx,source,{scope,name,ext,license,author,notice,url},false)
 }
 
 function prepare(ctx,source,metadata,native) {
@@ -91,12 +89,11 @@ function prepare(ctx,source,metadata,native) {
   if (native) Object.assign(doc,{nonce:randomUUID(),review:hash(bytes(preview))})
   const stagingId=hash(bytes(doc))
   const material=candidate.material?.slice(0,4000)
-  const handoff=materialHandoff(metadata,material)
   immutable(ctx.home,staged(stagingId),bytes(doc))
   const asset=candidate.entries[0]?.asset
   return {stagingId,scope,license,author,kind:candidate.kind,id:candidate.id,...preview,ext,bytes:source.length,
     sourceSha256:hash(source),materialSha256,adjusted:asset?.adjusted,unsupported:asset?.unsupported,
-    material,handoff,truncated:material?material.length<candidate.material.length:undefined,canCancel:true,
+    material,handoff:materialHandoff(metadata,material),truncated:material?material.length<candidate.material.length:undefined,canCancel:true,
     copiedFrom:metadata.original?'global':undefined,
     candidate:materialSha256||metadata.original?asset:undefined}
 }
@@ -157,7 +154,11 @@ function cleanup(path) {
 function publishFile(root,path,data,receipt) {
   try { write(root,path,data) } catch (error) {
     if (error.syscall!=='unlink' || !error.path) throw error
-    const dest=lstatSync(inside(root,path),{bigint:true}), temp=lstatSync(error.path,{bigint:true})
+    let dest,temp
+    try {
+      dest=lstatSync(inside(root,path),{bigint:true})
+      temp=lstatSync(error.path,{bigint:true})
+    } catch { throw error }
     if (!dest.isFile() || dest.ino!==temp.ino || dest.dev!==temp.dev) throw error
     receipt.cleanupWarning=true
     cleanup(error.path)
@@ -212,7 +213,7 @@ function listed(root,dir,relative,target,row) {
   let kind,id,rights,version,allowCopy=false
   if (row.name.endsWith('.svg')){
     if(target!=='project'||dir!==namespace(target)+'/icons'||!isSlug(row.name.slice(0,-4)))return
-    rights=JSON.parse(/^<!-- (.+) -->\r?\n/.exec(text)?.[1]??'null')
+    rights=JSON.parse(/^<!-- ([^\r\n]+) -->\r?\n/.exec(text)?.[1]??'null')
     kind='icon';id='custom:'+row.name.slice(0,-4)
   } else {
     const asset=JSON.parse(text)
@@ -249,8 +250,7 @@ function list(ctx,scope) {
       for(const row of readdirSync(path,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name,'en'))){
         if(--remaining<0 || items.length>=256){truncated=true;break}
         if(row.isSymbolicLink())continue
-        const relative=dir+'/'+row.name
-        visit(row,dir,relative,depth)
+        visit(row,dir,dir+'/'+row.name,depth)
       }
     }
     scan(namespace(target),0)
@@ -268,25 +268,20 @@ function copyable(asset,path) {
 }
 function globalSource(ctx,{id,kind,sha256}) {
   requireThat(!ctx.userOnly && isSlug(id) && promotable.has(kind) && isHash(sha256),'INVALID_SCOPE')
-  const path='user-registry/'+kind+'s/'+id+'.'+kind+'.json'
-  const raw=read(inside(ctx.home,path),1048576)
+  const path='user-registry/'+kind+'s/'+id+'.'+kind+'.json', raw=read(inside(ctx.home,path))
   requireThat(hash(raw)===sha256,'CONFLICT')
-  const data=JSON.parse(decode(raw))
-  const rights=data.rights
+  const data=JSON.parse(decode(raw)), rights=data.rights
   requireThat(copyable(data,path) && rights?.scope==='user' && validRights(rights) && isHash(rights.sourceSha256),'UNVERIFIED_PROVENANCE')
   return {raw,rights}
 }
-function copy(ctx,{id,kind,sha256}) {
-  const original={id,kind,sha256}
-  const {raw,rights}=globalSource(ctx,original)
-  const {author,license,notice}=rights
-  return prepare(ctx,raw,{name:id,scope:'project',ext:'json',license,author,notice,original},true)
-}
-
 export function desktop({workspace,home,op,args,source,ext}) {
   const ctx=context(workspace,home,true,op==='list')
   if (op==='list') return list(ctx,args.scope)
-  if (op==='copy') return copy(ctx,args)
+  if (op==='copy') {
+    const {id,kind,sha256}=args, original={id,kind,sha256}
+    const {raw,rights:{author,license,notice}}=globalSource(ctx,original)
+    return prepare(ctx,raw,{name:id,scope:'project',ext:'json',license,author,notice,original},true)
+  }
   if (op==='commit'||op==='cancel')return commit({workspace,home,input:args.stagingId,cancel:op==='cancel'},true)
   requireThat(typeof source==='string','INVALID_INPUT')
   if(op==='candidate'){

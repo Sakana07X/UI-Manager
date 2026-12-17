@@ -98,8 +98,10 @@ fn license_terms(license: &str, body: &str) -> bool {
                 "redistribution and use in source and binary forms",
                 "redistributions of source code must retain",
                 "redistributions in binary form must reproduce",
-                "this disclaimer",
+                "this list of conditions",
+                "following disclaimer",
             ]) && has(&["neither the name"]) == (license == "BSD-3-Clause")
+                && has(&["endorse or promote"]) == (license == "BSD-3-Clause")
         }
         "ISC" => has(&[
             "permission to use copy modify",

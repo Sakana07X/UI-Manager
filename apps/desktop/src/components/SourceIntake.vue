@@ -142,10 +142,8 @@ async function act(commit:boolean) {
     approved.value=false
     if(commit){name.value='';author.value='';notice.value='';license.value=''}
   } catch(error) {
-    if(request!==generation){
-      if(commit)void cancelStage(current,item.review,'items' in item).catch(()=>{})
-      return
-    }
+    if(request!==generation && commit)void cancelStage(current,item.review,'items' in item).catch(()=>{})
+    if(request!==generation)return
     approved.value=false
     failed.value=explain(error)
     if (/STALE|INVALID_SESSION|INVALID_STAGE/.test(String(error))) {
@@ -154,8 +152,13 @@ async function act(commit:boolean) {
     }
   } finally {
     if (commit) {committing=false;writing.value=false}
-    if(request===generation) {pending.value=false;await nextTick();if (!preview.value) nameField.value?.focus()}
+    if(request===generation)await focusNext(request)
   }
+}
+async function focusNext(request:number) {
+  pending.value=false
+  await nextTick()
+  if(request===generation && !selection.value)nameField.value?.focus()
 }
 async function copyMaterial(){
   const item=preview.value

@@ -50,22 +50,30 @@ function license(index: Index, assets: Assets) {
   const text = (src.upstreamRef + '\n' + notice).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   return '<metadata>' + text + '</metadata>'
 }
-const markers = new Map([
-  ['MIT','permission is hereby granted'], ['Apache-2.0','apache license version 2.0'],
-  ['BSD-2-Clause','redistribution and use in source and binary forms'],
-  ['BSD-3-Clause','redistribution and use in source and binary forms'],
-  ['ISC','permission to use copy modify'], ['CC-BY-4.0','attribution 4.0 international'],
-])
+function licenseTerms(license: string, notice: string) {
+  const body=notice.toLowerCase().replace(/[\s,]+/g,' ')
+  const has=(...terms:string[])=>terms.every(term=>body.includes(term))
+  switch(license){
+    case 'MIT': return has('copyright','permission is hereby granted') &&
+      (has('without warranty') || has('provided','as is'))
+    case 'Apache-2.0': return has('apache license version 2.0','terms and conditions for use reproduction and distribution','grant of copyright license')
+    case 'BSD-2-Clause':
+    case 'BSD-3-Clause': return has('redistribution and use in source and binary forms','redistributions of source code must retain',
+      'redistributions in binary form must reproduce','this list of conditions','following disclaimer') &&
+      has('neither the name')===(license==='BSD-3-Clause') && has('endorse or promote')===(license==='BSD-3-Clause')
+    case 'ISC': return has('permission to use copy modify','distribute this software','disclaims all warranties')
+    case 'CC-BY-4.0': return has('creative commons','attribution 4.0 international','licensed rights','license conditions')
+    default: return false
+  }
+}
 function customNotice(source: string) {
-  const match = /^<!-- (\{.*\}) -->\r?\n/.exec(source)
+  const match = /^<!-- (\{[^\r\n]*\}) -->\r?\n/.exec(source)
   if (!match) return ''
   const { license, author, notice } = JSON.parse(match[1]!)
   if (license === 'owned' && notice === undefined) return ''
-  const marker = markers.get(license)
-  if (!marker ||
-      typeof author !== 'string' || !author.trim() || typeof notice !== 'string' ||
+  if (typeof author !== 'string' || !author.trim() || typeof notice !== 'string' ||
       !notice.includes(author) || Buffer.byteLength(notice) > 65536 ||
-      !notice.toLowerCase().replace(/[\s,]+/g,' ').includes(marker)) {
+      !licenseTerms(license, notice)) {
     throw new Error('Invalid custom icon notice')
   }
   return '<metadata>' + notice.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') + '</metadata>'

@@ -42,11 +42,12 @@ const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFil
   join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')].find(path=>path&&existsSync(path))
 const binary=join(root,'target/debug/ui-manager'+(process.platform==='win32'?'.exe':''))
 const issues=[]
+const bsd=readFileSync(new URL('../../tools/windows/licenses/alloc-stdlib.txt',import.meta.url),'utf8')
 const clauses={
   'MIT':'Permission is hereby granted, free of charge. Provided "as is" without warranty.',
   'Apache-2.0':'Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.',
-  'BSD-2-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.',
-  'BSD-3-Clause':'Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors',
+  'BSD-2-Clause':bsd.replace(/^3\. [^\r\n]+\r?\n/m,''),
+  'BSD-3-Clause':bsd,
   'ISC':'Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.',
   'CC-BY-4.0':'Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.',
 }
@@ -259,6 +260,7 @@ try{
   await checkBatch(page,el)
   assert.equal(batch,undefined)
   assert.equal(calls.filter(c=>c==='intake_cancel_batch').length,1)
+  await checkProjectScope(page,el)
   await checkKit(page,el)
   await icons()
   await el('icon-query').fill('查找')
@@ -373,6 +375,7 @@ async function checkBatch(page,el){
   assert.ok(await el('batch-commit').isDisabled())
   await el('batch-cancel').click()
   await el('intake-folder').waitFor()
+  assert.ok(await el('intake-name').evaluate(input=>document.activeElement===input))
   assert.equal(desktop({workspace,home,op:'list',args:{scope:'user'}}).items.length,1)
   await el('intake-folder').click()
   await el('batch-approved').check()
@@ -381,6 +384,25 @@ async function checkBatch(page,el){
   assert.match(await el('private-assets').innerText(),/已收录 2 项。.*部分临时文件未清理/)
   assert.equal(desktop({workspace,home,op:'list',args:{scope:'user'}}).items.length,3)
   await page.keyboard.press('Escape')
+}
+
+async function checkProjectScope(page,el){
+  await el('private-scope').selectOption('project')
+  await page.evaluate(()=>{
+    const api=window.__TAURI__.core
+    const invoke=api.invoke
+    api.invoke=(name,args)=>{
+      if(name!=='project_choose')return invoke(name,args)
+      api.invoke=invoke
+      return new Promise(resolve=>{window.cancelChoice=()=>resolve(null)})
+    }
+  })
+  await el('choose-project').click()
+  await el('private-item=mist').waitFor()
+  assert.equal(await el('private-scope').inputValue(),'')
+  assert.ok(await el('private-scope').locator('option[value=project]').isDisabled())
+  await page.evaluate(()=>window.cancelChoice())
+  await page.waitForFunction(()=>!document.querySelector('[data-private-scope] option[value=project]').disabled)
 }
 
 async function checkKit(page,el){

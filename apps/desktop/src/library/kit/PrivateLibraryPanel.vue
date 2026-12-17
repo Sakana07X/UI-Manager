@@ -36,6 +36,7 @@ async function load(area:Scope) {
 }
 watch([projectReady,libraryRevision],async (_,__,onCleanup)=>{
   if(!native)return
+  if(!projectReady.value && scope.value==='project')scope.value=''
   let active=true
   onCleanup(()=>{active=false})
   busy.value=true

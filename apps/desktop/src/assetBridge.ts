@@ -13,7 +13,8 @@ export function validNotice(license:string,author:string,notice:string) {
     case 'Apache-2.0': return has('apache license version 2.0','terms and conditions for use reproduction and distribution','grant of copyright license')
     case 'BSD-2-Clause':
     case 'BSD-3-Clause': return has('redistribution and use in source and binary forms','redistributions of source code must retain',
-      'redistributions in binary form must reproduce','this disclaimer') && has('neither the name')===(license==='BSD-3-Clause')
+      'redistributions in binary form must reproduce','this list of conditions','following disclaimer') &&
+      has('neither the name')===(license==='BSD-3-Clause') && has('endorse or promote')===(license==='BSD-3-Clause')
     case 'ISC': return has('permission to use copy modify','distribute this software','disclaims all warranties')
     case 'CC-BY-4.0': return has('creative commons','attribution 4.0 international','licensed rights','license conditions')
     default: return false

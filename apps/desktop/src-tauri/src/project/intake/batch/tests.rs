@@ -44,37 +44,42 @@ fn scratch() -> tempfile::TempDir {
         .unwrap()
 }
 
-#[cfg(test)]
-const LICENSES: [(&str, &str); 6] = [
-    (
-        "MIT",
-        "Permission is hereby granted, free of charge. Provided \"as is\" without warranty.",
-    ),
-    (
-        "Apache-2.0",
-        "Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.",
-    ),
-    (
-        "BSD-2-Clause",
-        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.",
-    ),
-    (
-        "BSD-3-Clause",
-        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors",
-    ),
-    (
-        "ISC",
-        "Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.",
-    ),
-    (
-        "CC-BY-4.0",
-        "Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.",
-    ),
-];
+const BSD: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../tools/windows/licenses/alloc-stdlib.txt"
+));
+
+fn licenses(two_clause: &str) -> [(&str, &str); 6] {
+    [
+        (
+            "MIT",
+            "Permission is hereby granted, free of charge. Provided \"as is\" without warranty.",
+        ),
+        (
+            "Apache-2.0",
+            "Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.",
+        ),
+        ("BSD-2-Clause", two_clause),
+        ("BSD-3-Clause", BSD),
+        (
+            "ISC",
+            "Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.",
+        ),
+        (
+            "CC-BY-4.0",
+            "Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.",
+        ),
+    ]
+}
 
 #[test]
 fn licenses_require_bounded_attribution_and_no_paths() {
-    for (license, body) in LICENSES {
+    let two_clause = BSD
+        .lines()
+        .filter(|s| !s.starts_with("3. "))
+        .collect::<Vec<_>>()
+        .join("\n");
+    for (license, body) in licenses(&two_clause) {
         let mut choice: Choice = serde_json::from_value(
             json!({"scope":"global","name":"test","author":"Owner","license":license}),
         )
@@ -95,6 +100,19 @@ fn licenses_require_bounded_attribution_and_no_paths() {
             .is_err()
     );
     assert!(serde_json::from_value::<Approval>(json!({"scope":"global","review":"no"})).is_err());
+}
+
+#[test]
+fn failed_subdirectory_marks_a_partial_scan_without_losing_siblings() {
+    let temp = scratch();
+    let root = temp.path().canonicalize().unwrap();
+    fs::write(root.join("sky.hex"), "#abcdef").unwrap();
+    let mut scan = scan::Scan::default();
+    scan.descend(&root.join("missing"), Scope::Project, 1);
+    assert!(scan.truncated);
+    scan.walk(&root, Scope::Project, 0).unwrap();
+    assert_eq!(scan.paths, [root.join("sky.hex")]);
+    assert!(scan.truncated);
 }
 
 #[test]

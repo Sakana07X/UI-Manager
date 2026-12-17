@@ -89,15 +89,10 @@ pub(super) fn symbol(id: &str, source: &str) -> Result<String, String> {
 }
 
 fn metadata(rights: &Value, author: &str) -> Result<String, String> {
-    let marker = match text(&rights["license"])? {
-        "owned" if rights.get("notice").is_none() => return Ok(String::new()),
-        "MIT" => "permission is hereby granted",
-        "Apache-2.0" => "apache license version 2.0",
-        "BSD-2-Clause" | "BSD-3-Clause" => "redistribution and use in source and binary forms",
-        "ISC" => "permission to use copy modify",
-        "CC-BY-4.0" => "attribution 4.0 international",
-        _ => return Err(ERR.into()),
-    };
+    let license = text(&rights["license"])?;
+    if license == "owned" && rights.get("notice").is_none() {
+        return Ok(String::new());
+    }
     let notice = text(&rights["notice"])?;
     if author.trim().is_empty() || !notice.contains(author) || notice.len() > 65536 {
         return Err(ERR.into());
@@ -107,10 +102,47 @@ fn metadata(rights: &Value, author: &str) -> Result<String, String> {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ");
-    if !body.to_ascii_lowercase().contains(marker) {
+    if !license_terms(license, &body.to_ascii_lowercase()) {
         return Err(ERR.into());
     }
     Ok(format!("<metadata>{}</metadata>\n", esc(notice)))
+}
+
+fn license_terms(license: &str, body: &str) -> bool {
+    let has = |terms: &[&str]| terms.iter().all(|s| body.contains(s));
+    match license {
+        "MIT" => {
+            has(&["copyright", "permission is hereby granted"])
+                && (has(&["without warranty"]) || has(&["provided", "as is"]))
+        }
+        "Apache-2.0" => has(&[
+            "apache license version 2.0",
+            "terms and conditions for use reproduction and distribution",
+            "grant of copyright license",
+        ]),
+        "BSD-2-Clause" | "BSD-3-Clause" => {
+            has(&[
+                "redistribution and use in source and binary forms",
+                "redistributions of source code must retain",
+                "redistributions in binary form must reproduce",
+                "this list of conditions",
+                "following disclaimer",
+            ]) && has(&["neither the name"]) == (license == "BSD-3-Clause")
+                && has(&["endorse or promote"]) == (license == "BSD-3-Clause")
+        }
+        "ISC" => has(&[
+            "permission to use copy modify",
+            "distribute this software",
+            "disclaims all warranties",
+        ]),
+        "CC-BY-4.0" => has(&[
+            "creative commons",
+            "attribution 4.0 international",
+            "licensed rights",
+            "license conditions",
+        ]),
+        _ => false,
+    }
 }
 
 fn attributes(el: &BytesStart<'_>, output: &mut String) -> Result<(), String> {
@@ -180,45 +212,42 @@ fn render_symbol(id: &str, raw: &str, mut output: String) -> Result<String, Stri
 }
 
 #[cfg(test)]
-const LICENSES: [(&str, &str); 6] = [
-    (
-        "MIT",
-        "Permission is hereby granted, free of charge. Provided \"as is\" without warranty.",
-    ),
-    (
-        "Apache-2.0",
-        "Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.",
-    ),
-    (
-        "BSD-2-Clause",
-        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.",
-    ),
-    (
-        "BSD-3-Clause",
-        "Redistribution and use in source and binary forms\n1. Redistributions of source code must retain this disclaimer.\n2. Redistributions in binary form must reproduce this disclaimer.\n3. Neither the name of the copyright holder nor the names of its contributors",
-    ),
-    (
-        "ISC",
-        "Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.",
-    ),
-    (
-        "CC-BY-4.0",
-        "Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.",
-    ),
-];
+const BSD: &str = include_str!("../../../tools/windows/licenses/alloc-stdlib.txt");
+
+#[cfg(test)]
+fn licenses(two_clause: &str) -> [(&str, &str); 6] {
+    const MIT: &str = "Permission is hereby granted. Provided without warranty.";
+    [
+        ("MIT", MIT),
+        (
+            "Apache-2.0",
+            "Apache License,\n Version 2.0\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n2. Grant of Copyright License.",
+        ),
+        ("BSD-2-Clause", two_clause),
+        ("BSD-3-Clause", BSD),
+        (
+            "ISC",
+            "Permission to use, copy, modify, and/or distribute this software.\nTHE AUTHOR DISCLAIMS ALL WARRANTIES.",
+        ),
+        (
+            "CC-BY-4.0",
+            "Creative Commons Attribution 4.0 International Public License\nBy exercising the Licensed Rights.\nSection 3 – License Conditions.",
+        ),
+    ]
+}
 
 #[test]
 fn private_symbol_retains_attribution_as_escaped_text() {
-    let render = |rights: &Value| {
-        symbol(
-            "custom:mark",
-            &format!("<!-- {rights} -->\n<svg><path/></svg>"),
-        )
-    };
+    let render = |r: &Value| symbol("custom:x", &format!("<!-- {r} -->\n<svg><path/></svg>"));
     let mut rights =
         json!({"author":"Ada","scope":"project","sourceSha256":"a".repeat(64),"license":"owned"});
     assert!(!render(&rights).unwrap().contains("metadata"));
-    for (license, body) in LICENSES {
+    let two_clause = BSD
+        .lines()
+        .filter(|s| !s.starts_with("3. "))
+        .collect::<Vec<_>>()
+        .join("\n");
+    for (license, body) in licenses(&two_clause) {
         rights["license"] = json!(license);
         rights["notice"] = Value::Null;
         assert!(render(&rights).is_err());
@@ -226,7 +255,13 @@ fn private_symbol_retains_attribution_as_escaped_text() {
         let output = render(&rights).unwrap();
         let expected = format!("<metadata>Copyright Ada &amp; &lt;Team&gt;\n{body}</metadata>\n");
         assert!(output.starts_with(&expected));
-        assert!(!output.contains("MIT"));
+        assert!(!output.contains("MIT License"));
+        let marker = body
+            .lines()
+            .find(|s| s.starts_with("Redistribution"))
+            .unwrap_or_else(|| body.lines().next().unwrap());
+        rights["notice"] = json!(format!("Ada {marker}"));
+        assert!(render(&rights).is_err());
     }
     rights["license"] = json!("unknown");
     assert!(render(&rights).is_err());

@@ -59,23 +59,33 @@ fn supported(path: &Path, scope: Scope) -> bool {
 impl Scan {
     pub(super) fn walk(&mut self, dir: &Path, scope: Scope, depth: u8) -> Result<()> {
         let dir = checked(dir)?;
-        for entry in fs::read_dir(dir).map_err(|_| INVALID)?.flatten() {
-            if self.truncated || self.visited >= 4096 {
+        for entry in fs::read_dir(dir).map_err(|_| INVALID)? {
+            if (self.paths.len() >= LIMIT && self.truncated) || self.visited >= 4096 {
                 self.truncated = true;
                 break;
             }
             self.visited += 1;
+            let Ok(entry) = entry else {
+                self.truncated = true;
+                continue;
+            };
             let path = entry.path();
             if hidden(&path) || no_links(&path).is_err() {
                 continue;
             }
             if depth < 3 && path.is_dir() {
-                let _ = self.walk(&path, scope, depth + 1);
+                self.descend(&path, scope, depth + 1);
             } else if path.is_file() && supported(&path, scope) {
                 self.push(path);
             }
         }
         Ok(())
+    }
+
+    pub(super) fn descend(&mut self, path: &Path, scope: Scope, depth: u8) {
+        if self.walk(path, scope, depth).is_err() {
+            self.truncated = true;
+        }
     }
 
     fn push(&mut self, path: PathBuf) {

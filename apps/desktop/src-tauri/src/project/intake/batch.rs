@@ -125,8 +125,11 @@ fn drain(batch: &mut Option<Batch>) -> Vec<Pending> {
 }
 
 pub(super) fn clear(single: &mut Option<Pending>) -> Result<()> {
+    retire(single.take());
     let mut lock = PENDING_BATCH.try_lock().map_err(|_| FAILED)?;
-    retire(single.take().into_iter().chain(drain(&mut lock)));
+    if lock.is_some() {
+        retire(drain(&mut lock));
+    }
     Ok(())
 }
 
