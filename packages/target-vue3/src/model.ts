@@ -114,10 +114,14 @@ function caption(value: unknown, limit: number, field: string) {
     throw new Error('Invalid ' + field)
 }
 
+export function checkLayoutMode(mode: unknown) {
+  if (mode !== undefined && mode !== 'document' && mode !== 'workbench')
+    throw new Error('Invalid layoutMode')
+}
+
 function checkPage(root: string, page: Page, project: Project) {
   slug(page.id)
-  if (page.layoutMode !== undefined && page.layoutMode !== 'document' && page.layoutMode !== 'workbench')
-    throw new Error('Invalid layoutMode')
+  checkLayoutMode(page.layoutMode)
   if (page.id === 'app-shell') throw new Error('Reserved page name: app-shell')
   const view = inside(root, page.view)
   if (!page.view.startsWith('src/')) {

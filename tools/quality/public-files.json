@@ -412,7 +412,6 @@
   "packages/target-vue3/test/compiler.support.mjs",
   "packages/target-vue3/test/compiler.test.mjs",
   "packages/target-vue3/test/icons.test.mjs",
-  "packages/target-vue3/test/layout.schema.py",
   "packages/target-vue3/test/motion.test.mjs",
   "packages/target-vue3/test/preview.fixture.mjs",
   "packages/target-vue3/test/preview.test.mjs",

@@ -1,4 +1,4 @@
-import { checkColumns, regionEntries, rowSpans, type Page, type Project, type Row } from './model.js'
+import { checkColumns, checkLayoutMode, regionEntries, rowSpans, type Page, type Project, type Row } from './model.js'
 
 function renderRow(row: Row) {
   checkColumns(row)
@@ -21,6 +21,7 @@ function marked(page:Page) {
 }
 
 export function pageLayout(page: Page) {
+  checkLayoutMode(page.layoutMode)
   const mode = page.layoutMode === 'workbench' ? ' data-layout-mode="workbench"' : ''
   const entries = regionEntries(page)
   const wrap = marked(page)

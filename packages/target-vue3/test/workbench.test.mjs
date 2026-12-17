@@ -43,14 +43,40 @@ test('workbench CSS is scoped to the active page and desktop scrolling starts at
   assert.deepEqual(check(root).pending, [])
 })
 
+test('project validation and standalone pageLayout reject invalid layout modes', () => {
+  const project = settings(fixture)
+  const page = project.pages[0]
+  for (const mode of ['full', '', 'workbench" hidden', false, null, 0]) {
+    page.layoutMode = mode
+    assert.throws(() => validate(fixture,project), /layoutMode/)
+    assert.throws(() => pageLayout(page), /layoutMode/)
+  }
+})
+
+test('project schema keeps layout modes and captions optional with bounded text', () => {
+  const schema = JSON.parse(readFileSync(new URL('../../../schemas/project.schema.json', import.meta.url)))
+  const {page, block} = schema.$defs
+  const nav = schema.properties.appShell.properties.navigation.items
+  assert.ok(!page.required.includes('layoutMode'))
+  assert.deepEqual(page.properties.layoutMode, {type:'string', enum:['document','workbench']})
+  for (const [owner, key, limit] of [[nav,'group',64], [block,'label',80]]) {
+    assert.ok(!owner.required.includes(key))
+    const rule = owner.properties[key]
+    assert.deepEqual([rule.type, rule.minLength, rule.maxLength], ['string',1,limit])
+    const required = new RegExp(rule.pattern, 'u')
+    const forbidden = new RegExp(rule.not.pattern, 'u')
+    const accepts = value => typeof value === rule.type && [...value].length >= rule.minLength &&
+      [...value].length <= rule.maxLength && required.test(value) && !forbidden.test(value)
+    assert.ok(accepts('订单 & "Tools"'))
+    assert.ok(accepts('🧭'.repeat(limit)))
+    for (const bad of [null, 1, '', '　', '\ufeff', '<', '>', '{', '}', 'a\nb', 'a\u0080', '🧭'.repeat(limit+1)])
+      assert.equal(accepts(bad), false, key + ' ' + JSON.stringify(bad))
+  }
+})
+
 test('captions count Unicode code points and reject control characters or markup', () => {
   const project = settings(fixture)
   const page = project.pages[0]
-  for (const mode of ['full', '', false, null, 0]) {
-    page.layoutMode = mode
-    assert.throws(() => validate(fixture,project), /layoutMode/)
-  }
-  page.layoutMode = 'workbench'
   const nav = project.appShell.navigation[0]
   const block = page.regions.main[0].blocks[0]
   for (const [item, field, max] of [[nav,'group',64], [block,'label',80]]) {
