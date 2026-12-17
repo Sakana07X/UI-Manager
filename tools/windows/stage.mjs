@@ -36,6 +36,28 @@ export function assertProductPath(name){
     !name.startsWith('node_modules/@ui-manager/target-vue3/runtime/'),'Unexpected test content: '+name)
 }
 
+// These upstream prebuilt native addons are immutable inputs pinned by
+// package-lock.json. Their binaries may embed the user profile path of the
+// upstream CI runner that built them (for example the runneradmin profile on
+// GitHub Actions), so only these exact paths skip the user profile check. Every
+// staged file, including these addons, is still checked against the workspace root.
+const upstreamPrebuiltAddons=new Set([
+  'node_modules/lightningcss-win32-x64-msvc/lightningcss.win32-x64-msvc.node',
+  'node_modules/@rolldown/binding-win32-x64-msvc/rolldown-binding.win32-x64-msvc.node',
+])
+
+export function assertPortableContent(name,data,workspaceRoot,userProfile){
+  const bytes=Buffer.from(data)
+  const variants=secret=>{
+    const slash=secret.replaceAll('\\','/')
+    const back=slash.replaceAll('/','\\')
+    return [slash,back,back.replaceAll('\\','\\\\')]
+  }
+  const contains=secret=>variants(secret).some(path=>bytes.includes(Buffer.from(path)))
+  assert(!workspaceRoot||!contains(workspaceRoot),'Non-portable content: '+name)
+  if(!upstreamPrebuiltAddons.has(name))assert(!userProfile||!contains(userProfile),'Non-portable content: '+name)
+}
+
 // Short ID of the reviewed public inputs, not a signature or an installer digest.
 // Neither build artifacts nor the generated ID are among the inputs.
 function sourceId(){
@@ -56,11 +78,7 @@ export function stage(dir,early=false,prepared=false,testOnly=false){
   function add(name,data) {
     assert(!Object.hasOwn(manifest,name))
     const bytes=Buffer.from(data)
-    for(const secret of [root,process.env.USERPROFILE]) if(secret){
-      for(const path of [secret,secret.replaceAll('\\','/'),secret.replaceAll('\\','\\\\')]) {
-        assert(!bytes.includes(Buffer.from(path)),'Non-portable content: '+name)
-      }
-    }
+    assertPortableContent(name,bytes,root,process.env.USERPROFILE)
     put(app,name,bytes)
     manifest[name]=digest(bytes)
   }

@@ -5,6 +5,40 @@ import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,r
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {confined,digest,root,target} from './inputs.mjs'
+import {assertPortableContent} from './stage.mjs'
+
+const windowsPath=(...parts)=>parts.join('\\')
+const profile=windowsPath('C:','Users','runneradmin')
+const workspace=windowsPath('X:','workspace','ui-manager')
+const pathForms=secret=>[secret,secret.replaceAll('\\','/'),secret.replaceAll('\\','\\\\')]
+const upstreamAddons=[
+  'node_modules/lightningcss-win32-x64-msvc/lightningcss.win32-x64-msvc.node',
+  'node_modules/@rolldown/binding-win32-x64-msvc/rolldown-binding.win32-x64-msvc.node',
+]
+const localNames=['ui-manager.exe','ui-manager-mcp.exe','bin/node.exe','node_modules/pkg/index.js',
+  'THIRD_PARTY_RUNTIME.txt','node_modules/a/b/c.node','foo.node','node_modules/@scope/pkg/nested/index.node',
+  'node_modules/../fake.node','node_modules/pkg/nested\\fake.node','node_modules/a/\u0001.node',
+  'node_modules/@ui-manager/target-vue3/local.node']
+
+test('only upstream prebuilt native addons skip the user profile check',()=>{
+  for(const name of upstreamAddons){
+    const bytes=Buffer.from(profile+windowsPath('','.cargo','registry'))
+    assert.doesNotThrow(()=>assertPortableContent(name,bytes,workspace,profile))
+    for(const form of pathForms(workspace)){
+      assert.throws(()=>assertPortableContent(name,Buffer.from(form),workspace,profile),/Non-portable content: /)
+    }
+    const slashWorkspace=workspace.replaceAll('\\','/')
+    assert.throws(()=>assertPortableContent(name,Buffer.from(workspace),slashWorkspace,profile),/Non-portable content: /)
+  }
+})
+
+test('profile paths are rejected in every other staged file',()=>{
+  for(const name of localNames){
+    for(const form of pathForms(profile)){
+      assert.throws(()=>assertPortableContent(name,Buffer.from('before '+form+' after'),workspace,profile),/Non-portable content: /)
+    }
+  }
+})
 
 async function checkPayload(temp){
   const {verifyPayload}=await import('./installer.mjs')
