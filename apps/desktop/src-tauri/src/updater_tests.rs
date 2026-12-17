@@ -8,6 +8,64 @@ use ring::{
 use serde_json::json;
 use tauri_plugin_updater::UpdaterExt;
 
+fn previous_version(version: &str) -> Option<String> {
+    let parts: Vec<&str> = version.split('.').collect();
+    if parts.len() != 3
+        || parts
+            .iter()
+            .any(|part| part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return None;
+    }
+    let mut numbers = [0u32; 3];
+    for (slot, part) in numbers.iter_mut().zip(&parts) {
+        *slot = part.parse().ok()?;
+    }
+    let [major, minor, patch] = numbers;
+    if patch > 0 {
+        Some(format!("{major}.{minor}.{}", patch - 1))
+    } else if minor > 0 {
+        Some(format!("{major}.{}.9", minor - 1))
+    } else if major > 0 {
+        Some(format!("{}.9.9", major - 1))
+    } else {
+        None
+    }
+}
+
+fn version_key(version: &str) -> Option<(u32, u32, u32)> {
+    if version.split('.').count() != 3 {
+        return None;
+    }
+    let mut numbers = [0u32; 3];
+    for (slot, part) in numbers.iter_mut().zip(version.split('.')) {
+        *slot = part.parse().ok()?;
+    }
+    Some((numbers[0], numbers[1], numbers[2]))
+}
+
+#[test]
+fn previous_version_is_derived_from_the_release_version() {
+    let cases = [
+        ("0.1.0", "0.0.9"),
+        ("0.1.1", "0.1.0"),
+        ("1.0.0", "0.9.9"),
+        ("0.2.0", "0.1.9"),
+        ("10.20.30", "10.20.29"),
+    ];
+    for (version, expected) in cases {
+        let previous = previous_version(version).unwrap();
+        assert_eq!(previous, expected);
+        assert!(version_key(&previous).unwrap() < version_key(version).unwrap());
+    }
+    for invalid in ["0.0.0", "1.0", "v1.0.0", "1.0.0.0", "", "a.b.c", "1..0"] {
+        assert_eq!(previous_version(invalid), None, "{invalid}");
+    }
+    let release = env!("CARGO_PKG_VERSION");
+    let previous = previous_version(release).unwrap();
+    assert!(version_key(&previous).unwrap() < version_key(release).unwrap());
+}
+
 #[test]
 fn signed_payload_and_version_are_both_required() {
     let bytes = b"offline update fixture";
@@ -69,13 +127,13 @@ fn installer_signature() {
         serde_json::from_slice(&std::fs::read(root.join("update-fixture/release.json")).unwrap())
             .unwrap();
     let version = metadata["version"].as_str().unwrap();
-    assert!(matches!(version, "0.1.0" | "0.0.9"));
+    let release = env!("CARGO_PKG_VERSION");
+    let previous = previous_version(release).unwrap();
+    assert!(version == release || version == previous.as_str());
     let mut bytes =
         std::fs::read(root.join(format!("UI-Manager_{version}_x64-setup.exe"))).unwrap();
     let mut context = tauri::test::mock_context(tauri::test::noop_assets());
-    context.package_info_mut().version = if version == "0.1.0" { "0.0.9" } else { "0.0.8" }
-        .parse()
-        .unwrap();
+    context.package_info_mut().version = previous_version(version).unwrap().parse().unwrap();
     context.config_mut().plugins.0.insert(
         "updater".into(),
         json!({"pubkey":"","requireSignedVersion":true}),

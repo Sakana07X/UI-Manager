@@ -4,7 +4,7 @@ import childProcess from 'node:child_process'
 import {createServer} from 'node:net'
 import {existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,renameSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
-import {confined,digest,put,root,target} from './inputs.mjs'
+import {allowedVersions,confined,digest,put,root,target,versionPattern} from './inputs.mjs'
 
 const work=join(target,'desktop-native/work')
 const publicDir=join(target,'windows')
@@ -130,7 +130,9 @@ function matches(value,actual){
 export function publishVerified(dir){
   assert.equal(dir,join(work,'windows-stage-installer'))
   const report=parse(join(dir,'verification.json'))
-  assert(['0.1.0','0.0.9'].includes(report.version))
+  assert.equal(typeof report.version,'string','Invalid installer version')
+  assert.match(report.version,versionPattern,'Invalid installer version: '+report.version)
+  assert(allowedVersions().includes(report.version),'Unexpected installer version: '+report.version)
   const name='UI-Manager_'+report.version+'_x64-setup.exe'
   assert.equal(report.name,name)
   assert(report.checks?.archive===true&&report.checks.extractedDigests===true&&

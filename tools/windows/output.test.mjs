@@ -4,7 +4,7 @@ import childProcess from 'node:child_process'
 import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {confined,digest,root,target} from './inputs.mjs'
+import {allowedVersions,confined,currentVersion,digest,previousVersion,root,target} from './inputs.mjs'
 import {assertPortableContent} from './stage.mjs'
 
 const windowsPath=(...parts)=>parts.join('\\')
@@ -19,6 +19,24 @@ const localNames=['ui-manager.exe','ui-manager-mcp.exe','bin/node.exe','node_mod
   'THIRD_PARTY_RUNTIME.txt','node_modules/a/b/c.node','foo.node','node_modules/@scope/pkg/nested/index.node',
   'node_modules/../fake.node','node_modules/pkg/nested\\fake.node','node_modules/a/\u0001.node',
   'node_modules/@ui-manager/target-vue3/local.node']
+
+test('previous version is derived from the release version',()=>{
+  assert.equal(previousVersion('0.1.0'),'0.0.9')
+  assert.equal(previousVersion('0.1.1'),'0.1.0')
+  assert.equal(previousVersion('1.0.0'),'0.9.9')
+  assert.equal(previousVersion('0.2.0'),'0.1.9')
+  assert.equal(previousVersion('10.20.30'),'10.20.29')
+  for(const version of ['0.1.0','0.1.1','1.0.0','0.2.0','2.3.4']){
+    const previous=previousVersion(version)
+    assert.match(previous,/^\d+\.\d+\.\d+$/)
+    assert(previous.localeCompare(version,'en',{numeric:true})<0,version+' > '+previous)
+    assert.deepEqual(allowedVersions(version),[version,previous])
+  }
+  for(const invalid of ['0.0.0','1.0','v1.0.0','1.0.0.0','','a.b.c',undefined,null,120]){
+    assert.throws(()=>previousVersion(invalid),/Invalid version/)
+  }
+  assert.match(currentVersion(),/^\d+\.\d+\.\d+$/)
+})
 
 test('only upstream prebuilt native addons skip the user profile check',()=>{
   for(const name of upstreamAddons){
@@ -68,8 +86,8 @@ function assertIntegrityCall(acl,count,file){
 async function checkPublication(t,temp,work,{withStage,publishVerified}){
   const acl=t.mock.method(childProcess,'execFileSync',()=>{})
   const name=version=>'UI-Manager_'+version+'_x64-setup.exe'
-  const file=join(temp,'target/windows',name('0.1.0'))
-  function verified(dir,body,version='0.1.0',hash=digest(body)){
+  const file=join(temp,'target/windows',name('0.1.1'))
+  function verified(dir,body,version='0.1.1',hash=digest(body)){
     const report={name:name(version),size:body.length,sha256:hash,version,
       checks:{archive:true,extractedDigests:true,exactPayload:true,projectFixtures:false,offlineSignature:'ephemeral test key'}}
     writeFileSync(join(dir,report.name),body)
@@ -81,16 +99,19 @@ async function checkPublication(t,temp,work,{withStage,publishVerified}){
     assert.equal(verified(dir,'original'),file)
   })
   assertIntegrityCall(acl,1,file)
-  await assert.rejects(withStage('installer',dir=>verified(dir,'tampered','0.1.0','bad')),/changed after verification/)
+  await assert.rejects(withStage('installer',dir=>verified(dir,'tampered','0.1.1','bad')),/changed after verification/)
   assert.equal(readFileSync(file,'utf8'),'original')
   assert.equal(acl.mock.callCount(),1)
   assert(!existsSync(join(work,'windows-stage-installer')))
   await withStage('installer',dir=>verified(dir,'replacement'))
   assertIntegrityCall(acl,2,file)
-  await withStage('installer',dir=>verified(dir,'fixture','0.0.9'))
-  assert.deepEqual(readdirSync(join(temp,'target/windows')).sort(),[name('0.0.9'),name('0.1.0')])
+  await withStage('installer',dir=>verified(dir,'fixture','0.1.0'))
+  assert.deepEqual(readdirSync(join(temp,'target/windows')).sort(),[name('0.1.0'),name('0.1.1')])
   assert.equal(readFileSync(file,'utf8'),'replacement')
-  const receipt=join(work,name('0.1.0')+'.json')
+  for(const rejected of ['0.0.9','0.1.2','1.0.0','0.1','v0.1.1']){
+    await assert.rejects(withStage('installer',dir=>verified(dir,'rejected',rejected)),/Invalid installer version|Unexpected installer version/)
+  }
+  const receipt=join(work,name('0.1.1')+'.json')
   renameSync(receipt,receipt+'.pending')
   acl.mock.resetCalls()
   await withStage('installer',dir=>verified(dir,'replacement'))
@@ -126,6 +147,9 @@ test('single-output Windows build lifecycle',{skip:process.platform!=='win32'},a
     await checkPayload(temp)
     const folder=join(temp,'tools/windows')
     mkdirSync(folder,{recursive:true})
+    const configDir=join(temp,'apps/desktop/src-tauri')
+    mkdirSync(configDir,{recursive:true})
+    writeFileSync(join(configDir,'tauri.conf.json'),JSON.stringify({version:'0.1.1'}))
     for(const file of ['inputs.mjs','output.mjs'])copyFileSync(join(import.meta.dirname,file),join(folder,file))
     const url=pathToFileURL(join(folder,'output.mjs')).href
     const output=await import(url)

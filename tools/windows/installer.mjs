@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {generateKeyPairSync,randomBytes,sign} from 'node:crypto'
 import {readdirSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {confined,digest,native,put,run,tree} from './inputs.mjs'
+import {allowedVersions,confined,digest,native,put,run,tree,versionPattern} from './inputs.mjs'
 import {assertProductPath,cargoArgs,projectSkill} from './stage.mjs'
 
 import {officialBundle} from './tauri.mjs'
@@ -35,10 +35,10 @@ function fixture(dir,bytes,version) {
 }
 
 export function bundle({dir,app,env,manifest}){
-  const config=JSON.parse(readFileSync(join(native,'tauri.conf.json')))
   const version=JSON.parse(env.TAURI_CONFIG).version
-  assert([config.version,'0.0.9'].includes(version))
-  assert.match(version,/^\d+\.\d+\.\d+$/)
+  assert.equal(typeof version,'string','Invalid installer version')
+  assert.match(version,versionPattern,'Invalid installer version: '+version)
+  assert(allowedVersions().includes(version),'Unexpected installer version: '+version)
   const name='UI-Manager_'+version+'_x64-setup.exe'
   const files=tree(app)
   const expected={...manifest,'ui-manager-desktop.exe':digest(readFileSync(join(app,'ui-manager-desktop.exe')))}
@@ -75,7 +75,9 @@ export function verifyPayload(extracted,files){
 export function verifyOfficial({dir,app,env,manifest}){
   const proof=JSON.parse(readFileSync(join(dir,'tauri-bundle.json')))
   const version=proof.release
-  assert(['0.1.0','0.0.9'].includes(version))
+  assert.equal(typeof version,'string','Invalid installer version')
+  assert.match(version,versionPattern,'Invalid installer version: '+version)
+  assert(allowedVersions().includes(version),'Unexpected installer version: '+version)
   const name='UI-Manager_'+version+'_x64-setup.exe'
   assert.equal(proof.version,'2.13.1')
   assert.equal(proof.rawOutput,'cargo/release/bundle/nsis/UI Manager_'+version+'_x64-setup.exe')

@@ -1,6 +1,8 @@
 //! Find candidate roots by metadata, never by launching a project, package
 //! manager or build script. The renderer gets only relative labels and tickets.
 use super::*;
+mod boundary;
+use boundary::{excluded, is_os_or_profile_boundary};
 use std::{
     collections::VecDeque,
     io::Read,
@@ -181,58 +183,6 @@ fn workspace_names(root: &Path) -> Vec<String> {
     names
 }
 
-fn excluded(name: &str) -> bool {
-    name.starts_with('.')
-        || name.starts_with('$')
-        || name.len() > 100
-        || name
-            .chars()
-            .any(|c| c.is_control() || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'))
-        || matches!(
-            name.to_ascii_lowercase().as_str(),
-            "node_modules"
-                | "vendor"
-                | "target"
-                | "dist"
-                | "build"
-                | "out"
-                | "coverage"
-                | "artifacts"
-                | "cache"
-                | "tmp"
-                | "temp"
-                | "src"
-                | "public"
-                | "assets"
-                | "storage"
-                | "data"
-                | "logs"
-                | "log"
-                | "backup"
-                | "backups"
-                | "archive"
-                | "secrets"
-                | "private"
-                | "credentials"
-                | "keys"
-                | "certs"
-                | "profiles"
-                | "downloads"
-                | "pictures"
-                | "videos"
-                | "music"
-                | "appdata"
-                | "documents"
-                | "desktop"
-                | "users"
-                | "windows"
-                | "program files"
-                | "program files (x86)"
-                | "programdata"
-                | "__pycache__"
-        )
-}
-
 fn scope(root: &Path, home: &Path) -> Result<(PathBuf, PathBuf)> {
     let root = local(root)?;
     let home = local(home)?;
@@ -242,6 +192,11 @@ fn scope(root: &Path, home: &Path) -> Result<(PathBuf, PathBuf)> {
     separate(&home, &app)?;
     Ok((root, home))
 }
+fn user_profile() -> Option<PathBuf> {
+    let home = std::env::var_os("USERPROFILE")?;
+    Some(local(Path::new(&home)).unwrap_or_else(|_| PathBuf::from(&home)))
+}
+
 fn adopt(
     path: &Path,
     home: &Path,
@@ -299,12 +254,12 @@ pub(crate) fn choose(path: &Path, home: &Path, selected: &mut Option<Project>) -
         _ => {}
     }
     let mut first = Some(first);
+    let profile = user_profile();
     if root
         .file_name()
         .and_then(|s| s.to_str())
         .is_none_or(excluded)
-        || std::env::var_os("USERPROFILE")
-            .is_some_and(|home| local(Path::new(&home)).ok().as_ref() == Some(&root))
+        || is_os_or_profile_boundary(&root, profile.as_deref())
     {
         return Ok(report("blocked", false, vec![]));
     }
@@ -425,7 +380,7 @@ pub(crate) fn choose(path: &Path, home: &Path, selected: &mut Option<Project>) -
             let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
-            if excluded(&name) {
+            if excluded(&name) || is_os_or_profile_boundary(&entry.path(), profile.as_deref()) {
                 continue;
             }
             let Ok(meta) = entry.metadata() else {
@@ -713,13 +668,70 @@ mod tests {
             "vendor",
             "target",
             "logs",
-            "AppData",
             "secrets",
         ] {
             assert!(excluded(name))
         }
-        assert!(!excluded("repo"));
+        for name in [
+            "desktop",
+            "documents",
+            "windows",
+            "users",
+            "appdata",
+            "repo",
+        ] {
+            assert!(!excluded(name), "{name}")
+        }
         assert!(serde_json::from_value::<Pick>(json!({"id":"any","path":"other"})).is_err());
         assert!(serde_json::from_value::<Pick>(json!({"folder":"repo"})).is_err());
+    }
+
+    #[cfg(windows)]
+    fn write_vue_project(path: &Path) {
+        fs::create_dir_all(path.join("src/views")).unwrap();
+        fs::write(
+            path.join("src/views/Home.vue"),
+            "<template><main>Home</main></template>",
+        )
+        .unwrap();
+        fs::write(
+            path.join("package.json"),
+            r#"{"dependencies":{"vue":"^3.5.0"}}"#,
+        )
+        .unwrap();
+    }
+
+    #[cfg(windows)]
+    fn copy_managed_desktop(path: &Path) {
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        fs::create_dir_all(path.join(".ui-manager")).unwrap();
+        fs::copy(
+            source.join(".ui-manager.json"),
+            path.join(".ui-manager.json"),
+        )
+        .unwrap();
+        let lock = path.join(".ui-manager/lock.json");
+        fs::copy(source.join(".ui-manager/lock.json"), lock).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn monorepo_managed_desktop_is_found_before_example() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home-data");
+        fs::create_dir_all(&home).unwrap();
+        let root = temp.path().join("repo");
+        let desktop = root.join("apps/desktop");
+        copy_managed_desktop(&desktop);
+        let example = root.join("packages/target-vue3/example");
+        write_vue_project(&example);
+        let mut selected = None;
+        let report = choose(&root, &home, &mut selected).unwrap();
+        let rows = report["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 2, "{report}");
+        assert_eq!(rows[0]["folder"], "apps/desktop");
+        assert_eq!(rows[0]["kind"], "managed");
+        assert_eq!(rows[1]["folder"], "packages/target-vue3/example");
+        assert!(selected.is_none());
     }
 }

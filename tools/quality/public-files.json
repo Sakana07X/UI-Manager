@@ -39,6 +39,7 @@
   "apps/desktop/src-tauri/src/project/binding.rs",
   "apps/desktop/src-tauri/src/project/binding/journal.rs",
   "apps/desktop/src-tauri/src/project/discovery.rs",
+  "apps/desktop/src-tauri/src/project/discovery/boundary.rs",
   "apps/desktop/src-tauri/src/project/intake.rs",
   "apps/desktop/src-tauri/src/project/intake/batch.rs",
   "apps/desktop/src-tauri/src/project/intake/batch/scan.rs",

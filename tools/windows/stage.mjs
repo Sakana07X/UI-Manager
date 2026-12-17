@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {existsSync,mkdirSync,readFileSync} from 'node:fs'
 import {basename,join} from 'node:path'
 import {rustNotices} from '../packager/rust.mjs'
-import {confined,digest,native,nodeVersion,put,root,run,runtime,target,tree} from './inputs.mjs'
+import {confined,currentVersion,digest,native,nodeVersion,previousVersion,put,root,run,runtime,target,tree} from './inputs.mjs'
 
 export const cargoArgs=['--offline','--locked','--manifest-path',join(native,'Cargo.toml')]
 export function prepare(dir){
@@ -91,7 +91,8 @@ export function stage(dir,early=false,prepared=false,testOnly=false){
     CARGO_ENCODED_RUSTFLAGS:['--remap-path-prefix='+root+'=workspace','--remap-path-prefix='+process.env.USERPROFILE+'=local'].join('\x1f'),
     UIM_SOURCE_ID:sourceId(),UIM_NATIVE_MANIFEST:join(dir,'runtime.json'),TEMP:dir,TMP:dir}
   for(const key of ['RUSTFLAGS','UIM_LOCAL_TEST_PUBLIC','NODE_OPTIONS','NODE_PATH','UI_MANAGER_HOME'])delete environment[key]
-  environment.TAURI_CONFIG=JSON.stringify({version:early?'0.0.9':'0.1.0'})
+  const release=currentVersion()
+  environment.TAURI_CONFIG=JSON.stringify({version:early?previousVersion(release):release})
   // Only these two public, reviewed documents are readable without a client
   // integration. Never copy the maintainer workflow or a directory wholesale.
   for(const name of projectSkill){
