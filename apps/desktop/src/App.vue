@@ -155,7 +155,6 @@ onMounted(readStatus)
 </template>
 
 <style scoped>
-@media(max-width:800px) { #primary-rail nav {grid-template-columns:repeat(3,minmax(0,1fr))} }
 .sync-explain { position:relative }
 .sync-explain button { color:var(--ui-brand); white-space:nowrap }
 .sync-explain span { position:absolute; inset-inline-end:0; inset-block-start:100%; inline-size:min(18rem,50vw); padding:.75rem; line-height:1.55; color:var(--ui-text-primary); background:var(--ui-bg-elevated); border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius) }

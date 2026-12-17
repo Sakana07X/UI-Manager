@@ -18,9 +18,10 @@ const {link}=useSharedPreview()
       <RouterLink to="/studio" data-workbench-mode="edit">
         <ToolIcon name="studio"/>{{t('编排态','Edit')}}
       </RouterLink>
-      <RouterLink to="/review" data-workbench-mode="review">
+      <RouterLink to="/review" data-workbench-mode="review"
+        :aria-label="count ? t('批注态，'+count+' 条待处理批注','Review, '+count+(count===1?' open note':' open notes')) : undefined">
         <ToolIcon name="review"/>{{t('批注态','Review')}}
-        <span v-if="count" :aria-label="count+t(' 条待处理批注',' open notes')">{{count}}</span>
+        <span v-if="count" aria-hidden="true">{{count}}</span>
       </RouterLink>
     </nav>
     <UiBadge v-if="link" tone="success" data-workbench-live>{{t('实景已连','Live preview')}} · 127.0.0.1:{{link.port}}</UiBadge>

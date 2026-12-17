@@ -4,9 +4,8 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {chromium} from 'playwright-core'
-import {createServer,preview} from 'vite'
-import vue from '@vitejs/plugin-vue'
-import {uiManagerPreview} from '@ui-manager/target-vue3/preview'
+import {preview} from 'vite'
+import {sharedPreview} from './preview.fixture.mjs'
 import {root,rendererBuild,fixture,attachProject} from './workbench.fixture.mjs'
 import {evidenceDir} from './binding-batch.browser.mjs'
 
@@ -16,95 +15,36 @@ const original=isolated.digest()
 const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFiles??'','Google/Chrome/Application/chrome.exe'),
   join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')].find(path=>path&&existsSync(path))
 const errors=[]
-async function previewBridge(page,live,port,events){
-  const origin='http://127.0.0.1:'+port
-  const info=async()=> (await fetch(origin+'/__ui-manager/preview')).json()
-  const client='1234567890abcdef'.repeat(2)
-  await page.exposeFunction('previewBridge',async({op,projectId,payload})=>{
-    assert.equal(projectId,'project-session')
-    events.push(op)
-    if(op==='connect'){
-      assert.equal(payload.port,port)
-      return {status:'connected',previewId:'local-session',port,pages:(await info()).pages}
-    }
-    assert.equal(payload.previewId,'local-session')
-    if(op==='close'){
-      await live.close()
-      return {status:'closed'}
-    }
-    if(op==='open'){
-      assert.equal(payload.pageId,'library')
-      await live.goto(origin+'/?ui-preview-client='+client+'#/library')
-      return {status:'loaded',pageId:'library'}
-    }
-    assert.equal(op,'read')
-    const {selection}=await info()
-    if(selection)assert.equal(selection.client,client)
-    return {status:selection?'mounted':'loaded',pageId:'library',selection}
-  })
-  await page.evaluate(()=>{
-    const invoke=window.__TAURI__.core.invoke
-    window.test.reads=0
-    window.__TAURI__.core.invoke=async(name,args)=>{
-      if(name!=='project_preview')return invoke(name,args)
-      const result=await window.previewBridge(args)
-      if(args.op==='read')window.test.reads++
-      return result
-    }
-  })
-}
 
-async function selectLiveBlock(page,live,port,events){
-  const mode=name=>page.locator('[data-workbench-mode='+name+']')
-  await page.locator('[data-review-page]').selectOption('library')
-  await page.locator('[data-preview-port]').fill(String(port))
+async function leaveWorkbench(page,pending,destination){
+  const rail=name=>page.locator('#primary-rail a[href$="/'+name+'"]')
+  await rail('studio').click()
+  if(pending==='open')await page.locator('[data-workbench-mode=review]').click()
+  else if(!await page.locator('.live-tools').evaluate(panel=>panel.open))await page.locator('.live-tools > summary').click()
+  const calls=()=>page.evaluate(()=>window.test.calls.map(call=>call.op))
+  const start=await page.evaluate(op=>{
+    Object.assign(window.test,{pending:op,stop:false,resume:null})
+    return window.test.calls.length
+  },pending)
+  await page.locator('[data-preview-port]').fill('5201')
   await page.locator('[data-preview-connect]').click()
   await page.locator('[data-preview-open]').click()
-  await page.locator('[data-preview-status]').filter({hasText:'已确认页面挂载'}).waitFor()
-  await mode('edit').click()
-  await page.locator('[data-workbench-live]').filter({hasText:'127.0.0.1:'+port}).waitFor()
-  await page.locator('[data-preview-disconnect]').waitFor()
-  await live.locator('[data-slot=library-header] h1').click()
-  const row=page.locator('[data-edit-block=library-header]')
-  await row.locator('summary:focus').waitFor()
-  assert.ok(await row.evaluate(item=>item.open))
-  assert.equal(await page.locator('[data-canvas-block=library-header]').getAttribute('aria-pressed'),'true')
-  await page.locator('[data-canvas-block=knowledge-library]').click()
-  await page.waitForFunction(count=>window.test.reads>count,await page.evaluate(()=>window.test.reads))
-  assert.equal(await page.locator('[data-canvas-block=knowledge-library]').getAttribute('aria-pressed'),'true')
-  await mode('review').click()
-  await page.locator('[data-preview-status]').filter({hasText:'已确认页面挂载'}).waitFor()
-  assert.equal(await page.locator('[data-review-page]').inputValue(),'library')
-  assert.deepEqual(events.filter(op=>op!=='read'),['connect','open'])
-  const storage=await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))
-  assert.ok(!storage.includes(String(port)) && !storage.includes('local-session') && !storage.includes(JSON.stringify(isolated.workspace)))
-  await page.locator('[data-preview-disconnect]').click()
-  await page.locator('[data-preview-port]').waitFor()
-  assert.deepEqual(events.filter(op=>op!=='read'),['connect','open','close'])
-  assert.ok(live.isClosed())
-}
-
-async function sharedPreview(page){
-  const live=await browser.newPage()
-  const vite=await createServer({root:isolated.workspace,configFile:false,envFile:false,logLevel:'error',
-    cacheDir:join(isolated.home,'vite'),plugins:[uiManagerPreview({routing:'hash'}),vue()],
-    resolve:{alias:{
-      '../../../../packages/design-knowledge/extended.json':join(root,'packages/design-knowledge/extended.json'),
-      '../../../../../packages/design-knowledge/extensions/reka-ui/LICENSE.txt?raw':join(root,'packages/design-knowledge/extensions/reka-ui/LICENSE.txt')+'?raw',
-    }},
-    server:{host:'127.0.0.1',port:0,cors:false,watch:null,ws:false,hmr:false}})
-  try{
-    await vite.listen()
-    const {port}=vite.httpServer.address()
-    const events=[]
-    await page.locator('#primary-rail a[href$="/studio"]').click()
-    await page.locator('[data-workbench-mode=review]').click()
-    await previewBridge(page,live,port,events)
-    await selectLiveBlock(page,live,port,events)
-  }finally{
-    await live.close()
-    await vite.close()
+  if(pending!=='open'){
+    await page.locator('[data-preview-status]').filter({hasText:'尚未确认挂载'}).waitFor()
+    await page.clock.fastForward(2500)
   }
+  if(pending==='close')await page.locator('[data-preview-disconnect]').click()
+  if(pending)await page.waitForFunction(()=>!!window.test.resume)
+  else await page.locator('[data-preview-status]').filter({hasText:'已确认页面挂载'}).waitFor()
+  const before=(await calls()).slice(start)
+  const expected=pending==='open'?['connect','open']:['connect','open','read']
+  assert.deepEqual(before,pending==='close'?[...expected,'close']:expected)
+  await rail(destination).click()
+  await page.locator('[data-view="'+destination+'"]').waitFor()
+  assert.deepEqual((await calls()).slice(start),[...expected,'close'])
+  await page.evaluate(()=>window.test.resume?.())
+  await page.clock.fastForward(6000)
+  assert.deepEqual((await calls()).slice(start),[...expected,'close'],'Leaving the workbench must stop polling and close once')
 }
 
 try{
@@ -160,6 +100,7 @@ try{
         return {previewId:'session',port:payload.port,pages:[{id:'connect',states:['loading','stress']},{id:'studio',states:[]}],status:'connected'}
       }
       if(payload.previewId!=='session')throw Error('Wrong preview')
+      if(f.pending===op)await new Promise(resolve=>{f.resume=resolve})
       if(op==='close')return {status:'closed'}
       if(op==='open'){f.current=payload;return {status:'loaded',pageId:payload.pageId,selection:null}}
       if(op!=='read'||f.stop)throw Error('PREVIEW_UNAVAILABLE')
@@ -182,6 +123,7 @@ try{
   await editor.fill('整页说明应更醒目')
   await page.getByRole('button',{name:'添加批注',exact:true}).click()
   await page.getByText('整页说明应更醒目',{exact:true}).waitFor()
+  await page.getByRole('link',{name:'批注态，1 条待处理批注',exact:true}).waitFor()
   await checkWidth()
   assert.deepEqual(await calls(),[])
   // Simulate inserting a whole over-long value, without using the system clipboard.
@@ -276,6 +218,10 @@ try{
   await page.getByText('项目版本已变化，请重新连接。').waitFor()
   assert.equal((await calls()).at(-1).op,'close')
   assert.equal(await el('port').inputValue(),'5201')
+  await page.locator('[data-workbench-mode=edit]').click()
+  await el('port').fill('5202')
+  assert.ok(await el('port').isVisible(),'Clearing a warning must not collapse the port field')
+  await page.locator('[data-workbench-mode=review]').click()
   await el('connect').click()
   await el('disconnect').waitFor()
   project.readOnly=true
@@ -289,10 +235,15 @@ try{
   await page.goto(origin+'/#/library')
   await page.locator('[data-library-panel=icons]').waitFor()
   assert.equal((await calls()).at(-1).op,'close')
-  await sharedPreview(page)
+  await page.clock.install()
+  await leaveWorkbench(page,null,'library')
+  await leaveWorkbench(page,'open','connect')
+  await leaveWorkbench(page,'read','library')
+  await leaveWorkbench(page,'close','connect')
+  await sharedPreview(browser,page,isolated)
   assert.deepEqual(isolated.digest(),original)
   assert.deepEqual(errors,[])
-  console.log('PASS Review: shared Vite selection, simulated native IPC, CLI notes, cancellation, draft protection, stale reports, port validation and release')
+  console.log('PASS Review: shared Vite selection, simulated native IPC, CLI notes, cancellation, draft protection, stale reports, port validation and single close on exit')
 }finally{
   await browser?.close()
   await server?.close()

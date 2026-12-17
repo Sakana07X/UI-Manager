@@ -14,9 +14,13 @@ const {port,portValid,portBlurred,portError,link,state,active,busy,warning,sugge
 const panel=ref<HTMLDivElement>()
 const portField=ref<HTMLInputElement>()
 const suggestion=computed(()=>selection.value?.slot)
+function editingInStudio(){
+  return props.compact && document.hasFocus() &&
+    document.activeElement?.matches('input,textarea,select,[contenteditable=true],dialog *')
+}
 watch(selection,()=>{
   const slot=suggestion.value
-  if(props.compact && document.activeElement?.matches('input,textarea,select,[contenteditable=true],dialog *'))return
+  if(editingInStudio())return
   if(panel.value?.isConnected && !props.editing && !outdated.value && slot && props.slots.includes(slot))emit('select',slot)
 })
 watch(link,(value,previous)=>{

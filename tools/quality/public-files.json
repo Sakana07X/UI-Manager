@@ -515,6 +515,7 @@
   "tests/phase4/palette.browser.mjs",
   "tests/phase4/preview-probe.mjs",
   "tests/phase4/preview.browser.mjs",
+  "tests/phase4/preview.fixture.mjs",
   "tests/phase4/project-picker.mjs",
   "tests/phase4/proposal.browser.mjs",
   "tests/phase4/review.browser.mjs",

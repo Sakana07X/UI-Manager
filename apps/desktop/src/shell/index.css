@@ -205,7 +205,7 @@
     border-block-end: 1px solid var(--rule);
     gap: .5rem;
   }
-  .workspace-rail nav { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .workspace-rail nav { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .workspace-rail :is(button, a) { justify-content: center; gap: .375rem; padding-inline: .25rem; text-align: center }
   .rail-tools {
     display: flex;
@@ -235,7 +235,6 @@
   .window-controls [data-window-action] { inline-size: 36px; padding: 0 }
   .workspace-rail { padding: .25rem .375rem; gap: .25rem }
   .workspace-rail nav { gap: .125rem }
-  .workspace-rail nav:lang(en) { grid-template-columns: minmax(4.75rem, 1.4fr) .85fr 1fr .9fr }
   .workspace-rail nav a { flex-direction: column; gap: .125rem; font-size: var(--ui-caption); padding: .25rem 0 }
   .rail-tools { gap: 0; padding-inline-start: .25rem }
   .rail-tools button { inline-size: clamp(2.125rem, 11vw, 2.75rem) }

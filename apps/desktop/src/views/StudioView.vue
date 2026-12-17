@@ -43,8 +43,10 @@ onBeforeRouteLeave(to=>{
   position=to.name==='review' ? {top:window.scrollY,page:pageId.value,draftPage:current.value} : undefined
 })
 onActivated(()=>{
-  if(!position || position.page!==pageId.value)return
-  const {top,draftPage}=position
+  const saved=position
+  position=undefined
+  if(!saved || saved.page!==pageId.value)return
+  const {top,draftPage}=saved
   if(draft.value?.pages.some(item=>item.id===draftPage))current.value=draftPage
   requestAnimationFrame(()=>{
     if(guide.value?.isConnected)window.scrollTo({top,behavior:'instant'})

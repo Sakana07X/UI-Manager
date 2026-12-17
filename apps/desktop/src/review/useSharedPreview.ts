@@ -19,6 +19,7 @@ const outdated=computed(()=>captured.value && (captured.value.page!==pageId.valu
   captured.value.viewport!==viewport.value || captured.value.state!==state.value))
 let generation=0
 let latest=-1
+let closing=false
 let session:ReturnType<typeof usePreviewSession> & {owner?:string}
 function pause(){
   generation++
@@ -29,13 +30,14 @@ function pause(){
 }
 function clear(){
   pause()
+  closing=false
   link.value=undefined
   state.value=''
   active.value='idle'
   captured.value=undefined
 }
 function reset(){
-  const id=link.value?.previewId
+  const id=closing ? undefined : link.value?.previewId
   clear()
   release(id)
 }
@@ -64,6 +66,7 @@ async function disconnect(){
   if(!link.value || busy.value || choosing.value)return
   pause()
   const run=generation
+  closing=true
   busy.value=true
   try{
     const result=await request<{status:string}>('close',{previewId:link.value.previewId})
@@ -118,6 +121,7 @@ async function open(device:string){
 
 function release(previewId?:string) {
   const owner=project.value
+  // On project switch, preview::disconnect() closes the old session before the host replaces its owner.
   if(!previewId || !owner || owner.id!==session.owner)return
   // The native host accepts close even after the workspace becomes read-only.
   if(owner.readOnly || !owner.ready) {
@@ -151,10 +155,9 @@ export function usePreviewLifetime() {
     warning.value=t('项目版本已变化，请重新连接。','Project changed. Connect again.')
   },{flush:'sync'})
   watch(pageId,()=>{state.value=''})
-  // Drop unused pairings on exit, but keep an open window across workspace navigation.
   watch(()=>route.name,name=>{
-    if(name!=='studio' && name!=='review' && !captured.value && (busy.value || link.value))forget()
-  })
+    if(name!=='studio' && name!=='review')forget()
+  },{flush:'sync'})
   watch(selectedPage,page=>{if(!page || page.imported)forget()})
   watch([pageId,viewport,state],()=>{suggestion.value=undefined})
   window.addEventListener('pagehide',forget)
@@ -162,5 +165,5 @@ export function usePreviewLifetime() {
 }
 
 export function useSharedPreview(){
-  return {...fields,link,viewport,state,active,busy,warning,suggestion,offered,outdated,connect,disconnect,open,reset}
+  return {...fields,link,viewport,state,active,busy,warning,suggestion,offered,outdated,connect,disconnect,open}
 }
