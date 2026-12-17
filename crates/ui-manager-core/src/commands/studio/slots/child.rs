@@ -9,9 +9,11 @@ pub(super) fn script<'s>(tag: &BytesStart, body: &'s str, scripts: &mut Vec<&'s 
         let Ok(attr) = attr else { return };
         if attr.key.0.eq_ignore_ascii_case("src")
             || (attr.key.0.eq_ignore_ascii_case("type")
-                && !matches!(attr.value.as_ref(), "module" | "text/javascript"))
+                && !attr.value.eq_ignore_ascii_case("module")
+                && !attr.value.eq_ignore_ascii_case("text/javascript"))
             || (attr.key.0.eq_ignore_ascii_case("lang")
-                && !matches!(attr.value.as_ref(), "js" | "ts"))
+                && !attr.value.eq_ignore_ascii_case("js")
+                && !attr.value.eq_ignore_ascii_case("ts"))
         {
             return;
         }

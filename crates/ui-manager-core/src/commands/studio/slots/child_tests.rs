@@ -202,6 +202,28 @@ fn only_literal_relative_default_imports_are_used() {
 }
 
 #[test]
+fn script_language_and_type_ignore_ascii_case() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(root.join("Demo.vue"), "<template><button/></template>").unwrap();
+    for attrs in [
+        r#"lang="TS" setup"#,
+        r#"type="Module""#,
+        "lang='Js' type='Text/JavaScript'",
+    ] {
+        let source = format!(
+            "<script {attrs}>import Demo from '../Demo.vue'</script>
+            <template><Demo/></template>"
+        );
+        assert_eq!(
+            describe(root, &source)["controls"],
+            json!(["button"]),
+            "{attrs}"
+        );
+    }
+}
+
+#[test]
 fn ignores_non_script_blocks_and_non_declarations() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
@@ -221,22 +243,26 @@ fn ignores_non_script_blocks_and_non_declarations() {
     }
 }
 
+fn budget_page(root: &Path, count: usize, size: usize) -> String {
+    let mut imports = String::from("import Alias from '../File0.vue';");
+    let mut tags = String::from("<Alias/>");
+    for i in 0..=count {
+        imports.push_str(&format!("import File{i} from '../File{i}.vue';"));
+        tags.push_str(&format!("<File{i}/>"));
+        let tag = if i == count { "table" } else { "input" };
+        let mut file = format!("<template><{tag}/></template>").into_bytes();
+        file.resize(size, b' ');
+        fs::write(root.join(format!("File{i}.vue")), file).unwrap();
+    }
+    format!("<script>{imports}</script><template>{tags}</template>")
+}
+
 #[test]
 fn budgets_count_unique_files_and_bytes_per_page() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
     for (count, size) in [(12, 128), (4, 256 * 1024)] {
-        let mut imports = String::from("import Alias from '../File0.vue';");
-        let mut tags = String::from("<Alias/>");
-        for i in 0..=count {
-            imports.push_str(&format!("import File{i} from '../File{i}.vue';"));
-            tags.push_str(&format!("<File{i}/>"));
-            let tag = if i == count { "table" } else { "input" };
-            let mut file = format!("<template><{tag}/></template>").into_bytes();
-            file.resize(size, b' ');
-            fs::write(root.join(format!("File{i}.vue")), file).unwrap();
-        }
-        let source = format!("<script>{imports}</script><template>{tags}</template>");
+        let source = budget_page(root, count, size);
         assert_eq!(describe(root, &source)["controls"], json!(["input"]));
         fs::write(
             root.join(format!("File{}.vue", count - 1)),
