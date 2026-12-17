@@ -1,6 +1,6 @@
 //! Directory-name exclusions that apply at any depth, plus the separate
 //! path-position checks for operating-system and user-profile folders.
-use std::path::Path;
+use std::path::{Component, Path};
 
 pub(super) fn excluded(name: &str) -> bool {
     name.starts_with('.')
@@ -42,48 +42,57 @@ pub(super) fn excluded(name: &str) -> bool {
         )
 }
 
-fn same_path(left: &Path, right: &Path) -> bool {
-    let parts = |path: &Path| {
-        path.components()
-            .map(|part| part.as_os_str().to_string_lossy().to_ascii_lowercase())
-            .collect::<Vec<_>>()
-    };
-    parts(left) == parts(right)
+fn verbatim_prefix(prefix: &str) -> String {
+    if let Some(rest) = prefix.strip_prefix(r"\\?\unc\") {
+        return format!(r"\\{rest}");
+    }
+    prefix.strip_prefix(r"\\?\").unwrap_or(prefix).to_owned()
 }
 
-fn lower_name(path: &Path) -> Option<String> {
-    path.file_name()
-        .and_then(|name| name.to_str())
-        .map(|name| name.to_ascii_lowercase())
+fn normalized_part(part: Component) -> String {
+    match part {
+        Component::RootDir => r"\".to_owned(),
+        _ => verbatim_prefix(&part.as_os_str().to_string_lossy().to_ascii_lowercase()),
+    }
 }
 
-fn at_drive_root(path: &Path) -> bool {
-    path.is_absolute()
-        && path
-            .parent()
-            .is_some_and(|parent| parent.parent().is_none())
+fn normalized_parts(path: &Path) -> Vec<String> {
+    path.components().map(normalized_part).collect()
+}
+
+fn system_boundary(parts: &[String]) -> bool {
+    if parts.len() < 3 || parts[1] != r"\" {
+        return false;
+    }
+    if matches!(
+        parts[2].as_str(),
+        "windows" | "program files" | "program files (x86)" | "programdata"
+    ) {
+        return true;
+    }
+    parts.len() == 3 && parts[2] == "users"
+}
+
+fn protected_profile_descendant(parts: &[String], profile: &[String]) -> bool {
+    !profile.is_empty()
+        && parts.len() > profile.len()
+        && parts.starts_with(profile)
+        && matches!(
+            parts[profile.len()].as_str(),
+            "desktop" | "documents" | "downloads" | "pictures" | "videos" | "music" | "appdata"
+        )
 }
 
 pub(super) fn is_os_or_profile_boundary(path: &Path, profile: Option<&Path>) -> bool {
-    if profile.is_some_and(|profile| same_path(path, profile)) {
+    let parts = normalized_parts(path);
+    if system_boundary(&parts) {
         return true;
     }
-    let Some(name) = lower_name(path) else {
+    let Some(profile) = profile else {
         return false;
     };
-    if matches!(
-        name.as_str(),
-        "desktop" | "documents" | "downloads" | "pictures" | "videos" | "music" | "appdata"
-    ) {
-        return profile.is_some_and(|profile| {
-            path.parent()
-                .is_some_and(|parent| same_path(parent, profile))
-        });
-    }
-    matches!(
-        name.as_str(),
-        "users" | "windows" | "program files" | "program files (x86)" | "programdata"
-    ) && at_drive_root(path)
+    let profile = normalized_parts(profile);
+    parts == profile || protected_profile_descendant(&parts, &profile)
 }
 
 #[cfg(test)]
@@ -178,7 +187,7 @@ mod tests {
         for path in [
             r"C:\Windows",
             r"C:\Program Files",
-            r"D:\Program Files (x86)",
+            r"C:\Program Files (x86)",
             r"C:\ProgramData",
         ] {
             assert!(
@@ -203,6 +212,64 @@ mod tests {
         assert!(!is_os_or_profile_boundary(
             &profile.join("repo").join("windows"),
             Some(profile)
+        ));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn protected_descendants_are_blocked_at_any_depth() {
+        let profile = PathBuf::from(r"C:\").join("Users").join("alice");
+        let profile = profile.as_path();
+        for path in [
+            r"C:\Windows\System32",
+            r"C:\Program Files\Foo",
+            r"C:\ProgramData\Foo\Bar",
+        ] {
+            assert!(
+                is_os_or_profile_boundary(Path::new(path), Some(profile)),
+                "{path}"
+            );
+        }
+        assert!(is_os_or_profile_boundary(
+            &profile.join(r"AppData\Local\Foo"),
+            Some(profile)
+        ));
+        assert!(is_os_or_profile_boundary(
+            &profile.join(r"Desktop\Sub"),
+            Some(profile)
+        ));
+        assert!(!is_os_or_profile_boundary(
+            &profile.join(r"Code\my-app"),
+            Some(profile)
+        ));
+        assert!(!is_os_or_profile_boundary(
+            &profile.join("Code"),
+            Some(profile)
+        ));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn verbatim_prefixes_match_plain_drive_paths() {
+        let profile = PathBuf::from(r"C:\").join("Users").join("alice");
+        let profile = profile.as_path();
+        let verbatim_root = Path::new(r"\\?\C:\");
+        let verbatim_profile = verbatim_root.join("Users").join("alice");
+        let verbatim_desktop = verbatim_profile.join(r"Desktop\Sub");
+        let verbatim_code = verbatim_profile.join(r"Code\my-app");
+        assert!(is_os_or_profile_boundary(
+            &verbatim_root.join(r"Windows\System32"),
+            Some(profile)
+        ));
+        assert!(is_os_or_profile_boundary(
+            &profile.join(r"Desktop\Sub"),
+            Some(&verbatim_profile)
+        ));
+        assert!(is_os_or_profile_boundary(&verbatim_desktop, Some(profile)));
+        assert!(!is_os_or_profile_boundary(&verbatim_code, Some(profile)));
+        assert!(!is_os_or_profile_boundary(
+            Path::new(r"C:\repo\apps\desktop"),
+            Some(&verbatim_profile)
         ));
     }
 }

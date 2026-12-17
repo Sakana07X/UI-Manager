@@ -236,10 +236,28 @@ pub(crate) fn reset() -> Result<()> {
     Ok(())
 }
 pub(crate) fn choose(path: &Path, home: &Path, selected: &mut Option<Project>) -> Result<Value> {
+    let profile = user_profile();
+    choose_at(path, home, selected, profile.as_deref())
+}
+
+fn choose_at(
+    path: &Path,
+    home: &Path,
+    selected: &mut Option<Project>,
+    profile: Option<&Path>,
+) -> Result<Value> {
     reset()?;
     let Ok((root, home)) = scope(path, home) else {
         return Ok(report("blocked", false, vec![]));
     };
+    if root
+        .file_name()
+        .and_then(|s| s.to_str())
+        .is_none_or(excluded)
+        || is_os_or_profile_boundary(&root, profile)
+    {
+        return Ok(report("blocked", false, vec![]));
+    }
     let mut left = MANIFESTS;
     let mut why = "missing";
     let first = inspect(&root, &mut left);
@@ -254,15 +272,6 @@ pub(crate) fn choose(path: &Path, home: &Path, selected: &mut Option<Project>) -
         _ => {}
     }
     let mut first = Some(first);
-    let profile = user_profile();
-    if root
-        .file_name()
-        .and_then(|s| s.to_str())
-        .is_none_or(excluded)
-        || is_os_or_profile_boundary(&root, profile.as_deref())
-    {
-        return Ok(report("blocked", false, vec![]));
-    }
     let mut batch = Batch {
         key: directory_key(&root)?,
         when: Instant::now(),
@@ -380,7 +389,7 @@ pub(crate) fn choose(path: &Path, home: &Path, selected: &mut Option<Project>) -
             let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
-            if excluded(&name) || is_os_or_profile_boundary(&entry.path(), profile.as_deref()) {
+            if excluded(&name) || is_os_or_profile_boundary(&entry.path(), profile) {
                 continue;
             }
             let Ok(meta) = entry.metadata() else {
@@ -726,12 +735,30 @@ mod tests {
         let example = root.join("packages/target-vue3/example");
         write_vue_project(&example);
         let mut selected = None;
-        let report = choose(&root, &home, &mut selected).unwrap();
+        let profile = temp.path().join("profile");
+        let report = choose_at(&root, &home, &mut selected, Some(&profile)).unwrap();
         let rows = report["items"].as_array().unwrap();
         assert_eq!(rows.len(), 2, "{report}");
         assert_eq!(rows[0]["folder"], "apps/desktop");
         assert_eq!(rows[0]["kind"], "managed");
         assert_eq!(rows[1]["folder"], "packages/target-vue3/example");
         assert!(selected.is_none());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn protected_roots_with_projects_are_blocked_before_adopt() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().join("home-data");
+        fs::create_dir_all(&home).unwrap();
+        let profile = temp.path().join("profile");
+        let mut selected = None;
+        for root in [profile.join("Desktop"), temp.path().join("node_modules")] {
+            copy_managed_desktop(&root);
+            let report = choose_at(&root, &home, &mut selected, Some(&profile)).unwrap();
+            assert_eq!(report["reason"], "blocked", "{report}");
+            assert_eq!(report["items"], json!([]));
+            assert!(selected.is_none());
+        }
     }
 }

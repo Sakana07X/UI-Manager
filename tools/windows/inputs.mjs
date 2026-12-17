@@ -8,11 +8,12 @@ export const root=realpathSync(resolve(import.meta.dirname,'../..'))
 export const target=join(root,'target')
 export const native=join(root,'apps/desktop/src-tauri')
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
-export const versionPattern=/^\d+\.\d+\.\d+$/
+export const versionPattern=/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/
 export function previousVersion(version){
   assert.equal(typeof version,'string','Invalid version: '+version)
   assert.match(version,versionPattern,'Invalid version: '+version)
   const [major,minor,patch]=version.split('.').map(Number)
+  assert([major,minor,patch].every(part=>Number.isSafeInteger(part)&&part<=4294967295),'Invalid version: '+version)
   assert(major||minor||patch,'Invalid version: '+version)
   if(patch>0)return major+'.'+minor+'.'+(patch-1)
   if(minor>0)return major+'.'+(minor-1)+'.9'

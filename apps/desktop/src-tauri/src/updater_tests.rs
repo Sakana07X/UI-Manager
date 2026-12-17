@@ -10,11 +10,12 @@ use tauri_plugin_updater::UpdaterExt;
 
 fn previous_version(version: &str) -> Option<String> {
     let parts: Vec<&str> = version.split('.').collect();
-    if parts.len() != 3
-        || parts
-            .iter()
-            .any(|part| part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()))
-    {
+    let invalid = |part: &&str| {
+        part.is_empty()
+            || !part.bytes().all(|b| b.is_ascii_digit())
+            || (part.len() > 1 && part.starts_with('0'))
+    };
+    if parts.len() != 3 || parts.iter().any(invalid) {
         return None;
     }
     let mut numbers = [0u32; 3];
@@ -34,7 +35,11 @@ fn previous_version(version: &str) -> Option<String> {
 }
 
 fn version_key(version: &str) -> Option<(u32, u32, u32)> {
-    if version.split('.').count() != 3 {
+    if version.split('.').count() != 3
+        || version
+            .split('.')
+            .any(|part| part.len() > 1 && part.starts_with('0'))
+    {
         return None;
     }
     let mut numbers = [0u32; 3];
@@ -52,18 +57,49 @@ fn previous_version_is_derived_from_the_release_version() {
         ("1.0.0", "0.9.9"),
         ("0.2.0", "0.1.9"),
         ("10.20.30", "10.20.29"),
+        ("0.0.1", "0.0.0"),
+        ("0.1.10", "0.1.9"),
+        ("4294967295.0.0", "4294967294.9.9"),
     ];
     for (version, expected) in cases {
         let previous = previous_version(version).unwrap();
         assert_eq!(previous, expected);
         assert!(version_key(&previous).unwrap() < version_key(version).unwrap());
     }
-    for invalid in ["0.0.0", "1.0", "v1.0.0", "1.0.0.0", "", "a.b.c", "1..0"] {
-        assert_eq!(previous_version(invalid), None, "{invalid}");
+    let invalid = [
+        "0.0.0",
+        "1.0",
+        "v1.0.0",
+        "1.0.0.0",
+        "",
+        "a.b.c",
+        "1..0",
+        "01.0.0",
+        "00.1.0",
+        "0.01.0",
+        "4294967296.0.0",
+        "0.0.9007199254740996",
+    ];
+    for version in invalid {
+        assert_eq!(previous_version(version), None, "{version}");
     }
     let release = env!("CARGO_PKG_VERSION");
     let previous = previous_version(release).unwrap();
     assert!(version_key(&previous).unwrap() < version_key(release).unwrap());
+}
+
+#[test]
+fn cargo_and_tauri_versions_match() {
+    let config: serde_json::Value =
+        serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+    assert_eq!(
+        config["version"].as_str().unwrap(),
+        env!("CARGO_PKG_VERSION")
+    );
+    assert_eq!(
+        previous_version(config["version"].as_str().unwrap()),
+        previous_version(env!("CARGO_PKG_VERSION"))
+    );
 }
 
 #[test]
@@ -128,12 +164,19 @@ fn installer_signature() {
             .unwrap();
     let version = metadata["version"].as_str().unwrap();
     let release = env!("CARGO_PKG_VERSION");
-    let previous = previous_version(release).unwrap();
+    let previous = previous_version(release).expect("release version has no previous version");
     assert!(version == release || version == previous.as_str());
+    assert_ne!(
+        version, "0.0.0",
+        "fixture version 0.0.0 has no lower package version to upgrade from"
+    );
     let mut bytes =
         std::fs::read(root.join(format!("UI-Manager_{version}_x64-setup.exe"))).unwrap();
     let mut context = tauri::test::mock_context(tauri::test::noop_assets());
-    context.package_info_mut().version = previous_version(version).unwrap().parse().unwrap();
+    context.package_info_mut().version = previous_version(version)
+        .expect("fixture version has no lower package version")
+        .parse()
+        .unwrap();
     context.config_mut().plugins.0.insert(
         "updater".into(),
         json!({"pubkey":"","requireSignedVersion":true}),

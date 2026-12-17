@@ -26,16 +26,19 @@ test('previous version is derived from the release version',()=>{
   assert.equal(previousVersion('1.0.0'),'0.9.9')
   assert.equal(previousVersion('0.2.0'),'0.1.9')
   assert.equal(previousVersion('10.20.30'),'10.20.29')
-  for(const version of ['0.1.0','0.1.1','1.0.0','0.2.0','2.3.4']){
+  assert.equal(previousVersion('0.0.1'),'0.0.0')
+  assert.equal(previousVersion('0.1.10'),'0.1.9')
+  for(const version of ['0.1.0','0.1.1','1.0.0','0.2.0','2.3.4','0.0.1','0.1.10']){
     const previous=previousVersion(version)
-    assert.match(previous,/^\d+\.\d+\.\d+$/)
+    assert.match(previous,/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/)
     assert(previous.localeCompare(version,'en',{numeric:true})<0,version+' > '+previous)
     assert.deepEqual(allowedVersions(version),[version,previous])
   }
-  for(const invalid of ['0.0.0','1.0','v1.0.0','1.0.0.0','','a.b.c',undefined,null,120]){
+  assert.deepEqual(allowedVersions('4294967295.0.0'),['4294967295.0.0','4294967294.9.9'])
+  for(const invalid of ['0.0.0','1.0','v1.0.0','1.0.0.0','','a.b.c','01.0.0','00.1.0','0.01.0','4294967296.0.0','0.0.9007199254740996','9007199254740993.0.0',undefined,null,120]){
     assert.throws(()=>previousVersion(invalid),/Invalid version/)
   }
-  assert.match(currentVersion(),/^\d+\.\d+\.\d+$/)
+  assert.match(currentVersion(),/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/)
 })
 
 test('only upstream prebuilt native addons skip the user profile check',()=>{
