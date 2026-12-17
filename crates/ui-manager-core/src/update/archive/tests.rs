@@ -9,8 +9,12 @@ use std::fs;
 fn inspection_checks_files_and_separates_trust_from_completeness() {
     use super::super::{inspect_offline, status::inspect};
     let f = Fixture::new();
-    fs::create_dir(f.home().join("releases")).unwrap();
+    let previous = f.install(&current());
     f.upgrade().unwrap();
+    let available = || super::super::status(f.home()).unwrap()["rollbackAvailable"] == true;
+    assert!(available());
+    fs::remove_file(previous.join("manifest.sig")).unwrap();
+    assert!(!available());
     let dir = f.home().join("offline");
     let summary = inspect_offline(&dir).unwrap();
     assert_eq!(

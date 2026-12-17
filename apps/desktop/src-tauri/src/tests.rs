@@ -6,7 +6,6 @@ use crate::{diagnostics, project};
 use serde_json::{Value, json};
 use tauri::test::{get_ipc_response, mock_builder};
 use tauri::webview::InvokeRequest;
-
 #[test]
 fn ipc_rejects_missing_session_and_renderer_paths() {
     let app = mock_builder()
@@ -14,7 +13,6 @@ fn ipc_rejects_missing_session_and_renderer_paths() {
         .invoke_handler(tauri::generate_handler![
             project::workspace_doctor,
             diagnostics::desktop_status,
-            crate::update::desktop_update_inspect_offline,
             project::project_choose,
             project::discovery::project_pick,
             project::project_setup,

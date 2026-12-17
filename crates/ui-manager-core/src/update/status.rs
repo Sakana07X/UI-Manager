@@ -74,6 +74,19 @@ fn staged_versions(dir: &Path) -> io::Result<Vec<String>> {
     Ok(versions)
 }
 
+fn rollback_ready(root: &Path, id: &str) -> io::Result<bool> {
+    let registry = root.join("registry");
+    let file = root.join("manifest.json");
+    check_path(&registry)?;
+    check_path(&file)?;
+    let signature = select(root, "manifest.json.sig", "manifest.sig")?;
+    if !registry.is_dir() || !file.is_file() || !signature.is_file() {
+        return Ok(false);
+    }
+    let previous = manifest(&capped(&file, 512 * 1024)?)?;
+    Ok(previous.version == id && !previous.files.is_empty() && capped(&signature, 64)?.len() == 64)
+}
+
 /// Read the release pointers without creating directories, locking or activating anything.
 pub fn status(home: &Path) -> io::Result<Value> {
     local(home)?;
@@ -81,7 +94,12 @@ pub fn status(home: &Path) -> io::Result<Value> {
     check_path(&dir)?;
     let Pointer { current, previous } = pointer(home)?;
     let staged = staged_versions(&dir)?;
-    let rollback = current != previous && previous.as_ref().is_some_and(|id| staged.contains(id));
+    let rollback = match &previous {
+        Some(id) if current != previous && staged.contains(id) => {
+            rollback_ready(&dir.join(id), id)?
+        }
+        _ => false,
+    };
     check_path(&home.join("cli"))?;
     let backup = home.join("cli/ui-manager.exe.old");
     check_path(&backup)?;
@@ -159,7 +177,7 @@ mod tests {
         fs::create_dir(home.join("cli")).unwrap();
         fs::write(home.join("cli/ui-manager.exe.old"), [1]).unwrap();
         let expected = json!({"current":"0.1.2","previous":"0.1.1","staged":["0.1.1","0.1.2"],
-            "rollbackAvailable":true,"cliBackupAvailable":true});
+        "rollbackAvailable":false,"cliBackupAvailable":true});
         assert_eq!(status(&home).unwrap(), expected);
         fs::rename(&state, home.join("current.json")).unwrap();
         assert_eq!(status(&home).unwrap(), expected);

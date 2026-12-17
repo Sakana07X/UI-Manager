@@ -69,9 +69,9 @@ function checkUrl(text) {
   requireValue(typeof text === 'string' && /^https:\/\/[^/?#\\\s]+\/[^\s\\?#]+$/.test(text), 'Expected HTTPS download URL')
   const url = new URL(text)
   const host = url.hostname.replace(/\.$/, '')
-  requireValue(!url.username && !url.password && !isIP(host) && host.includes('.')
+  requireValue(!url.port && !url.username && !url.password && !isIP(host) && host.includes('.')
     && host.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label))
-    && !/\.(localhost|local|internal|lan|home)$/.test(host), 'Expected a public host')
+    && !/(?:^|\.)(home\.arpa|localhost|local|internal|lan|home)$/.test(host), 'Expected a public host')
   const path = decodeURIComponent(text.slice(text.indexOf('/', 8)))
   requireValue(!/[:\\%\x00-\x1f]|\/\/|(?:^|\/)\.{1,2}(?:\/|$)|^\/(users|home|tmp|private|var|etc|mnt|windows|program files)\//i.test(path),
     'Expected a release path')
@@ -82,7 +82,9 @@ function validate(feed, bytes, publicKey) {
   requireValue(Object.keys(feed).sort().join() === 'notes,platforms,pub_date,version'
     && Object.keys(feed.platforms).join() === 'windows-x86_64', 'Expected one static Windows release')
   checkVersion(feed.version)
-  requireValue(typeof feed.notes === 'string' && typeof feed.pub_date === 'string'
+  requireValue(typeof feed.notes === 'string' && feed.notes.length <= 4096
+    && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/.test(feed.notes), 'Invalid release notes')
+  requireValue(typeof feed.pub_date === 'string'
     && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(feed.pub_date)
     && Number.isFinite(Date.parse(feed.pub_date)), 'Invalid release metadata')
   const target = feed.platforms['windows-x86_64']

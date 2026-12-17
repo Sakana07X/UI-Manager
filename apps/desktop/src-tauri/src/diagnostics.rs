@@ -48,21 +48,20 @@ fn activity() -> Value {
 }
 /// The desktop status payload; `usage` is always present, so a reader can tell
 /// an unknown figure (`null`) apart from an unused quota (`0`).
-fn status_payload(
+pub(crate) fn status_payload(
     version: String,
     source_id: Option<&str>,
     ready: bool,
     project: Value,
     updater: &Value,
 ) -> Value {
-    let info = crate::update::info(updater);
     json!({
         "appVersion": version,
         "sourceId": source_id,
         "usage": reported_usage(),
         "activity": activity(),
-        "updates": if info["mode"] == "configured" { "configured" } else { "unconfigured" },
-        "updateInfo": info,
+        "updates": "unconfigured",
+        "updateInfo": crate::update::info(updater, ui_manager_core::storage::home()),
         "studio": if ready { "available" } else { "missing" },
         "project": project
     })

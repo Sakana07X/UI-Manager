@@ -54,18 +54,24 @@ fn cancelled_and_rejected_packages_do_not_expose_paths() {
     }
 }
 
+fn feed_config() -> Value {
+    let packet = B64.encode([b"Ed".as_slice(), &[1; 40]].concat());
+    let key = B64.encode(format!("untrusted comment: temporary\n{packet}\n"));
+    json!({"pubkey":key,"requireSignedVersion":true,
+        "endpoints":["https://example.invalid/latest.json"]})
+}
+
 #[test]
 fn only_a_public_key_and_https_endpoint_enable_the_feed() {
     use sha2::{Digest, Sha256};
-    let packet = B64.encode([b"Ed".as_slice(), &[1; 40]].concat());
-    let key = B64.encode(format!("untrusted comment: temporary\n{packet}\n"));
-    let mut config = json!({"pubkey":key,"requireSignedVersion":true,
-        "endpoints":["https://example.invalid/latest.json"]});
-    let data = info(&config);
+    let mut config = feed_config();
+    let payload = diagnostics::status_payload("0.1.0".into(), None, false, Value::Null, &config);
+    assert_eq!(payload["updates"], "unconfigured");
+    let data = &payload["updateInfo"];
     assert_eq!(data["mode"], "configured");
     assert_eq!(
         data["pubkeyFingerprint"],
-        Sha256::digest(&key)[..6]
+        Sha256::digest(config["pubkey"].as_str().unwrap())[..6]
             .iter()
             .map(|b| format!("{b:02X}"))
             .collect::<String>()
@@ -74,15 +80,45 @@ fn only_a_public_key_and_https_endpoint_enable_the_feed() {
     assert_eq!(data["requireSignedVersion"], true);
     assert!(!data.to_string().contains("example.invalid"));
     config["pubkey"] = json!("invalid");
-    assert_eq!(info(&config)["mode"], "offline-only");
-    assert!(info(&config)["pubkeyFingerprint"].is_null());
-    config["pubkey"] = json!(key);
-    for endpoints in [
-        json!([]),
-        json!(["https://127.0.0.1/"]),
-        json!(["http://example.invalid/"]),
+    let data = info(&config, ui_manager_core::storage::home());
+    assert_eq!(data["mode"], "offline-only");
+    assert!(data["pubkeyFingerprint"].is_null());
+}
+
+#[test]
+fn unsafe_endpoints_are_rejected_without_creating_data() {
+    let temp = tempfile::tempdir().unwrap();
+    let home = temp.path().join("absent");
+    let mut config = feed_config();
+    config["endpoints"] = json!([]);
+    assert_eq!(info(&config, Ok(home.clone()))["mode"], "offline-only");
+    for url in [
+        "https://127.0.0.1/a",
+        "http://example.invalid/a",
+        "https://example.invalid:8443/a",
+        "https://home.arpa/a",
+        "https://x.home.arpa/a",
+        "https://x.internal/a",
+        "https://x.lan/a",
+        "https://x.home/a",
+        "https://x.local/a",
+        "https://x.localhost/a",
     ] {
-        config["endpoints"] = endpoints;
-        assert_eq!(info(&config)["mode"], "offline-only");
+        config["endpoints"] = json!([url]);
+        let data = info(&config, Ok(home.clone()));
+        assert_eq!(data["mode"], "offline-only", "{url}");
+        assert_eq!(data["endpointsCount"], 0, "{url}");
+        assert!(!home.exists());
     }
+}
+
+#[test]
+fn corrupted_local_state_is_unavailable_without_path_disclosure() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("current.json");
+    fs::write(&path, "{").unwrap();
+    let data = info(&Value::Null, Ok(temp.path().into()));
+    assert_eq!(data["offlineRelease"]["unavailable"], true);
+    assert!(!data.to_string().contains("current.json"));
+    assert_eq!(fs::read_to_string(path).unwrap(), "{");
 }

@@ -37,8 +37,7 @@ async function refresh() {
   if (busy.value) return
   state.value = 'idle'
   refreshed.value = false
-  await readStatus()
-  refreshed.value = true
+  refreshed.value = await readStatus() === true && !release.value?.unavailable
 }
 async function inspect() {
   if (!native || busy.value) return
@@ -51,6 +50,7 @@ async function inspect() {
       state.value = 'cancelled'
       return
     }
+    if (!data.filesComplete) throw Error()
     result.value = data
     state.value = 'idle'
   } catch {
@@ -87,12 +87,13 @@ async function inspect() {
     </UiCard>
     <UiCard>
       <h3>{{ t('本机离线版本','Local releases') }}</h3>
-      <dl>
+      <p v-if="release?.unavailable" role="status">{{ t('无法读取本机更新目录状态，请检查目录和版本清单。','Local release status unavailable. Check the update folder and manifest.') }}</p>
+      <dl v-else>
         <div><dt>{{ t('当前版本','Current') }}</dt><dd>{{ release ? release.current ?? t('未激活','Inactive') : '—' }}</dd></div>
         <div><dt>{{ t('回滚','Rollback') }}</dt><dd>{{ release?.rollbackAvailable && release.previous ? release.previous : availability(release?.rollbackAvailable) }}</dd></div>
         <div><dt>{{ t('CLI 备份','CLI backup') }}</dt><dd>{{ availability(release?.cliBackupAvailable) }}</dd></div>
       </dl>
-      <details v-if="release?.staged.length">
+      <details v-if="!release?.unavailable && release?.staged.length">
         <summary>{{ t('已暂存版本','Staged versions') }} ({{ release.staged.length }})</summary>
         <p>{{ release.staged.join(' · ') }}</p>
       </details>
@@ -115,7 +116,7 @@ async function inspect() {
           <UiBadge :tone="result.signatureStatus==='verified' ? 'success' : result.signatureStatus==='invalid' ? 'danger' : 'warning'">{{ signature }}</UiBadge>
         </div>
         <p>{{ result.version }} · {{ result.channel==='stable' ? t('稳定版','Stable') : t('测试版','Beta') }}</p>
-        <p>{{ t('制品数量','Artifacts') }} {{ result.artifactCount }} · {{ result.filesComplete ? t('声明文件完整','Declared files complete') : t('缺少文件','Files missing') }}</p>
+        <p>{{ t('制品数量','Artifacts') }} {{ result.artifactCount }} · {{ t('声明文件完整','Declared files complete') }}</p>
       </UiCard>
     </div>
   </section>

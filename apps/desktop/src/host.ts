@@ -30,11 +30,10 @@ export type Context = {
 }
 type HostStatus = {
   activity?: {events:ActivityEvent[];usage:null}; appVersion:string; sourceId?:string|null
-  updates:'unconfigured'|'configured'|'verified'|'invalid'; project:Project|null
+  updates:'unconfigured'|'verified'|'invalid'; project:Project|null
   updateInfo?: {
-    mode:'offline-only'|'configured'; pubkeyConfigured:boolean; pubkeyFingerprint:string|null
-    endpointsCount:number; requireSignedVersion:boolean
-    offlineRelease:{current:string|null; previous:string|null; staged:string[]; rollbackAvailable:boolean; cliBackupAvailable:boolean}
+    mode:'offline-only'|'configured'; pubkeyConfigured:boolean; pubkeyFingerprint:string|null; endpointsCount:number; requireSignedVersion:boolean
+    offlineRelease:{unavailable?:boolean; current:string|null; previous:string|null; staged:string[]; rollbackAvailable:boolean; cliBackupAvailable:boolean}
   }
 }
 export type IntakeCommand = 'intake_copy'|'intake_choose'|'intake_candidate'|'intake_commit'|'intake_cancel'|'intake_list'
@@ -114,11 +113,12 @@ export async function readStatus() {
       new Promise<never>((_,reject)=>{timeout=window.setTimeout(()=>reject(Error('Status unavailable')),5000)}),
     ])
     if (run !== generation) return
-    if (!value || typeof value.appVersion !== 'string' || !['unconfigured','configured','verified','invalid'].includes(value.updates))
+    if (!value || typeof value.appVersion !== 'string' || !['unconfigured','verified','invalid'].includes(value.updates))
       throw Error('Status unavailable')
     select(value.project ?? null)
     status.value = value
     statusUnavailable.value = false
+    return true
   } catch (error) {
     if (run !== generation) return
     status.value = undefined

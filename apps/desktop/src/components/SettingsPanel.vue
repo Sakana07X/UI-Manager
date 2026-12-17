@@ -31,8 +31,9 @@ const updates = computed(() => {
   switch (status.value?.updates) {
     case 'invalid': return t('签名校验失败，已阻止更新。', 'Signature check failed. Update blocked.')
     case 'verified': return t('签名校验通过。', 'Signature verified.')
-    case 'unconfigured': return t('尚未配置签名更新源。', 'No signed update source configured.')
-    case 'configured': return t('已配置签名发布源。','Signed feed configured.')
+    case 'unconfigured': return status.value.updateInfo?.mode === 'configured'
+      ? t('已配置签名发布源。','Signed feed configured.')
+      : t('尚未配置签名更新源。', 'No signed update source configured.')
     default: return t('尚未确认。', 'Not checked yet.')
   }
 })
@@ -41,7 +42,7 @@ const updates = computed(() => {
 <template>
   <UiDialog v-model:open="open" :title="t('设置与更新', 'Settings & updates')" :close-label="t('关闭', 'Close')">
     <div class="settings-tabs" role="group" :aria-label="t('设置分区','Settings section')">
-      <button type="button" :aria-pressed="panel==='display'" @click="panel='display'">{{t('外观','Appearance')}}</button>
+      <button type="button" :aria-pressed="panel==='display'" @click="panel='display'">{{t('外观与主题','Appearance & theme')}}</button>
       <button type="button" data-private-open :aria-pressed="panel==='private'" @click="panel='private'">{{t('私有库与收录','Private imports')}}</button>
       <button type="button" data-sources-open :aria-pressed="panel==='sources'" @click="panel='sources'">{{t('来源与许可','Sources & licenses')}}</button>
       <button type="button" data-updates-open :aria-pressed="panel==='updates'" @click="panel='updates'">{{t('更新','Updates')}}</button>

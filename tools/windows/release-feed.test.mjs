@@ -99,6 +99,8 @@ test('missing arguments or invalid release URLs never create output', () => {
   const f = fixture()
   for (const key of Object.keys(f.options)) f.reject({[key]:undefined})
   for (const url of ['http://example.invalid/a','file:///setup.exe','https://localhost./a',
+    'https://home.arpa/a','https://x.home.arpa/a','https://x.internal/a','https://example.invalid:8443/a',
+    'https://x.localhost/a','https://x.local/a','https://x.lan/a','https://x.home/a',
     'https://127.1/a','https://[::1]/a','https://[::ffff:127.0.0.1]/a','https://0x7f000001/a',
     'https://user@example.invalid/a','https://example.invalid/%43%3A%5Cprivate',
     'https://example.invalid/home/private/a','https://example.invalid/../a','https://server/share/a']) {
@@ -106,6 +108,20 @@ test('missing arguments or invalid release URLs never create output', () => {
   }
   f.write('setup.exe','tampered')
   f.reject({})
+})
+
+test('release notes allow line breaks but reject oversized or unsafe text', () => {
+  const f = fixture()
+  const invalid = ['a'.repeat(4097),'before\x1bafter','\x7f','\x85']
+  for (const notes of invalid) f.reject({notes})
+  f.options.notes = 'a'.repeat(4093) + '\r\n\t'
+  f.generate()
+  f.verify(true)
+  const feed = f.read()
+  for (const notes of [...invalid,null,42]) {
+    f.write('latest.json',JSON.stringify({...feed,notes}))
+    f.verify(false)
+  }
 })
 
 test('requires exactly one authenticated strict semantic version', () => {

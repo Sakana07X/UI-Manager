@@ -44,25 +44,36 @@ fn endpoint(value: &Value) -> bool {
     let Some(host) = url.domain() else {
         return false;
     };
-    let domain = host.trim_end_matches('.');
+    let domain = host.strip_suffix('.').unwrap_or(host);
     url.scheme() == "https"
+        && url.port().is_none()
         && url.username().is_empty()
         && url.password().is_none()
         && domain.contains('.')
-        && !domain.ends_with(".localhost")
-        && !domain.ends_with(".local")
+        && domain.split('.').all(|label| !label.is_empty())
+        && domain != "home.arpa"
+        && ![
+            ".home.arpa",
+            ".localhost",
+            ".local",
+            ".internal",
+            ".lan",
+            ".home",
+        ]
+        .iter()
+        .any(|suffix| domain.ends_with(suffix))
 }
 
-pub(crate) fn info(config: &Value) -> Value {
+pub(crate) fn info(config: &Value, home: std::io::Result<PathBuf>) -> Value {
     let key = fingerprint(config);
     let count = config["endpoints"]
         .as_array()
         .filter(|urls| urls.iter().all(endpoint))
         .map_or(0, Vec::len);
-    let releases = storage::home()
+    let releases = home
         .and_then(|home| update::status(&home))
         .unwrap_or_else(|_| {
-            json!({"current":null,"previous":null,"staged":[],
+            json!({"unavailable":true,"current":null,"previous":null,"staged":[],
             "rollbackAvailable":false,"cliBackupAvailable":false})
         });
     json!({
