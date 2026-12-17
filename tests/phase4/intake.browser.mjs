@@ -62,6 +62,9 @@ try{
   const open=()=>page.locator('.settings-open').click()
   const icons=()=>page.locator('[data-library-panel=icons]').click()
   await go('library')
+  await el('library-panel=private').click()
+  assert.match(await el('private-library').innerText(),/桌面应用/)
+  assert.equal(await el('private-import').count(),0)
   await icons()
   assert.equal(await el('icon-query').count(),0)
   assert.equal(await el('public-icon').count(),240)
@@ -119,6 +122,37 @@ try{
     stage=undefined
     return {...result,scope:args.scope}
   }
+  let batch
+  function batchFixture(name,args,act){
+    if(name==='intake_choose_batch'){
+      assert.equal(batch,undefined)
+      assert.deepEqual(Object.keys(args).sort(),['choice','folder'])
+      const {author,license,notice}=args.choice
+      assert.equal(license,'Apache-2.0')
+      assert.ok(notice.includes(author))
+      const entries=['mist','ink','memo'].map(id=>{
+        const ext=id==='memo'?'md':'hex'
+        const source=ext==='md'?'Private notes':'#164697'
+        return act('stage',{scope:'user',author,license,notice,name:id},{ext,source})
+      })
+      batch={review:'batch-'+(++serial),entries}
+      const items=entries.map(({id,kind,ext,status,sourceSha256})=>({name:id,fileName:id+'.'+ext,id,kind,status,digest:sourceSha256}))
+      items.push({name:'invalid',fileName:'invalid.json',status:'skipped',id:'invalid',kind:'—',digest:null})
+      return {items,scope:'global',review:batch.review,truncated:false}
+    }
+    assert.equal(args.review,batch.review)
+    const added=[]
+    const commit=name==='intake_commit_batch'
+    if(commit)assert.equal(args.approved,true)
+    else assert.equal(name,'intake_cancel_batch')
+    for(const {id,status,stagingId} of batch.entries){
+      const write=commit && status==='ready'
+      act(write?'commit':'cancel',{stagingId})
+      if(write)added.push(id)
+    }
+    batch=undefined
+    return commit?{scope:'global',added,failed:[],cleanup:true}:{status:'cancelled'}
+  }
   await page.exposeBinding('intakeFixture',({frame},name,args)=>{
     assert.equal(frame,page.mainFrame())
     calls.push(name)
@@ -129,14 +163,18 @@ try{
       return JSON.parse(execFileSync(binary,['icon','search',args.query,'--limit','30','--lang','zh','--workspace-dir',workspace,'--json'],
         {env:{...process.env,UI_MANAGER_HOME:home},encoding:'utf8',timeout:20000,windowsHide:true}))
     }
-    const global=args.scope==='global'
-    if(global)assert.ok(!('projectId' in args))
-    else assert.equal(args.projectId,project.id)
+    const destination=args.choice??args
+    const global=destination.scope==='global'
+    if(global)assert.ok(!('projectId' in destination))
+    else assert.equal(destination.projectId,project.id)
     const scope=global?'user':'project'
     const act=(op,data,extra)=>desktop({workspace:global?home:workspace,home,op,args:data,...extra})
+    if(name.endsWith('_batch'))return batchFixture(name,args,act)
     if (name==='intake_list'){
       const list=act('list',{scope})
       for(const i of list.items)i.scope=args.scope
+      const unsafe=list.items.find(i=>i.id==='ink')
+      if(unsafe){unsafe.author=home;unsafe.path=workspace}
       return list
     }
     return reviewIntake(name,args,scope,act)
@@ -209,6 +247,10 @@ try{
   await el('private-assets').waitFor({state:'detached'})
   assert.equal(stage,undefined)
   assert.equal(calls.filter(c=>c==='intake_cancel').length,2)
+  await checkBatch(page,el)
+  assert.equal(batch,undefined)
+  assert.equal(calls.filter(c=>c==='intake_cancel_batch').length,1)
+  await checkKit(page,el)
   await icons()
   await el('icon-query').fill('查找')
   await el('icon-query').press('Enter')
@@ -288,9 +330,76 @@ try{
   assert.doesNotMatch(readFileSync(join(workspace,'src/ui-gen/icons-sprite.svg'),'utf8'),/ignored/)
   assert.deepEqual(digest(true),business)
   assert.deepEqual(issues,[])
-  console.log('PASS public catalog, 240 glyphs, no-bridge, isolated private conversion, cancellation, manual candidate, approved global copy, denial, duplicate, local icon search, draft, reviewed apply and compiled SVG')
+  console.log('PASS private licenses, batch review and cancellation, kit exports, public catalog, 240 glyphs, no-bridge, isolated private conversion, cancellation, manual candidate, approved global copy, denial, duplicate, local icon search, draft, reviewed apply and compiled SVG')
 }finally{
   await browser?.close()
   await server?.close()
   cleanup()
+}
+
+async function checkBatch(page,el){
+  await el('library-panel=private').click()
+  await el('private-import').click()
+  await el('intake-scope').selectOption('global')
+  await el('import-source').click()
+  await el('intake-author').fill('Local designer')
+  const licenses=['owned','MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','CC-BY-4.0']
+  assert.deepEqual(await el('intake-license').locator('option:enabled').evaluateAll(opts=>opts.map(o=>o.value)),licenses)
+  for(const license of licenses.slice(1)){
+    await el('intake-license').selectOption(license)
+    assert.ok(await el('intake-notice').isVisible())
+    assert.ok(await el('intake-files').isDisabled())
+  }
+  await el('intake-license').selectOption('Apache-2.0')
+  await el('intake-notice').fill('Copyright Local designer · Apache License, Version 2.0')
+  await el('intake-files').click()
+  await el('intake-batch').waitFor()
+  assert.equal(await el('batch-status=ready').count(),2)
+  assert.equal(await el('batch-status=material-only').count(),1)
+  assert.equal(await el('batch-status=skipped').count(),1)
+  assert.ok(await el('batch-commit').isDisabled())
+  await el('batch-cancel').click()
+  await el('intake-folder').waitFor()
+  assert.equal(desktop({workspace,home,op:'list',args:{scope:'user'}}).items.length,1)
+  await el('intake-folder').click()
+  await el('batch-approved').check()
+  await el('batch-commit').click()
+  await el('asset=mist').waitFor()
+  assert.equal(desktop({workspace,home,op:'list',args:{scope:'user'}}).items.length,3)
+  await page.keyboard.press('Escape')
+}
+
+async function checkKit(page,el){
+  await el('private-item=mist').waitFor()
+  await el('private-query').fill('designer')
+  await el('private-scope').selectOption('global')
+  await el('private-kind').selectOption('palette')
+  await el('private-license').selectOption('Apache-2.0')
+  assert.equal(await el('private-item').count(),1)
+  await el('private-kit').click()
+  await el('private-query').fill('ink')
+  assert.doesNotMatch(await el('private-library').innerText(),/[a-z]:[\\/]|\/Users\/|\/home\//i)
+  await el('private-kit').click()
+  await el('kit-trigger').click()
+  await el('kit-drawer').waitFor()
+  for(const action of ['kit-copy','kit-copy-exec']){
+    await el(action).click()
+    const text=await page.evaluate(()=>window.copied)
+    assert.match(text,/仅本地有效，未经审核不得分发/)
+    assert.match(text,/本地私有 · 全局/)
+    assert.match(text,/Local designer · Apache-2.0/)
+    assert.match(text,/private:global:palette:ink/)
+    assert.ok(!text.includes(home) && !text.includes(workspace))
+    assert.doesNotMatch(text,/user-registry|overrides|[a-z]:[\\/]|file:\/\//i)
+  }
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await el('kit-to-studio').click()
+  const goal=await el('design-brief').inputValue()
+  assert.match(goal,/仅本地有效，未经审核不得分发/)
+  assert.match(goal,/mist · Local designer · Apache-2.0/)
+  assert.ok(!goal.includes(home) && !goal.includes(workspace))
+  await page.goto(page.url().split('#')[0]+'#/library')
+  await el('kit-trigger').click()
+  await el('kit-clear').click()
+  await page.keyboard.press('Escape')
 }

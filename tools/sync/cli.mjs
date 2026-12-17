@@ -23,6 +23,10 @@ async function main() {
     Object.keys(values).every(key=>key==='json'||flags[action].includes(key)), 'INVALID_ARGUMENT')
   if (action==='stage'||action==='commit'||action==='candidate') {
     const tools=await import('./private.mjs')
+    if (action==='stage') {
+      const {privateLicenses}=await import('./convert.mjs')
+      requireThat(privateLicenses.has(values.license),'RIGHTS_REQUIRED')
+    }
     return tools[action]({...values,workspace:values['workspace-dir']??process.cwd(),home:process.env.UI_MANAGER_HOME,input})
   }
   const tools=await import('./official.mjs')

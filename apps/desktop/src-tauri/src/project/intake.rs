@@ -1,5 +1,6 @@
 //! All entry points here are main-window only. Neither the iframe nor renderer
 //! text can supply a source path, output path, staging ID, process or URL.
+pub(crate) mod batch;
 use super::*;
 use serde::Serialize;
 use std::time::{Duration, Instant};
@@ -83,7 +84,13 @@ impl Choice {
         let mut v = json!({"scope":self.scope.native(),"name":self.name,"author":self.author,"license":self.license});
         match (self.license.as_str(), &self.notice) {
             ("owned", None) => {}
-            ("MIT", Some(note)) if !note.trim().is_empty() && note.len() <= 65536 => {
+            (
+                "MIT" | "Apache-2.0" | "BSD-2-Clause" | "BSD-3-Clause" | "ISC" | "CC-BY-4.0",
+                Some(note),
+            ) if !note.trim().is_empty()
+                && note.len() <= 65536
+                && note.contains(self.author.trim()) =>
+            {
                 v["notice"] = json!(note)
             }
             _ => return Err("RIGHTS_REQUIRED"),
@@ -242,6 +249,7 @@ impl Pending {
 // A new selection always invalidates the prior review, even if its staged
 // copy expired on disk. Only a desktop-created nonce is ever cancelled.
 pub(super) fn on_switch(_previous: Option<&Project>) -> Result<()> {
+    batch::clear();
     if let Some(old) = PENDING.lock().map_err(|_| FAILED)?.take() {
         let _ = old.cancel();
     }
@@ -251,6 +259,7 @@ pub(super) fn on_switch(_previous: Option<&Project>) -> Result<()> {
 // Never wait on an in-flight OS dialog while the event loop exits.
 // Only the current desktop nonce belongs to this process; no sweeps.
 pub(crate) fn on_exit() {
+    batch::clear();
     if let Ok(mut lock) = PENDING.try_lock()
         && let Some(old) = lock.take()
     {

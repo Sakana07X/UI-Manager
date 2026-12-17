@@ -4,10 +4,12 @@ import {UiButton} from '@ui-manager/components'
 import {t} from '../preferences'
 import {native, project, writing, choosing, dirty} from '../host'
 import {assetRevision,cancelStage,explain,intake,target,validPreview,type Entry,type Preview,type Result,type Scope,type Target} from '../assetBridge'
+import {libraryRevision,openLicenses,validBatch,type Batch,type BatchReceipt} from '../assetBridge'
+import BatchIntakeReview from './intake/BatchIntakeReview.vue'
 import ToolIcon from './ToolIcon.vue'
 
 const props=defineProps<{scope:Scope;iconsOnly?:boolean;fromGlobal?:Entry}>()
-const emit=defineEmits<{admitted:[result:Result]}>()
+const emit=defineEmits<{admitted:[result:Result];batchAdmitted:[result:BatchReceipt]}>()
 const name=ref('')
 const author=ref('')
 const license=ref('')
@@ -17,7 +19,9 @@ const pending=ref(false)
 const reporting=ref('')
 const failed=ref('')
 const copied=ref(false)
-const preview=shallowRef<Preview>()
+const selection=shallowRef<Preview|Batch>()
+const preview=computed(()=>selection.value && !('items' in selection.value)?selection.value:undefined)
+const batch=computed(()=>selection.value && 'items' in selection.value?selection.value:undefined)
 const title=ref<HTMLElement>()
 const nameField=ref<HTMLInputElement>()
 let endpoint:Target|undefined
@@ -25,9 +29,9 @@ let generation=0
 let committing=false
 const allowed=computed(()=>!!native && !choosing.value && !writing.value &&
   (props.scope==='global' || (!!project.value?.ready && !dirty.value)))
-const valid=computed(()=>/^[a-z][a-z0-9-]{0,95}$/.test(name.value) && !!author.value.trim() &&
+const valid=computed(()=>(!name.value || /^[a-z][a-z0-9-]{0,95}$/.test(name.value)) && !!author.value.trim() &&
   author.value.length<=256 && !/[<>\u0000-\u001f\u007f]/.test(author.value) &&
-  (license.value==='owned' || (license.value==='MIT' && !!notice.value.trim() &&
+  (license.value==='owned' || (openLicenses.includes(license.value) && notice.value.includes(author.value.trim()) &&
    new TextEncoder().encode(notice.value).length<=65536)))
 const statusLabels=computed(()=>({
   ready:t('可收录','Ready for review'),duplicate:t('已有相同内容','Already present'),
@@ -36,94 +40,118 @@ const statusLabels=computed(()=>({
 }))
 function discard() {
   ++generation
-  const old=preview.value
+  const old=selection.value
   const destination=endpoint
-  preview.value=undefined
+  selection.value=undefined
   endpoint=undefined
   pending.value=false
   approved.value=false
   copied.value=false
-  if (old && destination && !committing) void cancelStage(destination,old.review).catch(()=>{})
+  if (old && destination && !committing) void cancelStage(destination,old.review,'items' in old).catch(()=>{})
 }
 onBeforeUnmount(discard)
+watch(license,()=>{notice.value=''})
 watch([()=>props.scope,()=>project.value?.id],discard,{flush:'sync'})
 onMounted(()=>{if(props.fromGlobal)void choose()})
-async function choose(candidate=false) {
+function pick(current:Target,candidate:boolean,folder?:boolean) {
+  const origin=props.fromGlobal
+  if (origin) return intake<Preview>('intake_copy',current,{id:origin.id,kind:origin.kind,sha256:origin.sha256})
+  if (candidate) return intake<Preview|null>('intake_candidate',current,{review:preview.value!.review})
+  const choice={name:name.value,author:author.value.trim(),license:license.value,
+    ...(license.value==='owned'?{}:{notice:notice.value})}
+  return folder===undefined ? intake<Preview|null>('intake_choose',current,choice)
+    : intake<Batch|null>('intake_choose_batch',current,{folder,choice})
+}
+function validSelection(response:Preview|Batch,scope:Scope,multiple:boolean) {
+  const origin=props.fromGlobal
+  if ('items' in response) return multiple && validBatch(response,scope)
+  return !multiple && validPreview(response,scope) &&
+    (!origin || (response.copiedFrom==='global' && response.id===origin.id && response.kind===origin.kind)) &&
+    (!props.iconsOnly || response.id.startsWith('custom:'))
+}
+async function choose(candidate=false,folder?:boolean) {
   const origin=props.fromGlobal
   if (!allowed.value || pending.value) return
   if (origin ? (!origin.copyable || origin.scope!=='global' || props.scope!=='project' || candidate) : !valid.value) return
-  const before=preview.value
-  if (candidate ? before?.status!=='material-only' : !!before) return
+  if (candidate ? preview.value?.status!=='material-only' : !!selection.value) return
   const current=target(props.scope)
   const request=++generation
   pending.value=true
-  reporting.value=''
-  failed.value=''
+  reporting.value=failed.value=''
   try {
-    const response=origin
-      ? await intake<Preview>('intake_copy',current,{id:origin.id,kind:origin.kind,sha256:origin.sha256})
-      : candidate
-      ? await intake<Preview|null>('intake_candidate',current,{review:before!.review})
-      : await intake<Preview|null>('intake_choose',current,{
-          name:name.value,author:author.value.trim(),license:license.value,
-          ...(license.value==='MIT'?{notice:notice.value}:{})})
+    const response=await pick(current,candidate,folder)
+    const multiple=folder!==undefined
     if (request!==generation) {
-      if (response?.review) void cancelStage(current,response.review).catch(()=>{})
+      if (response) void cancelStage(current,response.review,multiple).catch(()=>{})
       return
     }
     if (!response) {reporting.value=t('已取消文件选择。','File selection cancelled.');return}
-    if (!validPreview(response,current.scope) ||
-      (origin && (response.copiedFrom!=='global' || response.id!==origin.id || response.kind!==origin.kind)) ||
-      (props.iconsOnly && !response.id.startsWith('custom:'))) {
-      if (response.review) await cancelStage(current,response.review)
+    if (!validSelection(response,current.scope,multiple)) {
+      if (response.review) await cancelStage(current,response.review,multiple)
       failed.value=props.iconsOnly?t('此处仅接收自定义 SVG，其余文件请从设置导入。','Only project SVGs belong here. Use Settings for other formats.'):explain('INVALID')
       return
     }
     endpoint=current
-    preview.value=response
-    copied.value=false
-    approved.value=false
+    selection.value=response
+    copied.value=approved.value=false
     await nextTick()
     title.value?.focus()
   } catch(error) { if(request===generation) failed.value=explain(error) }
   finally { if(request===generation) pending.value=false }
 }
+async function save(current:Target,item:Preview|Batch,request:number) {
+  if ('items' in item) {
+    const result=await intake<BatchReceipt>('intake_commit_batch',current,{review:item.review,approved:true})
+    if(result.scope!==current.scope || !Array.isArray(result.added) || !Array.isArray(result.failed))throw Error('INVALID')
+    if(result.added.length)changed(current)
+    if(request===generation)emit('batchAdmitted',result)
+    return
+  }
+  const result=await intake<Result>('intake_commit',current,{review:item.review})
+  if (!['committed','duplicate'].includes(result.status) || result.scope!==current.scope || result.id!==item.id)
+    throw Error('Invalid receipt')
+  if(result.status==='committed')changed(current)
+  if(request!==generation)return
+  reporting.value=(result.status==='committed' ? t('已收录：','Added: ') : t('已存在：','Already present: '))+result.id
+  emit('admitted',result)
+}
+function changed(current:Target) {
+  libraryRevision.value++
+  if(current.scope==='project')assetRevision.value++
+}
 async function act(commit:boolean) {
   const current=endpoint
-  const item=preview.value
+  const item=selection.value
   if (!current || !item || pending.value || writing.value) return
-  if (commit && (!allowed.value || item.status!=='ready' || !approved.value)) return
+  const ready='items' in item?item.items.some(row=>row.status==='ready'):item.status==='ready'
+  if (commit && (!allowed.value || !ready || !approved.value)) return
   const request=++generation
   failed.value=''
   reporting.value=''
   pending.value=true
   if (commit) {writing.value=true;committing=true}
   try {
-    if (commit) {
-      const result=await intake<Result>('intake_commit',current,{review:item.review})
-      if (request!==generation) return
-      if (!['committed','duplicate'].includes(result.status) || result.scope!==current.scope || result.id!==item.id)
-        throw Error('Invalid receipt')
-      reporting.value=(result.status==='committed' ? t('已收录：','Added: ') : t('已存在：','Already present: '))+result.id
-      if(current.scope==='project' && result.status==='committed')assetRevision.value++
-      emit('admitted',result)
-    } else {
-      const result=await cancelStage(current,item.review)
+    if (commit) await save(current,item,request)
+    else {
+      const result=await cancelStage(current,item.review,'items' in item)
       if (request!==generation) return
       if (result.status!=='cancelled') throw Error('Invalid receipt')
       reporting.value=t('已取消暂存，原有资产未改变。','Staging cancelled. Existing assets are unchanged.')
     }
-    preview.value=undefined
+    selection.value=undefined
     endpoint=undefined
     approved.value=false
     if(commit){name.value='';author.value='';notice.value='';license.value=''}
   } catch(error) {
-    if(request===generation){
-      approved.value=false
-      failed.value=explain(error)
-      if (/STALE|INVALID_SESSION|INVALID_STAGE/.test(String(error))) {
-        preview.value=undefined;endpoint=undefined
-      }
+    if(request!==generation){
+      if(commit)void cancelStage(current,item.review,'items' in item).catch(()=>{})
+      return
+    }
+    approved.value=false
+    failed.value=explain(error)
+    if (/STALE|INVALID_SESSION|INVALID_STAGE/.test(String(error))) {
+      committing=false
+      discard()
     }
   } finally {
     if (commit) {committing=false;writing.value=false}
@@ -148,13 +176,15 @@ async function copyMaterial(){
       <p v-if="pending" role="status">{{t('正在核对来源和项目冲突…','Checking provenance and project conflicts…')}}</p>
       <UiButton v-else-if="failed" variant="secondary" :disabled="!allowed" @click="choose()">{{t('重新预审','Review again')}}</UiButton>
     </div>
+    <BatchIntakeReview v-else-if="batch" v-model:approved="approved" :batch="batch" :author="author"
+      :license="license" :pending="pending" :allowed="allowed" @finish="act"/>
     <template v-else-if="!preview">
       <p v-if="iconsOnly">{{t('选择不超过 1 MiB 的本地 SVG。清洗成功且经确认后，才会写入项目。','Choose a local SVG up to 1 MiB. It must pass sanitization and confirmation before writing.') }}</p>
       <p v-else>
         {{scope==='project'?'.svg · ':''}}.css · .hex · .json · .md · .txt · .html · .vue
-        <br>{{t('单个 UTF-8 文件，最多 1 MiB。文本只作资料，不执行、不上传。','One UTF-8 file up to 1 MiB. Text is neither executed nor uploaded.')}}
+        <br>{{t('仅本地处理 UTF-8 文件，每个最多 1 MiB。每批限 20 个、合计 10 MiB，文件夹最多深入 3 层。','Local UTF-8 files only. Up to 1 MiB each, 20 files and 10 MiB per batch, 3 subfolder levels.')}}
       </p>
-      <label>{{t('资产名称','Asset name')}}
+      <label>{{iconsOnly?t('资产名称','Asset name'):t('资产名称（批量时为可选前缀）','Asset name (optional batch prefix)')}}
         <input ref="nameField" v-model.trim="name" data-intake-name maxlength="96" :disabled="pending" autocomplete="off" spellcheck="false"
           :placeholder="t('小写字母开头，可含数字和连字符','Lowercase letters, digits and hyphens')">
       </label>
@@ -165,15 +195,19 @@ async function copyMaterial(){
         <select v-model="license" data-intake-license :disabled="pending">
           <option value="" disabled>{{t('请选择','Choose a license')}}</option>
           <option value="owned">{{t('拥有权利，仅私用','Owned · private use')}}</option>
-          <option value="MIT">MIT</option>
+          <option v-for="id in openLicenses" :key="id" :value="id">{{id}}</option>
         </select>
       </label>
-      <label v-if="license==='MIT'">{{t('粘贴含署名的完整 MIT 许可（限 64 KiB）','Full MIT notice including copyright (64 KiB max)')}}
+      <label v-if="license && license!=='owned'">{{t('粘贴含上述署名的完整许可（限 64 KiB）','Full license with attribution (64 KiB max)')}}
         <textarea v-model="notice" data-intake-notice rows="4" maxlength="65536" :disabled="pending"/>
       </label>
-      <UiButton data-intake-choose :disabled="!valid || pending || !allowed" @click="choose()">
+      <UiButton data-intake-choose :disabled="!name || !valid || pending || !allowed" @click="choose()">
         <ToolIcon name="folder" />{{t('选择本地文件并预审','Choose file and review')}}
       </UiButton>
+      <div v-if="!iconsOnly" class="actions">
+        <UiButton variant="secondary" data-intake-files :disabled="!valid || pending || !allowed" @click="choose(false,false)">{{t('选择多个文件','Choose files')}}</UiButton>
+        <UiButton variant="secondary" data-intake-folder :disabled="!valid || pending || !allowed" @click="choose(false,true)">{{t('选择本地文件夹','Choose folder')}}</UiButton>
+      </div>
     </template>
     <template v-else>
       <section data-intake-preview :data-status="preview.status">
@@ -230,4 +264,15 @@ async function copyMaterial(){
 .intake label.acknowledge { display:flex; align-items:center; gap:.5rem }
 .intake .actions { gap:.5rem }
 .intake button { justify-self:start }
+@supports (appearance:base-select) and selector(select::picker(select)) {
+  @media (forced-colors:none) and (pointer:fine) {
+    select,select::picker(select) { appearance:base-select }
+    select { align-items:center; justify-content:space-between }
+    select::picker(select) { border:1px solid var(--ui-border-default); background:var(--ui-bg-elevated);
+      color:var(--ui-text-primary); font:inherit; border-radius:var(--ui-control-radius); padding:.3rem }
+    option { padding:.5rem }
+    option:hover,option:checked { background:var(--accent-wash); color:var(--ui-brand) }
+    option:focus-visible { outline-offset:-2px }
+  }
+}
 </style>

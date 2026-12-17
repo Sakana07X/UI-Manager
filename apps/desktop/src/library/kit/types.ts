@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 
-export type KitItemKind = 'style' | 'layout' | 'component' | 'motion' | 'icon' | 'reference'
+export type KitItemKind = 'style' | 'layout' | 'component' | 'motion' | 'icon' | 'reference' | 'private'
 export type KitItem = {
   id: string
   kind: KitItemKind

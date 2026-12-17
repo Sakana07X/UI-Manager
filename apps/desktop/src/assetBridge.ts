@@ -2,6 +2,14 @@ import {shallowRef, watch} from 'vue'
 import {native, project, choosing, type IntakeCommand} from './host'
 import {t} from './preferences'
 
+export const openLicenses=['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','CC-BY-4.0']
+export const libraryRevision=shallowRef(0)
+export type BatchItem={
+  name:string; fileName:string; id:string; kind:string; digest:string|null
+  status:Preview['status']|'skipped'
+}
+export type Batch={review:string;scope:Scope;items:BatchItem[];truncated:boolean}
+export type BatchReceipt={scope:Scope;added:string[];failed:string[];cleanup:boolean}
 export type Scope='global'|'project'
 export type Target={scope:Scope;projectId?:string}
 export type Row={path:string;status:string;sha256:string;version?:string;previousVersion?:string}
@@ -24,12 +32,21 @@ export function target(scope:Scope):Target {
 }
 export async function intake<T>(name:IntakeCommand,to:Target,payload:Record<string,unknown>={}):Promise<T>{
   if (!native) throw Error('NO_BRIDGE')
-  if (name!=='intake_cancel' && to.scope==='project' && to.projectId!==target('project').projectId)
+  if (name!=='intake_cancel' && name!=='intake_cancel_batch' && to.scope==='project' && to.projectId!==target('project').projectId)
     throw Error('INVALID_SESSION')
-  return await native.invoke(name,{...payload,...to}) as T
+  const args=name==='intake_choose_batch'
+    ? {folder:payload.folder,choice:{...(payload.choice as object),...to}} : {...payload,...to}
+  return await native.invoke(name,args) as T
 }
-export function cancelStage(to:Target,review:string) {
-  return intake<{status:string}>('intake_cancel',to,{review})
+export function cancelStage(to:Target,review:string,batch=false) {
+  return intake<{status:string}>(batch?'intake_cancel_batch':'intake_cancel',to,{review})
+}
+export function validBatch(batch:Batch,scope:Scope) {
+  return batch.scope===scope && !!batch.review && Array.isArray(batch.items) && batch.items.length<=20 &&
+    new Set(batch.items.map(row=>row.name)).size===batch.items.length &&
+    batch.items.every(item=>item.name && item.id && item.kind && item.fileName && !/[/\\]/.test(item.fileName) &&
+      (item.status==='skipped' || (['ready','duplicate','conflict','material-only'].includes(item.status) &&
+        !!item.digest && /^[a-f0-9]{64}$/.test(item.digest))))
 }
 export function validPreview(value:Preview,scope:Scope) {
   return value.scope===scope && typeof value.review==='string' && !!value.review &&
@@ -39,6 +56,7 @@ export function validPreview(value:Preview,scope:Scope) {
 export function explain(error:unknown):string {
   const code=String(error)
   if (code.includes('cancelled')) return t('已取消，未写入资产。','Cancelled. No assets were written.')
+  if (/NOTICE_REQUIRED|RIGHTS_REQUIRED/.test(code)) return t('请粘贴含作者署名的完整许可文本。','Paste the full license including attribution.')
   if (code.includes('CONFLICT')) return t('发现同名资产，旧版本不会被覆盖。','An existing item has this name and will not be overwritten.')
   if (code.includes('INVALID_SESSION') || code.includes('INVALID_STAGE') || code.includes('STALE_REVISION')) return t('预审已失效，请重新选择文件。','Review expired. Choose the file again.')
   if (code.includes('INVALID') || code.includes('UNSUPPORTED')) return t('请检查格式、文件大小、来源和许可声明。','Check the format, size, attribution and license.')

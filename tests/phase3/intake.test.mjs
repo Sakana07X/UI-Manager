@@ -224,3 +224,37 @@ test('HTML renders a real project symbol, refuses changed SVG and missing pack k
   assert.match(read('src/ui-gen/icons-sprite.svg'),/symbol id="tabler:plus"/)
   assert.equal(read('src/views/HomeView.html'),view)
 })
+
+for (const license of ['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','CC-BY-4.0']) {
+  test('private attribution through CLI, list and desktop copy · '+license,t=>{
+    const {workspace,home}=setup(t)
+    const run=(...argv)=>cli(workspace,home,...argv)
+    run('new','--target','vue3')
+    const file='sample.hex'
+    writeFileSync(join(workspace,file),'#123456')
+    const stage=()=>run('source','stage',file,'--scope','user','--author',args.author,'--license',license)
+    assert.throws(stage)
+    const notice='Copyright '+args.author+' · '+license+'\nPermission is hereby granted. Provided as is.'
+    writeFileSync(join(workspace,file+'.license.txt'),notice)
+    run('source','commit',stage().stagingId)
+    const act=(op,data,extra)=>desktop({workspace,home,op,args:data,...extra})
+    const [{id,kind,sha256}]=act('list',{scope:'user'}).items
+    const copy=act('copy',{id,kind,sha256})
+    assert.equal(copy.license,license)
+    const saved=act('commit',{stagingId:copy.stagingId})
+    const asset=JSON.parse(readFileSync(join(workspace,saved.paths[0]),'utf8'))
+    assert.equal(asset.rights.notice,notice)
+    assert.equal(asset.rights.license,license)
+    assert.equal(asset.provenance[0].license,license)
+    for(const invalid of [undefined,'   ','Other author',notice+'界'.repeat(22000)]){
+      assert.throws(()=>act('stage',{...args,license,notice:invalid},{source:'#123456',ext:'hex'}),/MIT_NOTICE_REQUIRED/)
+    }
+  })
+}
+
+test('unsupported or combined licenses cannot authorize private staging',t=>{
+  const env=setup(t)
+  for(const license of ['unknown','ISC AND MIT','mit']){
+    assert.throws(()=>desktop({...env,op:'stage',args:{...args,license},source:'#123456',ext:'hex'}),/RIGHTS_REQUIRED/)
+  }
+})

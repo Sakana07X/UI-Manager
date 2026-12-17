@@ -3,7 +3,7 @@ import {computed,onBeforeUnmount,ref,watch} from 'vue'
 import {UiButton} from '@ui-manager/components'
 import {native, project, writing, choosing, dirty} from '../host'
 import {t} from '../preferences'
-import {explain,intake,target,type Entry,type Library,type Result,type Scope} from '../assetBridge'
+import {explain,intake,target,type BatchReceipt,type Entry,type Library,type Result,type Scope} from '../assetBridge'
 import SourceIntake from './SourceIntake.vue'
 
 const scope=ref<Scope>(project.value?.ready && !project.value.readOnly?'project':'global')
@@ -16,6 +16,13 @@ function admitted(item:Result){
   receipt.value=(item.status==='committed'?t('已收录：','Added: '):t('已存在：','Already present: '))+item.id
   importing.value=false
   fromGlobal.value=undefined
+  void refresh()
+}
+function batchAdmitted(result:BatchReceipt){
+  receipt.value=t('已收录 ','Added ')+result.added.length+t(' 项。',' items.')
+  if(result.failed.length)receipt.value+=t(' 未写入：',' Failed: ')+result.failed.join(', ')
+  if(!result.cleanup)receipt.value+=t(' 部分暂存未清理。',' Some staged items remain.')
+  importing.value=false
   void refresh()
 }
 function reviewCopy(item:Entry){
@@ -76,11 +83,11 @@ onBeforeUnmount(()=>{revision++})
         </UiButton>
         <UiButton variant="quiet" :disabled="loading || writing" @click="refresh">{{t('刷新清单','Refresh list')}}</UiButton>
       </div>
-      <SourceIntake v-if="importing" :key="scope" :scope="scope" :from-global="fromGlobal" @admitted="admitted"/>
+      <SourceIntake v-if="importing" :key="scope" :scope="scope" :from-global="fromGlobal" @admitted="admitted" @batch-admitted="batchAdmitted"/>
       <p role="status" v-if="receipt">{{receipt}}</p>
       <p v-if="loading" role="status">{{t('读取中…','Reading…')}}</p>
       <p v-else-if="error" role="alert">{{error}}</p>
-      <template v-else-if="list">
+      <template v-else-if="list && !importing">
         <input v-if="list.items.length" type="search" v-model="search" :aria-label="t('筛选已收录资产','Filter imported assets')" :placeholder="t('按名称、类型或作者搜索','Search name, type or author')">
         <p v-if="!shown.length">{{search?t('没有匹配的资产。','No matching assets.'):t('这里尚未收录资产。','No assets imported here yet.')}}</p>
         <details v-for="item in shown" :key="item.path" :data-asset="item.id">
@@ -105,7 +112,7 @@ onBeforeUnmount(()=>{revision++})
 .private-assets { display:grid; gap:.75rem; font-size:.8125rem; min-inline-size:0; overflow-wrap:anywhere }
 .private-assets p { color:var(--ui-text-secondary); margin:0 }
 .private-assets label { display:grid; gap:.25rem; font-weight:550 }
-.private-assets :is(select,input) { inline-size:100%; padding:.45rem .6rem; border-radius:.4rem; border:1px solid var(--ui-border-default); background:var(--ui-bg-surface) }
+.private-assets :is(select,input[type=search]) { inline-size:100%; padding:.45rem .6rem; border-radius:.4rem; border:1px solid var(--ui-border-default); background:var(--ui-bg-surface) }
 .private-assets summary { padding-block:.4rem; border-block-start:1px solid var(--ui-border-subtle) }
 .private-assets p[role=alert] {color:var(--ui-danger)}
 </style>

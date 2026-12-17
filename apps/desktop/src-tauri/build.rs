@@ -21,6 +21,10 @@ fn main() {
         bytes,
     )
     .unwrap();
+    build_app();
+}
+
+fn build_app() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "workspace_doctor",
         "desktop_status",
@@ -42,6 +46,9 @@ fn main() {
         "project_review",
         "project_preview",
         "intake_choose",
+        "intake_choose_batch",
+        "intake_commit_batch",
+        "intake_cancel_batch",
         "intake_copy",
         "intake_candidate",
         "intake_commit",

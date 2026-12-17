@@ -34,6 +34,7 @@ type HostStatus = {
   updates:'unconfigured'|'verified'|'invalid'; project:Project|null
 }
 export type IntakeCommand = 'intake_copy'|'intake_choose'|'intake_candidate'|'intake_commit'|'intake_cancel'|'intake_list'
+  |'intake_choose_batch'|'intake_commit_batch'|'intake_cancel_batch'
 type InitialCommand = 'preview_initial_layout'|'confirm_initial_layout'
 type BindingCommand = 'project_binding_scan'|'project_binding_preview'|'project_binding_apply'|'project_binding_undo_preview'|'project_binding_undo'
 type SkillCommand = 'project_skill_preview'|'project_skill_install'

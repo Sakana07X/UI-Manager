@@ -1,4 +1,5 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
+import { openLicenses, type Entry as PrivateEntry } from '../../assetBridge'
 import { project } from '../../host'
 import { paletteCommand, paletteSeeds } from '../../workbench/model'
 import { byId, sources, catalog } from '../../components/references'
@@ -46,6 +47,7 @@ const labels = {
   component: { zh:'组件', en:'Components' },
   motion: { zh:'动效', en:'Motion' },
   icon: { zh:'图标', en:'Icons' },
+  private: { zh:'本地私有', en:'Local private' },
   reference: { zh:'参考', en:'References' },
 } satisfies Record<KitItemKind, KitItem['title']>
 
@@ -107,10 +109,33 @@ function localized(value: unknown, published?: KitItem['title']) {
     plain(value.zh,published?.zh) && plain(value.en,published?.en)
 }
 
+const privateAuthor = /^[\p{L}\p{M}\p{N} .@()·'’_,&-]{1,256}$/u
+export function privateSelection(entry:PrivateEntry):KitItem {
+  const {scope,id,kind,author,license}=entry
+  return {id:'private:'+scope+':'+kind+':'+id, kind:'private',sourceId:scope,
+    sourceName:privateAuthor.test(author)?author:'—',license,title:{zh:id,en:id}}
+}
+
+export function privateLabel(item:KitItem,language:Language) {
+  const local=item.sourceId==='project'
+  return language==='zh' ? '本地私有 · '+(local?'项目':'全局') : 'Local private · '+(local?'Project':'Global')
+}
+export const privateWarning={zh:'仅本地有效，未经审核不得分发。',en:'Local only. Do not redistribute without review.'}
+
+function validPrivate(item:KitItem) {
+  const match=/^private:(project|global):[a-z][a-z0-9-]{0,95}:((?:custom:)?[a-z][a-z0-9-]{0,95})$/.exec(item.id)
+  return match && item.sourceId===match[1] && item.title?.zh===match[2] && item.title.en===match[2] &&
+    typeof item.sourceName==='string' && (item.sourceName==='—' || privateAuthor.test(item.sourceName)) &&
+    !!item.license && ['owned',...openLicenses].includes(item.license) &&
+    item.summary===undefined && item.snippet===undefined && item.url===undefined
+}
+
 function valid(value: unknown): value is KitItem {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const item = value as Record<string, unknown>
   if (!plain(item.id) || !plain(item.sourceId)) return false
+  if (item.kind==='private') return !!validPrivate(value as KitItem)
+  if (item.id.startsWith('private:')) return false
   const entry = byId.get(item.id)
   return plain(item.sourceName,sources.get(item.sourceId)?.name) &&
     plain(item.kind) && Object.hasOwn(labels,item.kind) && localized(item.title,entry?.title) &&
@@ -128,6 +153,8 @@ function restore(key: string): KitItem[] {
 
 function itemLines(item: KitItem, language: Language) {
   const zh = language === 'zh'
+  if(item.kind==='private')return ['', '### '+item.title[language], '',privateLabel(item,language)+' · '+item.id,
+    (zh?'作者':'Author')+' · '+item.sourceName+' · '+item.license,privateWarning[language]]
   return ['', '### '+item.title[language], '',
     ...(item.summary ? [item.summary[language], ''] : []),
     '- ID · '+item.id,
@@ -194,8 +221,11 @@ function target(items: KitItem[]) {
 }
 
 function summary(items: KitItem[], language: Language) {
-  return groups(items).map(group => group.label[language]+' · '+
-    group.entries.map(item => item.title[language]).join(language === 'zh' ? '、' : ', ')).join(' · ')
+  const warning=items.some(item=>item.kind==='private')?privateWarning[language]+' ':''
+  return warning+groups(items).map(group => group.label[language]+' · '+
+    group.entries.map(item => item.kind==='private'
+      ? [privateLabel(item,language),item.title[language],item.sourceName,item.license].join(' · ')
+      : item.title[language]).join(language === 'zh' ? '、' : ', ')).join(' · ')
     .replace(/[<>{}\p{Cc}]/gu,' ').replace(/\s+/g,' ').trim()
 }
 

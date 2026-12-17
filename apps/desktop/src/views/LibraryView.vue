@@ -17,6 +17,7 @@ import { useDesignKit } from '../library/kit/useDesignKit'
 
 const DesignKitTray = defineAsyncComponent(() => import('../library/kit/DesignKitTray.vue'))
 const VisualCatalog = defineAsyncComponent(() => import('../library/visuals/VisualCatalog.vue'))
+const PrivateLibraryPanel = defineAsyncComponent(() => import('../library/kit/PrivateLibraryPanel.vue'))
 const kit = useDesignKit()
 provide('design-kit-api', kit)
 const Pilots = defineAsyncComponent(() => import('../library/pilots/InteractivePilots.vue'))
@@ -29,6 +30,7 @@ const modes = [
   { id:'components', zh:'上游组件', en:'Upstream components' },
   { id:'motion', zh:'动效对比', en:'Compare motion' },
   { id:'icons', zh:'项目图标与 SVG', en:'Project icons & SVG' },
+  { id:'private', zh:'本地私有', en:'Private' },
   { id:'pilots', zh:'交互试点', en:'Interactive pilots' },
 ] as const
 type Mode = typeof modes[number]['id']
@@ -88,6 +90,7 @@ async function returnToReference() {
         <MotionStudio v-else-if="panel==='motion'" :key="project?.id" :disabled="context?.motion==='none'"
           :initial="motionOrigin" @back="returnToReference" />
         <IconLab v-else-if="panel==='icons'" />
+        <PrivateLibraryPanel v-else-if="panel==='private'" :key="project?.id" @open="openPrivate?.()" />
         <Pilots v-else-if="panel==='pilots'" />
         <VisualCatalog v-else-if="panel==='visuals'" @browse="browse" />
         <div v-else class="browser" :class="{ reading: mobileDetail }">

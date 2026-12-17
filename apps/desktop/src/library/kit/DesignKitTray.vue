@@ -5,7 +5,7 @@ import { UiBadge, UiButton, UiDrawer } from '@ui-manager/components'
 import { lang, t } from '../../preferences'
 import { designGoals, dirty, pageId, project, requestedScenario } from '../../host'
 import type { KitTarget } from './types'
-import { appendGoal, groups, useCopy, type useDesignKit } from './useDesignKit'
+import { appendGoal, groups, privateLabel, privateWarning, useCopy, type useDesignKit } from './useDesignKit'
 
 const kit = inject<ReturnType<typeof useDesignKit>>('design-kit-api')!
 const { items, count, notice } = kit
@@ -43,8 +43,15 @@ watch(fallback, () => manual.value?.focus(), { flush:'post' })
     <p v-if="!count">{{ t('在设计参考或视觉墙中加入选品，组合后可复制交接说明。','Add references or visual samples to build a brief.') }}</p>
     <section v-for="group in groups(items)" :key="group.kind">
       <h3>{{ group.label[lang] }}</h3>
+      <p v-if="group.kind==='private'">{{privateWarning[lang]}}</p>
       <div v-for="item in group.entries" :key="item.id" class="row">
-        <div>{{ item.title[lang] }}<div><UiBadge>{{ item.sourceName }}</UiBadge></div></div>
+        <div>{{ item.title[lang] }}
+          <template v-if="item.kind==='private'">
+            <div><UiBadge>{{privateLabel(item,lang)}}</UiBadge></div>
+            <small>{{item.sourceName}} · {{item.license}}</small>
+          </template>
+          <div v-else><UiBadge>{{ item.sourceName }}</UiBadge></div>
+        </div>
         <UiButton variant="quiet" :data-kit-remove="item.id" :aria-label="t('移除 ','Remove ')+item.title[lang]"
           @click="kit.remove(item.id)">{{ t('移除','Remove') }}</UiButton>
       </div>

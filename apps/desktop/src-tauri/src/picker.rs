@@ -11,9 +11,10 @@ use windows::{
         },
         UI::{
             Shell::{
-                Common::COMDLG_FILTERSPEC, FOS_DONTADDTORECENT, FOS_FILEMUSTEXIST,
-                FOS_FORCEFILESYSTEM, FOS_NOCHANGEDIR, FOS_NODEREFERENCELINKS, FOS_PATHMUSTEXIST,
-                FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog, SIGDN_FILESYSPATH,
+                Common::COMDLG_FILTERSPEC, FOS_ALLOWMULTISELECT, FOS_DONTADDTORECENT,
+                FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_NOCHANGEDIR, FOS_NODEREFERENCELINKS,
+                FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog,
+                SIGDN_FILESYSPATH,
             },
             WindowsAndMessaging::{IDYES, MB_DEFBUTTON2, MB_ICONQUESTION, MB_YESNO, MessageBoxW},
         },
@@ -36,6 +37,8 @@ pub enum Pick {
     Folder,
     DshWorkspace,
     Asset,
+    Assets,
+    IntakeFolder,
     Candidate,
 }
 
@@ -43,8 +46,20 @@ pub fn choose(owner: isize) -> Result<Option<PathBuf>, &'static str> {
     select(owner, Pick::Folder)
 }
 
-#[cfg(windows)]
 pub fn select(owner: isize, pick: Pick) -> Result<Option<PathBuf>, &'static str> {
+    Ok(dialog(owner, pick)?.into_iter().next())
+}
+
+pub fn choose_files(owner: isize) -> Result<Vec<PathBuf>, &'static str> {
+    dialog(owner, Pick::Assets)
+}
+
+pub fn choose_intake_folder(owner: isize) -> Result<Option<PathBuf>, &'static str> {
+    select(owner, Pick::IntakeFolder)
+}
+
+#[cfg(windows)]
+fn dialog(owner: isize, pick: Pick) -> Result<Vec<PathBuf>, &'static str> {
     struct Apartment;
     impl Drop for Apartment {
         fn drop(&mut self) {
@@ -61,37 +76,83 @@ pub fn select(owner: isize, pick: Pick) -> Result<Option<PathBuf>, &'static str>
         let _apartment = Apartment;
         let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)
             .map_err(|_| "DIALOG_UNAVAILABLE")?;
+        configure(&dialog, pick)?;
+        match dialog.Show(Some(HWND(owner as _))) {
+            Ok(()) => {}
+            Err(e) if e.code() == ERROR_CANCELLED.to_hresult() => return Ok(Vec::new()),
+            Err(_) => return Err("DIALOG_UNAVAILABLE"),
+        }
+        let items = dialog.GetResults().map_err(|_| "DIALOG_UNAVAILABLE")?;
+        let count = items.GetCount().map_err(|_| "DIALOG_UNAVAILABLE")?;
+        (0..count.min(21))
+            .map(|i| {
+                let item = items.GetItemAt(i).map_err(|_| "NOT_PROJECT")?;
+                let raw = item
+                    .GetDisplayName(SIGDN_FILESYSPATH)
+                    .map_err(|_| "NOT_PROJECT")?;
+                let text = raw.to_string();
+                CoTaskMemFree(Some(raw.0.cast()));
+                text.map(PathBuf::from).map_err(|_| "NOT_PROJECT")
+            })
+            .collect()
+    }
+}
+
+#[cfg(windows)]
+type Settings = (
+    windows::core::PCWSTR,
+    windows::Win32::UI::Shell::FILEOPENDIALOGOPTIONS,
+    Option<COMDLG_FILTERSPEC>,
+);
+
+#[cfg(windows)]
+fn settings(pick: Pick) -> Settings {
+    match pick {
+        Pick::Folder => (
+            w!("UI Manager · 选择本机 Vue 项目 / Choose a local Vue project"),
+            FOS_PICKFOLDERS,
+            None,
+        ),
+        Pick::DshWorkspace => (
+            w!(
+                "UI Manager · 选择 DSH 工作区（当前应用或直接上级） / Choose DSH workspace (app or direct parent)"
+            ),
+            FOS_PICKFOLDERS,
+            None,
+        ),
+        Pick::IntakeFolder => (
+            w!("UI Manager · 选择素材文件夹 / Select material folder"),
+            FOS_PICKFOLDERS,
+            None,
+        ),
+        Pick::Asset | Pick::Assets => (
+            w!("UI Manager · 选择私有素材 / Select local material"),
+            FOS_FILEMUSTEXIST,
+            Some(COMDLG_FILTERSPEC {
+                pszName: w!("本地素材 / Material"),
+                pszSpec: w!("*.svg;*.css;*.hex;*.json;*.md;*.txt;*.html;*.vue"),
+            }),
+        ),
+        Pick::Candidate => (
+            w!("UI Manager · 选择已审阅的 JSON 候选 / Select reviewed candidate"),
+            FOS_FILEMUSTEXIST,
+            Some(COMDLG_FILTERSPEC {
+                pszName: w!("JSON"),
+                pszSpec: w!("*.json"),
+            }),
+        ),
+    }
+}
+
+#[cfg(windows)]
+fn configure(dialog: &IFileOpenDialog, pick: Pick) -> Result<(), &'static str> {
+    // SAFETY: the dialog and filters live throughout configuration on the same STA.
+    unsafe {
         let options = dialog.GetOptions().map_err(|_| "DIALOG_UNAVAILABLE")?;
-        let (title, kind, filter) = match pick {
-            Pick::Folder => (
-                w!("UI Manager · 选择本机 Vue 项目 / Choose a local Vue project"),
-                FOS_PICKFOLDERS,
-                None,
-            ),
-            Pick::DshWorkspace => (
-                w!(
-                    "UI Manager · 选择 DSH 工作区（当前应用或直接上级） / Choose DSH workspace (app or direct parent)"
-                ),
-                FOS_PICKFOLDERS,
-                None,
-            ),
-            Pick::Asset => (
-                w!("UI Manager · 选择私有素材 / Select local material"),
-                FOS_FILEMUSTEXIST,
-                Some(COMDLG_FILTERSPEC {
-                    pszName: w!("本地素材 / Material"),
-                    pszSpec: w!("*.svg;*.css;*.hex;*.json;*.md;*.txt;*.html;*.vue"),
-                }),
-            ),
-            Pick::Candidate => (
-                w!("UI Manager · 选择已审阅的 JSON 候选 / Select reviewed candidate"),
-                FOS_FILEMUSTEXIST,
-                Some(COMDLG_FILTERSPEC {
-                    pszName: w!("JSON"),
-                    pszSpec: w!("*.json"),
-                }),
-            ),
-        };
+        let (title, mut kind, filter) = settings(pick);
+        if matches!(pick, Pick::Assets) {
+            kind |= FOS_ALLOWMULTISELECT;
+        }
         if let Some(spec) = filter {
             dialog
                 .SetFileTypes(&[spec])
@@ -109,20 +170,8 @@ pub fn select(owner: isize, pick: Pick) -> Result<Option<PathBuf>, &'static str>
             )
             .map_err(|_| "DIALOG_UNAVAILABLE")?;
         dialog.SetTitle(title).map_err(|_| "DIALOG_UNAVAILABLE")?;
-        match dialog.Show(Some(HWND(owner as _))) {
-            Ok(()) => {}
-            Err(e) if e.code() == ERROR_CANCELLED.to_hresult() => return Ok(None),
-            Err(_) => return Err("DIALOG_UNAVAILABLE"),
-        }
-        let item = dialog.GetResult().map_err(|_| "NOT_PROJECT")?;
-        let raw = item
-            .GetDisplayName(SIGDN_FILESYSPATH)
-            .map_err(|_| "NOT_PROJECT")?;
-        let text = raw.to_string();
-        CoTaskMemFree(Some(raw.0.cast()));
-        text.map(|s| Some(PathBuf::from(s)))
-            .map_err(|_| "NOT_PROJECT")
     }
+    Ok(())
 }
 
 #[cfg(windows)]
@@ -234,7 +283,7 @@ fn confirm(owner: isize, root: &Path, detail: &str) -> bool {
 }
 
 #[cfg(not(windows))]
-pub fn select(_: isize, _: Pick) -> Result<Option<PathBuf>, &'static str> {
+fn dialog(_: isize, _: Pick) -> Result<Vec<PathBuf>, &'static str> {
     Err("DIALOG_UNAVAILABLE")
 }
 #[cfg(not(windows))]
