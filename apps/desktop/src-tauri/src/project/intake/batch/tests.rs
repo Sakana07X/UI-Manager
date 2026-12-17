@@ -38,9 +38,11 @@ fn only_local_main_window_can_reach_batch_commands() {
 }
 
 fn scratch() -> tempfile::TempDir {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
+    fs::create_dir_all(&root).unwrap();
     tempfile::Builder::new()
         .prefix("intake-")
-        .tempdir_in("target")
+        .tempdir_in(&root)
         .unwrap()
 }
 
