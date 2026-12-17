@@ -6,6 +6,37 @@ use serde_json::json;
 use std::fs;
 
 #[test]
+fn inspection_checks_files_and_separates_trust_from_completeness() {
+    use super::super::{inspect_offline, status::inspect};
+    let f = Fixture::new();
+    fs::create_dir(f.home().join("releases")).unwrap();
+    f.upgrade().unwrap();
+    let dir = f.home().join("offline");
+    let summary = inspect_offline(&dir).unwrap();
+    assert_eq!(
+        summary,
+        json!({"version":NEW, "channel":"stable", "artifactCount":4,
+        "filesComplete":true, "signatureStatus":"no-trust-root"})
+    );
+    fs::rename(dir.join("manifest.sig"), dir.join("manifest.json.sig")).unwrap();
+    assert_eq!(inspect_offline(&dir).unwrap(), summary);
+    let checked = |key| inspect(&dir, Some(key)).unwrap()["signatureStatus"].clone();
+    assert_eq!(checked(&f.key), "verified");
+    assert_eq!(checked(&[0; 32]), "invalid");
+    let path = dir.join("manifest.json");
+    let raw = fs::read(&path).unwrap();
+    let mut data: serde_json::Value = serde_json::from_slice(&raw).unwrap();
+    data["artifacts"][0]["file"] = json!("../escape");
+    fs::write(&path, data.to_string()).unwrap();
+    assert!(inspect_offline(&dir).is_err());
+    fs::write(&path, raw).unwrap();
+    fs::write(dir.join("ui-manager.exe"), [9]).unwrap();
+    assert!(inspect_offline(&dir).is_err());
+    fs::remove_file(dir.join("ui-manager.exe")).unwrap();
+    assert!(inspect_offline(&dir).is_err());
+}
+
+#[test]
 fn signed_unmapped_catalog_is_readable_only_with_its_own_inventory() {
     let mut files = unmapped();
     assert_eq!(files.len(), 56);

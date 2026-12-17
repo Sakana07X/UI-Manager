@@ -2,10 +2,12 @@
 //! a normal source build has no test key and cannot install these fixtures.
 mod archive;
 mod cli;
+mod status;
 use crate::storage::{self, atomic_write, check_path, directory, hash, invalid};
 use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::Deserialize;
 use serde_json::{Value, json};
+pub use status::{inspect_offline, status};
 use std::{
     fs,
     io::{self, Read},
@@ -91,15 +93,7 @@ fn signed(root: &Path, key: &[u8; 32]) -> io::Result<(Manifest, Vec<u8>, Vec<u8>
     UnparsedPublicKey::new(&ED25519, key)
         .verify(&raw, &sig)
         .map_err(|_| invalid("Manifest signature rejected"))?;
-    let m: Manifest = serde_json::from_slice(&raw)?;
-    version(&m.version)?;
-    if m.schema_version != 1
-        || !matches!(m.channel.as_str(), "stable" | "beta")
-        || m.compatibility != json!({"minimum":"0.1.0","maximumExclusive":"0.2.0"})
-    {
-        return Err(invalid("Unsupported manifest compatibility"));
-    }
-    Ok((m, raw, sig))
+    Ok((status::manifest(&raw)?, raw, sig))
 }
 fn payloads(root: &Path, m: &Manifest) -> io::Result<(Vec<u8>, Vec<u8>)> {
     let mut core = vec![];

@@ -1,0 +1,100 @@
+name: Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Desktop version without the v prefix
+        type: string
+        required: true
+      dry_run:
+        description: Run release checks without signing or publishing
+        type: boolean
+        default: true
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    env:
+      PUBLISH: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+      REQUESTED_VERSION: ${{ inputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require signing material for publication
+        if: env.PUBLISH == 'true'
+        env:
+          PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          PUBLIC_KEY: ${{ secrets.UI_MANAGER_UPDATER_PUBKEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PRIVATE_KEY) -or [string]::IsNullOrWhiteSpace($env:PUBLIC_KEY)) {
+            throw 'Both updater signing keys are required'
+          }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Match the built version and the release tag
+        run: |
+          $version = (Get-Content -Raw apps/desktop/src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          if ($version -cnotmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable desktop version' }
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:REQUESTED_VERSION -cne $version) {
+            throw 'Requested version differs from the desktop version'
+          }
+          if ($env:PUBLISH -eq 'true' -and $env:GITHUB_REF -cne "refs/tags/v$version") {
+            throw 'Select the matching release tag for publication'
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "INSTALLER=target/windows/UI-Manager_${version}_x64-setup.exe" >> $env:GITHUB_ENV
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24.20.0"
+      - name: Prepare locked toolchains and dependencies
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup override set 1.100.0
+          npm ci --ignore-scripts --no-audit --no-fund
+          cargo fetch --locked
+          cargo fetch --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: node --test tools/windows/release-feed.test.mjs
+      - run: npm run desktop:test
+      - name: Build the verified installer and prepare the pinned signer
+        if: env.PUBLISH == 'true'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm run desktop:build
+          node --input-type=module -e "import {officialCli} from './tools/windows/tauri.mjs'; import {resolve} from 'node:path'; officialCli(resolve('target/signer'))"
+      - name: Sign the installer and bind its version
+        if: env.PUBLISH == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $options = @()
+          if (!$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) { $options = @('-p', '') }
+          node target/signer/builder/node_modules/@tauri-apps/cli/tauri.js signer sign @options --app-version $env:VERSION $env:INSTALLER
+      - name: Generate and recheck the release feed
+        if: env.PUBLISH == 'true'
+        env:
+          PUBLIC_KEY: ${{ secrets.UI_MANAGER_UPDATER_PUBKEY }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Content -NoNewline -Path target/signer/key.pub -Value $env:PUBLIC_KEY
+          $name = Split-Path -Leaf $env:INSTALLER
+          $url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/v$env:VERSION/$name"
+          $files = @('--installer', $env:INSTALLER, '--pubkey', 'target/signer/key.pub')
+          node tools/windows/release-feed.mjs --generate @files --version $env:VERSION --url $url --signature "$env:INSTALLER.sig" --output target/windows/latest.json
+          node tools/windows/release-feed.mjs --verify @files --feed target/windows/latest.json
+      - name: Publish signed release assets
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$env:VERSION" --verify-tag --generate-notes $env:INSTALLER "$env:INSTALLER.sig" target/windows/latest.json

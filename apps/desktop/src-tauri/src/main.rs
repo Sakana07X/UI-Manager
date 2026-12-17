@@ -9,6 +9,7 @@ mod taskbar;
 mod tests;
 #[cfg(windows)]
 mod tray;
+mod update;
 #[cfg(test)]
 mod updater_tests;
 
@@ -58,6 +59,7 @@ fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 
     tauri::generate_handler![
         workspace_doctor,
         desktop_status,
+        update::desktop_update_inspect_offline,
         studio,
         project_choose,
         project::discovery::project_pick,

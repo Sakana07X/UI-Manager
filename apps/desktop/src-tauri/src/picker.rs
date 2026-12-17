@@ -11,15 +11,15 @@ use windows::{
         },
         UI::{
             Shell::{
-                Common::COMDLG_FILTERSPEC, FOS_ALLOWMULTISELECT, FOS_DONTADDTORECENT,
-                FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_NOCHANGEDIR, FOS_NODEREFERENCELINKS,
-                FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog,
-                SIGDN_FILESYSPATH,
+                Common::COMDLG_FILTERSPEC, FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT,
+                FOS_DONTADDTORECENT, FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_NOCHANGEDIR,
+                FOS_NODEREFERENCELINKS, FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog,
+                IFileOpenDialog, SIGDN_FILESYSPATH,
             },
             WindowsAndMessaging::{IDYES, MB_DEFBUTTON2, MB_ICONQUESTION, MB_YESNO, MessageBoxW},
         },
     },
-    core::{HSTRING, w},
+    core::{HSTRING, PCWSTR, w},
 };
 
 pub fn owner<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> Result<isize, &'static str> {
@@ -31,29 +31,25 @@ pub fn owner<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> Result<isiz
     }
     Err("DIALOG_UNAVAILABLE")
 }
-
 #[derive(Clone, Copy)]
 pub enum Pick {
     Folder,
+    OfflineRelease,
     DshWorkspace,
     Asset,
     Assets,
     IntakeFolder,
     Candidate,
 }
-
 pub fn choose(owner: isize) -> Result<Option<PathBuf>, &'static str> {
     select(owner, Pick::Folder)
 }
-
 pub fn select(owner: isize, pick: Pick) -> Result<Option<PathBuf>, &'static str> {
     Ok(dialog(owner, pick)?.into_iter().next())
 }
-
 pub fn choose_files(owner: isize) -> Result<Vec<PathBuf>, &'static str> {
     dialog(owner, Pick::Assets)
 }
-
 pub fn choose_intake_folder(owner: isize) -> Result<Option<PathBuf>, &'static str> {
     select(owner, Pick::IntakeFolder)
 }
@@ -97,22 +93,21 @@ fn dialog(owner: isize, pick: Pick) -> Result<Vec<PathBuf>, &'static str> {
             .collect()
     }
 }
-
 #[cfg(windows)]
-type Settings = (
-    windows::core::PCWSTR,
-    windows::Win32::UI::Shell::FILEOPENDIALOGOPTIONS,
-    Option<COMDLG_FILTERSPEC>,
-);
-
-#[cfg(windows)]
-fn settings(pick: Pick) -> Settings {
+fn settings(pick: Pick) -> (PCWSTR, FILEOPENDIALOGOPTIONS, Option<COMDLG_FILTERSPEC>) {
+    let folder = |title| (title, FOS_PICKFOLDERS, None);
+    let file = |title, name, spec| {
+        let filter = COMDLG_FILTERSPEC {
+            pszName: name,
+            pszSpec: spec,
+        };
+        (title, FOS_FILEMUSTEXIST, Some(filter))
+    };
     match pick {
-        Pick::Folder => (
-            w!("UI Manager · 选择本机 Vue 项目 / Choose a local Vue project"),
-            FOS_PICKFOLDERS,
-            None,
-        ),
+        Pick::Folder => folder(w!(
+            "UI Manager · 选择本机 Vue 项目 / Choose a local Vue project"
+        )),
+        Pick::OfflineRelease => folder(w!("选择离线更新包目录 / Select offline update folder")),
         Pick::DshWorkspace => (
             w!(
                 "UI Manager · 选择 DSH 工作区（当前应用或直接上级） / Choose DSH workspace (app or direct parent)"
@@ -120,30 +115,19 @@ fn settings(pick: Pick) -> Settings {
             FOS_PICKFOLDERS,
             None,
         ),
-        Pick::IntakeFolder => (
-            w!("UI Manager · 选择素材文件夹 / Select material folder"),
-            FOS_PICKFOLDERS,
-            None,
-        ),
-        Pick::Asset | Pick::Assets => (
+        Pick::IntakeFolder => folder(w!("UI Manager · 选择素材文件夹 / Select material folder")),
+        Pick::Asset | Pick::Assets => file(
             w!("UI Manager · 选择私有素材 / Select local material"),
-            FOS_FILEMUSTEXIST,
-            Some(COMDLG_FILTERSPEC {
-                pszName: w!("本地素材 / Material"),
-                pszSpec: w!("*.svg;*.css;*.hex;*.json;*.md;*.txt;*.html;*.vue"),
-            }),
+            w!("本地素材 / Material"),
+            w!("*.svg;*.css;*.hex;*.json;*.md;*.txt;*.html;*.vue"),
         ),
-        Pick::Candidate => (
+        Pick::Candidate => file(
             w!("UI Manager · 选择已审阅的 JSON 候选 / Select reviewed candidate"),
-            FOS_FILEMUSTEXIST,
-            Some(COMDLG_FILTERSPEC {
-                pszName: w!("JSON"),
-                pszSpec: w!("*.json"),
-            }),
+            w!("JSON"),
+            w!("*.json"),
         ),
     }
 }
-
 #[cfg(windows)]
 fn configure(dialog: &IFileOpenDialog, pick: Pick) -> Result<(), &'static str> {
     // SAFETY: the dialog and filters live throughout configuration on the same STA.
@@ -205,7 +189,6 @@ pub fn approve_bindings(owner: isize, root: &Path, op: &str, views: &[String]) -
 pub fn approve_bindings(_: isize, _: &Path, _: &str, _: &[String]) -> bool {
     false
 }
-
 pub fn approve_skill(owner: isize, app: &Path, workspace: &Path, op: &str) -> bool {
     if op != "install dsh workspace skill" {
         return app == workspace && approve(owner, workspace, op);
@@ -227,7 +210,6 @@ pub fn approve_skill(owner: isize, app: &Path, workspace: &Path, op: &str) -> bo
     #[cfg(not(windows))]
     false
 }
-
 #[cfg(windows)]
 pub fn approve(owner: isize, root: &Path, op: &str) -> bool {
     let detail = match op {
@@ -281,7 +263,6 @@ fn confirm(owner: isize, root: &Path, detail: &str) -> bool {
         ) == IDYES
     }
 }
-
 #[cfg(not(windows))]
 fn dialog(_: isize, _: Pick) -> Result<Vec<PathBuf>, &'static str> {
     Err("DIALOG_UNAVAILABLE")
@@ -301,7 +282,6 @@ pub fn approve_preview(owner: isize, root: &Path, port: u16) -> bool {
         ),
     )
 }
-
 #[cfg(windows)]
 pub fn approve_import(owner: isize, root: &Path, id: &str, global: bool) -> bool {
     let scope = if global {
@@ -314,7 +294,6 @@ pub fn approve_import(owner: isize, root: &Path, id: &str, global: bool) -> bool
     );
     confirm(owner, root, &detail)
 }
-
 #[cfg(not(windows))]
 pub fn approve_import(_: isize, _: &Path, _: &str, _: bool) -> bool {
     false

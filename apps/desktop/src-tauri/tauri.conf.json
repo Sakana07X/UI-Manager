@@ -28,6 +28,7 @@
           "permissions": [
             "allow-workspace-doctor",
             "allow-desktop-status",
+            "allow-desktop-update-inspect-offline",
             "allow-studio",
             "allow-project-choose",
             "allow-project-pick",

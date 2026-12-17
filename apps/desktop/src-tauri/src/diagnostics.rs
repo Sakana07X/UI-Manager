@@ -26,6 +26,7 @@ pub fn record(command: &str, ok: bool, started: Instant) {
         "intake stage" | "intake copy" | "intake candidate" | "intake commit" | "intake cancel" => {
             "settings"
         }
+        "desktop_update_inspect_offline" => "settings",
         "icon search" => "library",
         _ => return,
     };
@@ -47,13 +48,21 @@ fn activity() -> Value {
 }
 /// The desktop status payload; `usage` is always present, so a reader can tell
 /// an unknown figure (`null`) apart from an unused quota (`0`).
-fn status_payload(version: String, source_id: Option<&str>, ready: bool, project: Value) -> Value {
+fn status_payload(
+    version: String,
+    source_id: Option<&str>,
+    ready: bool,
+    project: Value,
+    updater: &Value,
+) -> Value {
+    let info = crate::update::info(updater);
     json!({
         "appVersion": version,
         "sourceId": source_id,
         "usage": reported_usage(),
         "activity": activity(),
-        "updates": "unconfigured",
+        "updates": if info["mode"] == "configured" { "configured" } else { "unconfigured" },
+        "updateInfo": info,
         "studio": if ready { "available" } else { "missing" },
         "project": project
     })
@@ -129,10 +138,15 @@ pub async fn desktop_status<R: tauri::Runtime>(
                 .bytes()
                 .all(|b| b.is_ascii_digit() || matches!(b, b'A'..=b'F'))
     });
-    let version = tauri::Manager::app_handle(&window)
-        .package_info()
-        .version
-        .to_string();
+    let app = tauri::Manager::app_handle(&window);
+    let updater = app
+        .config()
+        .plugins
+        .0
+        .get("updater")
+        .cloned()
+        .unwrap_or_default();
+    let version = app.package_info().version.to_string();
     tauri::async_runtime::spawn_blocking(move || {
         let root = base()?;
         let ready = crate::project::manifest().is_ok_and(|files| {
@@ -143,6 +157,7 @@ pub async fn desktop_status<R: tauri::Runtime>(
             source_id,
             ready,
             crate::project::current()?,
+            &updater,
         ))
     })
     .await
@@ -224,7 +239,11 @@ mod tests {
         let usage = events.get("usage").expect("activity publishes usage");
         assert!(usage.is_null(), "unknown usage stays null: {usage}");
         assert_ne!(usage, &json!(0), "an unknown figure is not zero tokens");
-        let status = status_payload("0.0.0".into(), None, false, Value::Null);
+        let status = status_payload("0.0.0".into(), None, false, Value::Null, &Value::Null);
+        assert_eq!(status["updates"], "unconfigured");
+        assert_eq!(status["updateInfo"]["mode"], "offline-only");
+        assert_eq!(status["updateInfo"]["pubkeyFingerprint"], Value::Null);
+        assert!(status["updateInfo"]["offlineRelease"]["staged"].is_array());
         let top = status.get("usage").expect("status publishes usage");
         assert_eq!(top, &Value::Null);
         assert_ne!(top, &json!(0));

@@ -1,5 +1,4 @@
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
-
 export type ActivityEvent = {
   command:string; entry:string|null; page:string|null; ok:boolean; duration:number|null
 }
@@ -31,14 +30,19 @@ export type Context = {
 }
 type HostStatus = {
   activity?: {events:ActivityEvent[];usage:null}; appVersion:string; sourceId?:string|null
-  updates:'unconfigured'|'verified'|'invalid'; project:Project|null
+  updates:'unconfigured'|'configured'|'verified'|'invalid'; project:Project|null
+  updateInfo?: {
+    mode:'offline-only'|'configured'; pubkeyConfigured:boolean; pubkeyFingerprint:string|null
+    endpointsCount:number; requireSignedVersion:boolean
+    offlineRelease:{current:string|null; previous:string|null; staged:string[]; rollbackAvailable:boolean; cliBackupAvailable:boolean}
+  }
 }
 export type IntakeCommand = 'intake_copy'|'intake_choose'|'intake_candidate'|'intake_commit'|'intake_cancel'|'intake_list'
   |'intake_choose_batch'|'intake_commit_batch'|'intake_cancel_batch'
 type InitialCommand = 'preview_initial_layout'|'confirm_initial_layout'
 type BindingCommand = 'project_binding_scan'|'project_binding_preview'|'project_binding_apply'|'project_binding_undo_preview'|'project_binding_undo'
 type SkillCommand = 'project_skill_preview'|'project_skill_install'
-type NativeCommand = IntakeCommand|InitialCommand|SkillCommand|BindingCommand|'project_preview'|'project_icon_search'|'desktop_status'|'project_choose'|'project_pick'|'project_setup'|'project_review'|'studio'|'workspace_doctor'|'project_mcp'|'project_cli'
+type NativeCommand = IntakeCommand|InitialCommand|SkillCommand|BindingCommand|'project_preview'|'project_icon_search'|'desktop_status'|'desktop_update_inspect_offline'|'project_choose'|'project_pick'|'project_setup'|'project_review'|'studio'|'workspace_doctor'|'project_mcp'|'project_cli'
 type Api = {core?:{invoke:(name:NativeCommand,args?:Record<string,unknown>)=>Promise<unknown>}}
 export const native = (window as Window & {__TAURI__?:Api}).__TAURI__?.core
 export const status = shallowRef<HostStatus>()
@@ -51,8 +55,7 @@ export type PaletteSeeds = {primary:string;secondary:string;cta:string;backgroun
 export const requestedPaletteSeeds = shallowRef<PaletteSeeds & {name:string}>()
 export const requestedScenario = ref<{id:string;layoutId?:string}>()
 export const designGoals = ref<Record<string,string>>(Object.create(null))
-// Only the reference browser's position survives navigation in this window.
-// No retained component, active preview, clipboard state or write intent.
+// Keep only the reference position across navigation, never a preview or write intent.
 export const referenceVisit = shallowRef<{
   projectId:string; source:string; category:string; search:string; chosen:string
   limit:number; trail:string[]; reading:boolean; scrollTop:number
@@ -111,7 +114,7 @@ export async function readStatus() {
       new Promise<never>((_,reject)=>{timeout=window.setTimeout(()=>reject(Error('Status unavailable')),5000)}),
     ])
     if (run !== generation) return
-    if (!value || typeof value.appVersion !== 'string' || !['unconfigured','verified','invalid'].includes(value.updates))
+    if (!value || typeof value.appVersion !== 'string' || !['unconfigured','configured','verified','invalid'].includes(value.updates))
       throw Error('Status unavailable')
     select(value.project ?? null)
     status.value = value
@@ -173,8 +176,7 @@ async function openSelected() {
   return value
 }
 
-// A review must disclose the manifest and all layouts, never just the old
-// two setup files. Native code owns the complete generated resource inventory.
+// Reviews disclose the manifest and all layouts from the native resource inventory.
 export function validInitialFiles(owner:Project, files:unknown, setup=false):files is string[] {
   if (!Array.isArray(files) || owner.target!=='vue3') return false
   const allowed = new Set(['.ui-manager/generated.json'])
@@ -263,8 +265,7 @@ export async function readContext() {
 }
 watch([pageId,() => project.value?.id,() => project.value?.revision,() => project.value?.ready], readContext)
 
-// Copy only the current, visible line. No path lookup, command execution or
-// client invocation. A late clipboard failure must not focus a different page.
+// Copy only the visible line. A late clipboard failure must not focus a different page.
 export function useHandoffCopy(line:()=>string) {
   const target=ref<HTMLElement>()
   const feedback=ref<'copied'|'manual'>()
