@@ -84,7 +84,7 @@ defineProps<{name: IconName}>()
     let pkg = json!({"name":"ui-manager-project","private":true,"type":"module",
       "scripts":{"build":"vite build","dev":"vite","typecheck":"vue-tsc --noEmit"},
       "dependencies":{"vue":"3.5.47","vue-router":"4.6.5"},
-      "devDependencies":{"vite":"8.3.8","@vitejs/plugin-vue":"6.1.1","typescript":"6.0.3","vue-tsc":"3.3.14"}});
+      "devDependencies":{"vite":"8.4.2","@vitejs/plugin-vue":"6.1.1","typescript":"6.0.3","vue-tsc":"3.4.1"}});
     files.insert("package.json".into(), serde_json::to_vec_pretty(&pkg)?);
     files.insert(
         "vite.config.ts".into(),

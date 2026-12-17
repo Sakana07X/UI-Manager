@@ -21,6 +21,12 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - "version-update:semver-major"
+      # TypeScript 7 removes the JS Compiler AST API consumed by
+      # @ui-manager/target-vue3; defer the major upgrade until the dedicated
+      # migration to a supported compiler API.
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:

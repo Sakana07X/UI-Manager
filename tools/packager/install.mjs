@@ -62,9 +62,9 @@ export function install(dir,full,native=false){
   const pkgFile=join(dir,'package.json')
   const pkg=existsSync(pkgFile)?read(pkgFile):{private:true,type:'module'}
   const fixture=full?{'@ui-manager/components':'file:../'+packageFile.components,
-    'vue':'3.5.47','vue-router':'4.6.5',...(native?{}:{'vite':'8.3.8','@vitejs/plugin-vue':'6.1.1'})}:{}
+    'vue':'3.5.47','vue-router':'4.6.5',...(native?{}:{'vite':'8.4.2','@vitejs/plugin-vue':'6.1.1'})}:{}
   pkg.devDependencies={...pkg.devDependencies,'@ui-manager/target-vue3':'file:../'+packageFile.vue3,
-    'vue-tsc':'3.3.14','typescript':'6.0.3','postcss':'8.5.33','saxes':'6.0.0',...fixture}
+    'vue-tsc':'3.4.1','typescript':'6.0.3','postcss':'8.5.35','saxes':'6.0.0',...fixture}
   const base=dirname(dir)
   const release=join(output,'local')
   const manifest=read(join(release,'manifest.json'))
@@ -113,12 +113,12 @@ export function addNotices(dir){
 function clientTypes(dir){
   const source=installed(root,'vite')
   const {version,license}=read(join(source,'package.json'))
-  assert.equal(version,'8.3.8')
+  assert.equal(version,'8.4.2')
   assert.equal(license,'MIT')
   const files=["client.d.ts","types/importMeta.d.ts","types/importGlob.d.ts","types/hot.d.ts","types/customEvent.d.ts","types/hmrPayload.d.ts","LICENSE.md"]
   const entries=files.map(file=>[file,raw(confined(source,join(source,file)))])
   assert.equal(sha(Buffer.concat(entries.map(([,data])=>data))),
-    '9808467ceaf2d2ec45b52d6b60e941c51577591d7a3535b111aa5de75344a7f5','Unexpected Vite client typings')
+    '0d48477b1c0a2115e416b549669c803c99e322f64f0bd91de9a6115bd96861df','Unexpected Vite client typings')
   const dest=join(dir,'node_modules/vite')
   assert(!existsSync(dest),'Native runtime unexpectedly installed a development bundler')
   for(const [file,data] of entries)write(join(dest,file),data)

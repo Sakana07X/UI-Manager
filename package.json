@@ -40,11 +40,11 @@
     "phase4:test:mcp": "node tests/phase4/packaged-mcp.mjs"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.5",
     "typescript": "6.0.3",
     "reka-ui": "2.12.0",
     "saxes": "6.0.0",
-    "postcss": "8.5.33",
+    "postcss": "8.5.35",
     "@vue/compiler-dom": "3.5.47"
   }
 }
