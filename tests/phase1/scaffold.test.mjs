@@ -64,6 +64,9 @@ test('rejects invalid identifiers, repositories, refs, licenses, traversal and e
   for (const ref of ['a'.repeat(39), 'A'.repeat(40), 'g'.repeat(40), REF + '0']) fails(args({ ref }), dir, /ref/i)
   for (const license of ['WTFPL', 'mit', '']) fails(args({ license }), dir, /license/i)
   fails(args({ author: '<script>alert(1)</script>' }), dir, /author/i)
+  fails(args({ id: 'target', 'dry-run': true }), dir, /excluded|id|target/i)
+  fails(args({ id: 'user-registry' }), dir, /excluded|id|user-registry/i)
+  assert.equal(existsSync(join(dir, 'extensions')), false)
   ok(args(), dir)
   const ext = join(dir, 'extensions', 'design-kit')
   const manifest = readFileSync(join(ext, 'manifest.json'), 'utf8')
@@ -105,7 +108,7 @@ test('rejects forbidden public manifest paths and hidden output directories', t 
   const blocked = ['.hidden/secret.txt', 'private/notes.md', 'outside/file.txt', '.tmp/x']
   for (const entry of blocked) {
     writeFileSync(inventory, JSON.stringify([entry]) + '\n')
-    fails(args({ 'dry-run': true, 'sync-inventory': 'inventory.json' }), dir, /inventory path/i)
+    fails(args({ 'dry-run': true, 'sync-inventory': 'inventory.json' }), dir, /inventory path|excluded path/i)
     assert.equal(readFileSync(inventory, 'utf8'), JSON.stringify([entry]) + '\n')
   }
   writeFileSync(inventory, '[]\n')
@@ -234,7 +237,7 @@ test('sync-inventory rejects illegal paths, duplicate entries and directories ou
   const dir = sandbox(t)
   const inventory = join(dir, 'inventory.json')
   writeFileSync(inventory, JSON.stringify(['../escape.txt']) + '\n')
-  fails(args({ 'sync-inventory': 'inventory.json' }), dir, /inventory path/i)
+  fails(args({ 'sync-inventory': 'inventory.json' }), dir, /inventory path|excluded path/i)
   assert.equal(readFileSync(inventory, 'utf8'), JSON.stringify(['../escape.txt']) + '\n')
   assert.equal(existsSync(join(dir, 'extensions')), false)
   writeFileSync(inventory, JSON.stringify(['tools/a.txt', 'tools/A.txt']) + '\n')

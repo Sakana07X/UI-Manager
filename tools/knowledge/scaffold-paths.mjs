@@ -1,7 +1,8 @@
 // Ancestor-safe path checks for scaffold inputs and outputs.
 import { lstatSync, realpathSync } from 'node:fs'
 import { join, parse, resolve, sep } from 'node:path'
-import { RESTRICTED_SEGMENTS, fail } from './scaffold-spec.mjs'
+import { assertPublicFilePath } from '../quality/files.mjs'
+import { fail } from './scaffold-spec.mjs'
 
 const repoRoot = realpathSync.native(resolve(import.meta.dirname, '../..'))
 const fold = value => process.platform === 'win32' ? value.toLowerCase() : value
@@ -31,7 +32,11 @@ function assertNoTraversal(inputPath, label) {
 }
 
 function assertPublicSegment(part, label) {
-  if (part.startsWith('.') || RESTRICTED_SEGMENTS.test(part)) {
+  if (part.startsWith('.')) fail(label + ': linked or forbidden path segment ' + part)
+  if (part.toLowerCase() === 'target') return
+  try {
+    assertPublicFilePath('packages/design-knowledge/extensions/' + part + '/manifest.json')
+  } catch {
     fail(label + ': linked or forbidden path segment ' + part)
   }
 }
