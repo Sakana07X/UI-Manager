@@ -35,11 +35,13 @@ test('dry run reports planned files without writing to disk', t => {
   const dir = sandbox(t)
   const inventory = join(dir, 'inventory.json')
   writeFileSync(inventory, '[]\n')
-  const result = ok(args({ 'dry-run': true, 'sync-inventory': 'inventory.json' }), dir)
+  const result = ok(args({ 'dry-run': true, 'sync-inventory': 'inventory.json', 'out-dir': 'packages/design-knowledge/extensions' }), dir)
   assert.deepEqual([result.dryRun, result.files, result.inventory.added, result.inventory.changed], [true,
     ['LICENSE.txt', 'NOTICE.md', 'manifest.json'],
-    ['extensions/design-kit/LICENSE.txt', 'extensions/design-kit/NOTICE.md', 'extensions/design-kit/manifest.json'], true])
-  assert.equal(existsSync(join(dir, 'extensions')), false)
+    ['packages/design-knowledge/extensions/design-kit/LICENSE.txt',
+      'packages/design-knowledge/extensions/design-kit/NOTICE.md',
+      'packages/design-knowledge/extensions/design-kit/manifest.json'], true])
+  assert.equal(existsSync(join(dir, 'packages')), false)
   assert.equal(readFileSync(inventory, 'utf8'), '[]\n')
 })
 test('rejects missing or flag-like option values without writing to disk', t => {
@@ -48,6 +50,11 @@ test('rejects missing or flag-like option values without writing to disk', t => 
   fails([...base, '--name', '--dry-run', '--out-dir', 'extensions'], dir, /name|value/i)
   fails([...base, '--name', '--out-dir', 'extensions'], dir, /name|value/i)
   fails(args({ name: '--dry-run' }), dir, /name|value/i)
+  fails([...base, '--name=', '--out-dir', 'extensions'], dir, /name|value/i)
+  fails([...base, '--name', 'Example', '--sync-inventory='], dir, /sync-inventory|value/i)
+  const { dir: checkDir, ext } = validExtension(t)
+  fails(['--check', ext, '--evidence-dir='], checkDir, /evidence-dir|value/i)
+  fails(['--check', ext, '--evidence-dir=   '], checkDir, /evidence-dir|value/i)
   assert.deepEqual(readdirSync(dir), [])
 })
 test('rejects invalid identifiers, repositories, refs, licenses, traversal and existing directories', t => {
@@ -85,22 +92,31 @@ test('rejects linked ancestors for output, inventory, check and evidence paths',
   makeDirLink(data.evidence, join(data.dir, 'linked-evidence'))
   fails(['--check', data.ext, '--evidence-dir', join(data.dir, 'linked-evidence')], data.dir, /link|junction/i)
 })
+test('rejects hidden and traversing output segments before checking existing ancestors', t => {
+  const dir = sandbox(t)
+  for (const outDir of ['new-dir/.hidden/demo', 'new-dir/../escape', '../escape']) {
+    fails(args({ 'dry-run': true, 'out-dir': outDir }), dir, /hidden|forbidden|traversal|segment/i)
+  }
+  assert.equal(existsSync(join(dir, 'new-dir')), false)
+})
 test('rejects forbidden public manifest paths and hidden output directories', t => {
   const dir = sandbox(t)
   const inventory = join(dir, 'inventory.json')
-  const blocked = ['.internal/x', 'user-registry/x', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'HANDOFF.md',
-    'plan-v35/x', 'sources.yaml', 'sync-lock.json', '.hidden/x', '.tmp/x']
+  const blocked = ['.hidden/secret.txt', 'private/notes.md', 'outside/file.txt', '.tmp/x']
   for (const entry of blocked) {
     writeFileSync(inventory, JSON.stringify([entry]) + '\n')
     fails(args({ 'dry-run': true, 'sync-inventory': 'inventory.json' }), dir, /inventory path/i)
     assert.equal(readFileSync(inventory, 'utf8'), JSON.stringify([entry]) + '\n')
   }
   writeFileSync(inventory, '[]\n')
-  for (const outDir of ['.tmp/extensions', '.internal/extensions', 'node_modules/extensions']) {
+  fails(args({ 'sync-inventory': 'inventory.json' }), dir, /extension asset|inventory path/i)
+  assert.equal(readFileSync(inventory, 'utf8'), '[]\n')
+  for (const outDir of ['.tmp/extensions', '.hidden/extensions', 'private/extensions', 'node_modules/extensions']) {
     fails(args({ 'out-dir': outDir, 'sync-inventory': 'inventory.json' }), dir, /link|junction|forbidden/i)
     fails(args({ 'out-dir': outDir }), dir, /link|junction|forbidden/i)
   }
   assert.equal(existsSync(join(dir, '.tmp')), false)
+  assert.equal(existsSync(join(dir, 'extensions')), false)
 })
 test('matches registered sources and marks unregistered sources as pending review', t => {
   const pending = validExtension(t)
@@ -179,21 +195,37 @@ test('check verifies optional upstream notice bytes when evidence is supplied', 
   writeFileSync(join(evidence, 'NOTICE.md'), 'tampered notice\n')
   fails(['--check', ext, '--evidence-dir', evidence], dir, /notice|differs/i)
 })
+test('evidence directory allows upstream skills paths outside public path rules', t => {
+  const { dir, ext, evidence, manifestPath, manifest, text } = withEvidence(t)
+  const nested = 'skills/review-animations/STANDARDS.md'
+  mkdirSync(join(evidence, 'skills/review-animations'), { recursive: true })
+  rmSync(join(evidence, 'README.md'))
+  writeFileSync(join(evidence, nested), text)
+  const updated = structuredClone(manifest)
+  updated.files[0].path = nested
+  updated.entries[0].sourceKey = nested + '#L1-L1'
+  updated.entries[0].url = updated.entries[0].url.replace('README.md', nested)
+  writeFileSync(manifestPath, JSON.stringify(updated, null, 2) + '\n')
+  assert.equal(ok(['--check', ext, '--evidence-dir', evidence], dir).ok, true)
+})
 test('sync-inventory merges generated paths in sorted order and is idempotent', t => {
   const dir = sandbox(t)
   const inventory = join(dir, 'inventory.json')
   const original = JSON.parse(readFileSync(join(root, 'tools/quality/public-files.json'), 'utf8'))
   writeFileSync(inventory, JSON.stringify([...original].reverse(), null, 2) + '\n')
-  const first = ok(args({ 'sync-inventory': 'inventory.json' }), dir)
-  const added = ['extensions/design-kit/LICENSE.txt', 'extensions/design-kit/NOTICE.md', 'extensions/design-kit/manifest.json']
+  const sync = { 'sync-inventory': 'inventory.json', 'out-dir': 'packages/design-knowledge/extensions' }
+  const first = ok(args(sync), dir)
+  const added = ['packages/design-knowledge/extensions/design-kit/LICENSE.txt',
+    'packages/design-knowledge/extensions/design-kit/NOTICE.md',
+    'packages/design-knowledge/extensions/design-kit/manifest.json']
   assert.deepEqual(first.inventory.added, added)
   assert.equal(first.inventory.total, original.length + added.length)
   const merged = JSON.parse(readFileSync(inventory, 'utf8'))
   assert.deepEqual(merged, [...original, ...added].sort())
   assert.equal(new Set(merged).size, merged.length)
   const bytes = readFileSync(inventory, 'utf8')
-  rmSync(join(dir, 'extensions'), { recursive: true, force: true })
-  const second = ok(args({ 'sync-inventory': 'inventory.json' }), dir)
+  rmSync(join(dir, 'packages'), { recursive: true, force: true })
+  const second = ok(args(sync), dir)
   assert.deepEqual(second.inventory.added, [])
   assert.equal(second.inventory.changed, false)
   assert.equal(readFileSync(inventory, 'utf8'), bytes)
@@ -205,7 +237,7 @@ test('sync-inventory rejects illegal paths, duplicate entries and directories ou
   fails(args({ 'sync-inventory': 'inventory.json' }), dir, /inventory path/i)
   assert.equal(readFileSync(inventory, 'utf8'), JSON.stringify(['../escape.txt']) + '\n')
   assert.equal(existsSync(join(dir, 'extensions')), false)
-  writeFileSync(inventory, JSON.stringify(['a.txt', 'A.txt']) + '\n')
+  writeFileSync(inventory, JSON.stringify(['tools/a.txt', 'tools/A.txt']) + '\n')
   fails(args({ 'sync-inventory': 'inventory.json' }), dir, /duplicate/i)
   writeFileSync(inventory, '[]\n')
   const outside = sandbox(t)
@@ -227,12 +259,11 @@ test('inventory writes are atomic and failed commits roll back the new extension
     assert.deepEqual(readdirSync(dir).filter(name => name.includes('.tmp')), [])
     chmodSync(inventory, 0o666)
     const cliDir = sandbox(t)
-    writeFileSync(join(cliDir, 'inventory.json'), '["old.txt"]\n')
+    writeFileSync(join(cliDir, 'inventory.json'), '["tools/old.txt"]\n')
     chmodSync(join(cliDir, 'inventory.json'), 0o444)
-    fails(args({ 'sync-inventory': 'inventory.json' }), cliDir, /EPERM|permission|rename/i)
-    assert.equal(readFileSync(join(cliDir, 'inventory.json'), 'utf8'), '["old.txt"]\n')
-    assert.equal(existsSync(join(cliDir, 'extensions', 'design-kit')), false)
-    assert.equal(existsSync(join(cliDir, 'extensions')), false)
+    fails(args({ 'sync-inventory': 'inventory.json', 'out-dir': 'packages/design-knowledge/extensions' }), cliDir, /EPERM|permission|rename/i)
+    assert.equal(readFileSync(join(cliDir, 'inventory.json'), 'utf8'), '["tools/old.txt"]\n')
+    assert.equal(existsSync(join(cliDir, 'packages')), false)
     assert.deepEqual(readdirSync(cliDir).filter(name => name.includes('.tmp')), [])
     chmodSync(join(cliDir, 'inventory.json'), 0o666)
   }

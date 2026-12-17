@@ -1,7 +1,7 @@
 // Ancestor-safe path checks for scaffold inputs and outputs.
 import { lstatSync, realpathSync } from 'node:fs'
 import { join, parse, resolve, sep } from 'node:path'
-import { PUBLIC_BLOCKED, fail } from './scaffold-spec.mjs'
+import { RESTRICTED_SEGMENTS, fail } from './scaffold-spec.mjs'
 
 const repoRoot = realpathSync.native(resolve(import.meta.dirname, '../..'))
 const fold = value => process.platform === 'win32' ? value.toLowerCase() : value
@@ -25,18 +25,24 @@ function relativeParts(anchor, target) {
   return fold(target).slice(offset).split(/[\\/]/).filter(Boolean)
 }
 
-function assertSegment(part, label) {
-  if (part.startsWith('.') || (part.toLowerCase() !== 'target' && PUBLIC_BLOCKED.test(part))) {
+function assertNoTraversal(inputPath, label) {
+  if (typeof inputPath !== 'string' || !inputPath.trim()) fail(label + ': expected a path')
+  if (inputPath.split(/[\\/]/).some(part => part === '..')) fail(label + ': path traversal is not allowed')
+}
+
+function assertPublicSegment(part, label) {
+  if (part.startsWith('.') || RESTRICTED_SEGMENTS.test(part)) {
     fail(label + ': linked or forbidden path segment ' + part)
   }
 }
 
-function checkExisting(anchor, path, label) {
+function checkExisting(anchor, path, label, validateSegment) {
+  const parts = relativeParts(anchor, path)
+  for (const part of parts) validateSegment(part)
   const anchorStat = lstatSync(anchor, { throwIfNoEntry: false })
   if (anchorStat && fold(realpathSync.native(anchor)) !== fold(anchor)) fail(label + ': allowed root is linked')
   let current = anchor
-  for (const part of relativeParts(anchor, path)) {
-    assertSegment(part, label)
+  for (const part of parts) {
     current = join(current, part)
     const stat = lstatSync(current, { throwIfNoEntry: false })
     if (!stat) break
@@ -46,8 +52,26 @@ function checkExisting(anchor, path, label) {
   }
 }
 
-export function assertUnlinkedPath(inputPath, label) {
+function assertUnlinked(inputPath, label, validateSegment) {
+  assertNoTraversal(inputPath, label)
   const path = resolve(inputPath)
-  checkExisting(chooseAnchor(path), path, label)
+  checkExisting(chooseAnchor(path), path, label, validateSegment)
+  return path
+}
+
+export function assertUnlinkedPath(inputPath, label) {
+  return assertUnlinked(inputPath, label, part => assertPublicSegment(part, label))
+}
+
+export function assertLinkedFreePath(inputPath, label) {
+  return assertUnlinked(inputPath, label, () => {})
+}
+
+export function assertEvidencePath(inputPath, root, label) {
+  assertNoTraversal(inputPath, label)
+  const path = resolve(inputPath)
+  const base = resolve(root)
+  if (!isWithin(base, path)) fail(label + ': path escapes the evidence directory')
+  checkExisting(base, path, label, () => {})
   return path
 }

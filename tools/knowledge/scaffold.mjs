@@ -1,6 +1,6 @@
 // Offline scaffold CLI for knowledge extensions. No network access or downloads.
 import { randomBytes } from 'node:crypto'
-import { lstatSync, mkdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { checkExtension } from './scaffold-check.mjs'
 import { assertUnlinkedPath } from './scaffold-paths.mjs'
@@ -27,7 +27,7 @@ function nextValue(argv, index, key, inline) {
   }
   if (!VALUE_FLAGS.has(key)) fail('Unknown option: --' + key)
   const value = inline === undefined ? argv[index + 1] : inline
-  if (value === undefined || value.startsWith('--')) fail('Missing value for --' + key)
+  if (value === undefined || value.startsWith('--') || value.trim().length === 0) fail('Missing value for --' + key)
   return [value, inline === undefined ? index + 1 : index]
 }
 
@@ -58,9 +58,10 @@ function validateGenerateOptions(options) {
 }
 
 function assertOutDir(outDir) {
-  assertUnlinkedPath(outDir, '--out-dir')
-  const stat = lstatSync(outDir, { throwIfNoEntry: false })
+  const path = assertUnlinkedPath(outDir, '--out-dir')
+  const stat = lstatSync(path, { throwIfNoEntry: false })
   if (stat && (stat.isSymbolicLink() || !stat.isDirectory())) fail('--out-dir must be a directory')
+  return path
 }
 
 function renderFiles(input) {
@@ -74,8 +75,7 @@ function renderFiles(input) {
 }
 
 function readInventory(inventoryPath) {
-  const path = resolve(inventoryPath)
-  assertUnlinkedPath(path, 'inventory')
+  const path = assertUnlinkedPath(inventoryPath, 'inventory')
   const stat = lstatSync(path, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isFile()) fail('Inventory file not found: ' + inventoryPath)
   const raw = readFileSync(path, 'utf8').replace(/^\uFEFF/, '')
@@ -125,8 +125,7 @@ function planInventory(inventoryPath, target, names) {
 
 function planGenerate(options) {
   const input = validateGenerateOptions(options)
-  const outDir = resolve(options['out-dir'] ?? 'packages/design-knowledge/extensions')
-  assertOutDir(outDir)
+  const outDir = assertOutDir(options['out-dir'] ?? 'packages/design-knowledge/extensions')
   const target = resolve(outDir, input.id)
   if (dirname(target) !== outDir) fail('Invalid --id')
   assertUnlinkedPath(target, 'extension directory')
@@ -143,13 +142,18 @@ function writeFiles(target, files, names) {
 
 export function writeInventoryAtomic(path, content) {
   const temp = join(dirname(path), '.' + basename(path) + '.' + process.pid + '.' + randomBytes(6).toString('hex') + '.tmp')
+  let fd = null
   let created = false
   try {
-    writeFileSync(temp, content, { encoding: 'utf8', flag: 'wx' })
+    fd = openSync(temp, 'wx')
     created = true
+    writeFileSync(fd, content, { encoding: 'utf8' })
+    closeSync(fd)
+    fd = null
     renameSync(temp, path)
     created = false
   } finally {
+    if (fd !== null) closeSync(fd)
     if (created) rmSync(temp, { force: true })
   }
 }

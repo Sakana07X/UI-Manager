@@ -15,8 +15,10 @@ const SCRIPT = /<\s*\/?(?:script|iframe|object|embed|link)\b/i
 const UNSAFE_SCHEME = /\b(?:javascript|vbscript):|\b(?:data|file):\/\//i
 const RELATIVE_PATH = /^[A-Za-z0-9_@.-]+(?:\/[A-Za-z0-9_@.-]+)*$/
 const PUBLIC_PATH = /^[a-z0-9._/-]+$/i
-export const PUBLIC_BLOCKED = /^(?:\.{1,2}|\.git|\.env.*|\.internal|\.tmp|user-registry|node_modules|target|dist|build|out|coverage|private|overrides|secrets?|staging|benchmarks|skills|plan-v\d+|AGENTS\.md|CLAUDE\.md|GEMINI\.md|HANDOFF\.md|sources\.yaml|sync-lock\.json)$/i
 export const PUBLIC_DOT_ALLOWED = new Set(['.gitattributes', '.gitignore', '.github', '.ui-manager', '.ui-manager.json'])
+export const RESTRICTED_SEGMENTS = /^(?:node_modules|dist|build|out|coverage|private|overrides|secrets?|staging|benchmarks|skills)$/i
+const PUBLIC_ROOTS = /^(?:\.(?:gitattributes|gitignore|github)|apps|biome\.json|Cargo\.(?:lock|toml)|clippy\.toml|CONTRIBUTING(?:-[A-Z]+)?\.md|crates|docs|LICENSE|NOTICE|package(?:-lock)?\.json|packages|README(?:\.zh-CN)?\.md|registry|schemas|SECURITY\.md|tests|THIRD_PARTY_NOTICES\.md|tools|tsconfig\.json)$/
+const EXTENSION_ASSET_PATH = /^packages\/design-knowledge\/extensions\/[a-z][a-z0-9-]{1,63}\/(?:LICENSE\.txt|NOTICE\.md|manifest\.json|UPSTREAM-NOTICE\.txt)$/
 
 export function fail(message) {
   throw new Error(message)
@@ -87,11 +89,16 @@ export function assertPublicPath(value, options = {}) {
   const safe = typeof value === 'string' && PUBLIC_PATH.test(value) &&
     !value.startsWith('/') && !value.includes('\\')
   if (!safe) fail('Invalid inventory path: ' + String(value))
-  for (const part of value.split('/')) {
-    if (!part || part === '.' || part === '..' || PUBLIC_BLOCKED.test(part)) fail('Invalid inventory path: ' + String(value))
-    if (part.startsWith('.') && !(options.existing && PUBLIC_DOT_ALLOWED.has(part))) {
-      fail('Invalid inventory path: hidden segment ' + part)
-    }
+  const parts = value.split('/')
+  if (parts.some(part => !part || part === '.' || part === '..')) fail('Invalid inventory path: ' + String(value))
+  if (!options.existing) {
+    if (!EXTENSION_ASSET_PATH.test(value)) fail('Invalid inventory path: expected a public extension asset: ' + value)
+    return value
+  }
+  if (!PUBLIC_ROOTS.test(parts[0])) fail('Invalid inventory path: outside public manifest roots: ' + value)
+  for (const part of parts) {
+    if (part.startsWith('.') && !PUBLIC_DOT_ALLOWED.has(part)) fail('Invalid inventory path: hidden segment ' + part)
+    if (RESTRICTED_SEGMENTS.test(part)) fail('Invalid inventory path: restricted segment ' + part)
   }
   return value
 }

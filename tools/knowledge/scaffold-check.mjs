@@ -3,15 +3,15 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
-import { assertUnlinkedPath } from './scaffold-paths.mjs'
+import { assertEvidencePath, assertLinkedFreePath, assertUnlinkedPath } from './scaffold-paths.mjs'
 import { validateRegisteredSource } from './scaffold-registry.mjs'
 import {
   KINDS, LICENSES, PLACEHOLDER_MARKER, assertId, assertKeys, assertLine, assertPath,
   assertSafeContent, assertTranslated, catalogScenarios, fail,
 } from './scaffold-spec.mjs'
 
-function readRegularFile(path, label) {
-  const target = assertUnlinkedPath(path, label)
+function readRegularFile(path, label, evidenceRoot) {
+  const target = evidenceRoot ? assertEvidencePath(path, evidenceRoot, label) : assertUnlinkedPath(path, label)
   const stat = lstatSync(target, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isFile()) fail(label + ': expected a regular file')
   if (stat.size === 0 || stat.size > 4 * 1024 * 1024) fail(label + ': file size is out of range')
@@ -169,7 +169,7 @@ function listEvidenceFiles(root) {
   for (const raw of readdirSync(root, { recursive: true })) {
     const name = String(raw).replaceAll('\\', '/')
     const full = join(root, String(raw))
-    assertUnlinkedPath(full, 'evidence path')
+    assertEvidencePath(full, root, 'evidence path')
     const stat = lstatSync(full)
     if (stat.isDirectory()) continue
     if (stat.isSymbolicLink() || !stat.isFile()) fail('Evidence directory contains a non-regular file: ' + name)
@@ -179,8 +179,7 @@ function listEvidenceFiles(root) {
 }
 
 function verifyEvidence(evidenceDir, data) {
-  const root = resolve(evidenceDir)
-  assertUnlinkedPath(root, 'evidence directory')
+  const root = assertLinkedFreePath(evidenceDir, 'evidence directory')
   const stat = lstatSync(root, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) fail('Evidence directory not found: ' + evidenceDir)
   const actual = listEvidenceFiles(root)
@@ -193,13 +192,15 @@ function verifyEvidence(evidenceDir, data) {
   }
   const lines = new Map()
   for (const file of data.files) {
-    const bytes = readRegularFile(join(root, file.path), 'evidence/' + file.path)
+    const bytes = readRegularFile(join(root, file.path), 'evidence/' + file.path, root)
     const digest = createHash('sha256').update(bytes).digest('hex')
     if (digest !== file.sha256) fail('Evidence sha256 mismatch: ' + file.path)
     lines.set(file.path, bytes.toString('utf8').trimEnd().split('\n').length)
   }
-  const license = readRegularFile(join(root, data.licensePath), 'evidence/' + data.licensePath)
-  const notice = data.noticePath ? readRegularFile(join(root, data.noticePath), 'evidence/' + data.noticePath) : null
+  const license = readRegularFile(join(root, data.licensePath), 'evidence/' + data.licensePath, root)
+  const notice = data.noticePath
+    ? readRegularFile(join(root, data.noticePath), 'evidence/' + data.noticePath, root)
+    : null
   return { lines, count: actual.length, license, notice }
 }
 
@@ -231,8 +232,7 @@ function validateAttribution(root, data, evidence, registration) {
 }
 
 export function checkExtension(directory, evidenceDir) {
-  const root = resolve(directory)
-  assertUnlinkedPath(root, 'extension directory')
+  const root = assertUnlinkedPath(directory, 'extension directory')
   const stat = lstatSync(root, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) fail('Extension directory not found: ' + directory)
   const names = listTopLevel(root)
