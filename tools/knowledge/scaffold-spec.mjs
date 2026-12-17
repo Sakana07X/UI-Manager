@@ -9,16 +9,14 @@ export const KINDS = {
 }
 export const PLACEHOLDER_MARKER = 'SCAFFOLD-LICENSE-PLACEHOLDER'
 const UNSAFE_LINE = /[\x00-\x1f]|<\s*\/?(?:script|iframe|object|embed|link)\b|javascript:|(?:https?|file):\/\/|[a-z]:[\\/]|private\.invalid/i
-const LOCAL_PATH_LINE = /(?:^|[\s("'`])\/(?:Users|home|root)\/|\\\\[A-Za-z0-9._-]+\\/i
+const LOCAL_PATH = /(?:^|[^A-Za-z0-9._-])\/(?:root|@fs|Users|home|tmp|var|etc|opt|usr|mnt|srv|proc|sys|dev|run|bin|sbin|lib|private|Library|Applications)\/|(?:^|[^A-Za-z0-9+.-])[A-Za-z]:[\\/]|(?:^|[\s("'`])\\\\[A-Za-z0-9._-]+\\/i
 const CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/
 const SCRIPT = /<\s*\/?(?:script|iframe|object|embed|link)\b/i
 const UNSAFE_SCHEME = /\b(?:javascript|vbscript):|\b(?:data|file):\/\//i
-const WINDOWS_PATH = /(?:^|[^A-Za-z0-9+.-])[A-Za-z]:[\\/]/
-const UNC_PATH = /(?:^|[\s("'`])\\\\[A-Za-z0-9._-]+\\/
-const HOME_PATH = /(?:^|[\s("'`])\/(?:Users|home|root)\//
 const RELATIVE_PATH = /^[A-Za-z0-9_@.-]+(?:\/[A-Za-z0-9_@.-]+)*$/
 const PUBLIC_PATH = /^[a-z0-9._/-]+$/i
-const BLOCKED_PUBLIC = /(^|\/)(?:\.{1,2}|\.git|\.env.*|node_modules|target|dist|build|out|coverage|private|overrides|secrets?|staging)(?:\/|$)/i
+export const PUBLIC_BLOCKED = /^(?:\.{1,2}|\.git|\.env.*|\.internal|\.tmp|user-registry|node_modules|target|dist|build|out|coverage|private|overrides|secrets?|staging|benchmarks|skills|plan-v\d+|AGENTS\.md|CLAUDE\.md|GEMINI\.md|HANDOFF\.md|sources\.yaml|sync-lock\.json)$/i
+export const PUBLIC_DOT_ALLOWED = new Set(['.gitattributes', '.gitignore', '.github', '.ui-manager', '.ui-manager.json'])
 
 export function fail(message) {
   throw new Error(message)
@@ -34,7 +32,7 @@ export function assertKeys(value, required, label, optional = []) {
 
 export function assertLine(value, label) {
   if (typeof value !== 'string' || value.trim().length === 0 || value.length >= 1500) fail(label + ': expected non-empty text')
-  if (UNSAFE_LINE.test(value) || LOCAL_PATH_LINE.test(value)) fail(label + ': unexpected executable content, link or local path')
+  if (UNSAFE_LINE.test(value) || LOCAL_PATH.test(value)) fail(label + ': unexpected executable content, link or local path')
   return value
 }
 
@@ -85,11 +83,15 @@ export function assertPath(value, label) {
   return value
 }
 
-export function assertPublicPath(value) {
+export function assertPublicPath(value, options = {}) {
   const safe = typeof value === 'string' && PUBLIC_PATH.test(value) &&
     !value.startsWith('/') && !value.includes('\\')
-  if (!safe || value.split('/').some(part => !part || part === '.' || part === '..') || BLOCKED_PUBLIC.test(value)) {
-    fail('Invalid inventory path: ' + String(value))
+  if (!safe) fail('Invalid inventory path: ' + String(value))
+  for (const part of value.split('/')) {
+    if (!part || part === '.' || part === '..' || PUBLIC_BLOCKED.test(part)) fail('Invalid inventory path: ' + String(value))
+    if (part.startsWith('.') && !(options.existing && PUBLIC_DOT_ALLOWED.has(part))) {
+      fail('Invalid inventory path: hidden segment ' + part)
+    }
   }
   return value
 }
@@ -99,9 +101,7 @@ export function assertSafeContent(text, label, options = {}) {
   if (CONTROL.test(text)) fail(label + ': control characters are not allowed')
   if (SCRIPT.test(text)) fail(label + ': executable markup is not allowed')
   if (UNSAFE_SCHEME.test(text)) fail(label + ': unsafe URL scheme is not allowed')
-  if (WINDOWS_PATH.test(text) || UNC_PATH.test(text) || HOME_PATH.test(text)) {
-    fail(label + ': local absolute path is not allowed')
-  }
+  if (LOCAL_PATH.test(text)) fail(label + ': local absolute path is not allowed')
   if (/private\.invalid/i.test(text)) fail(label + ': private marker is not allowed')
   if (options.allowedUrls) assertAllowedUrls(text, label, options.allowedUrls)
   return text

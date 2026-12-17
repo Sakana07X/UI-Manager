@@ -1,7 +1,9 @@
 // Offline scaffold CLI for knowledge extensions. No network access or downloads.
-import { lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { randomBytes } from 'node:crypto'
+import { lstatSync, mkdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { checkExtension } from './scaffold-check.mjs'
+import { assertUnlinkedPath } from './scaffold-paths.mjs'
 import {
   assertId, assertLicense, assertName, assertPublicPath, assertRef, assertRepo,
   catalogScenarios, fail, licenseTemplate, manifestTemplate, noticeTemplate,
@@ -25,7 +27,7 @@ function nextValue(argv, index, key, inline) {
   }
   if (!VALUE_FLAGS.has(key)) fail('Unknown option: --' + key)
   const value = inline === undefined ? argv[index + 1] : inline
-  if (value === undefined) fail('Missing value for --' + key)
+  if (value === undefined || value.startsWith('--')) fail('Missing value for --' + key)
   return [value, inline === undefined ? index + 1 : index]
 }
 
@@ -56,6 +58,7 @@ function validateGenerateOptions(options) {
 }
 
 function assertOutDir(outDir) {
+  assertUnlinkedPath(outDir, '--out-dir')
   const stat = lstatSync(outDir, { throwIfNoEntry: false })
   if (stat && (stat.isSymbolicLink() || !stat.isDirectory())) fail('--out-dir must be a directory')
 }
@@ -72,6 +75,7 @@ function renderFiles(input) {
 
 function readInventory(inventoryPath) {
   const path = resolve(inventoryPath)
+  assertUnlinkedPath(path, 'inventory')
   const stat = lstatSync(path, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isFile()) fail('Inventory file not found: ' + inventoryPath)
   const raw = readFileSync(path, 'utf8').replace(/^\uFEFF/, '')
@@ -84,7 +88,7 @@ function readInventory(inventoryPath) {
   if (!Array.isArray(entries)) fail('Inventory must be a JSON array')
   const seen = new Set()
   for (const entry of entries) {
-    assertPublicPath(entry)
+    assertPublicPath(entry, { existing: true })
     const key = entry.toLowerCase()
     if (seen.has(key)) fail('Inventory contains duplicate path: ' + key)
     seen.add(key)
@@ -125,6 +129,7 @@ function planGenerate(options) {
   assertOutDir(outDir)
   const target = resolve(outDir, input.id)
   if (dirname(target) !== outDir) fail('Invalid --id')
+  assertUnlinkedPath(target, 'extension directory')
   if (lstatSync(target, { throwIfNoEntry: false })) fail('Extension directory already exists: ' + input.id)
   const files = renderFiles(input)
   const names = Object.keys(files).sort()
@@ -136,22 +141,56 @@ function writeFiles(target, files, names) {
   for (const name of names) writeFileSync(join(target, name), files[name], { encoding: 'utf8', flag: 'wx' })
 }
 
-function writeGeneration(plan, dryRun) {
+export function writeInventoryAtomic(path, content) {
+  const temp = join(dirname(path), '.' + basename(path) + '.' + process.pid + '.' + randomBytes(6).toString('hex') + '.tmp')
+  let created = false
+  try {
+    writeFileSync(temp, content, { encoding: 'utf8', flag: 'wx' })
+    created = true
+    renameSync(temp, path)
+    created = false
+  } finally {
+    if (created) rmSync(temp, { force: true })
+  }
+}
+
+function removeIfEmpty(dir) {
+  try {
+    rmdirSync(dir)
+  } catch {
+    return
+  }
+}
+
+function ensureParent(parent) {
+  const created = []
+  let current = parent
+  while (!lstatSync(current, { throwIfNoEntry: false })) {
+    created.push(current)
+    const next = dirname(current)
+    if (next === current) break
+    current = next
+  }
+  mkdirSync(parent, { recursive: true })
+  return created
+}
+
+export function writeGeneration(plan, dryRun) {
   if (dryRun) return
-  mkdirSync(dirname(plan.target), { recursive: true })
+  const parent = dirname(plan.target)
+  const createdParents = ensureParent(parent)
+  let created = false
   try {
     mkdirSync(plan.target)
-  } catch (error) {
-    if (error.code === 'EEXIST') fail('Extension directory already exists: ' + plan.input.id)
-    throw error
-  }
-  try {
+    created = true
     writeFiles(plan.target, plan.files, plan.names)
+    if (plan.inventory?.changed) writeInventoryAtomic(plan.inventory.path, plan.inventory.content)
   } catch (error) {
-    rmSync(plan.target, { recursive: true, force: true })
+    if (created) rmSync(plan.target, { recursive: true, force: true })
+    for (const dir of createdParents) removeIfEmpty(dir)
+    if (!created && error.code === 'EEXIST') fail('Extension directory already exists: ' + plan.input.id)
     throw error
   }
-  if (plan.inventory?.changed) writeFileSync(plan.inventory.path, plan.inventory.content)
 }
 
 function runGenerate(options) {

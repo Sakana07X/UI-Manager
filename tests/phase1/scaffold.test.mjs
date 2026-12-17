@@ -1,140 +1,60 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
-
-const cli = fileURLToPath(new URL('../../tools/knowledge/scaffold.mjs', import.meta.url))
-const root = fileURLToPath(new URL('../../', import.meta.url))
-const REF = '0123456789abcdef0123456789abcdef01234567'
-const LICENSE = 'MIT License\n\nCopyright (c) 2026 Example Author\n\nPermission is hereby granted.\n'
-
-function args(options = {}) {
-  const values = {
-    id: 'design-kit', repo: 'example/design-kit', ref: REF, license: 'MIT',
-    author: 'Example Author', name: 'Example Design Kit', 'out-dir': 'extensions', ...options,
-  }
-  return Object.entries(values).flatMap(([key, value]) =>
-    value === undefined ? [] : value === true ? ['--' + key] : ['--' + key, value])
-}
-
-function sandbox(t) {
-  mkdirSync(join(root, 'target'), { recursive: true })
-  const dir = mkdtempSync(join(root, 'target/scaffold-'))
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
-  return dir
-}
-
-function run(argv, cwd) {
-  return spawnSync(process.execPath, [cli, ...argv], { cwd, encoding: 'utf8', windowsHide: true })
-}
-
-function ok(argv, cwd) {
-  const result = run(argv, cwd)
-  assert.equal(result.status, 0, result.stderr || result.stdout)
-  return JSON.parse(result.stdout)
-}
-
-function fails(argv, cwd, pattern) {
-  const result = run(argv, cwd)
-  assert.notEqual(result.status, 0, 'expected failure: ' + argv.join(' '))
-  assert.match(result.stderr, pattern)
-  assert.equal(JSON.parse(result.stderr).ok, false)
-}
-
-function sha256(text) {
-  return createHash('sha256').update(text).digest('hex')
-}
-
-function validExtension(t) {
-  const dir = sandbox(t)
-  ok(args(), dir)
-  const ext = join(dir, 'extensions', 'design-kit')
-  writeFileSync(join(ext, 'LICENSE.txt'), LICENSE)
-  assert.equal(ok(['--check', ext], dir).ok, true)
-  return { dir, ext }
-}
-
-function withEvidence(t) {
-  const dir = sandbox(t)
-  ok(args(), dir)
-  const ext = join(dir, 'extensions', 'design-kit')
-  writeFileSync(join(ext, 'LICENSE.txt'), LICENSE)
-  const evidence = join(dir, 'evidence')
-  mkdirSync(evidence)
-  const text = 'line one\nline two\nline three\n'
-  writeFileSync(join(evidence, 'README.md'), text)
-  const manifestPath = join(ext, 'manifest.json')
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  manifest.files[0].sha256 = sha256(text)
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
-  return { dir, ext, evidence, manifestPath, manifest, text }
-}
+import { writeGeneration, writeInventoryAtomic } from '../../tools/knowledge/scaffold.mjs'
+import {
+  LICENSE, REF, appendNotice, args, copyExtension, editManifest, fails, makeDirLink, ok, root,
+  sandbox, validExtension, withEvidence,
+} from './scaffold.support.mjs'
 
 test('scaffolds an offline extension and passes check after replacing the license', t => {
   const dir = sandbox(t)
   const result = ok(args(), dir)
-  assert.equal(result.ok, true)
-  assert.equal(result.mode, 'generate')
-  assert.equal(result.dryRun, false)
-  assert.deepEqual(result.files, ['LICENSE.txt', 'NOTICE.md', 'manifest.json'])
+  assert.deepEqual([result.ok, result.mode, result.dryRun, result.files],
+    [true, 'generate', false, ['LICENSE.txt', 'NOTICE.md', 'manifest.json']])
   const ext = join(dir, 'extensions', 'design-kit')
   assert.deepEqual(readdirSync(ext).sort(), ['LICENSE.txt', 'NOTICE.md', 'manifest.json'])
   const manifest = JSON.parse(readFileSync(join(ext, 'manifest.json'), 'utf8'))
-  assert.equal(manifest.schemaVersion, 1)
-  assert.equal(manifest.source.id, 'design-kit')
-  assert.equal(manifest.source.url, 'https://github.com/example/design-kit')
-  assert.equal(manifest.source.ref, REF)
-  assert.equal(manifest.source.version, REF.slice(0, 12))
-  assert.equal(manifest.source.license, 'MIT')
-  assert.equal(manifest.author, 'Example Author')
-  assert.equal(manifest.licensePath, 'LICENSE')
-  assert.ok(manifest.source.coverage.zh && manifest.source.coverage.en)
-  assert.ok(manifest.files.length > 0 && manifest.entries.length > 0)
+  assert.deepEqual([manifest.schemaVersion, manifest.source.id, manifest.source.url, manifest.source.ref],
+    [1, 'design-kit', 'https://github.com/example/design-kit', REF])
+  assert.deepEqual([manifest.source.version, manifest.source.license, manifest.author, manifest.licensePath],
+    [REF.slice(0, 12), 'MIT', 'Example Author', 'LICENSE'])
+  assert.ok(manifest.source.coverage.zh && manifest.source.coverage.en && manifest.files.length && manifest.entries.length)
   assert.equal(manifest.entries[0].sourceId, 'design-kit')
   const notice = readFileSync(join(ext, 'NOTICE.md'), 'utf8')
-  for (const value of ['Example Design Kit', 'https://github.com/example/design-kit', 'Example Author', 'MIT', REF]) {
-    assert.ok(notice.includes(value), value)
-  }
+  for (const value of ['Example Design Kit', 'https://github.com/example/design-kit', 'Example Author', 'MIT', REF]) assert.ok(notice.includes(value), value)
   assert.match(readFileSync(join(ext, 'LICENSE.txt'), 'utf8'), /placeholder/i)
   fails(['--check', ext], dir, /placeholder/i)
   writeFileSync(join(ext, 'LICENSE.txt'), LICENSE)
   const checked = ok(['--check', ext], dir)
-  assert.equal(checked.ok, true)
-  assert.equal(checked.mode, 'check')
-  assert.equal(checked.id, 'design-kit')
-  assert.equal(checked.entries, 1)
-  assert.equal(checked.evidence, null)
+  assert.deepEqual([checked.ok, checked.mode, checked.id, checked.entries, checked.registration, checked.evidence],
+    [true, 'check', 'design-kit', 1, 'pending-review', null])
 })
-
 test('dry run reports planned files without writing to disk', t => {
   const dir = sandbox(t)
   const inventory = join(dir, 'inventory.json')
   writeFileSync(inventory, '[]\n')
   const result = ok(args({ 'dry-run': true, 'sync-inventory': 'inventory.json' }), dir)
-  assert.equal(result.dryRun, true)
-  assert.deepEqual(result.files, ['LICENSE.txt', 'NOTICE.md', 'manifest.json'])
-  assert.deepEqual(result.inventory.added, [
-    'extensions/design-kit/LICENSE.txt', 'extensions/design-kit/NOTICE.md', 'extensions/design-kit/manifest.json',
-  ])
-  assert.equal(result.inventory.changed, true)
+  assert.deepEqual([result.dryRun, result.files, result.inventory.added, result.inventory.changed], [true,
+    ['LICENSE.txt', 'NOTICE.md', 'manifest.json'],
+    ['extensions/design-kit/LICENSE.txt', 'extensions/design-kit/NOTICE.md', 'extensions/design-kit/manifest.json'], true])
   assert.equal(existsSync(join(dir, 'extensions')), false)
   assert.equal(readFileSync(inventory, 'utf8'), '[]\n')
 })
-
+test('rejects missing or flag-like option values without writing to disk', t => {
+  const dir = sandbox(t)
+  const base = ['--id', 'design-kit', '--repo', 'example/design-kit', '--ref', REF, '--license', 'MIT', '--author', 'Example Author']
+  fails([...base, '--name', '--dry-run', '--out-dir', 'extensions'], dir, /name|value/i)
+  fails([...base, '--name', '--out-dir', 'extensions'], dir, /name|value/i)
+  fails(args({ name: '--dry-run' }), dir, /name|value/i)
+  assert.deepEqual(readdirSync(dir), [])
+})
 test('rejects invalid identifiers, repositories, refs, licenses, traversal and existing directories', t => {
   const dir = sandbox(t)
-  for (const id of ['a', 'Aaa', '1abc', 'bad_id', '../escape', 'a'.repeat(65)]) {
-    fails(args({ id }), dir, /id/i)
-  }
-  for (const repo of ['owner', 'owner/repo/extra', 'owner/rep o', '../repo']) {
-    fails(args({ repo }), dir, /repo/i)
-  }
-  for (const ref of ['a'.repeat(39), 'A'.repeat(40), 'g'.repeat(40), REF + '0']) {
-    fails(args({ ref }), dir, /ref/i)
-  }
+  for (const id of ['a', 'Aaa', '1abc', 'bad_id', '../escape', 'a'.repeat(65)]) fails(args({ id }), dir, /id/i)
+  for (const repo of ['owner', 'owner/repo/extra', 'owner/rep o', '../repo']) fails(args({ repo }), dir, /repo/i)
+  for (const ref of ['a'.repeat(39), 'A'.repeat(40), 'g'.repeat(40), REF + '0']) fails(args({ ref }), dir, /ref/i)
   for (const license of ['WTFPL', 'mit', '']) fails(args({ license }), dir, /license/i)
   fails(args({ author: '<script>alert(1)</script>' }), dir, /author/i)
   ok(args(), dir)
@@ -148,43 +68,99 @@ test('rejects invalid identifiers, repositories, refs, licenses, traversal and e
   fails(args({ id: 'protected' }), dir, /exists/i)
   assert.equal(readFileSync(join(protectedDir, 'keep.txt'), 'utf8'), 'keep')
 })
-
+test('rejects linked ancestors for output, inventory, check and evidence paths', t => {
+  const dir = sandbox(t)
+  mkdirSync(join(dir, 'real'))
+  makeDirLink(join(dir, 'real'), join(dir, 'linked'))
+  fails(args({ 'out-dir': 'linked/extensions' }), dir, /link|junction|forbidden/i)
+  assert.equal(existsSync(join(dir, 'real', 'extensions')), false)
+  mkdirSync(join(dir, 'node_modules', '@ui-manager'), { recursive: true })
+  makeDirLink(join(dir, 'real'), join(dir, 'node_modules', '@ui-manager', 'components'))
+  fails(args({ 'out-dir': 'node_modules/@ui-manager/components/src' }), dir, /link|junction|forbidden/i)
+  writeFileSync(join(dir, 'real', 'inventory.json'), '[]\n')
+  fails(args({ 'sync-inventory': 'linked/inventory.json' }), dir, /link|junction|forbidden/i)
+  const data = withEvidence(t)
+  makeDirLink(join(data.dir, 'extensions'), join(data.dir, 'linked-ext'))
+  fails(['--check', join(data.dir, 'linked-ext', 'design-kit')], data.dir, /link|junction/i)
+  makeDirLink(data.evidence, join(data.dir, 'linked-evidence'))
+  fails(['--check', data.ext, '--evidence-dir', join(data.dir, 'linked-evidence')], data.dir, /link|junction/i)
+})
+test('rejects forbidden public manifest paths and hidden output directories', t => {
+  const dir = sandbox(t)
+  const inventory = join(dir, 'inventory.json')
+  const blocked = ['.internal/x', 'user-registry/x', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'HANDOFF.md',
+    'plan-v35/x', 'sources.yaml', 'sync-lock.json', '.hidden/x', '.tmp/x']
+  for (const entry of blocked) {
+    writeFileSync(inventory, JSON.stringify([entry]) + '\n')
+    fails(args({ 'dry-run': true, 'sync-inventory': 'inventory.json' }), dir, /inventory path/i)
+    assert.equal(readFileSync(inventory, 'utf8'), JSON.stringify([entry]) + '\n')
+  }
+  writeFileSync(inventory, '[]\n')
+  for (const outDir of ['.tmp/extensions', '.internal/extensions', 'node_modules/extensions']) {
+    fails(args({ 'out-dir': outDir, 'sync-inventory': 'inventory.json' }), dir, /link|junction|forbidden/i)
+    fails(args({ 'out-dir': outDir }), dir, /link|junction|forbidden/i)
+  }
+  assert.equal(existsSync(join(dir, '.tmp')), false)
+})
+test('matches registered sources and marks unregistered sources as pending review', t => {
+  const pending = validExtension(t)
+  assert.equal(ok(['--check', pending.ext], pending.dir).registration, 'pending-review')
+  const dir = sandbox(t)
+  const ui = copyExtension(dir, 'ui-polish')
+  const manifestPath = join(ui, 'manifest.json')
+  const original = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  assert.equal(ok(['--check', ui], dir).registration, 'registered')
+  const cases = [
+    [data => { data.source.url = 'https://github.com/evil/repo' }, /registered|url/i],
+    [data => { data.source.ref = 'f'.repeat(40); data.source.version = 'f'.repeat(12) }, /registered|ref/i],
+    [data => { data.source.license = 'Apache-2.0' }, /registered|license/i],
+    [data => { data.licensePath = 'OTHER' }, /registered|licensePath/i],
+    [data => { data.noticePath = 'NOTICE.md' }, /registered|noticePath/i],
+  ]
+  for (const [mutate, pattern] of cases) {
+    const data = structuredClone(original)
+    mutate(data)
+    writeFileSync(manifestPath, JSON.stringify(data, null, 2) + '\n')
+    fails(['--check', ui], dir, pattern)
+  }
+  writeFileSync(manifestPath, JSON.stringify(original, null, 2) + '\n')
+  const scroll = copyExtension(dir, 'scrolltide-skill')
+  const scrollPath = join(scroll, 'manifest.json')
+  const scrollOriginal = JSON.parse(readFileSync(scrollPath, 'utf8'))
+  assert.equal(ok(['--check', scroll], dir).registration, 'registered')
+  const forbidden = structuredClone(scrollOriginal)
+  forbidden.files[0].path = 'skills/scrolltide-ai-studio/library/INDEX.md'
+  writeFileSync(scrollPath, JSON.stringify(forbidden, null, 2) + '\n')
+  fails(['--check', scroll], dir, /not allowed|path/i)
+})
 test('check rejects placeholder licenses, unpinned notices, unsafe text, extra files and bad manifests', t => {
   const problems = [
-    ['placeholder', ext => writeFileSync(join(ext, 'LICENSE.txt'), 'SCAFFOLD-LICENSE-PLACEHOLDER\n'), /placeholder/i],
-    ['missing ref', ext => {
-      const path = join(ext, 'NOTICE.md')
-      writeFileSync(path, readFileSync(path, 'utf8').replaceAll(REF, 'unpinned'))
-    }, /revision|ref/i],
-    ['script', ext => {
-      const path = join(ext, 'NOTICE.md')
-      writeFileSync(path, readFileSync(path, 'utf8') + '\n<script>alert(1)</script>\n')
-    }, /executable|script/i],
-    ['local path', ext => {
-      const path = join(ext, 'NOTICE.md')
-      writeFileSync(path, readFileSync(path, 'utf8') + '\n/Users/example/secret.txt\n')
-    }, /absolute path|local/i],
-    ['extra file', ext => writeFileSync(join(ext, 'extra.txt'), 'extra'), /file set|unexpected/i],
-    ['bad manifest path', ext => {
-      const path = join(ext, 'manifest.json')
-      const data = JSON.parse(readFileSync(path, 'utf8'))
-      data.files[0].path = '../secret'
-      writeFileSync(path, JSON.stringify(data, null, 2) + '\n')
-    }, /path/i],
+    [ext => writeFileSync(join(ext, 'LICENSE.txt'), 'SCAFFOLD-LICENSE-PLACEHOLDER\n'), /placeholder/i],
+    [ext => writeFileSync(join(ext, 'NOTICE.md'), readFileSync(join(ext, 'NOTICE.md'), 'utf8').replaceAll(REF, 'unpinned')), /revision|ref/i],
+    [ext => appendNotice(ext, '\n<script>alert(1)</script>\n'), /executable|script/i],
+    [ext => appendNotice(ext, '\n/Users/example/secret.txt\n'), /absolute path|local/i],
+    [ext => appendNotice(ext, '\npath=/home/user/private\n/tmp/demo.txt\n/var/run/app\n/@fs/workspace\n'), /absolute path|local/i],
+    [ext => editManifest(ext, data => { data.author = '/etc/passwd' }), /author|local path/i],
+    [ext => writeFileSync(join(ext, 'extra.txt'), 'extra'), /file set|unexpected/i],
+    [ext => editManifest(ext, data => { data.files[0].path = '../secret' }), /path/i],
   ]
-  for (const [, change, pattern] of problems) {
+  for (const [change, pattern] of problems) {
     const { dir, ext } = validExtension(t)
     change(ext)
     fails(['--check', ext], dir, pattern)
   }
 })
-
-test('check verifies evidence hashes and line ranges when an evidence directory is supplied', t => {
+test('check verifies evidence hashes, license bytes and line ranges with an evidence directory', t => {
   const { dir, ext, evidence, manifestPath, manifest, text } = withEvidence(t)
-  assert.equal(ok(['--check', ext, '--evidence-dir', evidence], dir).evidence.files, 1)
+  assert.equal(ok(['--check', ext, '--evidence-dir', evidence], dir).evidence.files, 2)
   writeFileSync(join(evidence, 'README.md'), 'changed\n')
   fails(['--check', ext, '--evidence-dir', evidence], dir, /sha256/i)
   writeFileSync(join(evidence, 'README.md'), text)
+  writeFileSync(join(evidence, 'LICENSE'), 'different license\n')
+  fails(['--check', ext, '--evidence-dir', evidence], dir, /license|differs/i)
+  rmSync(join(evidence, 'LICENSE'))
+  fails(['--check', ext, '--evidence-dir', evidence], dir, /missing upstream license/i)
+  writeFileSync(join(evidence, 'LICENSE'), LICENSE)
   const ranged = structuredClone(manifest)
   ranged.entries[0].url = ranged.entries[0].url.replace('#L1-L1', '#L1-L9')
   writeFileSync(manifestPath, JSON.stringify(ranged, null, 2) + '\n')
@@ -192,7 +168,17 @@ test('check verifies evidence hashes and line ranges when an evidence directory 
   writeFileSync(join(evidence, 'extra.md'), 'extra\n')
   fails(['--check', ext, '--evidence-dir', evidence], dir, /file set/i)
 })
-
+test('check verifies optional upstream notice bytes when evidence is supplied', t => {
+  const { dir, ext, evidence, manifestPath, manifest } = withEvidence(t)
+  const noticed = structuredClone(manifest)
+  noticed.noticePath = 'NOTICE.md'
+  writeFileSync(manifestPath, JSON.stringify(noticed, null, 2) + '\n')
+  writeFileSync(join(ext, 'UPSTREAM-NOTICE.txt'), 'upstream notice\n')
+  writeFileSync(join(evidence, 'NOTICE.md'), 'upstream notice\n')
+  assert.equal(ok(['--check', ext, '--evidence-dir', evidence], dir).ok, true)
+  writeFileSync(join(evidence, 'NOTICE.md'), 'tampered notice\n')
+  fails(['--check', ext, '--evidence-dir', evidence], dir, /notice|differs/i)
+})
 test('sync-inventory merges generated paths in sorted order and is idempotent', t => {
   const dir = sandbox(t)
   const inventory = join(dir, 'inventory.json')
@@ -212,7 +198,6 @@ test('sync-inventory merges generated paths in sorted order and is idempotent', 
   assert.equal(second.inventory.changed, false)
   assert.equal(readFileSync(inventory, 'utf8'), bytes)
 })
-
 test('sync-inventory rejects illegal paths, duplicate entries and directories outside the working directory', t => {
   const dir = sandbox(t)
   const inventory = join(dir, 'inventory.json')
@@ -227,4 +212,36 @@ test('sync-inventory rejects illegal paths, duplicate entries and directories ou
   fails(args({ 'out-dir': outside, 'sync-inventory': inventory }), dir, /outside|relative/i)
   assert.equal(readFileSync(inventory, 'utf8'), '[]\n')
   assert.equal(existsSync(join(outside, 'design-kit')), false)
+})
+test('inventory writes are atomic and failed commits roll back the new extension', t => {
+  const dir = sandbox(t)
+  const inventory = join(dir, 'inventory.json')
+  writeFileSync(inventory, '["old.txt"]\n')
+  writeInventoryAtomic(inventory, '["new.txt"]\n')
+  assert.equal(readFileSync(inventory, 'utf8'), '["new.txt"]\n')
+  assert.deepEqual(readdirSync(dir).filter(name => name.includes('.tmp')), [])
+  if (process.platform === 'win32') {
+    chmodSync(inventory, 0o444)
+    assert.throws(() => writeInventoryAtomic(inventory, '["blocked.txt"]\n'))
+    assert.equal(readFileSync(inventory, 'utf8'), '["new.txt"]\n')
+    assert.deepEqual(readdirSync(dir).filter(name => name.includes('.tmp')), [])
+    chmodSync(inventory, 0o666)
+    const cliDir = sandbox(t)
+    writeFileSync(join(cliDir, 'inventory.json'), '["old.txt"]\n')
+    chmodSync(join(cliDir, 'inventory.json'), 0o444)
+    fails(args({ 'sync-inventory': 'inventory.json' }), cliDir, /EPERM|permission|rename/i)
+    assert.equal(readFileSync(join(cliDir, 'inventory.json'), 'utf8'), '["old.txt"]\n')
+    assert.equal(existsSync(join(cliDir, 'extensions', 'design-kit')), false)
+    assert.equal(existsSync(join(cliDir, 'extensions')), false)
+    assert.deepEqual(readdirSync(cliDir).filter(name => name.includes('.tmp')), [])
+    chmodSync(join(cliDir, 'inventory.json'), 0o666)
+  }
+  writeFileSync(join(dir, 'blocker'), 'file')
+  const target = join(dir, 'extensions', 'rolled-back')
+  const plan = {
+    input: { id: 'rolled-back' }, target, files: { 'manifest.json': '{}\n' }, names: ['manifest.json'],
+    inventory: { path: join(dir, 'blocker', 'inventory.json'), content: '[]\n', changed: true },
+  }
+  assert.throws(() => writeGeneration(plan, false))
+  assert.equal(existsSync(target), false)
 })

@@ -3,16 +3,19 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
+import { assertUnlinkedPath } from './scaffold-paths.mjs'
+import { validateRegisteredSource } from './scaffold-registry.mjs'
 import {
   KINDS, LICENSES, PLACEHOLDER_MARKER, assertId, assertKeys, assertLine, assertPath,
   assertSafeContent, assertTranslated, catalogScenarios, fail,
 } from './scaffold-spec.mjs'
 
 function readRegularFile(path, label) {
-  const stat = lstatSync(path, { throwIfNoEntry: false })
+  const target = assertUnlinkedPath(path, label)
+  const stat = lstatSync(target, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isFile()) fail(label + ': expected a regular file')
   if (stat.size === 0 || stat.size > 4 * 1024 * 1024) fail(label + ': file size is out of range')
-  return readFileSync(path)
+  return readFileSync(target)
 }
 
 function listTopLevel(root) {
@@ -64,8 +67,6 @@ function validateHeader(data, id) {
   if (!LICENSES.includes(source.license)) fail('manifest.source.license is not allowed')
   assertLine(data.author, 'manifest.author')
   assertTranslated(source.coverage, 'manifest.source.coverage')
-  const licensePath = id === 'kubai-icons-vue' ? 'licenses/LICENSE-ICONS' : 'LICENSE'
-  if (data.licensePath !== licensePath) fail('manifest.licensePath is invalid for ' + id)
   assertPath(data.licensePath, 'manifest.licensePath')
   if (data.noticePath !== undefined) assertPath(data.noticePath, 'manifest.noticePath')
   return { source, url }
@@ -167,7 +168,9 @@ function listEvidenceFiles(root) {
   const found = []
   for (const raw of readdirSync(root, { recursive: true })) {
     const name = String(raw).replaceAll('\\', '/')
-    const stat = lstatSync(join(root, String(raw)))
+    const full = join(root, String(raw))
+    assertUnlinkedPath(full, 'evidence path')
+    const stat = lstatSync(full)
     if (stat.isDirectory()) continue
     if (stat.isSymbolicLink() || !stat.isFile()) fail('Evidence directory contains a non-regular file: ' + name)
     found.push(name)
@@ -175,49 +178,61 @@ function listEvidenceFiles(root) {
   return found.sort()
 }
 
-function verifyEvidence(evidenceDir, declared) {
+function verifyEvidence(evidenceDir, data) {
   const root = resolve(evidenceDir)
+  assertUnlinkedPath(root, 'evidence directory')
   const stat = lstatSync(root, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) fail('Evidence directory not found: ' + evidenceDir)
   const actual = listEvidenceFiles(root)
-  const expected = declared.map(file => file.path).sort()
+  const notices = data.noticePath ? [data.noticePath] : []
+  const expected = [...new Set([...data.files.map(file => file.path), data.licensePath, ...notices])].sort()
   if (actual.length !== expected.length || actual.some((name, index) => name !== expected[index])) {
+    if (!actual.includes(data.licensePath)) fail('Evidence is missing upstream license: ' + data.licensePath)
+    if (notices.some(path => !actual.includes(path))) fail('Evidence is missing upstream notice: ' + data.noticePath)
     fail('Evidence file set mismatch')
   }
   const lines = new Map()
-  for (const file of declared) {
+  for (const file of data.files) {
     const bytes = readRegularFile(join(root, file.path), 'evidence/' + file.path)
     const digest = createHash('sha256').update(bytes).digest('hex')
     if (digest !== file.sha256) fail('Evidence sha256 mismatch: ' + file.path)
     lines.set(file.path, bytes.toString('utf8').trimEnd().split('\n').length)
   }
-  return { lines, count: actual.length }
+  const license = readRegularFile(join(root, data.licensePath), 'evidence/' + data.licensePath)
+  const notice = data.noticePath ? readRegularFile(join(root, data.noticePath), 'evidence/' + data.noticePath) : null
+  return { lines, count: actual.length, license, notice }
 }
 
-function noticeUrlAllowed(source) {
+function noticeUrlAllowed(source, registration) {
+  if (registration === 'registered') return url => url.startsWith('https://')
   const base = source.url
   return url => url === base || url === base + '/tree/' + source.ref ||
     url.startsWith(base + '/blob/' + source.ref + '/')
 }
 
-function validateAttribution(root, source, hasUpstreamNotice) {
-  const license = readRegularFile(join(root, 'LICENSE.txt'), 'LICENSE.txt').toString('utf8')
+function validateAttribution(root, data, evidence, registration) {
+  const licenseBytes = readRegularFile(join(root, 'LICENSE.txt'), 'LICENSE.txt')
+  const license = licenseBytes.toString('utf8')
   if (new RegExp(PLACEHOLDER_MARKER + '|\\b(?:placeholder|todo|tbd)\\b|replace\\s+me', 'i').test(license)) {
     fail('LICENSE.txt still contains scaffold placeholder text')
   }
   assertSafeContent(license, 'LICENSE.txt')
+  if (evidence && !licenseBytes.equals(evidence.license)) fail('Evidence license differs from LICENSE.txt')
   const notice = readRegularFile(join(root, 'NOTICE.md'), 'NOTICE.md').toString('utf8')
-  const refPattern = new RegExp('(^|[^0-9a-f])' + source.ref + '($|[^0-9a-f])')
-  if (!refPattern.test(notice)) fail('NOTICE.md is missing the pinned 40-character revision ' + source.ref)
-  assertSafeContent(notice, 'NOTICE.md', { allowedUrls: noticeUrlAllowed(source) })
-  if (hasUpstreamNotice) {
-    const upstream = readRegularFile(join(root, 'UPSTREAM-NOTICE.txt'), 'UPSTREAM-NOTICE.txt').toString('utf8')
-    assertSafeContent(upstream, 'UPSTREAM-NOTICE.txt', { allowedUrls: noticeUrlAllowed(source) })
+  const refPattern = new RegExp('(^|[^0-9a-f])' + data.source.ref + '($|[^0-9a-f])')
+  if (!refPattern.test(notice)) fail('NOTICE.md is missing the pinned 40-character revision ' + data.source.ref)
+  assertSafeContent(notice, 'NOTICE.md', { allowedUrls: noticeUrlAllowed(data.source, registration) })
+  if (data.noticePath) {
+    const upstreamBytes = readRegularFile(join(root, 'UPSTREAM-NOTICE.txt'), 'UPSTREAM-NOTICE.txt')
+    if (evidence && !upstreamBytes.equals(evidence.notice)) fail('Evidence notice differs from UPSTREAM-NOTICE.txt')
+    const allowed = noticeUrlAllowed(data.source, registration)
+    assertSafeContent(upstreamBytes.toString('utf8'), 'UPSTREAM-NOTICE.txt', { allowedUrls: allowed })
   }
 }
 
 export function checkExtension(directory, evidenceDir) {
   const root = resolve(directory)
+  assertUnlinkedPath(root, 'extension directory')
   const stat = lstatSync(root, { throwIfNoEntry: false })
   if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) fail('Extension directory not found: ' + directory)
   const names = listTopLevel(root)
@@ -226,16 +241,20 @@ export function checkExtension(directory, evidenceDir) {
   const data = readManifest(join(root, 'manifest.json'))
   const { source, url } = validateHeader(data, id)
   const files = validateManifestFiles(data.files)
+  const registration = validateRegisteredSource(data, id)
+  if (registration === 'pending-review' && data.licensePath !== 'LICENSE') {
+    fail('manifest.licensePath must be LICENSE for an unregistered source')
+  }
   const expected = ['LICENSE.txt', 'NOTICE.md', 'manifest.json']
   if (data.noticePath) expected.push('UPSTREAM-NOTICE.txt')
   assert.deepEqual(names, expected.sort(), 'Extension directory file set mismatch')
-  const evidence = evidenceDir ? verifyEvidence(evidenceDir, files) : null
+  const evidence = evidenceDir ? verifyEvidence(evidenceDir, data) : null
   const paths = new Map(files.map(file => [file.path, evidence ? evidence.lines.get(file.path) : Infinity]))
   const context = { id, url, ref: source.ref, paths, scenarios: catalogScenarios() }
   const entries = validateEntries(data.entries, context)
-  validateAttribution(root, source, Boolean(data.noticePath))
+  validateAttribution(root, data, evidence, registration)
   return {
-    ok: true, mode: 'check', id, directory: root, files: names, entries,
+    ok: true, mode: 'check', id, directory: root, files: names, entries, registration,
     evidence: evidence ? { directory: resolve(evidenceDir), files: evidence.count } : null,
   }
 }
