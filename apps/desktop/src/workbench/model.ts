@@ -42,7 +42,7 @@ export type Review = {
   outputs:string[]; pending:string[]; lockChanged:boolean
 }
 export type Playback = {enter:number;leave:number;distance:number;scale:number}
-export const grids = ['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'] as const
+export const grids = ['12','6+6','8+4','4+8','3+9','9+3','4+4+4','3+6+3'] as const
 export const copy = <T>(v:T):T => JSON.parse(JSON.stringify(v))
 export function unique(prefix:string, names:string[]) {
   if (!names.includes(prefix)) return prefix

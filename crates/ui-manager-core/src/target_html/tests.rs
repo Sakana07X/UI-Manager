@@ -168,3 +168,17 @@ fn tracks_and_regions_preserve_declaration_order() {
     page["regions"]["main"][0]["columns"][1] = json!("1fr;display:none");
     assert!(page_markup(page).is_err());
 }
+
+#[test]
+fn nine_three_grid_emits_desktop_tracks_and_tablet_fallback() {
+    let mut p = project();
+    let page = &mut p["pages"][0];
+    page["regions"] = json!({
+        "main":[{"grid":"9+3","blocks":[
+            {"id":"wide","span":9},{"id":"side","span":3}]}]
+    });
+    let (markup, slots) = page_markup(page).unwrap();
+    assert_eq!(slots, ["wide", "side", "create-order"]);
+    assert!(markup.contains("--desk:9;--tablet:12;--phone:12"));
+    assert!(markup.contains("--desk:3;--tablet:12;--phone:12"));
+}

@@ -28,6 +28,7 @@
     "test:knowledge": "node --test tests/phase3/gates.knowledge.test.mjs",
     "phase3:check": "node tests/phase3/gates.mjs",
     "source:add": "node tools/sync/cli.mjs add",
+    "knowledge:scaffold": "node tools/knowledge/scaffold.mjs",
     "test:sync": "node --test tests/phase3/sync.test.mjs",
     "pack:local": "node tools/packager/build.mjs",
     "test:pack": "node tools/packager/test.mjs",

@@ -139,5 +139,5 @@ test('project schema restricts shared entries and desktop tracks', () => {
   const track = new RegExp(columns.items.pattern)
   for (const value of ['240px','1fr','2fr','300px','20.5rem','minmax(0,1fr)','minmax(8px,12rem)']) assert.match(value,track)
   for (const value of ['fr','minmax(0,fr)','1fr;','url(x)','1fr\n','0fr','-1px','1fr{}','minmax(0,2fr)']) assert.doesNotMatch(value,track)
-  assert.deepEqual(grid.enum,['12','6+6','8+4','4+8','3+9','4+4+4','3+6+3'])
+  assert.deepEqual(grid.enum,['12','6+6','8+4','4+8','3+9','9+3','4+4+4','3+6+3'])
 })

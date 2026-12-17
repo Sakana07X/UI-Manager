@@ -127,6 +127,9 @@ test('mobile, tablet and desktop boundaries keep input order', () => {
   for (const w of [375,639]) assert.deepEqual(rowSpans(row,w), [12,12,12])
   for (const w of [640,768,1023]) assert.deepEqual(rowSpans(row,w), [6,6,12])
   for (const w of [1024,1280]) assert.deepEqual(rowSpans(row,w), [4,4,4])
+  assert.deepEqual(rowSpans({grid:'9+3'},375), [12,12])
+  assert.deepEqual(rowSpans({grid:'9+3'},768), [12,12])
+  assert.deepEqual(rowSpans({grid:'9+3'},1024), [9,3])
   assert.deepEqual(rowSpans({grid:'8+4'},768),[12,12])
 })
 test('Vue warnings are located and unambiguous fixes alone are idempotent', t => {

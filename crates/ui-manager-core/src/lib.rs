@@ -12,10 +12,8 @@ pub enum GridError {
 ///
 /// Validation and tablet defaults read this list, so a new pattern is added
 /// once here; the prose list in `compose::GRAMMAR` is held in sync by the
-/// compose tests. `3+9` has no `9+3` mirror because the schema never published
-/// one, and widening the set in one layer alone would either admit projects
-/// the schema rejects or leave saved projects unable to render in another.
-pub const SUPPORTED_GRIDS: [&str; 7] = ["12", "6+6", "8+4", "4+8", "3+9", "4+4+4", "3+6+3"];
+/// compose tests, and the schema and clients keep the same order.
+pub const SUPPORTED_GRIDS: [&str; 8] = ["12", "6+6", "8+4", "4+8", "3+9", "9+3", "4+4+4", "3+6+3"];
 
 /// True only for a pattern this engine can render at every breakpoint.
 pub fn supported_grid(grid: &str) -> bool {
@@ -109,9 +107,19 @@ mod tests {
         assert_eq!(pair("3+6+3", &[3, 6, 3], None), [6, 6, 12]);
         assert_eq!(pair("4+8", &[4, 8], None), [12, 12]);
         assert_eq!(pair("3+9", &[3, 9], None), [12, 12]);
+        assert_eq!(pair("9+3", &[9, 3], None), [12, 12]);
         assert_eq!(pair("12", &[12], None), [12]);
         let mobile = row_spans("4+4+4", &[4, 4, 4], None, Some("6+6"), 375);
         assert_eq!(mobile.unwrap(), [6, 6, 12]);
+    }
+
+    #[test]
+    fn nine_three_matches_widths_and_fallbacks() {
+        let metrics = |w| row_spans("9+3", &[9, 3], None, None, w).unwrap();
+        assert_eq!(metrics(375), [12, 12]);
+        assert_eq!(metrics(768), [12, 12]);
+        assert_eq!(metrics(1024), [9, 3]);
+        assert_eq!(metrics(1280), [9, 3]);
     }
 
     #[test]
@@ -127,7 +135,7 @@ mod tests {
                 .join("+");
             assert_eq!(joined, grid);
         }
-        for bad in ["9+3", "4+4", "2+4+6", ""] {
+        for bad in ["10+2", "4+4", "2+4+6", ""] {
             assert!(!supported_grid(bad), "{bad}");
         }
     }
@@ -135,7 +143,7 @@ mod tests {
     #[test]
     fn invalid_rows_fail_before_rendering() {
         for bad in [
-            "1+11", "0+12", "12+", "13", "4+4", "8+6", "06+6", "1.5", "9+3", "",
+            "1+11", "0+12", "12+", "13", "4+4", "8+6", "06+6", "1.5", "10+2", "",
         ] {
             assert!(parse(bad).is_err(), "{bad:?}");
         }

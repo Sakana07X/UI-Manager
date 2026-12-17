@@ -6,7 +6,7 @@ use crate::{
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
-pub const GRAMMAR: &str = "PageLayoutTree = {id,route,view,title,regions:{main:[{grid,blocks:[{id,span}]}]},overlays:[]}. Use unique kebab-case ids; grid 12|6+6|8+4|4+8|3+9|4+4+4|3+6+3, one block per span in order. Return JSON only.";
+pub const GRAMMAR: &str = "PageLayoutTree = {id,route,view,title,regions:{main:[{grid,blocks:[{id,span}]}]},overlays:[]}. Use unique kebab-case ids; grid 12|6+6|8+4|4+8|3+9|9+3|4+4+4|3+6+3, one block per span in order. Return JSON only.";
 
 mod recipes;
 pub use recipes::{propose, resolve};

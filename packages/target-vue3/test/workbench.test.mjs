@@ -56,7 +56,7 @@ test('custom colors and nonzero springs match the Rust CSS fixtures', () => {
 })
 
 test('responsive grids pack incomplete rows and reject all unsupported widths', () => {
-  for (const [grid,tablet] of [['3+6+3',[6,6,12]],['3+9',[12,12]],['4+8',[12,12]]]) {
+  for (const [grid,tablet] of [['3+6+3',[6,6,12]],['3+9',[12,12]],['9+3',[12,12]],['4+8',[12,12]]]) {
     assert.deepEqual(rowSpans({grid},1024),grid.split('+').map(Number))
     assert.deepEqual(rowSpans({grid},1023),tablet)
     assert.deepEqual(rowSpans({grid},639),tablet.map(() => 12))
@@ -66,6 +66,26 @@ test('responsive grids pack incomplete rows and reject all unsupported widths', 
     assert.throws(() => rowSpans({grid},1280))
     assert.throws(() => rowSpans({grid:'12',tabletGrid:grid},1280))
   }
+})
+
+test('nine-three grid compiles to nine-three desktop tracks with tablet and phone fallback', () => {
+  const project = settings(fixture)
+  const page = project.pages[0]
+  const row = page.regions.main[1]
+  row.grid = '9+3'
+  delete row.tabletGrid
+  delete row.mobileGrid
+  row.blocks = [
+    {id: 'orders-count', span: 9, component: 'ui-card'},
+    {id: 'revenue', span: 3, component: 'ui-card'},
+  ]
+  validate(fixture, project)
+  assert.deepEqual(rowSpans({grid: row.grid}, 1024), [9, 3])
+  assert.deepEqual(rowSpans({grid: row.grid}, 768), [12, 12])
+  assert.deepEqual(rowSpans({grid: row.grid}, 375), [12, 12])
+  const layout = pageLayout(page)
+  assert.ok(layout.includes('data-slot="orders-count" style="--desk:9;--tablet:12;--phone:12"'))
+  assert.ok(layout.includes('data-slot="revenue" style="--desk:3;--tablet:12;--phone:12"'))
 })
 
 test('fixed and fluid desktop tracks retain responsive spans and region order', t => {

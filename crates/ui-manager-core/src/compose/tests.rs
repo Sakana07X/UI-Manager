@@ -129,3 +129,12 @@ fn only_safe_matching_tracks() {
         assert!(spans(&row, 1280).is_err());
     }
 }
+
+#[test]
+fn nine_three_row_spans_follow_responsive_defaults() {
+    let row = json!({"grid":"9+3","blocks":[{"span":9},{"span":3}]});
+    assert_eq!(spans(&row, 1280).unwrap(), [9, 3]);
+    assert_eq!(spans(&row, 1024).unwrap(), [9, 3]);
+    assert_eq!(spans(&row, 768).unwrap(), [12, 12]);
+    assert_eq!(spans(&row, 375).unwrap(), [12, 12]);
+}
