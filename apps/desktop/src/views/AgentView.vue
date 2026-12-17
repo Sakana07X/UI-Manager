@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import AgentLayout from '../ui-gen/agent.layout.vue'
 import McpHelp from '../components/McpHelp.vue'
@@ -9,6 +10,7 @@ import { t } from '../preferences'
 const router = useRouter()
 async function close() {
   await router.push('/connect')
+  await nextTick()
   document.querySelector<HTMLElement>('[data-connect-agent]')?.focus()
 }
 </script>

@@ -83,6 +83,7 @@ async function run(browser,url,isolated) {
   assert.equal(await setup.locator('[data-agent-settings]').count(),0)
   await setup.getByRole('radio',{name:/MCP stdio/}).press('Escape')
   await setup.waitFor({state:'detached'})
+  assert.ok(await page.locator('[data-connect-agent]').evaluate(el=>el===document.activeElement))
   await toggleExpert(false)
   assert.equal(await button('任务用量').count(),0)
   assert.equal(await page.locator('[data-slot=usage]').count(),0)
@@ -191,6 +192,11 @@ async function appearance(browser,url,isolated) {
   page.setDefaultTimeout(7000)
   await attachProject(page,isolated)
   const key='ui-manager:workbench:v1'
+  await page.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      window.bootInk = document.documentElement.dataset.ink
+    }, { once:true })
+  })
   const toggle=page.locator('[data-appearance-toggle]')
   const root=page.locator('html')
   async function expectMode(theme,source) {
@@ -209,6 +215,7 @@ async function appearance(browser,url,isolated) {
     await page.evaluate(([key,initial])=>localStorage.setItem(key,JSON.stringify({ink:initial,appearance:'light'})),[key,initial])
     await page.reload()
     await toggle.waitFor()
+    assert.equal(await page.evaluate(()=>window.bootInk),initial==='unknown-prior-theme'?undefined:initial)
     assert.equal(await root.getAttribute('data-ink'),initial==='swiss-ink'?'swiss-ink':'february-ink')
     await toggle.press('Enter')
     assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).ink,key),initial)

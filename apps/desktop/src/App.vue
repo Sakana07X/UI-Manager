@@ -38,8 +38,7 @@ const themeAction = computed(() => [
   themeLabel.value,
 ].join(' · '))
 watchEffect(() => {
-  const title = route.meta.title
-  document.title = (typeof title === 'function' ? title() : t('工作台', 'Workbench')) + ' · UI-Manager'
+  document.title = (route.meta.title?.() ?? t('工作台', 'Workbench')) + ' · UI-Manager'
 })
 const surface = ref<HTMLElement>()
 let previous = project.value

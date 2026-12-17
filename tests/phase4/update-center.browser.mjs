@@ -135,7 +135,12 @@ async function exercise(browser, url, native) {
     return route.abort()
   })
   const center = await open(page,url,native)
-  page.on('request', req => failures.push(req.resourceType()))
+  const faviconUrl = await page.locator('link[rel="icon"]').evaluate(link => link.href)
+  assert.equal(new URL(faviconUrl).origin, url)
+  page.on('request', req => {
+    if (req.resourceType() === 'other' && req.url() === faviconUrl) return
+    failures.push(req.resourceType())
+  })
   if (native) {
     assert.equal(await center.locator('[data-source-id]').innerText(),'ABC123DEF456')
     assert.match(await center.innerText(),/0\.1\.1/)

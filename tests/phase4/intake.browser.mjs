@@ -212,9 +212,11 @@ try{
   await el('source-catalog').waitFor()
   await el('source').nth(3).waitFor()
   assert.equal(await el('source').count(),4)
+  assert.deepEqual(calls,['intake_list'])
+  const mountCalls = calls.length
   await el('source-catalog').locator('input').fill('tabler')
   assert.equal(await el('source').count(),1)
-  assert.deepEqual(calls,['intake_list'])
+  assert.deepEqual(calls.slice(mountCalls),[])
   await el('import-source').click()
   await el('intake-author').fill('Local designer')
   await el('intake-license').selectOption('MIT')

@@ -11,6 +11,7 @@
       let mode
       try {
         const prefs = JSON.parse(localStorage.getItem('ui-manager:workbench:v1') || '{}')
+        if (['february-ink','swiss-ink'].includes(prefs.ink)) document.documentElement.dataset.ink = prefs.ink
         mode = [prefs.appearance, prefs.theme].find(v => ['light','dark','system'].includes(v))
         if (!mode && typeof prefs.dark === 'boolean') mode = prefs.dark ? 'dark' : 'light'
       } catch {}
@@ -22,6 +23,8 @@
   <style>
     html { --boot-bg:#f5f7fa; --boot-ink:#2457b8; --boot-pane:#fff; background:var(--boot-bg) }
     html[data-theme=dark] { --boot-bg:#10151e; --boot-ink:#91b9ff; --boot-pane:#0e192b }
+    html[data-ink=swiss-ink] { --boot-ink:#172338 }
+    html[data-ink=swiss-ink][data-theme=dark] { --boot-ink:#f1f5fc }
     [data-ui-brand] { color:var(--ink,var(--boot-ink)); --pane:var(--ui-text-inverse,var(--boot-pane)) }
     #app-splash {
       position:fixed; inset:0; z-index:100; display:grid; place-content:center; justify-items:center;
