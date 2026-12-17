@@ -128,6 +128,13 @@
                 "minLength": 1,
                 "pattern": "\\S"
               },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "\\S",
+                "not": { "pattern": "[<>{}\\u0000-\\u001f\\u007f-\\u009f]|^[\\s\\ufeff]+$" }
+              },
               "route": {
                 "type": "string",
                 "pattern": "^/"
@@ -278,6 +285,13 @@
         "id": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S",
+          "not": { "pattern": "[<>{}\\u0000-\\u001f\\u007f-\\u009f]|^[\\s\\ufeff]+$" }
         },
         "span": {
           "type": "integer",
@@ -471,6 +485,10 @@
           "type": "string",
           "minLength": 1,
           "pattern": "\\S"
+        },
+        "layoutMode": {
+          "type": "string",
+          "enum": ["document", "workbench"]
         },
         "shellMode": {
           "type": "string",

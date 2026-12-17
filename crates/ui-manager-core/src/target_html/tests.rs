@@ -154,7 +154,7 @@ fn tracks_and_regions_preserve_declaration_order() {
         markup.contains(r#"<div class="ui-row ui-row--tracks" style="--ui-cols:240px 1fr 300px">"#)
     );
     assert!(markup.contains("--desk:3;--tablet:12;--phone:12"));
-    let output = component("demo", &markup);
+    let output = component("demo", &markup, "");
     assert!(output.contains(TRACKS) && output.contains(REGION));
     page["regions"]["main"][0]["columns"][1] = json!("2fr");
     assert!(
@@ -181,4 +181,49 @@ fn nine_three_grid_emits_desktop_tracks_and_tablet_fallback() {
     assert_eq!(slots, ["wide", "side", "create-order"]);
     assert!(markup.contains("--desk:9;--tablet:12;--phone:12"));
     assert!(markup.contains("--desk:3;--tablet:12;--phone:12"));
+}
+
+#[test]
+fn only_workbench_pages_receive_viewport_styles() {
+    let mut p = project();
+    let assets = crate::registry::fixture();
+    let original = compile(&p, &assets).unwrap();
+    assert!(!original["app-shell.layout.js"].contains("ui-nav-group"));
+    assert!(!original["orders-list.layout.js"].contains("data-layout-mode"));
+    p["pages"][0]["layoutMode"] = json!("document");
+    p["pages"][0]["regions"]["main"][0]["blocks"][0]["label"] = json!("订单");
+    assert_eq!(compile(&p, &assets).unwrap(), original);
+    p["pages"][0]["layoutMode"] = json!("workbench");
+    let files = compile(&p, &assets).unwrap();
+    let page = &files["orders-list.layout.js"];
+    assert!(page.contains(r#"data-page="orders-list" data-layout-mode="workbench""#));
+    assert!(page.contains("overscroll-behavior:contain"));
+    assert!(files["index.html"].contains("active.dataset.layoutMode"));
+    assert!(files["layout.css"].contains("max-width:none"));
+    assert!(files["app-shell.layout.js"].contains("data-shell-mode"));
+    assert_eq!(
+        files["order-detail.layout.js"],
+        original["order-detail.layout.js"]
+    );
+}
+
+#[test]
+fn navigation_groups_are_escaped_and_keep_first_occurrence_order() {
+    let mut p = project();
+    let group = "A & \"B\" 'C'";
+    p["appShell"]["navigation"] = json!([
+        {"label":"First","route":"/orders","group":group},
+        {"label":"Loose","route":"/orders"},
+        {"label":"Last","route":"/orders","group":"Other"},
+        {"label":"Second","route":"/orders","group":group}
+    ]);
+    let files = compile(&p, &crate::registry::fixture()).unwrap();
+    let shell = &files["app-shell.layout.js"];
+    let escaped = "A &amp; &quot;B&quot; &#39;C&#39;";
+    assert_eq!(attributes(shell, "data-nav-group=\""), [escaped, "Other"]);
+    assert!(shell.contains(&format!(">{escaped}</span>")));
+    let positions = ["First", "Second", "Loose", "Last"].map(|s| shell.find(s).unwrap());
+    assert!(positions.is_sorted());
+    p["appShell"]["navigation"][0]["group"] = json!("a\u{7f}b");
+    assert!(shell_markup(&p["appShell"], p["pages"].as_array().unwrap()).is_err());
 }

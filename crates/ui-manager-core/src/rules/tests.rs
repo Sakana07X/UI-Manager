@@ -1,5 +1,26 @@
 use super::*;
 
+#[test]
+fn captions_count_unicode_scalars_and_reject_control_or_template_text() {
+    use serde_json::json;
+    assert_eq!(navigation_group(&json!({})).unwrap(), None);
+    assert!(block_label(&json!({})).is_ok());
+    for n in [64, 65, 80, 81] {
+        let s = "🧭".repeat(n);
+        assert_eq!(navigation_group(&json!({"group":s})).is_ok(), n <= 64);
+        assert_eq!(block_label(&json!({"label":s})).is_ok(), n <= 80);
+    }
+    for value in json!([
+        null, 1, "", "　", "\u{feff}", "a\nb", "a\u{80}", "<", ">", "{", "}"
+    ])
+    .as_array()
+    .unwrap()
+    {
+        assert!(block_label(&json!({"label":value})).is_err());
+        assert!(navigation_group(&json!({"group":value})).is_err());
+    }
+}
+
 fn inspect(file: &str, code: &str) -> Vec<Diagnostic> {
     scan(file, code, &["lucide:plus".into(), "custom:logo".into()])
 }

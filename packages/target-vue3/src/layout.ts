@@ -21,6 +21,7 @@ function marked(page:Page) {
 }
 
 export function pageLayout(page: Page) {
+  const mode = page.layoutMode === 'workbench' ? ' data-layout-mode="workbench"' : ''
   const entries = regionEntries(page)
   const wrap = marked(page)
   const regions = entries.flatMap(([name,rows]) => {
@@ -37,7 +38,7 @@ export function pageLayout(page: Page) {
     'defineProps<{slotClass?: Record<string,string>}>()',
     '</script>',
     '<template>',
-    '  <div class="ui-page" data-page="' + page.id + '">',
+    '  <div class="ui-page" data-page="' + page.id + '"' + mode + '>',
     ...regions, ...overlays, '  </div>', '</template>',
   ].join('\n')
 }
@@ -66,10 +67,33 @@ function routeMotion(project: Project) {
     '</script>',
   ]
 }
+type Navigation = Project['appShell']['navigation']
+
+function navLinks(navigation: Navigation) {
+  const groups = new Map<string, string[]>()
+  const lines: (string | string[])[] = []
+  for (const {route, label, group} of navigation) {
+    const link = '      <RouterLink to="' + route + '">' + label.replaceAll('&', '&amp;') + '</RouterLink>'
+    if (group === undefined) {
+      lines.push(link)
+      continue
+    }
+    let links = groups.get(group)
+    if (!links) {
+      const name = group.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+        .replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      links = []
+      groups.set(group, links)
+      lines.push('      <div class="ui-nav-group" data-nav-group="' + name + '">',
+        '        <span class="ui-nav-group-label">' + name + '</span>', links, '      </div>')
+    }
+    links.push('  ' + link)
+  }
+  return lines.flat()
+}
 export function shellLayout(project: Project) {
   const {navigation, persistentSlots, blueprint} = project.appShell
-  const nav = navigation.map(n => '      <RouterLink to="' + n.route + '">' +
-    n.label.replaceAll('&', '&amp;') + '</RouterLink>')
+  const nav = navLinks(navigation)
   const fallback = ['    <nav aria-label="主导航">', ...nav, '    </nav>']
   const slots = persistentSlots.flatMap(id => {
     if (id === 'navigation') return ['    <slot name="navigation">', ...fallback, '    </slot>']
@@ -99,11 +123,33 @@ const baseCSS = [
   '  border-radius:1.25rem 1.25rem 0 0; } }',
 ].join('\n')
 
-export function layoutCSS(pages:Page[]) {
+const workbenchCSS = [
+  '.ui-page[data-layout-mode="workbench"] { box-sizing:border-box; inline-size:100%; max-inline-size:none; }',
+  '.ui-shell > main :has([data-layout-mode="workbench"]) { max-inline-size:none; }',
+  '@media (min-width:1024px) {',
+  '  :where(.ui-shell:has([data-layout-mode="workbench"])) { display:flex; flex-direction:column; }',
+  '  .ui-shell:has([data-layout-mode="workbench"]) { block-size:100vh; block-size:100dvh; min-block-size:0; overflow:hidden; }',
+  '  .ui-shell:has([data-layout-mode="workbench"]) > main { flex:1; align-self:stretch; min-block-size:0; min-inline-size:0; }',
+  '  :where(.ui-shell:has([data-layout-mode="workbench"]) > nav) { max-block-size:40%; overflow-y:auto; }',
+  '  .ui-shell > main :has([data-layout-mode="workbench"]) { block-size:100%; min-block-size:0; }',
+  '  .ui-page[data-layout-mode="workbench"] { block-size:100%; min-block-size:0; overflow:hidden; }',
+  '  .ui-page[data-layout-mode="workbench"], .ui-page[data-layout-mode="workbench"] .ui-region { grid-auto-rows:minmax(0,1fr); }',
+  '  .ui-page[data-layout-mode="workbench"] :is(.ui-region,.ui-row,.ui-row--tracks) { align-items:stretch; min-block-size:0; }',
+  '  .ui-page[data-layout-mode="workbench"] .ui-block { min-block-size:0; overflow-y:auto; overscroll-behavior:contain; }',
+  '  .ui-page[data-layout-mode="workbench"] > [data-overlay] { display:contents; }',
+  '}',
+].join('\n')
+
+export function layoutCSS(pages:Page[], navigation: Navigation = []) {
   const css = [baseCSS]
   if (pages.some(marked)) css.push('.ui-region { display:grid; gap:var(--ui-gap); min-inline-size:0; }')
   if (pages.some(p => Object.values(p.regions).flat().some(row => row.columns))) {
     css.push('@media (min-width:1024px) { .ui-row--tracks { grid-template-columns:var(--ui-cols); } .ui-row--tracks > .ui-block { grid-column:auto; } }')
+  }
+  if (pages.some(page => page.layoutMode === 'workbench')) css.push(workbenchCSS)
+  if (navigation.some(item => item.group !== undefined)) {
+    css.push('.ui-nav-group { display:grid; gap:var(--ui-gap); min-inline-size:0; overflow-wrap:anywhere; }',
+      '.ui-nav-group-label { font-weight:600; }')
   }
   return css.join('\n')
 }

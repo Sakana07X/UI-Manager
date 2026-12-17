@@ -4,6 +4,8 @@ use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
 mod draft;
+#[cfg(test)]
+mod draft_tests;
 mod local;
 mod preview;
 mod scoped;
@@ -14,6 +16,15 @@ use preview::{Preview, preview};
 use scoped::blocked_pages;
 
 const ROW_KEYS: &[&str] = &["grid", "tabletGrid", "mobileGrid", "blocks", "columns"];
+const BLOCK_KEYS: &[&str] = &[
+    "id",
+    "span",
+    "label",
+    "component",
+    "interactions",
+    "mobileFallback",
+    "icon",
+];
 pub(super) fn only(value: &Value, keys: &[&str]) -> Result<()> {
     let fields = value
         .as_object()
@@ -30,8 +41,10 @@ fn id(value: &Value) -> Result<&str> {
 
 fn editable_page(page: &Value) -> Value {
     let mut copy = json!({"id":page["id"],"title":page["title"],"regions":page["regions"],"overlays":page["overlays"]});
-    if let Some(parent) = page.get("parentPageId") {
-        copy["parentPageId"] = parent.clone()
+    for key in ["parentPageId", "layoutMode"] {
+        if let Some(value) = page.get(key) {
+            copy[key] = value.clone();
+        }
     }
     copy
 }
@@ -128,6 +141,9 @@ fn describe(store: &Store, b: &Value, items: &[Value], revision: &str) -> Result
 pub(super) fn execute(store: &Store, op: &str, args: &Value, b: &Value) -> Result<Value> {
     if b["target"] != "vue3" {
         return Err(invalid("Studio synchronization requires a Vue workspace"));
+    }
+    for nav in array(&b["appShell"]["navigation"]) {
+        crate::rules::navigation_group(nav).map_err(invalid)?;
     }
     let payload = &args["payload"];
     if payload.to_string().len() > 128 * 1024 {

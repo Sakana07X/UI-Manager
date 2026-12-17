@@ -54,6 +54,7 @@ pub(crate) fn spans(row: &Value, width: u32) -> Result<Vec<u8>, String> {
 
 /// Validate the same tree for saved pages, recipe pages and proposed free-form layouts.
 pub fn validate_page(page: &Value) -> Result<(), String> {
+    crate::rules::layout_mode(page)?;
     let id = slug(&page["id"])?;
     if id == "app-shell" {
         return Err("reserved page id".into());
@@ -106,6 +107,7 @@ fn validate_slots(page: &Value) -> Result<(), String> {
 fn validate_row<'a>(row: &'a Value, slots: &mut BTreeSet<&'a str>) -> Result<(), String> {
     spans(row, 1024)?;
     for block in array(&row["blocks"])? {
+        crate::rules::block_label(block)?;
         if !slots.insert(slug(&block["id"])?) {
             return Err("duplicate block id".into());
         }

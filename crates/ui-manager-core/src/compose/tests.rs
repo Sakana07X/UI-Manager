@@ -1,4 +1,22 @@
 use super::*;
+
+#[test]
+fn layout_mode_and_block_label_are_optional_and_checked() {
+    let mut page = crate::registry::orders()["pages"][0].clone();
+    validate_page(&page).unwrap();
+    for mode in ["workbench", "document"] {
+        page["layoutMode"] = json!(mode);
+        page["regions"]["main"][0]["blocks"][0]["label"] = json!("订单 🧭");
+        validate_page(&page).unwrap();
+    }
+    for bad in [json!(null), json!(false), json!("full")] {
+        page["layoutMode"] = bad;
+        assert!(validate_page(&page).unwrap_err().contains("layoutMode"));
+    }
+    page["layoutMode"] = json!("document");
+    page["regions"]["main"][0]["blocks"][0]["label"] = json!("  ");
+    assert!(validate_page(&page).unwrap_err().contains("label"));
+}
 #[test]
 fn reject_dangling_references_and_cycles() {
     let p = crate::registry::orders();

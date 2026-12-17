@@ -7,6 +7,61 @@ import {tokens} from '../dist/assets.js'
 import {copy, fixture, read, save, settings} from './compiler.support.mjs'
 
 const desktop = join(fixture,'../../../apps/desktop')
+
+test('document defaults and block metadata keep all legacy output byte-identical', t => {
+  const root = copy(t)
+  const project = settings(root)
+  assert.deepEqual(build(root).changed, [])
+  project.pages[0].layoutMode = 'document'
+  project.pages[0].regions.main[0].blocks[0].label = '工具栏'
+  save(root, project)
+  assert.deepEqual(build(root).changed, [])
+  assert.doesNotMatch(read(root,'src/ui-gen/layout.css'), /workbench|ui-nav-group/)
+  assert.doesNotMatch(read(root,'src/ui-gen/app-shell.layout.vue'), /ui-nav-group/)
+})
+
+test('workbench CSS is scoped to the active page and desktop scrolling starts at 1024px', t => {
+  const root = copy(t)
+  const project = settings(root)
+  project.pages[0].layoutMode = 'workbench'
+  project.pages[0].regions.main[1].columns = ['240px','1fr','300px']
+  save(root, project)
+  build(root)
+  const css = read(root,'src/ui-gen/layout.css')
+  assert.match(read(root,'src/ui-gen/orders-list.layout.vue'), /data-page="orders-list" data-layout-mode="workbench"/)
+  assert.doesNotMatch(read(root,'src/ui-gen/order-detail.layout.vue'), /data-layout-mode/)
+  const workbench = css.slice(css.indexOf('.ui-page[data-layout-mode="workbench"]'))
+  const [fluid, locked] = workbench.split('@media (min-width:1024px)')
+  assert.match(fluid, /inline-size:100%; max-inline-size:none/)
+  assert.match(fluid, /\.ui-shell > main :has\(.*\) \{ max-inline-size:none;/)
+  assert.doesNotMatch(fluid, /overflow|block-size/)
+  assert.match(locked, /\.ui-shell:has\(\[data-layout-mode="workbench"\]\).*block-size:100dvh/)
+  assert.match(locked, /block-size:100%; min-block-size:0; overflow:hidden/)
+  assert.match(locked, /ui-row--tracks.*align-items:stretch/)
+  assert.match(locked, /ui-block.*overflow-y:auto; overscroll-behavior:contain/)
+  assert.deepEqual(build(root).changed, [])
+  assert.deepEqual(check(root).pending, [])
+})
+
+test('captions count Unicode code points and reject control characters or markup', () => {
+  const project = settings(fixture)
+  const page = project.pages[0]
+  for (const mode of ['full', '', false, null, 0]) {
+    page.layoutMode = mode
+    assert.throws(() => validate(fixture,project), /layoutMode/)
+  }
+  page.layoutMode = 'workbench'
+  const nav = project.appShell.navigation[0]
+  const block = page.regions.main[0].blocks[0]
+  for (const [item, field, max] of [[nav,'group',64], [block,'label',80]]) {
+    for (const value of [null, false, 1, '', '　', '\ufeff', 'a\nb', 'a\u0080', '<', '>', '{', '}', '🧭'.repeat(max+1)]) {
+      item[field] = value
+      assert.throws(() => validate(fixture,project), new RegExp(field))
+    }
+    item[field] = '🧭'.repeat(max)
+    validate(fixture, project)
+  }
+})
 const body = root => read(root,'src/ui-gen/tokens.css').split('\n').slice(1).join('\n')
 const runtime = () => JSON.parse(readFileSync(new URL('../../../registry/core/shared/runtime/engine.json',import.meta.url)))
 test('system and built-in output matches the Rust CSS fixtures without palette reads', () => {

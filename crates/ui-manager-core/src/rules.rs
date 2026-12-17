@@ -1,6 +1,40 @@
 //! Shared, read-only source checks. Offsets refer to the original UTF-8
 //! source. Ambiguous dynamic values get review notes, not invented failures.
 use serde::Serialize;
+use serde_json::Value;
+
+pub(crate) fn layout_mode(page: &Value) -> Result<(), String> {
+    if let Some(mode) = page.get("layoutMode")
+        && !matches!(mode.as_str(), Some("document" | "workbench"))
+    {
+        return Err("Invalid layoutMode".into());
+    }
+    Ok(())
+}
+
+fn caption(value: &Value, limit: usize) -> bool {
+    value.as_str().is_some_and(|s| {
+        !s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+            .is_empty()
+            && s.chars().count() <= limit
+            && !s.contains(['<', '>', '{', '}'])
+            && !s.chars().any(char::is_control)
+    })
+}
+
+pub(crate) fn block_label(block: &Value) -> Result<(), String> {
+    if block.get("label").is_some_and(|v| !caption(v, 80)) {
+        return Err("Invalid block label".into());
+    }
+    Ok(())
+}
+
+pub(crate) fn navigation_group(nav: &Value) -> Result<Option<&str>, String> {
+    if nav.get("group").is_some_and(|v| !caption(v, 64)) {
+        return Err("Invalid navigation group".into());
+    }
+    Ok(nav["group"].as_str())
+}
 
 macro_rules! re {
     ($pattern:literal) => {{

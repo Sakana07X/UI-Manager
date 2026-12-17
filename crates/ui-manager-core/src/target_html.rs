@@ -12,6 +12,7 @@ use std::{
 
 #[path = "html_icon.rs"]
 mod html_icon;
+mod layout;
 
 mod sprite;
 pub(crate) use sprite::icon_names;
@@ -39,7 +40,7 @@ fn esc(s: &str) -> String {
         .replace('>', "&gt;")
 }
 
-fn component(id: &str, markup: &str) -> String {
+fn component(id: &str, markup: &str, extra: &str) -> String {
     let region = if markup.contains("class=\"ui-region\"") {
         REGION
     } else {
@@ -55,7 +56,7 @@ fn component(id: &str, markup: &str) -> String {
         .replace('\u{60}', "\\u0060")
         .replace('$', "\\u0024");
     format!(
-        "customElements.define('ui-{id}-layout', class extends HTMLElement {{\n  constructor() {{\n    super();\n    this.attachShadow({{mode:'open'}}).innerHTML = \u{60}<style>{LAYOUT}{region}{tracks}</style>\n{markup}\u{60};\n  }}\n}});\n"
+        "customElements.define('ui-{id}-layout', class extends HTMLElement {{\n  constructor() {{\n    super();\n    this.attachShadow({{mode:'open'}}).innerHTML = \u{60}<style>{LAYOUT}{region}{tracks}{extra}</style>\n{markup}\u{60};\n  }}\n}});\n"
     )
 }
 
@@ -63,7 +64,8 @@ fn page_markup(page: &Value) -> Result<(String, Vec<&str>), String> {
     let mut slot_ids = Vec::new();
 
     let id = slug(&page["id"])?;
-    let mut markup = format!("<div class=\"ui-page\" data-page=\"{id}\">\n");
+    let mode = layout::mode(page);
+    let mut markup = format!("<div class=\"ui-page\" data-page=\"{id}\"{mode}>\n");
 
     let regions = page["regions"].as_object().ok_or("missing regions")?;
     let wrap = regions.len() != 1 || !regions.contains_key("main");
@@ -144,19 +146,7 @@ fn shell_markup(shell: &Value, pages: &[Value]) -> Result<String, String> {
     let mut markup = format!(
         "<div class=\"ui-shell\" data-shell=\"{id}\">\n  <nav aria-label=\"Navigation\">\n"
     );
-    for nav in array(&shell["navigation"])? {
-        let page = pages
-            .iter()
-            .find(|p| p["route"] == nav["route"])
-            .ok_or("orphan navigation")?;
-        writeln!(
-            markup,
-            "    <a href=\"#{}\">{}</a>",
-            slug(&page["id"])?,
-            esc(text(&nav["label"])?)
-        )
-        .unwrap();
-    }
+    markup.push_str(&layout::navigation(array(&shell["navigation"])?, pages)?);
     markup.push_str("  </nav>\n");
     let mut seen = BTreeSet::from(["default"]);
     for slot in array(&shell["persistentSlots"])? {
@@ -194,12 +184,15 @@ pub(crate) fn compile_with(
     let pages = array(&project["pages"])?;
     validate_pages(pages, &project["routeTransitions"])?;
     let mut files = BTreeMap::new();
-    let index = index_html(project, pages, &mut files)?;
+    let workbench = pages.iter().any(|p| p["layoutMode"] == "workbench");
+    let index = index_html(project, pages, &mut files, workbench)?;
     files.insert("index.html".into(), index);
-    files.insert("layout.css".into(), PREVIEW.into());
+    let shell = shell_markup(&project["appShell"], pages)?;
+    let nav = array(&project["appShell"]["navigation"])?;
+    files.insert("layout.css".into(), layout::preview_css(workbench));
     files.insert(
         "app-shell.layout.js".into(),
-        component("app-shell", &shell_markup(&project["appShell"], pages)?),
+        component("app-shell", &shell, &layout::shell_css(workbench, nav)),
     );
     files.insert("tokens.css".into(), tokens::css(project, assets)?);
     files.insert(
@@ -213,6 +206,7 @@ fn index_html(
     project: &Value,
     pages: &[Value],
     files: &mut BTreeMap<String, String>,
+    workbench: bool,
 ) -> Result<String, String> {
     let mut scripts = String::new();
     let mut nav = String::new();
@@ -221,12 +215,18 @@ fn index_html(
         let id = slug(&page["id"])?;
         let (markup, slots) = page_markup(page)?;
         let title = esc(page["title"].as_str().unwrap_or(id));
-        files.insert(format!("{id}.layout.js"), component(id, &markup));
+        let mode = layout::mode(page);
+        let css = if mode.is_empty() {
+            ""
+        } else {
+            layout::WORKBENCH
+        };
+        files.insert(format!("{id}.layout.js"), component(id, &markup, css));
         writeln!(scripts, "<script defer src=\"./{id}.layout.js\"></script>").unwrap();
         writeln!(nav, "<a href=\"#{id}\">{title}</a>").unwrap();
         writeln!(
             views,
-            "<section data-preview=\"{id}\" hidden><h1>{title}</h1><ui-{id}-layout>"
+            "<section data-preview=\"{id}\"{mode} hidden><h1>{title}</h1><ui-{id}-layout>"
         )
         .unwrap();
         for slot in slots {
@@ -234,14 +234,14 @@ fn index_html(
         }
         writeln!(views, "</ui-{id}-layout></section>").unwrap();
     }
-    Ok(document(project, &scripts, &nav, &views))
+    Ok(document(project, &scripts, &nav, &views, workbench))
 }
-fn document(project: &Value, scripts: &str, nav: &str, views: &str) -> String {
-    let lang = if project["lang"] == "zh" {
-        "zh-CN"
-    } else {
-        "en"
+fn document(project: &Value, scripts: &str, nav: &str, views: &str, workbench: bool) -> String {
+    let lang = match project["lang"].as_str() {
+        Some("zh") => "zh-CN",
+        _ => "en",
     };
+    let switch = if workbench { layout::SWITCH } else { "" };
     let title = esc(project["projectName"].as_str().unwrap_or("UI-Manager"));
     format!(
         r#"<!doctype html>
@@ -262,7 +262,7 @@ fn document(project: &Value, scripts: &str, nav: &str, views: &str) -> String {
 function showPage() {{
   const pages = Array.from(document.querySelectorAll('[data-preview]'));
   const active = pages.find(p => p.dataset.preview === location.hash.slice(1)) || pages[0];
-  for (const page of pages) page.hidden = page !== active;
+  for (const page of pages) page.hidden = page !== active;{switch}
   for (const link of document.querySelectorAll('.preview-nav a')) {{
     if (link.hash.slice(1) === active.dataset.preview) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');

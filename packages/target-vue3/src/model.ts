@@ -3,11 +3,12 @@ import { dirname, resolve } from 'node:path'
 import { inside } from './files.js'
 
 type Action = { target: string; params?: Record<string, string> }
-export type Block = { id: string; component: string; span: number; icon?: string; interactions?: Action[] }
+export type Block = { id: string; component: string; span: number; label?: string; icon?: string; interactions?: Action[] }
 export type Row = { grid: string; columns?: string[]; tabletGrid?: string; mobileGrid?: string; blocks: Block[] }
 export type Page = {
   id: string; title: string; view: string; route: string; parentPageId?: string
   bindingPending?: boolean
+  layoutMode?: 'document' | 'workbench'
   regions: Record<string, Row[]>; overlays: { id: string; component: string }[]
   shellMode: 'default' | 'bare' | 'focused'
 }
@@ -24,7 +25,7 @@ export type Project = {
   icons: {pack: string; demo?: boolean; strokeWidth?: number; candidates?: string[]}
   appShell: {
     blueprint: string; persistentSlots: string[]
-    navigation: {id: string; label: string; route: string}[]
+    navigation: {id: string; label: string; route: string; group?: string}[]
   }
   routeTransitions: {
     defaults: {sibling: string; drillDown: string; shellSwitch: string}
@@ -107,8 +108,16 @@ function supportedKeys(deps:Record<string,unknown> | undefined) {
   })
 }
 
+function caption(value: unknown, limit: number, field: string) {
+  if (value === undefined) return
+  if (typeof value !== 'string' || !value.trim() || /[<>{}\p{Cc}]/u.test(value) || [...value].length > limit)
+    throw new Error('Invalid ' + field)
+}
+
 function checkPage(root: string, page: Page, project: Project) {
   slug(page.id)
+  if (page.layoutMode !== undefined && page.layoutMode !== 'document' && page.layoutMode !== 'workbench')
+    throw new Error('Invalid layoutMode')
   if (page.id === 'app-shell') throw new Error('Reserved page name: app-shell')
   const view = inside(root, page.view)
   if (!page.view.startsWith('src/')) {
@@ -156,7 +165,8 @@ function checkRow(page: Page, project: Project, row: Row) {
   if (pattern.length !== row.blocks.length || pattern.some((n,i) => row.blocks[i]?.span !== n)) {
     throw new Error(page.id + ': inconsistent grid spans')
   }
-  for (const {icon} of row.blocks) {
+  for (const {icon, label} of row.blocks) {
+    caption(label, 80, 'block label')
     if (icon !== undefined && (typeof icon !== 'string' || !/^[a-z][a-z0-9-]*:[a-z][a-z0-9-]{0,95}$/.test(icon) ||
       ![project.icons.pack,'custom'].includes(icon.split(':')[0]!))) throw new Error('Invalid block icon reference')
   }
@@ -192,6 +202,7 @@ export function validate(root: string, data: unknown) {
   unique(['default', ...persistentSlots], 'persistent slot')
   navigation.forEach(nav => {
     slug(nav.id)
+    caption(nav.group, 64, 'navigation group')
     if (!project.pages.some(p => p.route === nav.route)) throw new Error('Unknown route: ' + nav.route)
     if (typeof nav.label !== 'string' || /[<>{}]/.test(nav.label)) throw new Error('Invalid navigation label')
   })

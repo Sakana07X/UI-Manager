@@ -30,7 +30,7 @@ function prepare(root: string, options: Options, strict: boolean) {
   const pages = project.pages.map(p => [p.id + '.layout.vue',pageLayout(p)])
   const data: Record<string,string> = {
     'app-shell.layout.vue':shellLayout(project), ...Object.fromEntries(pages),
-    'tokens.css':tokens(project,assets.json), 'layout.css':layoutCSS(project.pages),
+    'tokens.css':tokens(project,assets.json), 'layout.css':layoutCSS(project.pages, project.appShell.navigation),
     ...transitions(project,assets.json), ...icons(project,names,assets),
   }
   const files = Object.fromEntries(Object.entries(data).map(([name, body]) => {

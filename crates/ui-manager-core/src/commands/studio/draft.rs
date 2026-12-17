@@ -8,17 +8,8 @@ fn check_block(
     if overlay {
         only(block, &["id", "component"])?
     } else {
-        only(
-            block,
-            &[
-                "id",
-                "span",
-                "component",
-                "interactions",
-                "mobileFallback",
-                "icon",
-            ],
-        )?;
+        only(block, BLOCK_KEYS)?;
+        crate::rules::block_label(block).map_err(invalid)?;
     }
     if let Some(component) = block.get("component")
         && !components.contains(id(component)?)
@@ -105,7 +96,14 @@ fn check_settings(d: &Value, items: &[Value]) -> Result<()> {
 fn page_target(page: &Value, existing: Option<&Value>) -> Result<Value> {
     only(
         page,
-        &["id", "title", "regions", "overlays", "parentPageId"],
+        &[
+            "id",
+            "title",
+            "regions",
+            "overlays",
+            "parentPageId",
+            "layoutMode",
+        ],
     )?;
     let key = id(&page["id"])?;
     if let Some(old) = existing {
@@ -115,7 +113,7 @@ fn page_target(page: &Value, existing: Option<&Value>) -> Result<Value> {
         {
             return Err(invalid("Existing page identity is immutable"));
         }
-        return Ok(old.clone());
+        return with_mode(old.clone(), page);
     }
     let title = required(page, "title")?;
     if title.trim().is_empty()
@@ -130,7 +128,14 @@ fn page_target(page: &Value, existing: Option<&Value>) -> Result<Value> {
     if let Some(parent) = page.get("parentPageId") {
         added["parentPageId"] = id(parent)?.into()
     }
-    Ok(added)
+    with_mode(added, page)
+}
+fn with_mode(mut target: Value, page: &Value) -> Result<Value> {
+    crate::rules::layout_mode(page).map_err(invalid)?;
+    if let Some(mode) = page.get("layoutMode") {
+        target["layoutMode"] = mode.clone();
+    }
+    Ok(target)
 }
 fn check_row(row: &Value, existing: &Value, components: &BTreeSet<&str>) -> Result<()> {
     only(row, ROW_KEYS)?;
