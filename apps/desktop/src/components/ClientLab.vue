@@ -171,7 +171,7 @@ async function refresh() {await readStatus();await readContext()}
           <p v-if="contextFailed" role="alert">{{ t('无法读取页面，请刷新或重新打开项目。','Refresh or reopen the project to read the page.') }}</p>
           <p v-else-if="contextBusy" role="status">{{ t('正在读取页面…','Reading page…') }}</p>
           <template v-else-if="context">
-            <p>{{ t('简报路径（非实测路由）','Brief path (unverified route)') }} · {{selectedPage?.route}}</p>
+            <p>{{ t('简报中的路由（待核对）','Brief path (unverified route)') }} · {{selectedPage?.route}}</p>
             <p data-page-summary>
               {{ context.rows.flat().length }}{{ context.complete ? '' : '+' }}
               {{t('个区块',context.complete && context.rows.flat().length===1?'section':'sections')}} ·
@@ -191,12 +191,12 @@ async function refresh() {await readStatus();await readContext()}
           <textarea ref="editor" v-model="intent[pageId]" rows="3" maxlength="2400" :placeholder="t('希望改哪里？说明目标、交互和需要保留的内容。','Describe the goal, interactions and what to keep.')"></textarea>
         </label>
         <details v-if="handoff" :open="result==='manual'">
-          <summary>{{ t('查看交接内容','Preview handoff') }} · {{ selectedPage?.title }}</summary><p class="handoff-help">{{t('在工作区顶部选择「连接 Agent」，可查看本机命令或生成本项目的 MCP 配置。复制交接内容不会自动连接。','Select Connect agent at the top of the workspace for local commands or this project’s MCP configuration. Copying this handoff does not connect a client.')}}</p>
+          <summary>{{ t('查看交接内容','Preview handoff') }} · {{ selectedPage?.title }}</summary><p class="handoff-help">{{t('在「连接 Agent」确认路径后，可复制完整指令或 MCP 配置。','Approve paths in Connect agent to copy a complete instruction or MCP configuration.')}}</p>
           <pre>{{ handoff }}</pre>
         </details>
         <div class="actions">
           <UiButton :disabled="!handoff" data-copy-handoff :data-copied="result==='copied'" @click="copy"><ToolIcon :name="result==='copied' ? 'check' : 'copy'" />{{ result==='copied' ? t('已复制','Copied') : t('复制给开发助手','Copy for coding assistant') }}</UiButton>
-          <RouterLink to="/studio"><ToolIcon name="studio" size="1rem"/>{{ t('提炼设计方案','Design in Studio') }}</RouterLink>
+          <RouterLink to="/studio"><ToolIcon name="studio" size="1rem"/>{{ t('页面工作台','Design in Studio') }}</RouterLink>
           <RouterLink to="/review"><ToolIcon name="review" size="1rem"/>{{ t('预览与批注','Preview and annotate') }}</RouterLink>
         </div>
         <p role="status" class="copy-state" :data-result="result">{{ result==='copied' ? t('已复制，请粘贴到项目对应的助手会话。','Copied. Paste into your coding assistant for this project.') : result==='manual' ? t('请选中上方内容手动复制。','Select the text above to copy it.') : t('只复制到剪贴板，不自动发送或修改项目。','Copies to the clipboard only. Nothing is sent or written to the project.') }}</p>

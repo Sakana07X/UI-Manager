@@ -111,7 +111,7 @@ defineExpose({leave,blur,dismiss})
       </dt>
       <dd :class="{pass:results[key] === true, warn:results[key] === false}">
         <ToolIcon :name="results[key] === true ? 'check' : results[key] === false ? 'warning' : 'unknown'" />
-        <span>{{ results[key] === true ? t('通过','Passed') : results[key] === false ? t('需检查','Needs review') : t('未确认','Unknown') }}</span>
+        <span>{{ results[key] === true ? t('通过','Passed') : results[key] === false ? t('需检查','Needs review') : t('未确认','Not confirmed') }}</span>
       </dd>
     </div>
   </dl>

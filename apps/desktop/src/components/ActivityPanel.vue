@@ -24,10 +24,10 @@ onUnmounted(stop)
   <UiCard class="panel activity-panel">
     <header class="bar">
       <h2><ToolIcon name="activity" /> {{ t('最近活动', 'Recent activity') }}</h2>
-      <small v-if="native">{{ t('仅展示本次桌面会话。','Only this desktop session is shown.') }}</small>
+      <small v-if="native">{{ t('本次桌面会话','Only this desktop session is shown.') }}</small>
     </header>
     <p v-if="!failed && events?.length" class="latest">
-      <code>{{ events[0]?.page ?? t('项目','Project') }} · {{ events[0]?.entry ?? t('未知入口','Unknown source') }} · {{ events[0]?.command }}</code>
+      <code>{{ events[0]?.page ?? t('项目','Project') }} · <template v-if="events[0]?.entry">{{ events[0].entry }} · </template>{{ events[0]?.command }}</code>
       <span :class="events[0]?.ok ? 'pass' : 'warn'">
         {{ events[0]?.ok ? t('已完成','Completed') : t('未完成','Incomplete') }}
       </span>
@@ -39,7 +39,8 @@ onUnmounted(stop)
 </template>
 
 <style scoped>
-.bar { min-block-size: 2.25rem }
+.bar { flex-wrap:wrap; gap:.5rem }
+.activity-panel p { margin:0; color:var(--ui-text-secondary); font-size:var(--small); overflow-wrap:anywhere }
 .latest { display: flex; flex-wrap: wrap; gap: .75rem; font-size: var(--small) }
 .latest span { font-weight: 600 }
 </style>

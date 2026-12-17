@@ -29,7 +29,7 @@ const expanded = ref(false)
       {{ t('请先在下方「工作区诊断」核查并处理异常项。','Review and resolve the issues in Workspace checks below.') }}
     </template>
     <template v-else-if="state==='incomplete'">
-      {{ t('请在下方「工作区诊断」核对未确认项。','Review the unknown results in Workspace checks below.') }}
+      {{ t('请在下方「工作区诊断」核对未确认项。','Review the unconfirmed results in Workspace checks below.') }}
     </template>
     <template v-else-if="state==='pending'">
       <strong>{{ pending ? t(pending+' 页待核实插槽绑定','Pending slot checks · '+pending) : t('待核实插槽绑定','Pending slot checks') }}</strong>
@@ -41,7 +41,7 @@ const expanded = ref(false)
     </template>
     <template v-else-if="state==='confirmed'">
       <strong>{{ t('下一步','Next steps') }}</strong>
-      {{ t('进入「页面编排」调整布局，到「页面批注」记录修改意见，或点右上角「连接 Agent」配置 Codex、DSH 或 MCP。','Edit layouts in Page studio, leave notes in Page review, or use Connect agent at the top right to set up Codex, DSH or MCP.') }}
+      {{ t('进入「页面工作台」调整布局与批注，或到「连接 Agent」配置编码助手。','Open Studio to adjust the layout and add notes, or go to Connect agent to set up your coding assistant.') }}
     </template>
     <template v-else>{{ t('正在核对工作区状态，完成后将提示下一步。','Checking the workspace. Next steps will appear here.') }}</template>
   </p>

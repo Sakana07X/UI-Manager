@@ -60,7 +60,7 @@ const setupFiles = computed(() => {
         <ol class="starter-steps">
           <li>{{ t('选择 Vue 3 项目','Choose a Vue 3 project') }}</li>
           <li>{{ t('确认接入并生成初始布局','Confirm setup and create layouts') }}</li>
-          <li>{{ t('编排布局或接入 Agent','Arrange layouts or connect an agent') }}</li>
+          <li>{{ t('进入页面工作台或连接 Agent','Arrange layouts or connect an agent') }}</li>
           <li>{{ t('预览、批注与校验同步','Preview, annotate, check and sync') }}</li>
         </ol>
         <div class="actions">
@@ -70,7 +70,7 @@ const setupFiles = computed(() => {
           <RouterLink to="/library"><ToolIcon name="library" size="1rem"/>{{ t('浏览设计库','Design library') }}</RouterLink>
         </div>
         <p v-if="!native">{{ t('浏览器不能打开本机工作区，请使用桌面应用。','Use the desktop app to open a local workspace.') }}</p>
-        <p class="starter-demo">{{ t('还没有本地项目？点「浏览设计库」查看参考与交互试点，或在 UI-Manager 源码根目录运行 ','No local project? Open Design library for references and interactive demos, or run ') }}<code>npm run demo:vue</code>{{ t(' 试用订单示例。',' from the UI-Manager source root to try the orders demo.') }}</p>
+        <p class="starter-demo">{{ t('没有项目？先浏览设计库，或在 UI-Manager 源码根目录运行 ','No local project? Open Design library for references and interactive demos, or run ') }}<code>npm run demo:vue</code>{{ t(' 试用订单示例。',' from the UI-Manager source root to try the orders demo.') }}</p>
       </div>
       <details class="starter-help">
         <summary>{{t('首次接入会改动哪些文件？','What changes on first setup?')}}</summary>

@@ -174,6 +174,9 @@ html:has(.catalog .filter input:focus) { overflow-anchor:none }
   border-radius: var(--ui-control-radius);
   border: 1px solid var(--ui-border-default);
 }
+@media (min-width: 70.01rem) {
+  .lab .design-intent { flex: 1; grid-template-rows: auto 1fr }
+}
 .lab .actions { margin-block-start: auto; padding-block-start: .75rem; font-size: var(--small) }
 .lab .actions a {
   display: inline-flex;

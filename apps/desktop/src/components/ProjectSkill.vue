@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { UiButton } from '@ui-manager/components'
-import { bound, choosing, diagnostics, dirty, project, recoveryNeeded, selectedPage, skillClient, type SkillState, useHandoffCopy, writing } from '../host'
+import { bound, choosing, diagnostics, dirty, project, recoveryNeeded, selectedPage, type SkillState, useHandoffCopy, writing } from '../host'
 import { t } from '../preferences'
 
 type Client = 'codex'|'dsh'|'manual'
@@ -14,20 +14,22 @@ type Scope={
   gitRoot:'app'|'parent'|'unknown';appGit:boolean
 }
 type Plan = {client:Client;state:State;revision:string;files:SkillFile[];scope?:Scope}
-const clientChoice=skillClient
+const props = defineProps<{client:Client}>()
+const clientChoice=computed(()=>props.client)
 const destinations={codex:'.agents/skills/ui-manager/',dsh:'.dsh/skills/ui-manager/',manual:'ui-manager/'}
 const destination=computed(()=>destinations[clientChoice.value])
 const files = ['SKILL.md','references/browser-verification.md']
 const scoped = computed(()=>project.value?.ready && !project.value.readOnly && !recoveryNeeded.value && !choosing.value)
 const plan = shallowRef<Plan>()
 const working = ref<'install'|'choose'|Client>()
+defineExpose({working})
 const scope = computed(()=>plan.value?.client==='dsh'?plan.value.scope:undefined)
 const dshRequest=computed(()=>scoped.value && scope.value && plan.value?.state==='exact' && selectedPage.value
   ? '/ui-manager '+t('只读检查 ','Check only the saved source binding for ')+selectedPage.value.id+t(' 的布局绑定',' without edits') : '')
 const {target:requestLine,feedback:requestFeedback,copy:copyRequest}=useHandoffCopy(()=>dshRequest.value)
 const notice = ref<'cancelled'|'stale'|'unavailable'|'conflict'|'unknown'|'workspace'>()
 const key = computed(()=>clientChoice.value==='dsh'?'dshApp':'codex')
-const local = computed(()=>diagnostics.value?.skillStatus?.[key.value])
+const local = computed(()=>clientChoice.value==='manual'?undefined:diagnostics.value?.skillStatus?.[key.value])
 const readiness = computed(()=>{
   if(notice.value==='conflict')return 'conflict'
   if(notice.value && notice.value!=='cancelled')return undefined
@@ -94,6 +96,7 @@ const status = computed(()=>{
     case 'conflict':return t('目录中有缺失、改动或额外的文件。请手动比较，不会合并或覆盖。','The folder contains missing, changed or extra files. Compare it manually. Nothing will be merged or overwritten.')
     case 'manual':return t('按客户端要求选择 Skill 目录，保留下面的相对路径，分别复制两个文件，保存为 UTF-8、LF 换行。这里只提供文本，不会写入。','Use your client’s Skill directory. Copy both files with the relative paths below, using UTF-8 and LF. This preview writes nothing.')
   }
+  if(clientChoice.value==='manual')return t('预览后，把两个文件复制到助手的 Skill 目录。','Preview and copy both files to your assistant’s Skill directory.')
   if(local.value==='exact')return t('当前应用内的 Skill 文件已安装，可预览核对。','Skill files are installed in this app. Preview to review them.')
   if(local.value==='new')return t('当前应用尚未安装 Skill。','Skill not installed in this app.')
   if(local.value==='conflict')return t('当前应用的 Skill 有差异或不可用，请预览核对。','The app Skill differs or is unavailable. Preview to check.')
@@ -187,33 +190,31 @@ async function copyFile(file:SkillFile) {
 
 <template>
   <section class="skill-entry" ref="root" aria-labelledby="skill-heading" @keydown.esc="escape">
-    <h3 id="skill-heading">{{t('项目 Skill','Project Skill')}}</h3>
-    <fieldset class="skill-clients" :disabled="!!working || writing">
-      <legend>{{t('选择客户端','Choose a client')}}</legend>
-      <label><input type="radio" name="skill-client" v-model="clientChoice" value="codex"> Codex</label>
-      <label><input type="radio" name="skill-client" v-model="clientChoice" value="dsh"> DeepSeek Harness (DSH)</label>
-    </fieldset>
-    <p v-if="clientChoice==='dsh'">{{t('请选择新会话实际打开的目录。仅支持当前应用或它的直属上级目录。先预览，确认后才会写入。','Choose the folder opened in the new session: the current app or its immediate parent. Preview first; nothing is written until approval.')}}</p>
-    <p v-else>{{t('先预览，再确认。只写入当前项目的','Preview first, then approve. Only this project’s')}} <code>{{destination}}</code>{{t('，不修改全局设置或业务页面。',' folder is used. Global settings and source views stay unchanged.')}}</p>
+    <h2 id="skill-heading">{{clientChoice==='manual'?t('2 · 手动配置项目 Skill','2 · Set up the Skill manually'):t('2 · 预览并安装项目 Skill','2 · Preview and install the project Skill')}}</h2>
+    <p v-if="clientChoice==='dsh'">{{t('选择新会话打开的目录，可选当前应用或它的直属上级。','Choose the app or its immediate parent, whichever your new session opens.')}}</p>
+    <p v-else-if="clientChoice==='codex'">{{t('项目内的安装目录','Project installation folder')}} · <code>{{destination}}</code></p>
+    <ul v-if="!plan" class="skill-files">
+      <li v-for="file in files" :key="file"><code>{{file}}</code></li>
+    </ul>
     <div class="skill-actions">
       <UiButton v-if="clientChoice==='dsh'" data-dsh-choose :disabled="!!working || writing || !scoped" @click="inspect('dsh',false,'choose')">
         {{t('选择 DSH 会话实际打开的工作区','Choose the workspace open in DSH')}}
       </UiButton>
-      <UiButton data-install-skill :variant="clientChoice==='dsh'?'secondary':undefined" :disabled="!!working || writing || !scoped" @click="inspect(clientChoice)">
-        {{clientChoice==='dsh'?t('预览当前应用目录','Preview current app folder'):(plan?.client===clientChoice || local==='exact' || local==='conflict')?t('重新核对 Skill','Check Skill again'):t('安装 UI-Manager Skill','Install UI-Manager Skill')}}
+      <UiButton v-if="clientChoice!=='manual'" data-install-skill :variant="clientChoice==='dsh'?'secondary':undefined" :disabled="!!working || writing || !scoped" @click="inspect(clientChoice)">
+        {{clientChoice==='dsh'?t('预览当前应用目录','Preview current app folder'):(plan?.client===clientChoice || local==='exact' || local==='conflict')?t('重新核对 Skill','Check Skill again'):t('预览安装文件','Preview installation files')}}
       </UiButton>
-      <UiButton variant="secondary" data-manual-skill :disabled="!!working || writing || !scoped" @click="inspect('manual')">
-        {{t('其他客户端：手动安装','Other clients: manual setup')}}
+      <UiButton v-else data-manual-skill :disabled="!!working || writing || !scoped" @click="inspect('manual')">
+        {{t('预览两个文件','Preview both files')}}
       </UiButton>
     </div>
-    <div :class="{'dsh-progress':clientChoice==='dsh' && plan?.client!=='manual'}">
+    <div :class="{'dsh-progress':clientChoice==='dsh'}">
       <p data-skill-state ref="summary" tabindex="-1" :data-dsh-files="plan?.client==='dsh' ? plan.state : undefined"
-        :aria-describedby="clientChoice==='dsh' && plan?.client!=='manual'?'dsh-external':undefined" :role="notice && notice!=='cancelled'?'alert':'status'">
+        :aria-describedby="clientChoice==='dsh'?'dsh-external':undefined" :role="notice && notice!=='cancelled'?'alert':'status'">
         <template v-if="scope">{{scope.kind==='parent'?t('所选工作区','Selected workspace'):t('应用目录','App folder')}} · </template>{{status}}
       </p>
-      <strong v-if="clientChoice==='dsh' && plan?.client!=='manual'" id="dsh-external" data-dsh-catalog="unverified">{{t('DSH 技能列表未验证','DSH Skill catalog unverified')}}</strong>
+      <strong v-if="clientChoice==='dsh'" id="dsh-external" data-dsh-catalog="unverified">{{t('请在 DSH 会话中核对是否已加载。','Check in DSH that the Skill loaded.')}}</strong>
     </div>
-    <div v-if="clientChoice==='dsh' && plan?.client!=='manual'" class="dsh-guide" data-dsh-guide>
+    <div v-if="clientChoice==='dsh'" class="dsh-guide" data-dsh-guide>
       <div v-if="plan?.state==='exact' && scope" class="dsh-next" data-dsh-next>
         <p>{{t('在','In')}} <bdi>{{scope.workspaceName}}</bdi>{{t(' 新开 DSH 会话，启用本地 Skill 发现。核对列表中 ui-manager 来自下方安装位置后，再输入：',', open a new DSH session with local Skill discovery enabled. Check the source of ui-manager against the destination below, then enter:')}}</p>
         <div v-if="dshRequest" data-handoff="dsh">
@@ -251,7 +252,7 @@ async function copyFile(file:SkillFile) {
         </UiButton>
       </details>
       <small v-if="copied==='manual'" role="status">{{t('请手动选中上方文本复制。','Select and copy the text above manually.')}}</small>
-      <small v-if="dirty && plan.state==='new'">{{t('请先处理未同步的编排草稿。','Resolve pending Studio edits first.')}}</small>
+      <small v-if="dirty && plan.state==='new'">{{t('请先处理页面工作台中未同步的草稿。','Resolve pending Studio edits first.')}}</small>
       <div class="skill-actions">
         <UiButton variant="secondary" data-skill-close @click="close">{{plan.state==='new'?t('取消','Cancel'):t('收起','Close')}}</UiButton>
         <UiButton v-if="plan.state==='new'" data-skill-confirm :disabled="writing || dirty || !scoped" @click="inspect(clientChoice,true)">
@@ -264,12 +265,7 @@ async function copyFile(file:SkillFile) {
 </template>
 
 <style scoped>
-.skill-entry { min-inline-size:0; padding:.875rem; background:var(--ui-bg-subtle); border-radius:var(--ui-control-radius); margin-block:.75rem; overflow-wrap:anywhere; line-height:1.55 }
-.skill-entry h3 { font-size:.9375rem; margin:0 }
-.skill-clients { border:none; padding:0; margin:.5rem 0 0; display:flex; flex-wrap:wrap; gap:0 1rem; min-inline-size:0 }
-.skill-clients legend { font-size:.8125rem; color:var(--ui-text-secondary); padding:0 }
-.skill-clients label { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; min-block-size:2.5rem }
-.skill-clients input { margin:0; accent-color:var(--ui-brand) }
+.skill-entry { min-inline-size:0; overflow-wrap:anywhere; line-height:1.55 }
 .dsh-guide { margin-block:.65rem; border-inline-start:.18rem solid var(--ui-brand); padding-inline:.75rem; overflow-wrap:anywhere }
 .dsh-guide dl { display:grid; gap:.2rem; margin-block:.5rem }
 .dsh-guide dl > div { display:grid; grid-template-columns:minmax(0,10rem) minmax(0,1fr); gap:0 .75rem }
@@ -280,13 +276,12 @@ async function copyFile(file:SkillFile) {
 }
 .dsh-guide dd { margin:0; min-inline-size:0; overflow-wrap:anywhere }
 .dsh-guide :is(small,button) { margin-block-start:.5rem }
-.dsh-progress {display:flex;align-items:center;gap:.3rem 1rem;flex-wrap:wrap;background:var(--ui-bg-subtle);padding:.625rem .75rem;border-radius:.5rem;font-size:.875rem}
-.skill-entry .dsh-progress p {margin:0}
+.dsh-progress {font-size:.875rem}
 .dsh-progress [data-dsh-files=exact] {font-weight:650;color:var(--ui-success)}
-.dsh-progress strong {display:inline-flex;align-items:baseline;gap:.4rem;font-size:.8125rem;font-weight:550;color:var(--ui-warning)}
-.dsh-progress strong::before {content:"";inline-size:.45rem;block-size:.45rem;flex:none;border-radius:50%;background:currentColor}
+.dsh-progress strong {font-size:.8125rem;font-weight:400;color:var(--ui-text-secondary)}
 .dsh-next code {display:block;padding:.5rem .625rem;margin-block:.4rem .65rem;background:var(--ui-bg-surface);color:var(--ui-brand);border-radius:.375rem;user-select:all}
-.skill-entry p { margin:.375rem 0 0 }
+.skill-files {margin:.5rem 0;padding-inline-start:1.25rem;color:var(--ui-text-secondary)}
+.skill-entry p { font-size:.875rem; margin:.375rem 0 0 }
 .skill-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.65rem .25rem }
 .skill-entry code,.skill-entry pre { white-space:pre-wrap; overflow-wrap:anywhere; font:.8125rem/1.6 var(--ui-mono) }
 .skill-entry pre { max-block-size:15rem; padding:.75rem; overflow:auto; background:var(--ui-bg-surface); border-radius:var(--ui-control-radius) }
