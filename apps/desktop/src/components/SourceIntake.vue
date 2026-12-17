@@ -3,8 +3,9 @@ import {computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch} 
 import {UiButton} from '@ui-manager/components'
 import {t} from '../preferences'
 import {native, project, writing, choosing, dirty} from '../host'
-import {assetRevision,cancelStage,explain,intake,target,validPreview,type Entry,type Preview,type Result,type Scope,type Target} from '../assetBridge'
-import {cleanupNote,libraryRevision,openLicenses,validBatch,validNotice,type Batch,type BatchReceipt} from '../assetBridge'
+import {assetRevision,cancelStage,explain,intake,target,type Entry,type Preview,type Result,type Scope,type Target} from '../assetBridge'
+import {cleanupNote,libraryRevision,openLicenses,validNotice,type Batch,type BatchReceipt} from '../assetBridge'
+import {validAuthor,validSelection} from './intake/validation'
 import BatchIntakeReview from './intake/BatchIntakeReview.vue'
 import ToolIcon from './ToolIcon.vue'
 
@@ -29,9 +30,7 @@ let generation=0
 let committing=false
 const allowed=computed(()=>!!native && !choosing.value && !writing.value &&
   (props.scope==='global' || (!!project.value?.ready && !dirty.value)))
-const localPath=/(?:\b[a-z]:[\\/]|\\|(?:^|\s)\/\S|file:\/)/i
-const valid=computed(()=>(!name.value || /^[a-z][a-z0-9-]{0,95}$/.test(name.value)) && !!author.value.trim() &&
-  author.value.length<=256 && !/[<>\u0000-\u001f\u007f]/.test(author.value) && !localPath.test(author.value) &&
+const valid=computed(()=>(!name.value || /^[a-z][a-z0-9-]{0,95}$/.test(name.value)) && validAuthor(author.value) &&
   (license.value==='owned' || validNotice(license.value,author.value.trim(),notice.value)))
 const statusLabels=computed(()=>({
   ready:t('可收录','Ready for review'),duplicate:t('已有相同内容','Already present'),
@@ -62,16 +61,6 @@ function pick(current:Target,candidate:boolean,folder?:boolean) {
   return folder===undefined ? intake<Preview|null>('intake_choose',current,choice)
     : intake<Batch|null>('intake_choose_batch',current,{folder,choice})
 }
-function validSelection(response:Preview|Batch,scope:Scope,multiple:boolean) {
-  const origin=props.fromGlobal
-  if ('items' in response) return multiple && validBatch(response,scope) &&
-    response.items.every(row=>!/[\\/]/.test(row.id+row.kind))
-  return !multiple && validPreview(response,scope) &&
-    !/[\\/]/.test(response.fileName+response.id+response.kind) && !localPath.test(response.author) &&
-    response.rows.every(row=>!/(^\/|\\|:|(?:^|\/)\.\.(?:\/|$))/.test(row.path)) &&
-    (!origin || (response.copiedFrom==='global' && response.id===origin.id && response.kind===origin.kind)) &&
-    (!props.iconsOnly || response.id.startsWith('custom:'))
-}
 async function choose(candidate=false,folder?:boolean) {
   const origin=props.fromGlobal
   if (!allowed.value || pending.value) return
@@ -87,7 +76,7 @@ async function choose(candidate=false,folder?:boolean) {
     if (request!==generation && response) void cancelStage(current,response.review,multiple).catch(()=>{})
     if (request!==generation) return
     if (!response) {reporting.value=t('已取消文件选择。','File selection cancelled.');return}
-    const accepted=validSelection(response,current.scope,multiple)
+    const accepted=validSelection(response,current.scope,multiple,origin,props.iconsOnly)
     if (!accepted && response.review) await cancelStage(current,response.review,multiple)
     if (!accepted) {
       failed.value=props.iconsOnly?t('此处仅接收自定义 SVG，其余文件请从「私有库与来源」导入。','Use Private library & sources for formats other than SVG.'):explain('INVALID')
@@ -197,7 +186,7 @@ async function copyMaterial(){
       </label>
       <label>{{t('作者或权利人','Author or rights holder')}}
         <input v-model="author" data-intake-author maxlength="256" :disabled="pending" autocomplete="off">
-        <span v-if="localPath.test(author)" role="alert">{{t('请填写署名，不要包含本机路径。','Use an author name without a local path.')}}</span>
+        <span v-if="author && !validAuthor(author)" role="alert">{{t('请填写有效署名，不要包含路径或控制字符。','Enter a valid author name without paths or control characters.')}}</span>
       </label>
       <label>{{t('使用依据','Permission')}}
         <select v-model="license" data-intake-license :disabled="pending">

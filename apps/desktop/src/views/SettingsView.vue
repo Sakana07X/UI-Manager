@@ -25,9 +25,9 @@ const languages = [{ value: 'zh', label: '中文' }, { value: 'en', label: 'Engl
 
 <template>
   <h1 class="intro">{{ t('设置与更新','Settings & updates') }}</h1>
-  <SettingsLayout :class="$style.page" :slot-class="{ appearance: $style.column, updates: $style.column }">
+  <SettingsLayout>
     <template #appearance>
-      <UiCard class="settings-card general">
+      <UiCard class="settings-card">
         <h2><ToolIcon name="adjustments" />{{ t('常规与外观','General & appearance') }}</h2>
         <div class="preferences">
           <UiRadioGroup v-model="lang" :label="t('界面语言', 'Language')" :options="languages" />
@@ -58,23 +58,15 @@ const languages = [{ value: 'zh', label: '中文' }, { value: 'en', label: 'Engl
   </SettingsLayout>
 </template>
 
-<style module>
-@media (640px <= width < 1024px) {
-  .page .column { grid-column:span var(--phone) }
-}
-</style>
-
 <style scoped>
 .settings-card { min-block-size:100%; align-content:start }
 h2 { display:flex; align-items:center; gap:.5rem; margin-bottom:.5rem }
-.preferences { gap:clamp(1rem,2.5dvh,1.75rem) }
+.preferences { align-content:start; gap:clamp(1rem,2.5dvh,1.75rem) }
 .preferences > * { min-inline-size:0 }
 .expert { padding-top:1rem; border-top:1px solid var(--ui-border-subtle) }
 p { color:var(--ui-text-secondary); font-size:var(--small) }
 .storage { margin:0; padding:.875rem; background:var(--ui-bg-subtle); border-radius:var(--ui-control-radius) }
 @media (min-width:1024px) {
   .settings-card { --ui-gap:clamp(1rem,2.5dvh,1.75rem) }
-  .general { grid-template-rows:auto 1fr auto }
-  .preferences { align-content:space-between }
 }
 </style>
