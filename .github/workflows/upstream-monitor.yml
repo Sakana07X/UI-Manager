@@ -1,0 +1,114 @@
+name: Upstream Monitor
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      create_issue:
+        description: Update the single tracking issue when findings need review
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: upstream-monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      needs_review: ${{ steps.findings.outputs.needs_review }}
+      drift_ids: ${{ steps.findings.outputs.drift_ids }}
+      update_ids: ${{ steps.findings.outputs.update_ids }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24.20.0"
+      - name: Validate public baseline
+        run: node tools/knowledge/upstream-monitor.mjs --check-baseline
+      - name: Run live upstream monitor
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          node tools/knowledge/upstream-monitor.mjs --live
+          --out-md upstream-report/report.md
+          --out-json upstream-report/report.json
+      - name: Classify findings
+        id: findings
+        if: always()
+        run: |
+          node --input-type=module -e '
+          import { existsSync, readFileSync, appendFileSync } from "node:fs";
+          const file = "upstream-report/report.json";
+          const rows = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).results ?? [] : [];
+          const ids = status => rows.filter(row => row.status === status).map(row => row.id).join(",");
+          const drift = ids("license-drift");
+          const updates = ids("update-available");
+          const lines = [
+            `needs_review=${drift || updates ? "true" : "false"}`,
+            `drift_ids=${drift}`,
+            `update_ids=${updates}`,
+          ];
+          appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
+          '
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -s upstream-report/report.md ]; then
+            cat upstream-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' '## Upstream Monitor' '' 'Report generation did not produce Markdown output.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: upstream-monitor-report
+          path: upstream-report/
+          retention-days: 14
+          if-no-files-found: warn
+
+  track:
+    needs: monitor
+    if: needs.monitor.outputs.needs_review == 'true' && (github.event_name == 'schedule' || inputs.create_issue == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Update single tracking issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRIFT_IDS: ${{ needs.monitor.outputs.drift_ids }}
+          UPDATE_IDS: ${{ needs.monitor.outputs.update_ids }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title='[Upstream Monitor] Scheduled review'
+          body="$(printf '%s\n' \
+            '### Upstream Monitor scheduled review' \
+            '' \
+            "- License drift (blocking): ${DRIFT_IDS:-none}" \
+            "- Updates available: ${UPDATE_IDS:-none}" \
+            '' \
+            'Review the workflow run summary and report artifact. No repository files were modified automatically.' \
+            '' \
+            "Run: ${RUN_URL}")"
+          number="$(gh issue list --state all --limit 100 --json number,title \
+            --jq '.[] | select(.title == "[Upstream Monitor] Scheduled review") | .number' | sed -n '1p')"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
