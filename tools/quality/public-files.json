@@ -84,7 +84,6 @@
   "apps/desktop/src/components/ProjectPreview.vue",
   "apps/desktop/src/components/ProjectSkill.vue",
   "apps/desktop/src/components/ReviewChecks.vue",
-  "apps/desktop/src/components/SettingsPanel.vue",
   "apps/desktop/src/components/SourceCatalog.vue",
   "apps/desktop/src/components/SourceIntake.vue",
   "apps/desktop/src/components/SourcePattern.vue",

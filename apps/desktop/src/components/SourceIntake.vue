@@ -29,8 +29,9 @@ let generation=0
 let committing=false
 const allowed=computed(()=>!!native && !choosing.value && !writing.value &&
   (props.scope==='global' || (!!project.value?.ready && !dirty.value)))
+const localPath=/(?:\b[a-z]:[\\/]|\\|(?:^|\s)\/\S|file:\/)/i
 const valid=computed(()=>(!name.value || /^[a-z][a-z0-9-]{0,95}$/.test(name.value)) && !!author.value.trim() &&
-  author.value.length<=256 && !/[<>\u0000-\u001f\u007f]/.test(author.value) &&
+  author.value.length<=256 && !/[<>\u0000-\u001f\u007f]/.test(author.value) && !localPath.test(author.value) &&
   (license.value==='owned' || validNotice(license.value,author.value.trim(),notice.value)))
 const statusLabels=computed(()=>({
   ready:t('可收录','Ready for review'),duplicate:t('已有相同内容','Already present'),
@@ -63,8 +64,11 @@ function pick(current:Target,candidate:boolean,folder?:boolean) {
 }
 function validSelection(response:Preview|Batch,scope:Scope,multiple:boolean) {
   const origin=props.fromGlobal
-  if ('items' in response) return multiple && validBatch(response,scope)
+  if ('items' in response) return multiple && validBatch(response,scope) &&
+    response.items.every(row=>!/[\\/]/.test(row.id+row.kind))
   return !multiple && validPreview(response,scope) &&
+    !/[\\/]/.test(response.fileName+response.id+response.kind) && !localPath.test(response.author) &&
+    response.rows.every(row=>!/(^\/|\\|:|(?:^|\/)\.\.(?:\/|$))/.test(row.path)) &&
     (!origin || (response.copiedFrom==='global' && response.id===origin.id && response.kind===origin.kind)) &&
     (!props.iconsOnly || response.id.startsWith('custom:'))
 }
@@ -80,14 +84,13 @@ async function choose(candidate=false,folder?:boolean) {
   try {
     const response=await pick(current,candidate,folder)
     const multiple=folder!==undefined
-    if (request!==generation) {
-      if (response) void cancelStage(current,response.review,multiple).catch(()=>{})
-      return
-    }
+    if (request!==generation && response) void cancelStage(current,response.review,multiple).catch(()=>{})
+    if (request!==generation) return
     if (!response) {reporting.value=t('已取消文件选择。','File selection cancelled.');return}
-    if (!validSelection(response,current.scope,multiple)) {
-      if (response.review) await cancelStage(current,response.review,multiple)
-      failed.value=props.iconsOnly?t('此处仅接收自定义 SVG，其余文件请从设置导入。','Only project SVGs belong here. Use Settings for other formats.'):explain('INVALID')
+    const accepted=validSelection(response,current.scope,multiple)
+    if (!accepted && response.review) await cancelStage(current,response.review,multiple)
+    if (!accepted) {
+      failed.value=props.iconsOnly?t('此处仅接收自定义 SVG，其余文件请从「私有库与来源」导入。','Use Private library & sources for formats other than SVG.'):explain('INVALID')
       return
     }
     endpoint=current
@@ -118,6 +121,12 @@ function changed(current:Target) {
   libraryRevision.value++
   if(current.scope==='project')assetRevision.value++
 }
+async function cancel(current:Target,item:Preview|Batch,request:number) {
+  const result=await cancelStage(current,item.review,'items' in item)
+  if (request!==generation) return
+  if (result.status!=='cancelled') throw Error('Invalid receipt')
+  reporting.value=t('已取消暂存，原有资产未改变。','Staging cancelled. Existing assets are unchanged.')
+}
 async function act(commit:boolean) {
   const current=endpoint
   const item=selection.value
@@ -131,12 +140,8 @@ async function act(commit:boolean) {
   if (commit) {writing.value=true;committing=true}
   try {
     if (commit) await save(current,item,request)
-    else {
-      const result=await cancelStage(current,item.review,'items' in item)
-      if (request!==generation) return
-      if (result.status!=='cancelled') throw Error('Invalid receipt')
-      reporting.value=t('已取消暂存，原有资产未改变。','Staging cancelled. Existing assets are unchanged.')
-    }
+    else await cancel(current,item,request)
+    if(request!==generation)return
     selection.value=undefined
     endpoint=undefined
     approved.value=false
@@ -192,6 +197,7 @@ async function copyMaterial(){
       </label>
       <label>{{t('作者或权利人','Author or rights holder')}}
         <input v-model="author" data-intake-author maxlength="256" :disabled="pending" autocomplete="off">
+        <span v-if="localPath.test(author)" role="alert">{{t('请填写署名，不要包含本机路径。','Use an author name without a local path.')}}</span>
       </label>
       <label>{{t('使用依据','Permission')}}
         <select v-model="license" data-intake-license :disabled="pending">
@@ -203,13 +209,13 @@ async function copyMaterial(){
       <label v-if="license && license!=='owned'">{{t('粘贴含上述署名的完整许可（限 64 KiB）','Full license with attribution (64 KiB max)')}}
         <textarea v-model="notice" data-intake-notice rows="4" maxlength="65536" :disabled="pending"/>
       </label>
-      <UiButton data-intake-choose :disabled="!name || !valid || pending || !allowed" @click="choose()">
-        <ToolIcon name="folder" />{{t('选择本地文件并预审','Choose file and review')}}
-      </UiButton>
       <div v-if="!iconsOnly" class="actions">
-        <UiButton variant="secondary" data-intake-files :disabled="!valid || pending || !allowed" @click="choose(false,false)">{{t('选择多个文件','Choose files')}}</UiButton>
-        <UiButton variant="secondary" data-intake-folder :disabled="!valid || pending || !allowed" @click="choose(false,true)">{{t('选择本地文件夹','Choose folder')}}</UiButton>
+        <UiButton data-intake-files :disabled="!valid || pending || !allowed" @click="choose(false,false)">{{t('选择多个文件','Choose files')}}</UiButton>
+        <UiButton data-intake-folder :disabled="!valid || pending || !allowed" @click="choose(false,true)"><ToolIcon name="folder" />{{t('选择本地文件夹','Choose folder')}}</UiButton>
       </div>
+      <UiButton data-intake-choose :variant="iconsOnly?'primary':'secondary'" :disabled="!name || !valid || pending || !allowed" @click="choose()">
+        {{t('选择单个文件并预审','Choose one file and review')}}
+      </UiButton>
     </template>
     <template v-else>
       <section data-intake-preview :data-status="preview.status">

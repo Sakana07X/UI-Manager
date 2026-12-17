@@ -25,8 +25,9 @@ function desktop() {
     const offlineRelease = window.unavailable ? {unavailable:true,current:null,staged:[]} :
       {current:'0.1.2',previous:'0.1.1',staged:['0.1.1','0.1.2'],
       rollbackAvailable:true,cliBackupAvailable:true}
-    return {appVersion:'0.1.0',sourceId:'ABC123DEF456',project:null,updates:'unconfigured',
+    return {appVersion:'0.1.0',sourceId:'ABC123DEF456',project:null,updates:window.feedState ?? 'unconfigured',
       updateInfo:{mode:configured?'configured':'offline-only',pubkeyConfigured:configured,
+        pubkey:'sample-key-material',fingerprint:'sample-fingerprint-value',
         pubkeyInvalid:!!window.invalidKey,endpointsCount:window.feed?1:0,
         requireSignedVersion:true,offlineRelease}}
   }}}
@@ -46,6 +47,8 @@ async function open(page, url, native) {
   assert.equal(await center.getByRole('alert').count(),0)
   assert.equal(await page.locator('.settings-open').getAttribute('aria-current'),'page')
   assert.equal(await page.locator('[data-source-id]').count(),Number(native))
+  assert.doesNotMatch(await settings.locator('[data-slot=appearance]').innerText(),/0\.1\.0|ABC123DEF456|更新|version|updates/i)
+  assert.doesNotMatch(await center.innerText(),/公钥|密钥|指纹|public key|pubkey|fingerprint|sample-key-material/i)
   return center
 }
 
@@ -79,6 +82,7 @@ async function inspect(page, center) {
   await page.evaluate(() => { window.bundle.signatureStatus='verified' })
   await button.click()
   await result.getByText('Signature verified').waitFor()
+  assert.doesNotMatch(await center.innerText(),/公钥|密钥|指纹|public key|pubkey|fingerprint|sample-key-material/i)
   assert.equal(await result.getByRole('alert').count(),0)
   await page.evaluate(() => { window.bundle.filesComplete=false })
   await button.click()
@@ -90,6 +94,18 @@ async function inspect(page, center) {
   assert.doesNotMatch(await center.innerText(),/private details|0\.1\.3/)
   const calls = await page.evaluate(() => window.calls.filter(([cmd])=>cmd!=='desktop_status'))
   assert.deepEqual(calls,Array(6).fill(['desktop_update_inspect_offline']))
+}
+
+async function checkFeedSignature(page, center, button) {
+  await page.evaluate(()=>{ window.feedState='invalid' })
+  await button.click()
+  await checkWarning(center,'Feed signature verification failed. Do not install updates.')
+  await page.evaluate(()=>{ window.feedState='verified' })
+  await button.click()
+  await center.getByText('Signature verified').waitFor()
+  assert.equal(await center.getByRole('alert').count(),0)
+  assert.doesNotMatch(await center.innerText(),/公钥|密钥|指纹|public key|pubkey|fingerprint|sample-key-material/i)
+  await page.evaluate(()=>{ window.feedState='unconfigured' })
 }
 
 async function refresh(page, center) {
@@ -118,6 +134,7 @@ async function refresh(page, center) {
   await center.getByText('Signed feed configured').waitFor()
   assert.equal(await center.getByRole('alert').count(),0)
   assert.equal(await page.getByText('Signed feed configured',{exact:true}).count(),1)
+  await checkFeedSignature(page,center,button)
   await page.evaluate(()=>{ window.unavailable=true })
   await button.click()
   await center.getByText(/Local release status unavailable/).waitFor()
