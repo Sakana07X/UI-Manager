@@ -79,12 +79,29 @@ fn rollback_ready(root: &Path, id: &str) -> io::Result<bool> {
     let file = root.join("manifest.json");
     check_path(&registry)?;
     check_path(&file)?;
-    let signature = select(root, "manifest.json.sig", "manifest.sig")?;
+    let signature = root.join("manifest.sig");
+    check_path(&signature)?;
     if !registry.is_dir() || !file.is_file() || !signature.is_file() {
         return Ok(false);
     }
     let previous = manifest(&capped(&file, 512 * 1024)?)?;
-    Ok(previous.version == id && !previous.files.is_empty() && capped(&signature, 64)?.len() == 64)
+    if previous.version != id
+        || capped(&signature, 64)?.len() != 64
+        || archive::readable_inventory(&previous).is_err()
+    {
+        return Ok(false);
+    }
+    for spec in previous.files {
+        let mut asset = root.to_path_buf();
+        for part in spec.path.split('/') {
+            asset.push(part);
+            check_path(&asset)?;
+        }
+        if !asset.is_file() {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Read the release pointers without creating directories, locking or activating anything.

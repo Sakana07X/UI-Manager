@@ -9,19 +9,20 @@ use std::fs;
 fn inspection_checks_files_and_separates_trust_from_completeness() {
     use super::super::{inspect_offline, status::inspect};
     let f = Fixture::new();
-    let previous = f.install(&current());
+    let prev = f.install(&current());
     f.upgrade().unwrap();
     let available = || super::super::status(f.home()).unwrap()["rollbackAvailable"] == true;
     assert!(available());
-    fs::remove_file(previous.join("manifest.sig")).unwrap();
+    let (sig, alt) = (prev.join("manifest.sig"), prev.join("manifest.json.sig"));
+    fs::rename(&sig, &alt).unwrap();
+    assert!(!available());
+    fs::rename(alt, sig).unwrap();
+    fs::remove_file(prev.join(ENGINE)).unwrap();
     assert!(!available());
     let dir = f.home().join("offline");
-    let summary = inspect_offline(&dir).unwrap();
-    assert_eq!(
-        summary,
-        json!({"version":NEW, "channel":"stable", "artifactCount":4,
-        "filesComplete":true, "signatureStatus":"no-trust-root"})
-    );
+    let summary = json!({"version":NEW, "channel":"stable", "artifactCount":4,
+        "filesComplete":true, "signatureStatus":"no-trust-root"});
+    assert_eq!(inspect_offline(&dir).unwrap(), summary);
     fs::rename(dir.join("manifest.sig"), dir.join("manifest.json.sig")).unwrap();
     assert_eq!(inspect_offline(&dir).unwrap(), summary);
     let checked = |key| inspect(&dir, Some(key)).unwrap()["signatureStatus"].clone();

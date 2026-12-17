@@ -98,7 +98,7 @@ pub(super) fn verify_previous(root: &Path, m: &Manifest) -> io::Result<()> {
     verify_files(root, m)
 }
 // Historical catalogs are read-only. New installs still require the current inventory.
-pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
+pub(super) fn readable_inventory(m: &Manifest) -> io::Result<()> {
     let previous = |f: &&FileSpec| {
         f.path == EXTENDED
             && matches!(
@@ -106,7 +106,10 @@ pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
                 NINETEEN_SHA256 | inventory::TWENTY_SHA256 | inventory::UNMAPPED_SHA256
             )
     };
-    check_inventory(m, m.files.iter().find(previous))?;
+    check_inventory(m, m.files.iter().find(previous))
+}
+pub(super) fn verify_readable(root: &Path, m: &Manifest) -> io::Result<()> {
+    readable_inventory(m)?;
     preflight(root, m)
 }
 pub fn verify(root: &Path, m: &Manifest) -> io::Result<()> {
