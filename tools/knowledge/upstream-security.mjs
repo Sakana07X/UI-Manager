@@ -130,11 +130,18 @@ export function normalizeLicense(value) {
   return SPDX_EXPRESSION.test(text) ? text.toLowerCase() : null
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function replaceSecret(text, secret) {
+  if (typeof secret !== 'string' || secret.length < 4) return text
+  return text.replace(new RegExp(escapeRegExp(secret), 'gi'), '[redacted]')
+}
+
 function applyPatterns(input, secrets = []) {
   let text = input instanceof Error ? input.message : String(input ?? '')
-  for (const secret of secrets) {
-    if (typeof secret === 'string' && secret.length >= 4) text = text.split(secret).join('[redacted]')
-  }
+  for (const secret of secrets) text = replaceSecret(text, secret)
   for (const [pattern, replacement] of SECRET_PATTERNS) text = text.replace(pattern, replacement)
   return text
 }

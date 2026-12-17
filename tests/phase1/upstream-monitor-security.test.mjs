@@ -23,6 +23,16 @@ function miniBaseline(license = 'MIT') {
   }
 }
 
+function iconBaseline(packageName, sourceId) {
+  return {
+    sources: [],
+    icons: [{
+      kind: 'npm', sourceId, upstreamRef: packageName + '@1.0.0', package: packageName, version: '1.0.0',
+      licensePath: 'registry/core/shared/icons/licenses/' + sourceId + '.txt', license: 'MIT',
+    }],
+  }
+}
+
 test('host allowlist rejects unsafe URLs and invalid repository or package names', () => {
   const valid = ['https://api.github.com/repos/a/b', 'https://registry.npmjs.org/%40iconify-json%2Flucide/latest']
   for (const url of valid) assert.equal(assertAllowedUrl(url), url)
@@ -128,6 +138,53 @@ test('partial GitHub observation preserves license drift as blocking', async () 
   assert.equal(partialNoDrift.results[0].status, 'fetch-error')
   assert.equal(partialNoDrift.blocking, false)
   assert.equal(partialNoDrift.needsReview, true)
+})
+
+test('npm partial observations preserve license drift when version is missing or invalid', async () => {
+  const baseline = {
+    sources: [],
+    icons: [
+      ...iconBaseline('@iconify-json/a', 'missing-version').icons,
+      ...iconBaseline('@iconify-json/b', 'invalid-version').icons,
+    ],
+  }
+  const mock = async url => {
+    if (url.endsWith('/%40iconify-json%2Fa/latest')) return response(200, { license: 'GPL-3.0-only' })
+    if (url.endsWith('/%40iconify-json%2Fb/latest')) return response(200, { version: 'bad', license: 'GPL-3.0-only' })
+    return response(404, {})
+  }
+  const snapshot = await collectLiveSnapshot(baseline, { fetchImpl: mock, token: fakeToken })
+  assert.equal(snapshot.icons['missing-version'].status, 'partial')
+  assert.equal(snapshot.icons['missing-version'].license, 'gpl-3.0-only')
+  assert.match(snapshot.icons['missing-version'].error, /version/i)
+  assert.equal(snapshot.icons['invalid-version'].status, 'partial')
+  const result = compareUpstream(baseline, snapshot)
+  assert.equal(result.results[0].status, 'license-drift')
+  assert.equal(result.results[1].status, 'license-drift')
+  assert.match(result.results[0].error, /version/i)
+  assert.equal(result.blocking, true)
+  assert.match(renderMarkdownReport(result), /## license-drift \(2\)/)
+})
+
+test('mixed-case opaque token in license is redacted across the whole chain', async () => {
+  const mixed = 'AbCdEfGhIjKlMnOpQrStUvWx'
+  const baseline = iconBaseline('@iconify-json/demo', 'demo')
+  const mock = async () => response(200, { version: '1.0.0', license: mixed })
+  const snapshot = await collectLiveSnapshot(baseline, { fetchImpl: mock, token: mixed })
+  assert.equal(sanitizeText(mixed.toLowerCase(), [mixed]), '[redacted]')
+  const snapshotText = JSON.stringify(snapshot)
+  assert.ok(!snapshotText.includes(mixed) && !snapshotText.includes(mixed.toLowerCase()))
+  assert.equal(snapshot.icons.demo.license, '[redacted]')
+  const result = compareUpstream(baseline, snapshot)
+  assert.equal(result.results[0].status, 'license-drift')
+  assert.equal(result.blocking, true)
+  const outputs = [
+    JSON.stringify(result), renderMarkdownReport(result, [mixed]), renderJsonReport(result, [mixed]),
+    renderMarkdownReport(result), renderJsonReport(result),
+  ]
+  for (const text of outputs) {
+    assert.ok(!text.includes(mixed) && !text.includes(mixed.toLowerCase()))
+  }
 })
 
 test('observations require explicit ok status and surface fetch failures', () => {

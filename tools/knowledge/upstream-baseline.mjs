@@ -15,12 +15,33 @@ const ICON_RULES = new Map([
   ['heroicons', { sourceId: 'heroicons', license: 'MIT', header: 'MIT License', marker: MIT_GRANT }],
 ])
 
-function readJson(path, label) {
-  const stat = lstatSync(path, { throwIfNoEntry: false })
-  if (!stat || stat.isSymbolicLink() || !stat.isFile()) throw new Error(label + ': expected a regular file')
-  if (stat.size > 4 * 1024 * 1024) throw new Error(label + ': file is too large')
+function verifiedPath(root, relative, kind, label) {
+  const parts = relative.split('/')
+  let current = root
+  for (let index = 0; index < parts.length; index += 1) {
+    current = join(current, parts[index])
+    const stat = lstatSync(current, { throwIfNoEntry: false })
+    const last = index === parts.length - 1
+    const expectDirectory = !last || kind === 'dir'
+    if (!stat || stat.isSymbolicLink() || (expectDirectory ? !stat.isDirectory() : !stat.isFile())) {
+      throw new Error(label + ': invalid or linked path')
+    }
+  }
+  if (!resolve(current).startsWith(resolve(root) + sep)) throw new Error(label + ': path escapes root')
+  return current
+}
+
+function readVerifiedFile(root, relative, label) {
+  const current = verifiedPath(root, relative, 'file', label)
+  const size = lstatSync(current).size
+  if (size === 0 || size > 1024 * 1024) throw new Error(label + ': file size is invalid')
+  return readFileSync(current, 'utf8')
+}
+
+function readJson(root, relative, label) {
+  const text = readVerifiedFile(root, relative, label)
   try {
-    return JSON.parse(readFileSync(path, 'utf8'))
+    return JSON.parse(text)
   } catch {
     throw new Error(label + ': invalid JSON')
   }
@@ -51,13 +72,14 @@ function validateSource(directory, manifest) {
 }
 
 function loadSources(root) {
-  const base = join(root, 'packages/design-knowledge/extensions')
-  const directories = readdirSync(base, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !entry.isSymbolicLink())
+  const base = 'packages/design-knowledge/extensions'
+  const directory = verifiedPath(root, base, 'dir', 'extension directory')
+  const entries = readdirSync(directory, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() || entry.isSymbolicLink())
     .map(entry => entry.name)
     .sort()
-  const sources = directories.map(name =>
-    validateSource(name, readJson(join(base, name, 'manifest.json'), 'manifest ' + name)))
+  const sources = entries.map(name =>
+    validateSource(name, readJson(root, base + '/' + name + '/manifest.json', 'manifest ' + name)))
   if (sources.length !== 20) throw new Error('Expected 20 public extension sources, found ' + sources.length)
   if (new Set(sources.map(source => source.id)).size !== sources.length) throw new Error('Duplicate extension source id')
   return sources
@@ -72,23 +94,6 @@ export function resolveIconRule(sourceId, upstreamRef) {
   return {
     packageName: match[1], version: match[2], pack, rule, licensePath: LICENSE_DIR + '/' + pack + '.txt',
   }
-}
-
-function readVerifiedFile(root, relative, label) {
-  const parts = relative.split('/')
-  let current = root
-  for (let index = 0; index < parts.length; index += 1) {
-    current = join(current, parts[index])
-    const stat = lstatSync(current, { throwIfNoEntry: false })
-    const last = index === parts.length - 1
-    if (!stat || stat.isSymbolicLink() || (last ? !stat.isFile() : !stat.isDirectory())) {
-      throw new Error(label + ': invalid or linked path')
-    }
-  }
-  if (!resolve(current).startsWith(resolve(root) + sep)) throw new Error(label + ': path escapes root')
-  const size = lstatSync(current).size
-  if (size === 0 || size > 1024 * 1024) throw new Error(label + ': file size is invalid')
-  return readFileSync(current, 'utf8')
 }
 
 function verifyLicenseText(rule, text, sourceId) {
@@ -118,7 +123,7 @@ function validateIcon(entry, root) {
 }
 
 function loadIcons(root) {
-  const lock = readJson(join(root, 'registry/public-icons.lock.json'), 'public icon lock')
+  const lock = readJson(root, 'registry/public-icons.lock.json', 'public icon lock')
   if (!Array.isArray(lock?.entries)) throw new Error('Public icon lock is missing entries')
   const icons = lock.entries.map(entry => validateIcon(entry, root))
   if (icons.length !== 4) throw new Error('Expected 4 public icon packages, found ' + icons.length)

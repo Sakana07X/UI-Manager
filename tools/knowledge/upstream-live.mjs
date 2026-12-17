@@ -99,9 +99,13 @@ export async function fetchGitHubObservation(source, options = {}) {
 export async function fetchNpmObservation(icon, options = {}) {
   const name = validatePackageName(icon.package)
   const metadata = await fetchJson(npmLatestUrl(name), options)
+  const license = extractLicense(metadata?.license)
   const version = extractVersion(metadata?.version)
-  if (!version) throw new Error('Upstream npm version is invalid')
-  return { status: 'ok', version, license: extractLicense(metadata?.license) }
+  if (version) return { status: 'ok', version, license }
+  const error = new Error('Upstream npm version is invalid')
+  if (!license) throw error
+  const secrets = typeof options.token === 'string' ? [options.token] : []
+  return { status: 'partial', license, error: sanitizeText(error, secrets) || 'Upstream npm version is invalid' }
 }
 
 async function mapPool(items, limit, worker) {
@@ -124,12 +128,20 @@ function resolveConcurrency(value) {
   return Math.min(value, 12)
 }
 
+function sanitizeObservation(observation, secrets) {
+  const clean = { ...observation }
+  for (const key of ['license', 'defaultBranch', 'version', 'error']) {
+    if (typeof clean[key] === 'string') clean[key] = sanitizeText(clean[key], secrets)
+  }
+  return clean
+}
+
 export async function collectLiveSnapshot(baseline, options = {}) {
   const token = typeof options.token === 'string' ? options.token : ''
   const shared = { ...options, token }
   const safe = async (worker, item) => {
     try {
-      return await worker(item, shared)
+      return sanitizeObservation(await worker(item, shared), [token])
     } catch (error) {
       return { status: 'fetch-error', error: sanitizeText(error, [token]) || 'Upstream request failed' }
     }

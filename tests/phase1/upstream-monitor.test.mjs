@@ -121,6 +121,21 @@ test('baseline rejects linked icon license parent directories', t => {
   assert.throws(() => loadBaseline(dir), /invalid or linked path/)
 })
 
+test('baseline rejects linked extension or lock parent paths', t => {
+  const dir = makeBaselineRoot(t)
+  const packages = join(dir, 'packages')
+  const movedPackages = join(dir, 'packages-real')
+  renameSync(packages, movedPackages)
+  symlinkSync(movedPackages, packages, process.platform === 'win32' ? 'junction' : 'dir')
+  assert.throws(() => loadBaseline(dir), /invalid or linked path/)
+  const second = makeBaselineRoot(t)
+  const registry = join(second, 'registry')
+  const movedRegistry = join(second, 'registry-real')
+  renameSync(registry, movedRegistry)
+  symlinkSync(movedRegistry, registry, process.platform === 'win32' ? 'junction' : 'dir')
+  assert.throws(() => loadBaseline(second), /invalid or linked path/)
+})
+
 test('compareUpstream classifies all four statuses', () => {
   const snapshot = mixedSnapshot()
   const result = compareUpstream(baseline, snapshot)
