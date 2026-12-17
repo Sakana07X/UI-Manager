@@ -6,6 +6,53 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" sizes="256x256" href="/src/assets/ui-manager-logo.png">
   <title>UI-Manager</title>
+  <script>
+    (() => {
+      let mode
+      try {
+        const prefs = JSON.parse(localStorage.getItem('ui-manager:workbench:v1') || '{}')
+        mode = [prefs.appearance, prefs.theme].find(v => ['light','dark','system'].includes(v))
+        if (!mode && typeof prefs.dark === 'boolean') mode = prefs.dark ? 'dark' : 'light'
+      } catch {}
+      const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      document.querySelector('meta[name=color-scheme]').content = dark ? 'dark' : 'light'
+    })()
+  </script>
+  <style>
+    html { --boot-bg:#f5f7fa; --boot-ink:#2457b8; --boot-pane:#fff; background:var(--boot-bg) }
+    html[data-theme=dark] { --boot-bg:#10151e; --boot-ink:#91b9ff; --boot-pane:#0e192b }
+    [data-ui-brand] { color:var(--ink,var(--boot-ink)); --pane:var(--ui-text-inverse,var(--boot-pane)) }
+    #app-splash {
+      position:fixed; inset:0; z-index:100; display:grid; place-content:center; justify-items:center;
+      gap:1rem; background:var(--boot-bg); color:var(--boot-ink); font:650 1.125rem system-ui,sans-serif;
+      transition:opacity 220ms ease-out;
+    }
+    #app-splash svg {
+      animation:arrive 300ms cubic-bezier(.34,1.45,.64,1) both; border-radius:14px;
+      box-shadow:0 0 0 10px #ffffff12, 0 12px 30px #142d561f;
+    }
+    #app-splash[data-leaving] { opacity:0; pointer-events:none }
+    @keyframes arrive { from { opacity:0; transform:scale(.88) } to { opacity:1; transform:scale(1) } }
+    @media (prefers-reduced-motion:reduce), (forced-colors:active) {
+      #app-splash, #app-splash svg { animation:none; transition:none }
+    }
+    @media (forced-colors:active) {
+      [data-ui-brand] { forced-color-adjust:none; color:CanvasText; --pane:Canvas }
+    }
+  </style>
 </head>
-<body><div id="app"></div><script type="module" src="/src/main.ts"></script></body>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="brand-mark" viewBox="0 0 28 28">
+      <rect width="28" height="28" rx="7" fill="currentColor" />
+      <path fill="var(--pane)" d="M5 5h18v4H5zM5 11h5v12H5zM12 11h11v7H12zM12 20h8v3h-8z" />
+    </symbol>
+  </svg>
+  <div id="app-splash" aria-hidden="true">
+    <svg width="60" height="60" data-ui-brand><use href="#brand-mark" /></svg>
+    UI-Manager
+  </div>
+  <script>setTimeout(() => document.getElementById('app-splash')?.remove(), 1200)</script>
+  <div id="app"></div><script type="module" src="/src/main.ts"></script></body>
 </html>

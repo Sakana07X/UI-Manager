@@ -36,16 +36,16 @@ async function open(page, url, native) {
   if (native) await page.addInitScript(desktop)
   await page.goto(url)
   await page.locator('.settings-open').press('Enter')
-  const dialog = page.getByRole('dialog')
+  const settings = page.locator('[data-page=settings]')
   if (native) {
-    await dialog.locator('[data-source-id]').waitFor()
-    await dialog.getByRole('radio',{name:'English'}).check()
+    await settings.locator('[data-source-id]').waitFor()
+    await settings.getByRole('radio',{name:'English'}).check()
   }
-  await dialog.locator('[data-updates-open]').press('Space')
-  const center = dialog.locator('[data-update-center]')
+  const center = settings.locator('[data-update-center]')
   await center.getByText(native?'Offline only':'仅离线').waitFor()
   assert.equal(await center.getByRole('alert').count(),0)
-  assert.equal(await dialog.locator('[data-updates-open]').getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('.settings-open').getAttribute('aria-current'),'page')
+  assert.equal(await page.locator('[data-source-id]').count(),Number(native))
   return center
 }
 
@@ -55,8 +55,7 @@ async function checkWarning(container, message) {
   assert.equal(await alert.innerText(),message)
   assert(await alert.evaluate(el => {
     const bounds = el.getBoundingClientRect()
-    const dialog = el.closest('dialog').getBoundingClientRect()
-    return bounds.top >= dialog.top && bounds.bottom <= dialog.bottom
+    return bounds.top >= document.querySelector('.workspace-bar').getBoundingClientRect().bottom && bounds.bottom <= innerHeight
   }))
 }
 
@@ -118,10 +117,7 @@ async function refresh(page, center) {
   await button.click()
   await center.getByText('Signed feed configured').waitFor()
   assert.equal(await center.getByRole('alert').count(),0)
-  const dialog = page.getByRole('dialog')
-  await dialog.getByRole('button',{name:'Appearance & theme'}).click()
-  await dialog.getByText('Signed feed configured.',{exact:true}).waitFor()
-  await dialog.locator('[data-updates-open]').click()
+  assert.equal(await page.getByText('Signed feed configured',{exact:true}).count(),1)
   await page.evaluate(()=>{ window.unavailable=true })
   await button.click()
   await center.getByText(/Local release status unavailable/).waitFor()
@@ -149,9 +145,9 @@ async function exercise(browser, url, native) {
     assert.equal(await center.locator('button:disabled').count(),2)
     await center.getByText(/请在桌面端/).waitFor()
   }
-  assert(await page.getByRole('dialog').evaluate(el => el.scrollWidth <= el.clientWidth))
-  await page.keyboard.press('Escape')
-  await page.getByRole('dialog').waitFor({state:'hidden'})
+  assert(await page.locator('[data-page=settings]').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await page.locator('#primary-rail a[href$="/connect"]').press('Enter')
+  await center.waitFor({state:'detached'})
   assert.deepEqual(failures,[])
   await page.close()
 }

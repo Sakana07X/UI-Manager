@@ -67,7 +67,7 @@ function relativePath(row:Entry) {
         <h2>{{t('本地私有','Local private')}}</h2>
         <p>{{native?privateWarning[lang]:t('请在桌面应用中查看和导入私有资产。','View and import private assets in the desktop app.')}}</p>
       </div>
-      <UiButton v-if="native" data-private-import aria-haspopup="dialog" @click="$emit('open')">{{t('导入本地资产','Import local assets')}}</UiButton>
+      <UiButton v-if="native" data-private-import @click="$emit('open')">{{t('导入本地资产','Import local assets')}}</UiButton>
     </header>
     <template v-if="native">
       <div class="filters">

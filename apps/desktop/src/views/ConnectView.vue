@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, onDeactivated, ref, watch } from 'vue'
-import McpHelp from '../components/McpHelp.vue'
+import { computed } from 'vue'
 import WorkspaceGuide from '../components/WorkspaceGuide.vue'
 import { useRoute } from 'vue-router'
 import { UiButton, UiCard } from '@ui-manager/components'
@@ -9,44 +8,31 @@ import ConnectLayout from '../ui-gen/connect.layout.vue'
 import ProjectPages from '../components/ClientLab.vue'
 import Diagnostics from '../components/Diagnostics.vue'
 import ActivityPanel from '../components/ActivityPanel.vue'
-import TaskUsage from '../components/TaskUsage.vue'
 import ExpertDetails from '../components/ExpertDetails.vue'
 import { expert, t } from '../preferences'
 import { chooseProject, choosing, dirty, native, project, projectError, recoveryNeeded, validInitialFiles } from '../host'
 const route = useRoute()
-const agentOpen = ref(false)
 const setupFiles = computed(() => {
   const plan = project.value
   return plan && !plan.ready && validInitialFiles(plan,plan.setup?.files,true) ? plan.setup!.files : undefined
 })
-const trigger = ref<HTMLButtonElement>()
-function closeAgent() {
-  agentOpen.value = false
-  trigger.value?.focus()
-}
-watch([() => project.value?.id, () => project.value?.revision, () => project.value?.ready,
-  () => project.value?.readOnly, choosing, () => route.name], () => {agentOpen.value = false})
-onDeactivated(() => {agentOpen.value = false})
 </script>
 
 <template>
   <section class="project-home" :data-project-state="!project ? 'empty' : project.ready ? 'ready' : 'setup'">
     <header class="intro">
       <h1>{{ t('项目工作区','Workspace') }}</h1>
-      <button type="button" ref="trigger" data-connect-agent :aria-expanded="agentOpen"
-        :aria-controls="agentOpen ? 'agent-setup' : undefined" :disabled="choosing"
-        @click="agentOpen=!agentOpen" @keydown.esc="closeAgent">
+      <RouterLink data-connect-agent to="/agent">
         <ToolIcon name="connect" size="1rem" />{{ t('连接 Agent','Connect agent') }}
-        <ToolIcon :name="agentOpen ? 'chevron-down' : 'chevron-right'" size=".875rem" />
-      </button>
+        <ToolIcon name="chevron-right" size=".875rem" />
+      </RouterLink>
       <WorkspaceGuide v-if="project?.ready && !project.readOnly && !recoveryNeeded" />
     </header>
-    <McpHelp v-if="agentOpen" @close="closeAgent" />
     <p v-if="!project?.ready && (route.name==='studio' || route.name==='review')" data-project-next role="status" class="studio-note">
-      {{ route.name==='studio' ? t('打开项目并完成接入后，将自动进入页面编排。','Open and set up a project to continue to Studio.')
+      {{ route.name==='studio' ? t('打开项目并完成接入后，将自动进入页面工作台。','Open and set up a project to continue to Studio.')
         : t('打开项目并完成接入后，将自动进入结构预览与批注。','Open and set up a project to preview and annotate pages.') }}
     </p>
-    <p v-if="dirty" role="status">{{ t('请先在页面编排中同步或放弃当前修改，再切换项目。','Sync or discard your changes in Studio before switching projects.') }}</p>
+    <p v-if="dirty" role="status">{{ t('请先在页面工作台中同步或放弃当前修改，再切换项目。','Sync or discard your changes in Studio before switching projects.') }}</p>
     <p v-if="projectError==='cancelled'" role="status" data-project-cancelled>{{ t('已取消，项目未修改。','Cancelled. Project unchanged.') }}</p>
     <p v-else-if="projectError" role="alert" class="project-error">
       {{ projectError === 'setup'
@@ -131,13 +117,11 @@ onDeactivated(() => {agentOpen.value = false})
       <h2>{{ t('此项目以只读方式打开','This project is read-only') }}</h2>
       <p>{{ t('锁文件引用了已停用的设计资产。未替换资产或重新生成页面。请先备份，在副本中审阅并迁移依赖。','The lock references retired design assets. Nothing was replaced or regenerated. Back up the project and review dependencies in a copy before migrating.') }}</p>
       <ul><li v-for="asset in project.retiredAssets" :key="asset"><code>{{ asset }}</code></li></ul>
-      <RouterLink to="/review">{{t('查看已有批注','Read existing notes')}}</RouterLink>
     </UiCard>
     <ConnectLayout v-else>
       <template #diagnostics><Diagnostics /></template>
       <template #clients><ProjectPages /></template>
       <template #activity><ActivityPanel /></template>
-      <template #usage><TaskUsage /></template>
     </ConnectLayout>
     <ExpertDetails v-if="expert && !project?.readOnly" />
   </section>
@@ -200,14 +184,13 @@ onDeactivated(() => {agentOpen.value = false})
   .project-starter .actions { display: grid; grid-template-columns: minmax(0, 1fr); margin-inline: auto; max-inline-size: 17rem }
 }
 @media (pointer: coarse) {
-  .project-starter a, .intro button { min-block-size: 44px }
+  .project-starter a, [data-connect-agent] { min-block-size: 44px }
 }
 [data-connect-agent] {
-  display:inline-flex; align-items:center; gap:.375rem; padding:.25rem .625rem; min-block-size:2rem;
+  display:inline-flex; text-decoration:none; align-items:center; gap:.375rem; padding:.25rem .625rem; min-block-size:2rem;
   color:var(--ui-brand); font-weight:600; font-size:.875rem; border-radius:var(--ui-control-radius);
   border:1px solid var(--rule); background:var(--ui-bg-surface)
 }
-[data-connect-agent]:hover, [data-connect-agent]:focus-visible, [data-connect-agent]:active,
-[data-connect-agent][aria-expanded=true] { background:var(--accent-wash) }
+[data-connect-agent]:hover, [data-connect-agent]:focus-visible, [data-connect-agent]:active { background:var(--accent-wash) }
 @media(max-width:25rem) { [data-connect-agent] { font-size:.8125rem; padding-inline:.4rem; gap:.25rem } }
 </style>

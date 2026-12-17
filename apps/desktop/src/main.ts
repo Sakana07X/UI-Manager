@@ -21,3 +21,12 @@ const router = createRouter({
   scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 })
 createApp(App).use(router).mount('#app')
+void router.isReady().then(() => {
+  const splash = document.getElementById('app-splash')
+  if (!splash) return
+  if (matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) return splash.remove()
+  setTimeout(() => {
+    splash.dataset.leaving = 'true'
+    setTimeout(() => splash.remove(), 220)
+  }, Math.max(0, 200 - performance.now()))
+})

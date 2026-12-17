@@ -1,4 +1,4 @@
-/* ui-manager sha256:9fc7e7925185d3eea08f2d073aa0c79a8bcf589f1b04945df60e8fb6947f2999 */
+/* ui-manager sha256:52a23518a5e83ff64171db50b0de6429818081f1c849e72804fc1fe022db721a */
 .ui-shell { min-block-size: 100vh; min-block-size: 100dvh; view-transition-name: ui-shell; }
 .ui-page, .ui-row { display:grid; gap:var(--ui-gap); min-inline-size:0; }
 .ui-row { grid-template-columns:repeat(12,minmax(0,1fr)); }
@@ -10,3 +10,19 @@
   max-block-size:90dvh; padding-block-end:max(1.5rem, env(safe-area-inset-bottom));
   border-radius:1.25rem 1.25rem 0 0; } }
 @media (min-width:1024px) { .ui-row--tracks { grid-template-columns:var(--ui-cols); } .ui-row--tracks > .ui-block { grid-column:auto; } }
+.ui-page[data-layout-mode="workbench"] { box-sizing:border-box; inline-size:100%; max-inline-size:none; }
+.ui-shell > main :has([data-layout-mode="workbench"]) { max-inline-size:none; }
+@media (min-width:1024px) {
+  :where(.ui-shell:has([data-layout-mode="workbench"])) { display:flex; flex-direction:column; }
+  .ui-shell:has([data-layout-mode="workbench"]) { block-size:100vh; block-size:100dvh; min-block-size:0; overflow:hidden; }
+  .ui-shell:has([data-layout-mode="workbench"]) > main { flex:1; align-self:stretch; min-block-size:0; min-inline-size:0; }
+  :where(.ui-shell:has([data-layout-mode="workbench"]) > nav) { max-block-size:40%; overflow-y:auto; }
+  .ui-shell > main :has([data-layout-mode="workbench"]) { block-size:100%; min-block-size:0; }
+  .ui-page[data-layout-mode="workbench"] { block-size:100%; min-block-size:0; overflow:hidden; }
+  .ui-page[data-layout-mode="workbench"], .ui-page[data-layout-mode="workbench"] .ui-region { grid-auto-rows:minmax(0,1fr); }
+  .ui-page[data-layout-mode="workbench"] :is(.ui-region,.ui-row,.ui-row--tracks) { align-items:stretch; min-block-size:0; }
+  .ui-page[data-layout-mode="workbench"] .ui-block { min-block-size:0; overflow-y:auto; overscroll-behavior:contain; }
+  .ui-page[data-layout-mode="workbench"] > [data-overlay] { display:contents; }
+}
+.ui-nav-group { display:grid; gap:var(--ui-gap); min-inline-size:0; overflow-wrap:anywhere; }
+.ui-nav-group-label { font-weight:600; }

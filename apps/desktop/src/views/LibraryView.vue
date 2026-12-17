@@ -79,7 +79,7 @@ async function returnToReference() {
               :aria-pressed="panel === mode.id" @click="show(mode.id)">{{ mode[lang] }}</button>
           </UiToolbar>
         </div>
-        <UiButton v-if="openPrivate" variant="secondary" data-library-private aria-haspopup="dialog" @click="openPrivate">
+        <UiButton v-if="openPrivate" variant="secondary" data-library-private @click="openPrivate">
           <ToolIcon name="folder" size="1rem" /> {{ t('私有库与收录','Private imports') }}
         </UiButton>
       </header>

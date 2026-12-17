@@ -9,7 +9,7 @@ import {build,preview} from 'vite'
 import {manifest,root} from '../../tools/quality/files.mjs'
 import {apply,changed,read} from './workbench.fixture.mjs'
 
-const ids = ['connect','studio','library','review']
+const ids = ['connect','studio','agent','library','sources','settings','review']
 const brief = '.ui-manager.json'
 const layout = 'src/ui-gen/connect.layout.vue'
 const generated = '.ui-manager/generated.json'
@@ -58,7 +58,7 @@ function verifyEdit(workspace,before) {
   }
   assert.deepEqual(after,expected)
   const source = readFileSync(join(workspace,layout),'utf8')
-  assert.deepEqual([...source.matchAll(/data-slot="([^"]+)"/g)].map(m => m[1]),['clients','diagnostics','activity','usage'])
+  assert.deepEqual([...source.matchAll(/data-slot="([^"]+)"/g)].map(m => m[1]),['clients','diagnostics','activity'])
   assert.equal(read(join(workspace,generated))['connect.layout.vue'],after[layout])
   return after
 }
@@ -255,7 +255,7 @@ async function render(project,doc) {
   }
 }
 
-test('desktop rebuild, Studio reorder, review, four production routes, CLI/stdio parity and undo',async t => {
+test('desktop rebuild, Studio reorder, review, seven production routes, CLI/stdio parity and undo',async t => {
   const project = desktop(t)
   const {cli,studio,workspace} = project
   const before = digest(workspace)
@@ -270,7 +270,14 @@ test('desktop rebuild, Studio reorder, review, four production routes, CLI/stdio
   const edited = verifyEdit(workspace,before)
   const doc = read(join(workspace,brief))
   assert.deepEqual(doc.pages.map(p => p.id),ids)
-  const [connect,studioPage,libraryPage,reviewPage] = doc.pages.map(p => p.regions.main)
+  assert.deepEqual(doc.appShell.navigation.map(n=>[n.route,n.group]),[
+    ['/connect','工作流'],['/studio','工作流'],['/agent','工作流'],['/library','资产库'],['/sources','资产库'],['/settings','系统'],
+  ])
+  for (const page of doc.pages) {
+    assert.ok(page.regions.main.flatMap(row=>row.blocks).every(b=>b.label?.trim()))
+    if(page.id!=='review')assert.equal(doc.appShell.navigation.find(n=>n.route===page.route).label,page.title)
+  }
+  const [connect,studioPage,,libraryPage,,,reviewPage] = doc.pages.map(p => p.regions.main)
   assert.deepEqual(connect.slice(0,2).map(row => row.blocks[0].id),['clients','diagnostics'])
   assert.deepEqual(studioPage[0].blocks.map(block => block.id),['tree','stage','properties'])
   assert.equal(studioPage[0].grid,'3+6+3')

@@ -73,8 +73,8 @@ async function canvas(page) {
     if(size===1280)await desktopColumns(page)
     assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth))
   }
-  await page.locator('[data-canvas-block=usage]').click()
-  assert.ok(await page.locator('[data-edit-block=usage]').evaluate(el=>el.open && el.contains(document.activeElement)))
+  await page.locator('[data-canvas-block=activity]').click()
+  assert.ok(await page.locator('[data-edit-block=activity]').evaluate(el=>el.open && el.contains(document.activeElement)))
   await page.locator('[data-edit-block=clients] summary').focus()
   assert.equal(await page.locator('[data-canvas-block=clients]').getAttribute('aria-pressed'),'true')
   await grid.click()
@@ -91,7 +91,7 @@ async function canvas(page) {
 async function desktopColumns(page) {
   const nav=page.locator('.studio-canvas').getByRole('navigation',{name:'相邻页示意'})
   assert.match(await nav.innerText(),/相邻页示意/)
-  assert.match(await page.locator('[data-canvas-block=activity]').innerText(),/8\/12/)
+  assert.match(await page.locator('[data-canvas-block=activity]').innerText(),/12\/12/)
   await page.locator('.pager button').last().click()
   await page.locator('[data-canvas-block=properties]').waitFor()
   assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth))

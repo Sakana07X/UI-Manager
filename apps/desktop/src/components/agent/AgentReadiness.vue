@@ -37,9 +37,9 @@ const next = computed(()=>{
 
 <template>
   <header>
-    <h2 id="agent-heading">{{ t('连接 Agent','Connect agent') }}
+    <h1 id="agent-heading">{{ t('连接 Agent','Connect agent') }}
       <small v-if="active">{{project?.name}} / {{selectedPage?.id}}</small>
-    </h2>
+    </h1>
     <strong v-if="active" data-agent-progress role="status">{{t('本地准备','Local setup')}} {{count}}/3</strong>
     <span data-agent-external="unverified">{{t('外部客户端未验证','External client unverified')}}</span>
   </header>
@@ -89,7 +89,7 @@ const next = computed(()=>{
 
 <style scoped>
 header {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
-h2 {display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .75rem;margin:0 auto 0 0;font-size:1.0625rem}
+h1 {display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .75rem;margin:0 auto 0 0;font-size:clamp(var(--ui-heading), 2.1vw, 1.625rem)}
 small,header span,dt,p {font-size:.8125rem;font-weight:400;color:var(--ui-text-secondary);line-height:1.5}
 header span,strong {border:1px solid var(--rule);border-radius:2rem;padding:.2rem .625rem;font-size:.8125rem;line-height:1.5}
 strong {background:var(--ui-brand-subtle);border-color:transparent;color:var(--ui-brand)}
@@ -109,7 +109,7 @@ label:hover {border-color:var(--ui-border-default)}
 label:has(:checked) {background:var(--ui-brand-subtle);border-color:var(--ui-brand)}
 label:has(:focus-visible) {outline:2px solid var(--ui-brand);outline-offset:2px}
 @media(max-width:40rem){
-  h2 {inline-size:100%}
+  h1 {inline-size:100%}
   dl,.methods {grid-template-columns:1fr;gap:.375rem}
   dl div {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem;padding:.5rem .625rem}
   dd {margin:0}

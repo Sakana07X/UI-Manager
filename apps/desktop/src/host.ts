@@ -68,7 +68,7 @@ export const context = shallowRef<Context>()
 export type SkillState = 'exact'|'new'|'conflict'
 export const diagnostics = shallowRef<{
   layoutDetail?:LayoutCheck; skillStatus?:{codex?:SkillState;dshApp?:SkillState}
-  checks:Partial<Record<'layout'|'lock'|'project'|'cli'|'mcp'|'writable',boolean>>
+  checkedAt:string; checks:Partial<Record<'layout'|'lock'|'project'|'cli'|'mcp'|'writable',boolean>>
 }>()
 export const contextBusy = ref(false)
 export const contextFailed = ref(false)

@@ -1,6 +1,5 @@
 .project-home { min-inline-size: 0 }
 .project-home .intro h1 { margin-inline-end: auto }
-.project-home :is(.activity-panel, [data-slot=usage] > .uic-card) { block-size: 100%; align-content: start }
 .project-home :is(.workspace-guide, .score, .check-help) { box-shadow: var(--surface-rim) }
 .project-home .uic-card:focus-within { border-color: color-mix(in oklab, var(--ink) 36%, var(--rule)) }
 @media (min-width: 70.01rem) and (max-height: 52rem) {
@@ -105,6 +104,7 @@
   font-size: var(--small);
 }
 .filter input { border: 0; padding: 0; inline-size: 100%; color: var(--ui-text-primary); background: transparent }
+html:has(.catalog .filter input:focus) { overflow-anchor:none }
 .filter:focus-within { outline: 2px solid var(--focus); outline-offset: 2px }
 .filter input:focus { outline: none }
 .options {
@@ -194,7 +194,7 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .project-home summary::before { transition: rotate var(--ease) }
   .checks > div { transition: background-color var(--ease) }
-  .project-home :is(.checks.expanded, .check-help, .starter-help[open] > p, .copy-sample) {
+  .project-home :is(.checks.expanded, .check-help, .starter-help[open] > p) {
     animation: field-unfold var(--ui-spring-md) var(--ease-out-expo);
   }
   @media (hover: hover) and (pointer: fine) {

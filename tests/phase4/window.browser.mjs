@@ -87,9 +87,9 @@ try {
       const toggle=page.getByRole('switch',{name:'专家模式'})
       await toggle.press('Space')
       assert(await toggle.isChecked())
-      await page.keyboard.press('Escape')
-      await page.getByRole('dialog').waitFor({state:'hidden'})
-      assert.equal(await page.locator('.rail-tools button').count(),2)
+      await page.locator('#primary-rail a[href$="/connect"]').press('Enter')
+      await toggle.waitFor({state:'detached'})
+      assert.equal(await page.locator('.rail-tools button').count(),1)
       assert.equal(await page.locator('[data-appearance-toggle]').count(),1)
     }
     assert.deepEqual(issues,[])

@@ -31,17 +31,38 @@
       {
         "id": "nav-connect",
         "label": "项目工作区",
-        "route": "/connect"
+        "route": "/connect",
+        "group": "工作流"
       },
       {
         "id": "nav-studio",
         "label": "页面工作台",
-        "route": "/studio"
+        "route": "/studio",
+        "group": "工作流"
+      },
+      {
+        "id": "nav-agent",
+        "label": "连接 Agent",
+        "route": "/agent",
+        "group": "工作流"
       },
       {
         "id": "nav-library",
         "label": "设计库",
-        "route": "/library"
+        "route": "/library",
+        "group": "资产库"
+      },
+      {
+        "id": "nav-sources",
+        "label": "私有库与来源",
+        "route": "/sources",
+        "group": "资产库"
+      },
+      {
+        "id": "nav-settings",
+        "label": "设置与更新",
+        "route": "/settings",
+        "group": "系统"
       }
     ],
     "persistentSlots": [
@@ -56,7 +77,7 @@
       "id": "connect",
       "route": "/connect",
       "view": "src/views/ConnectView.vue",
-      "title": "连接中心",
+      "title": "项目工作区",
       "shellMode": "default",
       "regions": {
         "main": [
@@ -66,7 +87,8 @@
               {
                 "id": "diagnostics",
                 "span": 12,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "工作区诊断"
               }
             ]
           },
@@ -76,61 +98,91 @@
               {
                 "id": "clients",
                 "span": 12,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "项目页面与绑定"
               }
             ]
           },
           {
-            "grid": "8+4",
+            "grid": "12",
             "blocks": [
               {
                 "id": "activity",
-                "span": 8,
-                "component": "ui-card"
-              },
-              {
-                "id": "usage",
-                "span": 4,
-                "component": "ui-card"
+                "span": 12,
+                "component": "ui-card",
+                "label": "最近活动"
               }
             ]
           }
         ]
       },
-      "overlays": []
+      "overlays": [],
+      "layoutMode": "document"
     },
     {
       "id": "studio",
       "route": "/studio",
       "view": "src/views/StudioView.vue",
-      "title": "页面编排",
+      "title": "页面工作台",
       "shellMode": "default",
       "regions": {
         "main": [
           {
             "grid": "3+6+3",
-            "columns": ["13.5rem", "minmax(0,1fr)", "15.5rem"],
+            "columns": [
+              "13.5rem",
+              "minmax(0,1fr)",
+              "15.5rem"
+            ],
             "blocks": [
               {
                 "id": "tree",
                 "span": 3,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "页面与区块"
               },
               {
                 "id": "stage",
                 "span": 6,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "主舞台"
               },
               {
                 "id": "properties",
                 "span": 3,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "属性检查器"
               }
             ]
           }
         ]
       },
-      "overlays": []
+      "overlays": [],
+      "layoutMode": "document"
+    },
+    {
+      "id": "agent",
+      "route": "/agent",
+      "view": "src/views/AgentView.vue",
+      "title": "连接 Agent",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "12",
+            "blocks": [
+              {
+                "id": "agent-guide",
+                "span": 12,
+                "component": "ui-card",
+                "label": "连接指南"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": [],
+      "layoutMode": "document"
     },
     {
       "id": "library",
@@ -146,7 +198,8 @@
               {
                 "id": "library-header",
                 "span": 12,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "设计库筛选"
               }
             ]
           },
@@ -156,19 +209,81 @@
               {
                 "id": "knowledge-library",
                 "span": 12,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "设计参考与素材"
               }
             ]
           }
         ]
       },
-      "overlays": []
+      "overlays": [],
+      "layoutMode": "document"
+    },
+    {
+      "id": "sources",
+      "route": "/sources",
+      "view": "src/views/SourcesView.vue",
+      "title": "私有库与来源",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "6+6",
+            "blocks": [
+              {
+                "id": "private-intake",
+                "span": 6,
+                "component": "ui-card",
+                "label": "私有素材收录"
+              },
+              {
+                "id": "official-sources",
+                "span": 6,
+                "component": "ui-card",
+                "label": "官方来源与许可"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": [],
+      "layoutMode": "workbench"
+    },
+    {
+      "id": "settings",
+      "route": "/settings",
+      "view": "src/views/SettingsView.vue",
+      "title": "设置与更新",
+      "shellMode": "default",
+      "regions": {
+        "main": [
+          {
+            "grid": "6+6",
+            "blocks": [
+              {
+                "id": "appearance",
+                "span": 6,
+                "component": "ui-card",
+                "label": "常规与外观"
+              },
+              {
+                "id": "updates",
+                "span": 6,
+                "component": "ui-card",
+                "label": "版本与更新"
+              }
+            ]
+          }
+        ]
+      },
+      "overlays": [],
+      "layoutMode": "document"
     },
     {
       "id": "review",
       "route": "/review",
       "view": "src/views/ReviewView.vue",
-      "title": "实景批注",
+      "title": "页面批注",
       "shellMode": "default",
       "regions": {
         "main": [
@@ -178,18 +293,21 @@
               {
                 "id": "preview-host",
                 "span": 8,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "页面预览"
               },
               {
                 "id": "review-panel",
                 "span": 4,
-                "component": "ui-card"
+                "component": "ui-card",
+                "label": "批注列表"
               }
             ]
           }
         ]
       },
-      "overlays": []
+      "overlays": [],
+      "layoutMode": "document"
     }
   ],
   "routeTransitions": {

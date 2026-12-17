@@ -200,6 +200,7 @@ export async function exerciseBindingBatch(browser,url,doc) {
       await page.goto(url+'/#/connect')
       await open.waitFor()
       await one('page-summary').waitFor()
+      await page.locator('#app-splash').waitFor({state:'detached'})
       await shot('workspace')
       evidence.hints={workspace:await placeholderSample(page.locator('.catalog .filter input'))}
       const summary=await one('page-summary').innerText()
@@ -748,7 +749,7 @@ export async function exerciseBindingBatch(browser,url,doc) {
       assert.ok(await page.locator('#page-title').evaluate(el=>el===document.activeElement))
       await one('connect-agent').press('Enter')
       await one('agent-probe').filter({hasText:'team-62'}).waitFor()
-      await one('connect-agent').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
+      await page.locator('#agent-heading').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
       await shot('agent')
       await page.locator('#primary-rail a[href$="/studio"]').press('Enter')
       await one('current-view').filter({hasText:'team-62/'}).waitFor()
@@ -818,7 +819,7 @@ export async function exerciseBindingBatch(browser,url,doc) {
       evidence.clearScrollDelta=await page.evaluate(y=>Math.round(window.scrollY-y),scrollBefore)
       const samples=[evidence.jumpSelection,evidence.returnSelection,evidence.clearedSelection]
       assert.ok(samples.every(s=>!s.stoleFocus&&s.clippedX<=1&&s.clippedY<=1),name+' '+JSON.stringify(samples))
-      assert.ok(Math.abs(evidence.clearScrollDelta)<=1,'Selecting a page must only scroll the list: '+evidence.clearScrollDelta)
+      assert.ok(Math.abs(evidence.clearScrollDelta)<=1,name+' selecting a page must only scroll the list: '+evidence.clearScrollDelta)
       await workspaceSearch.fill('team-14/')
       await workspaceSearch.press('Enter')
       await workspaceSearch.fill('')

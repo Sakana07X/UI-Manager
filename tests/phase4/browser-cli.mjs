@@ -5,7 +5,7 @@ import {execFile} from 'node:child_process'
 import {createHash,randomBytes} from 'node:crypto'
 import {existsSync,mkdirSync,readFileSync,writeFileSync,realpathSync,lstatSync,mkdtempSync} from 'node:fs'
 import {createServer} from 'node:http'
-import {join,dirname} from 'node:path'
+import {join,dirname,resolve} from 'node:path'
 import {promisify} from 'node:util'
 import {build} from 'vite'
 import {root,fixture} from './workbench.fixture.mjs'
@@ -14,12 +14,14 @@ const run=promisify(execFile)
 const path=join(root,'node_modules/playwright-core/cli.js')
 const ui=join(root,'target/debug/ui-manager'+(process.platform==='win32'?'.exe':''))
 assert.ok(existsSync(path) && existsSync(ui),'Local CLIs required. Nothing will be installed.')
-const channel=[
+const browsers=[
   ['chrome',join(process.env.ProgramFiles??'','Google/Chrome/Application/chrome.exe')],
   ['msedge',join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')],
   ['chrome','/opt/google/chrome/chrome'],
   ['chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'],
-].find(([,file])=>existsSync(file))?.[0]
+]
+const channel=browsers.find(([,file])=>existsSync(file) &&
+  (!process.env.UI_MANAGER_BROWSER || resolve(file)===resolve(process.env.UI_MANAGER_BROWSER)))?.[0]
 assert.ok(channel,'Local Chrome or Edge required. No download fallback.')
 const base=join(root,'target','polish')
 for(const dir of [dirname(base),base]){
@@ -135,7 +137,7 @@ try{
   await cli('click','[data-design-entry="'+expected.id+'"]')
   await cli('click','.settings-open')
   await cli('click','text=English')
-  await cli('press','Escape')
+  await cli('click','#primary-rail a[href$="/library"]')
   await cli('click','[data-appearance-toggle]')
   for(const [width,height] of [[375,667],[768,900],[1280,720]]){
     await cli('resize',String(width),String(height))
@@ -192,11 +194,12 @@ try{
   const byId=id=>catalog.entries.find(entry=>entry.id===id)
   const layout=byId('uupm-layout-6'),motion=byId('uupm-motion-4')
   const dashboard=catalog.entries.find(row=>row.geometry?.length)
-  const independent=catalog.entries.find(row=>row.sourceId==='glisse'&&!row.appliesTo?.length)
-  assert.ok(dashboard && independent)
+  const glisse=catalog.entries.find(row=>row.sourceId==='glisse')
+  const independent=catalog.entries.find(row=>row.sourceId!==layout.sourceId && row.appliesTo?.length===0)
+  assert.ok(dashboard && glisse && independent)
   await cli('resize','375','667')
   await cli('click','.back')
-  for(const reference of [layout,motion,dashboard,independent]){
+  for(const reference of [layout,motion,dashboard,glisse,independent]){
     const source=catalog.sources.find(item=>item.id===reference.sourceId)
     await cli('select','[data-design-source]',source.id)
     await cli('fill','[data-design-search]',reference.id)
@@ -224,8 +227,7 @@ try{
     await cli('click','.back')
   }
   await cli('click','[data-library-private]')
-  assert.deepEqual(await evaluate('[document.querySelector("[data-private-open]")?.getAttribute("aria-pressed")]'),['true'])
-  await cli('press','Escape')
+  assert.deepEqual(await evaluate('[location.hash,!!document.querySelector("[data-private-assets]")]'),['#/sources',true])
   const close=await cli('close')
   assert.equal(close.status,'closed')
   opened=false

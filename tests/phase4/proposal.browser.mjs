@@ -205,7 +205,8 @@ try{
   const changeLanguage=async label=>{
     await page.locator('.settings-open').click()
     await page.getByText(label,{exact:true}).click()
-    await page.keyboard.press('Escape')
+    await page.locator('#primary-rail a[href$="/studio"]').click()
+    await page.locator('[data-page=studio]').waitFor()
     assert.equal(await el('proposal').count(),0)
   }
   async function verifySummary(lang){
@@ -610,7 +611,7 @@ try{
     assert.ok(top>0)
     const requests=answers.length
     await navigate()
-    await page.locator('#primary-rail nav a[href="#/library"]').click()
+    await page.locator('#primary-rail a[href="#/library"]').click()
     await el('source').waitFor()
     assert.deepEqual(await snapshot(),expected,'Returning from Studio lost the source filters, results or related reference')
     assert.ok(Math.abs(await list.evaluate(node=>node.scrollTop)-top)<=1)
@@ -735,7 +736,14 @@ try{
   await legacy.locator('[data-appearance-toggle]').click()
   assert.equal(await legacy.evaluate(()=>JSON.parse(localStorage.getItem('ui-manager:workbench:v1')).ink),'prior-choice')
   await legacy.goto(origin+'/#/review')
-  await legacy.getByText('Legacy note',{exact:true}).waitFor()
+  await legacy.locator('[data-view=review] [data-retired-assets]').waitFor()
+  assert.equal(await legacy.locator('[data-page=review]').count(),0)
+  assert.equal(await legacy.evaluate(()=>window.requests.includes('project_review')),false)
+  await legacy.goto(origin+'/#/agent')
+  await legacy.locator('[data-agent-inactive]').waitFor()
+  assert.equal(await legacy.locator('[data-load-cli],[data-load-mcp]').count(),0)
+  await legacy.goto(origin+'/#/settings')
+  await legacy.locator('[data-update-center]').waitFor()
   assert.equal(await legacy.locator('textarea').count(),0)
   await legacy.goto(origin+'/#/library')
   await legacy.locator('[data-library-panel=icons]').click()

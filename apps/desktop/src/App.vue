@@ -4,9 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useWindowControls } from './windowControls'
 import { UiButton } from '@ui-manager/components'
 import ToolIcon from './components/ToolIcon.vue'
-import brandLogo from './assets/ui-manager-logo.png'
+import BrandMark from './components/BrandMark.vue'
 import AppShell from './ui-gen/app-shell.layout.vue'
-import SettingsPanel from './components/SettingsPanel.vue'
 import ProjectPicker from './components/ProjectPicker.vue'
 import { navigation } from './shell'
 import { usePreviewLifetime } from './review/useSharedPreview'
@@ -18,9 +17,8 @@ const route = useRoute()
 const router = useRouter()
 usePreviewLifetime()
 const section = computed(() => route.name === 'review' ? 'studio' : route.name)
-const settings = ref(false)
-const settingsPanel = ref<{ openPrivate():void }>()
-provide('open-private-library', () => settingsPanel.value?.openPrivate())
+const needsProject = computed(() => section.value === 'studio' && (!project.value?.ready || project.value.readOnly))
+provide('open-private-library', () => router.push('/sources'))
 const { available, focused, maximized, windowError, control, drag } = useWindowControls()
 const maximizeLabel = computed(() => maximized.value ? t('还原窗口','Restore window') : t('最大化','Maximize'))
 const toggleLabel = computed(() => collapsed.value ? t('展开导航','Expand navigation') : t('折叠导航','Collapse navigation'))
@@ -40,8 +38,8 @@ const themeAction = computed(() => [
   themeLabel.value,
 ].join(' · '))
 watchEffect(() => {
-  const page = navigation.value.find(n => n.id === section.value)
-  document.title = (page?.title ?? t('工作台', 'Workbench')) + ' · UI-Manager'
+  const title = route.meta.title
+  document.title = (typeof title === 'function' ? title() : t('工作台', 'Workbench')) + ' · UI-Manager'
 })
 const surface = ref<HTMLElement>()
 let previous = project.value
@@ -50,7 +48,7 @@ watch(choosing,async inPicker=>{
   if (previous === project.value) return
   previous = null
   const selected = project.value
-  if (route.name === 'library' && selected && !selected.ready && !selected.readOnly) {
+  if (selected && !selected.ready && !selected.readOnly && route.name !== 'connect' && !needsProject.value) {
     await router.push({ name: 'connect' })
     if (project.value !== selected || router.currentRoute.value.name !== 'connect') return
   }
@@ -69,7 +67,7 @@ onMounted(readStatus)
     <template #topbar>
       <header class="workspace-bar" :data-focused="focused">
         <div class="brand">
-          <img draggable="false" :src="brandLogo" width="44" height="44" data-ui-brand alt="">
+          <BrandMark />
           <strong>UI-Manager</strong>
         </div>
         <div class="workspace-id">
@@ -116,24 +114,21 @@ onMounted(readStatus)
       </header>
     </template>
     <template #navigation>
-      <aside id="primary-rail" class="workspace-rail">
-        <nav :aria-label="t('主导航', 'Main navigation')">
-          <RouterLink v-for="item in navigation" :key="item.id" :to="item.path"
-            :aria-current="section===item.id ? 'page' : undefined"
-            :title="item.title" :aria-label="item.title">
-            <ToolIcon :name="item.id" />
-            <span class="rail-label">{{ item.title }}</span>
-          </RouterLink>
+      <aside id="primary-rail">
+        <nav class="workspace-rail" :aria-label="t('主导航', 'Main navigation')">
+          <div v-for="group in navigation" :key="group.title" role="group" :aria-label="group.title"
+            :class="group.system ? 'rail-tools' : 'rail-group'">
+            <span class="rail-heading">{{ group.title }}</span>
+            <button v-if="group.system" type="button" data-appearance-toggle :aria-label="themeAction" :title="themeAction" @click="toggleTheme">
+              <ToolIcon :name="dark ? 'sun' : 'moon'" /><span class="rail-label">{{ themeLabel }}</span>
+            </button>
+            <RouterLink v-for="item in group.items" :key="item.id" :to="item.path"
+              :class="{ 'settings-open': item.id === 'settings' }" :aria-current="section===item.id ? 'page' : undefined"
+              :title="item.title" :aria-label="item.title">
+              <ToolIcon :name="item.icon" /><span class="rail-label">{{ item.title }}</span>
+            </RouterLink>
+          </div>
         </nav>
-        <div class="rail-tools">
-          <button type="button" data-appearance-toggle :aria-label="themeAction" :title="themeAction" @click="toggleTheme">
-            <ToolIcon :name="dark ? 'sun' : 'moon'" /><span class="rail-label">{{ themeLabel }}</span>
-          </button>
-          <button type="button" class="settings-open" aria-haspopup="dialog"
-            :aria-label="t('设置与更新','Settings & updates')" :title="t('设置与更新','Settings & updates')" @click="settings = true">
-            <ToolIcon name="settings" /><span class="rail-label">{{ t('设置与更新','Settings & updates') }}</span>
-          </button>
-        </div>
       </aside>
     </template>
     <template #current-view>
@@ -144,13 +139,13 @@ onMounted(readStatus)
         </div>
         <p v-if="recoveryNeeded" role="alert" class="project-error">{{ t('检测到上次写入中断。请先备份项目，完成恢复后重新选择项目。','A previous write was interrupted. Back up and recover the project, then select it again.') }}</p>
         <RouterView v-slot="{ Component }">
-          <KeepAlive :key="project?.id ?? 'empty'" :include="['ConnectView','StudioView']">
-            <component :is="(!project?.ready || (project.readOnly && route.name==='studio')) && route.name !== 'library' ? ConnectView : Component" ref="activeView" />
+          <KeepAlive :key="project?.id ?? 'empty'" :include="project ? ['ConnectView','StudioView'] : ['ConnectView','LibraryView']">
+            <component :is="needsProject ? ConnectView : Component" ref="activeView" />
           </KeepAlive>
         </RouterView>
       </div>
     </template>
-    <template #settings><SettingsPanel ref="settingsPanel" v-model:open="settings" /><ProjectPicker /></template>
+    <template #settings><ProjectPicker /></template>
   </AppShell>
 </template>
 
