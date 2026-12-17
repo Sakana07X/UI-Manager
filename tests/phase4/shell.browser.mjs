@@ -37,11 +37,13 @@ async function run(browser,url,isolated) {
   await attachProject(page,isolated)
   await page.addInitScript(() => {
     const state=window.splashState=[]
+    const overflow=()=>[document.documentElement,document.body].map(el=>getComputedStyle(el).overflowY)
+    document.addEventListener('readystatechange',()=>{ window.bootOverflow=overflow() },{once:true})
     new MutationObserver(() => {
       const splash=document.getElementById('app-splash')
       if(!splash || splash.dataset.leaving!=='true' || state.length)return
       const style=getComputedStyle(splash)
-      state.push(style.pointerEvents,style.backdropFilter,style.backgroundColor,
+      state.push(overflow(),style.pointerEvents,style.backdropFilter,style.backgroundColor,
         splash.querySelector('img').src,document.querySelector('.brand img').src,
         splash.querySelector('.splash-logo').offsetWidth)
     }).observe(document,{attributes:true,subtree:true,attributeFilter:['data-leaving']})
@@ -65,7 +67,16 @@ async function run(browser,url,isolated) {
   const home=page.locator('#primary-rail a[href$="/connect"]')
   await page.locator('#app-splash').waitFor({state:'detached'})
   const icon=await page.locator('link[rel="icon"]').evaluate(link=>link.href)
-  const [pointer,filter,background,...brand]=await page.evaluate(()=>window.splashState)
+  const [leavingOverflow,pointer,filter,background,...brand]=await page.evaluate(()=>window.splashState)
+  assert.deepEqual(await page.evaluate(()=>window.bootOverflow),['hidden','hidden'])
+  assert.deepEqual(leavingOverflow,['hidden','hidden'])
+  assert.ok(await page.evaluate(()=>[document.documentElement,document.body].every(el=>getComputedStyle(el).overflowY!=='hidden')))
+  assert.ok(await page.evaluate(()=>{
+    window.scrollTo(0,100)
+    const moved=window.scrollY>0
+    window.scrollTo(0,0)
+    return moved
+  }))
   assert.equal(pointer,'none')
   assert.match(filter,/^blur\(22px\) saturate\((1\.45|145%)\)$/)
   assert.match(background,/^rgba\(.+, 0\.\d+\)$/)

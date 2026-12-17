@@ -23,6 +23,7 @@
   <style>
     html { --boot-bg:#f5f7fa; --boot-glass:rgba(245,247,250,.68); --boot-ink:#172338; background:var(--boot-bg) }
     html[data-theme=dark] { --boot-bg:#10151e; --boot-glass:rgba(16,21,30,.72); --boot-ink:#f1f5fc }
+    html:has(#app-splash), body:has(#app-splash) { overflow:hidden }
     #app-splash {
       position:fixed; inset:0; z-index:100; display:grid; place-content:center; justify-items:center;
       gap:1.125rem; background:var(--boot-glass); color:var(--boot-ink); font:650 1.25rem system-ui,sans-serif;
