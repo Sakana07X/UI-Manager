@@ -87,8 +87,8 @@ const rows = computed(() => {
           <button type="button" :data-copy-vue="id" :aria-label="t('复制 Vue 代码 ','Copy Vue code ')+id"
             @click="copy(item.snippet!,item.id)">Vue</button>
           <button type="button" :data-kit-toggle="item.id" :aria-pressed="kit.has(item.id)"
-            :aria-label="t('加入选品 ','Add to kit ')+id" @click="kit.toggle(item)">
-            {{ kit.has(item.id) ? t('已选','Selected') : t('加入选品','Add to kit') }}
+            :aria-label="t('加入灵感清单 ','Add to kit ')+id" @click="kit.toggle(item)">
+            {{ kit.has(item.id) ? t('已选','Selected') : t('加入灵感清单','Add to kit') }}
           </button>
         </div>
         <small v-if="copied===id || copied===item.id" role="status">{{ t('已复制','Copied') }}</small>

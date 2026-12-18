@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { UiButton } from '@ui-manager/components'
 import { useCopy } from '../kit/useDesignKit'
-import { dirty, project, requestedPaletteSeeds, requestedScenario } from '../../host'
+import { dirty, project, requestedPaletteSeeds } from '../../host'
 import { lang, t } from '../../preferences'
 import type { catalog } from '../../components/references'
 import { contrast, paletteSeeds, paletteCommand } from '../../workbench/model'
@@ -16,7 +16,7 @@ const samples = props.entries.map(entry => {
   const colors = entry.palette!.values
   const snippet = Object.entries(colors).map(([name,value]) => '--palette-'+name+': '+value+';').join('\n')
   const { primary, foreground, background, secondary, accent } = colors
-  return { entry, colors, snippet, command:paletteCommand(paletteSeeds(entry)), ratio:contrast(primary,foreground).toFixed(2), faint:contrast(primary,background)<3,
+  return { entry, colors, snippet, command:paletteCommand(paletteSeeds(entry)), ratio:contrast(foreground,background).toFixed(2), faint:contrast(primary,background)<3,
     style:{ '--base':background, '--text':foreground, '--main':primary, '--sub':secondary, '--mark':accent } }
 })
 </script>
@@ -38,20 +38,16 @@ const samples = props.entries.map(entry => {
       </div>
       <div class="title">
         <h3>{{ entry.title[lang] }}</h3>
-        <span>{{ t('主色 / 文本','Primary / text') }} {{ ratio }}:1</span>
+        <span>{{ t('正文 / 背景','Text / bg') }} {{ ratio }}:1</span>
       </div>
       <div class="values">
         <code v-for="(value,key) in colors" :key="entry.id+':'+key" :title="key" :style="{borderColor:value}">{{ value }}</code>
       </div>
       <slot :entry="entry" :snippet="snippet" />
-      <template v-if="writable">
-        <RouterLink class="synthesize" to="/studio"
-          @click="requestedPaletteSeeds={name:entry.title.en,...paletteSeeds(entry)}">
-          {{ t('合成双主题','Synthesize Light/Dark') }} →
-        </RouterLink>
-        <RouterLink to="/studio"
-          @click="requestedScenario={id:entry.id}">{{ t('去页面编排比较','Compare in studio') }} →</RouterLink>
-      </template>
+      <RouterLink v-if="writable" class="synthesize" to="/studio"
+        @click="requestedPaletteSeeds={name:entry.title.en,...paletteSeeds(entry)}">
+        {{ t('合成双主题','Synthesize Light/Dark') }} →
+      </RouterLink>
       <UiButton v-else variant="secondary" aria-live="polite" @click="copy(command,entry.id)">
         {{ copied===entry.id?t('已复制','Copied'):t('复制离线合成命令','Copy offline synthesis command') }}
       </UiButton>

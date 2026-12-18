@@ -245,10 +245,12 @@ export function appendGoal(goal: string, addition: string) {
 
 function createDesignKit() {
   const items = ref<KitItem[]>([])
+  const change = ref<'added'|'removed'>()
   const notice = ref<'full'|'storage'|'invalid'>()
   const key = computed(() => 'ui-manager:design-kit:v1:'+(project.value?.id || 'global'))
   watch(key, value => {
     notice.value = undefined
+    change.value = undefined
     try { items.value = restore(value) }
     catch (error) {
       items.value = []
@@ -256,6 +258,7 @@ function createDesignKit() {
     }
   }, { immediate:true, flush:'sync' })
   function save(next: KitItem[]) {
+    change.value = next.length > items.value.length ? 'added' : 'removed'
     items.value = next
     notice.value = undefined
     try { localStorage.setItem(key.value,JSON.stringify(next)) }
@@ -276,7 +279,7 @@ function createDesignKit() {
     studioTarget:() => target(items.value),
     studioGoalSummary:language => summary(items.value.filter(valid),language),
   }
-  return { ...kit, notice }
+  return { ...kit, notice, change }
 }
 
 const shared = createDesignKit()

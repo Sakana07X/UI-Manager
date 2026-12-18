@@ -13,7 +13,7 @@ export function useSelection() {
     if (!local.value.delete(item.id)) local.value.add(item.id)
   }
   function label(id:string) {
-    if (!has(id)) return t('加入选品','Add to kit')
+    if (!has(id)) return t('加入灵感清单','Add to kit')
     return kit ? t('已选','Selected') : t('已选（独立预览）','Selected (preview)')
   }
   return { has, toggle, label }

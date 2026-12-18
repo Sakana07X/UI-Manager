@@ -27,18 +27,19 @@ const openPrivate = inject<() => void>('open-private-library')
 const browser = useLibraryBrowser()
 const { active, origin, mobileDetail, detail } = browser
 const modes = [
-  { id:'design', zh:'设计参考', en:'References' },
-  { id:'visuals', zh:'视觉与骨架墙', en:'Visual wall' },
   { id:'components', zh:'交互微件与组件', en:'Widgets & components' },
-  { id:'icons', zh:'项目图标与 SVG', en:'Project icons & SVG' },
-  { id:'private', zh:'本地私有', en:'Private' },
+  { id:'visuals', zh:'配色、材质与骨架', en:'Palettes, materials & wireframes' },
+  { id:'icons', zh:'图标横评', en:'Icon comparison' },
+  { id:'design', zh:'设计规范参考', en:'Design references' },
 ] as const
 type Mode = typeof modes[number]['id']
-const panel = ref<Mode>('design')
+const panel = ref<Mode>(mobileDetail.value ? 'design' : 'components')
+const sub = ref<'catalog'|'private'>('catalog')
 const initial = ref('')
 
 function show(mode: Mode, id = '') {
   initial.value = id
+  sub.value = 'catalog'
   panel.value = mode
 }
 
@@ -70,6 +71,9 @@ async function returnToReference() {
     <template #library-header>
       <header>
         <h1 id="library-title">{{ t('设计库','Design library') }}</h1>
+        <UiButton v-if="openPrivate" variant="secondary" data-library-private @click="openPrivate">
+          <ToolIcon name="folder" size="1rem" /> {{ t('私有库与收录','Private imports') }}
+        </UiButton>
         <DesignKitTray />
         <div class="modes">
           <UiToolbar :label="t('浏览内容','Browse library')">
@@ -77,9 +81,6 @@ async function returnToReference() {
               :aria-pressed="panel === mode.id" @click="show(mode.id)">{{ mode[lang] }}</button>
           </UiToolbar>
         </div>
-        <UiButton v-if="openPrivate" variant="secondary" data-library-private @click="openPrivate">
-          <ToolIcon name="folder" size="1rem" /> {{ t('私有库与收录','Private imports') }}
-        </UiButton>
       </header>
     </template>
     <template #knowledge-library>
@@ -87,19 +88,29 @@ async function returnToReference() {
         <ComponentHub v-if="panel==='components'" :key="initial" :initial="initial"
           :disabled="playground.disabled.value" @back="returnToReference" />
         <IconLab v-else-if="panel==='icons'" />
-        <PrivateLibraryPanel v-else-if="panel==='private'" :key="project?.id" @open="openPrivate?.()" />
         <VisualCatalog v-else-if="panel==='visuals'" @browse="browse" />
-        <div v-else class="browser" :class="{ reading: mobileDetail }">
-          <div class="controls"><ReferenceFilters :browser="browser" /></div>
-          <div v-if="active && origin" class="split">
-            <ReferenceList :browser="browser" />
-            <ReferenceDetail :browser="browser" @combobox="show('components','Combobox')" @motion="show('components',$event)" />
+        <template v-else>
+          <UiToolbar :label="t('参考范围','Reference collection')">
+            <button type="button" data-design-sub="catalog" :aria-pressed="sub==='catalog'" @click="sub='catalog'">
+              {{ t('全部规范参考','All references') }}
+            </button>
+            <button type="button" data-design-sub="private" :aria-pressed="sub==='private'" @click="sub='private'">
+              {{ t('本地私有素材','Private assets') }}
+            </button>
+          </UiToolbar>
+          <PrivateLibraryPanel v-if="sub==='private'" :key="project?.id" @open="openPrivate?.()" />
+          <div v-else class="browser" :class="{ reading: mobileDetail }">
+            <div class="controls"><ReferenceFilters :browser="browser" /></div>
+            <div v-if="active && origin" class="split">
+              <ReferenceList :browser="browser" />
+              <ReferenceDetail :browser="browser" @combobox="show('components','Combobox')" @motion="show('components',$event)" />
+            </div>
+            <div v-else class="empty" data-design-empty>
+              <h2>{{ catalog.entries.length ? t('没有匹配的参考','No matching references') : t('当前版本没有可用的设计参考','No references in this version') }}</h2>
+              <p v-if="catalog.entries.length">{{ t('更换关键词，或清除筛选条件。','Try another search or clear the filters.') }}</p>
+            </div>
           </div>
-          <div v-else class="empty" data-design-empty>
-            <h2>{{ catalog.entries.length ? t('没有匹配的参考','No matching references') : t('当前版本没有可用的设计参考','No references in this version') }}</h2>
-            <p v-if="catalog.entries.length">{{ t('更换关键词，或清除筛选条件。','Try another search or clear the filters.') }}</p>
-          </div>
-        </div>
+        </template>
       </section>
     </template>
   </LibraryLayout>
@@ -109,13 +120,14 @@ async function returnToReference() {
 <style scoped>
 header { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem }
 h1 { margin-inline-end:auto }
-.modes { order:1; flex-basis:100% }
-[data-library-panel] {
+.modes { flex-basis:100% }
+:is([data-library-panel],[data-design-sub]) {
   padding:.5rem .6rem; min-block-size:2.5rem; border:0; border-radius:var(--ui-control-radius);
   background:none; color:var(--ui-text-secondary)
 }
-[data-library-panel]:hover { background:var(--ui-bg-subtle) }
-[data-library-panel][aria-pressed=true] { background:var(--accent-wash); color:var(--ui-brand); font-weight:650 }
+:is([data-library-panel],[data-design-sub]):hover { background:var(--ui-bg-subtle) }
+:is([data-library-panel],[data-design-sub])[aria-pressed=true] { background:var(--accent-wash); color:var(--ui-brand); font-weight:650 }
+[data-design-sub] { border:1px solid var(--rule); border-radius:2rem }
 .library { container-type:inline-size; min-inline-size:0; font-size:.9rem }
 .split { display:grid; grid-template-columns:minmax(14rem,34%) minmax(0,1fr); border-block-start:1px solid var(--rule) }
 .empty { padding-block:3rem; text-align:center }
@@ -123,10 +135,14 @@ h1 { margin-inline-end:auto }
   .split { display:block }
   .browser:not(.reading) article,.reading :is(.controls,.results) { display:none }
 }
+@media (width < 32rem) {
+  h1 { flex-basis:100% }
+  [data-library-panel] { flex:1 1 45% }
+}
 @media (width < 70rem) {
-  [data-library-panel] { padding-inline:.45rem }
+  :is([data-library-panel],[data-design-sub]) { padding-inline:.45rem }
 }
 @media (forced-colors:active) {
-  [data-library-panel][aria-pressed=true] { border-inline-start:3px solid Highlight }
+  :is([data-library-panel],[data-design-sub])[aria-pressed=true] { border-inline-start:3px solid Highlight }
 }
 </style>

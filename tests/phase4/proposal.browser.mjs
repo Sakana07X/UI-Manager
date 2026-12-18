@@ -72,6 +72,7 @@ try{
   const brief=motion?'数据分析看板 hover':'数据分析看板'
   await page.locator('#project-page textarea').fill(brief)
   await page.goto(origin+'/#/library')
+  await page.locator('[data-library-panel=design]').click()
   await el('search').fill(scenario.id)
   await el('in-studio').click()
   await el('brief').waitFor()
@@ -460,6 +461,7 @@ try{
     const source=catalog.entries.find(ref=>ref.id===layout)
     assert.ok(source.appliesTo.includes(shop))
     await page.goto(origin+'/#/library')
+    await page.locator('[data-library-panel=design]').click()
     await el('search').fill(layout)
     await page.locator('[data-design-entry="'+layout+'"]').click()
     await page.locator('[data-design-related="'+shop+'"]').click()
@@ -545,6 +547,7 @@ try{
       assert.ok(text.includes(expected),action+': expected '+expected+'; got '+text)
     }
     await page.goto(origin+'/#/library')
+    await page.locator('[data-library-panel=design]').click()
     await page.setViewportSize({width:375,height:667})
     await start(first)
     await follow(shop)
@@ -573,6 +576,7 @@ try{
     await el('current').click()
     await page.setViewportSize({width:1280,height:800})
     await page.goto(origin+'/#/library')
+    await page.locator('[data-library-panel=design]').click()
     await start(shop)
     await follow(next)
     await follow(shop)
@@ -598,6 +602,7 @@ try{
       await page.waitForFunction(id=>document.querySelector('[data-design-layout]')?.value===id,layout)
     }
     await page.goto(origin+'/#/library')
+    await page.locator('[data-library-panel=design]').click()
     await el('source').selectOption(source)
     await el('category').selectOption(category)
     await el('search').fill(query)

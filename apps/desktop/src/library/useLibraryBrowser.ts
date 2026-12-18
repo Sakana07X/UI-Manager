@@ -56,13 +56,12 @@ function useSelection(filters: ReturnType<typeof useFilters>, visit: typeof refe
   })
   const origin = computed(() => active.value && sources.get(active.value.sourceId))
   const mobileDetail = ref(visit?.reading ?? false)
-  const sequence=computed(()=>active.value?.sections?.map(item=>item[lang.value]))
   const related=computed(()=>{
     const item=active.value
     if(!item)return []
     return catalog.entries.filter(other=>item.appliesTo?.includes(other.id) || other.appliesTo?.includes(item.id))
   })
-  return { chosen, limit, rows, trail, active, previous, fromLayout, origin, mobileDetail, sequence, related }
+  return { chosen, limit, rows, trail, active, previous, fromLayout, origin, mobileDetail, related }
 }
 
 function useNavigation(state: ReturnType<typeof useSelection>) {

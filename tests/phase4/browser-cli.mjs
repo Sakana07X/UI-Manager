@@ -116,6 +116,7 @@ try{
   forced=false
   await cli('reload')
   await measure(375,false)
+  await cli('click','[data-library-panel=design]')
   await cli('fill','[data-design-search]',expected.id)
   await cli('press','Enter')
   const detail=async (width,language,theme)=>{

@@ -40,7 +40,8 @@ const clauses={
 
 export async function checkPreview(page,el,go,icons,open){
   await go('library')
-  await el('library-panel=private').click()
+  await el('library-panel=design').click()
+  await el('design-sub=private').click()
   assert.match(await el('private-library').innerText(),/桌面应用/)
   assert.equal(await el('private-import').count(),0)
   await icons()
@@ -58,7 +59,8 @@ export async function checkPreview(page,el,go,icons,open){
   await el('private-assets').waitFor()
   assert.equal(await el('import-source').count(),0)
   await page.locator('#primary-rail a[href$="/library"]').click()
-  await el('library-panel=private').waitFor()
+  await el('library-panel=design').click()
+  await el('design-sub=private').waitFor()
 }
 
 async function captureTarget(detail,size){
@@ -109,7 +111,8 @@ export async function checkDestinations(page,el,project,digest,width){
 }
 
 export async function checkBatch(page,el,{workspace,home}){
-  await el('library-panel=private').click()
+  await el('library-panel=design').click()
+  await el('design-sub=private').click()
   await el('private-import').click()
   await el('intake-scope').selectOption('global')
   await el('import-source').click()
@@ -144,7 +147,8 @@ export async function checkBatch(page,el,{workspace,home}){
   assert.match(await el('private-assets').innerText(),/已收录 2 项。.*部分临时文件未清理/)
   assert.equal(desktop({workspace,home,op:'list',args:{scope:'user'}}).items.length,3)
   await page.locator('#primary-rail a[href$="/library"]').click()
-  await el('library-panel=private').click()
+  await el('library-panel=design').click()
+  await el('design-sub=private').click()
   await el('private-library').waitFor()
 }
 

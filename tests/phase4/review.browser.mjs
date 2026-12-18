@@ -88,6 +88,7 @@ try{
   const button=name=>page.getByRole('button',{name,exact:true})
   await page.goto(origin+'/#/gallery')
   await page.waitForURL(origin+'/#/library')
+  await page.locator('[data-library-panel=design]').click()
   await page.locator('[data-design-entry]').first().waitFor()
   assert.equal(await page.locator('iframe,[data-example]').count(),0)
   await page.locator('[data-design-entry]').first().click()
@@ -112,6 +113,7 @@ try{
   assert.equal(await target.locator('option[value=diagnostics]').textContent(),'工作区诊断')
   const leaveAndReturn=async()=>{
     await page.locator('#primary-rail a[href$="/library"]').press('Enter')
+    await page.locator('[data-library-panel=design]').click()
     await page.locator('[data-design-entry]').first().waitFor()
     await page.locator('#primary-rail a[href$="/studio"]').press('Enter')
     await page.locator('[data-workbench-mode=review]').press('Enter')

@@ -1,16 +1,36 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { UiBadge, UiButton, UiDrawer } from '@ui-manager/components'
+import { UiBadge, UiButton, UiDrawer, UiToast } from '@ui-manager/components'
+import ToolIcon from '../../components/ToolIcon.vue'
+import { injectPlayground } from '../playground/usePlayground'
 import { lang, t } from '../../preferences'
 import { designGoals, dirty, pageId, project, requestedScenario } from '../../host'
 import type { KitTarget } from './types'
 import { appendGoal, groups, privateLabel, privateWarning, useCopy, type useDesignKit } from './useDesignKit'
 
 const kit = inject<ReturnType<typeof useDesignKit>>('design-kit-api')!
-const { items, count, notice } = kit
+const { items, count, notice, change } = kit
+const toasts = ref<{id:string;message:string}[]>([])
+const host = ref<HTMLElement>(document.body)
+let serial = 0
+watch([items,notice], ([next], [prev], cleanup) => {
+  host.value = document.querySelector<HTMLElement>('dialog:modal') ?? document.body
+  toasts.value = []
+  if (next===prev || notice.value || !change.value) return
+  const message = change.value==='added'
+    ? t('已加入项目灵感清单（当前 '+count.value+' 项）','Added to inspiration kit ('+count.value+')')
+    : t('已从项目灵感清单移除','Removed from inspiration kit')
+  toasts.value = [{id:String(++serial),message}]
+  const timer = setTimeout(() => { toasts.value = [] },2500)
+  cleanup(() => clearTimeout(timer))
+})
 const target = ref<KitTarget>('vue3')
 const open = ref(false)
+watch([open,injectPlayground().spec], () => {
+  toasts.value = []
+  host.value = document.body
+})
 const router = useRouter()
 const canApply = computed(() => count.value && project.value?.ready && !project.value.readOnly && !dirty.value)
 function apply() {
@@ -28,19 +48,22 @@ watch(fallback, () => manual.value?.focus(), { flush:'post' })
 </script>
 
 <template>
-  <UiButton data-kit-trigger :variant="count ? 'secondary' : 'quiet'" aria-haspopup="dialog"
+  <UiButton data-kit-trigger variant="secondary" aria-haspopup="dialog"
     :aria-expanded="open" @click="open=true">
-    {{ t('选品托盘','Design kit') }}
-    <UiBadge v-if="count" tone="brand">{{ count }}</UiBadge><span v-else>(0)</span>
+    <ToolIcon name="palette" /> {{ t('项目灵感清单','Inspiration kit') }}
+    <UiBadge :tone="count?'brand':'neutral'">{{ count }}</UiBadge>
   </UiButton>
-  <div v-if="notice" role="status" class="notice">
-    <span v-if="notice==='full'">{{ t('已选满 24 项，请先移除一项。','Kit full (24). Remove an item first.') }}</span>
-    <span v-else-if="notice==='storage'">{{ t('无法保存到本机，请及时复制。','Storage unavailable. Copy your kit before leaving.') }}</span>
-    <span v-else>{{ t('该条目信息有误，无法加入。','This item could not be validated.') }}</span>
-    <UiButton variant="quiet" @click="notice=undefined">{{ t('知道了','Dismiss') }}</UiButton>
-  </div>
-  <UiDrawer v-model:open="open" data-kit-drawer :title="t('选品托盘','Design kit')+' · '+count+'/24'" :close-label="t('关闭','Close')">
-    <p v-if="!count">{{ t('在设计参考或视觉墙中加入选品，组合后可复制交接说明。','Add references or visual samples to build a brief.') }}</p>
+  <Teleport :to="host">
+    <UiToast data-kit-toast v-model:items="toasts" :label="t('清单提示','Kit updates')" :dismiss-prefix="t('关闭','Dismiss ')" />
+    <div v-if="notice" role="status" class="notice">
+      <span v-if="notice==='full'">{{ t('已选满 24 项，请先移除一项。','Kit full (24). Remove an item first.') }}</span>
+      <span v-else-if="notice==='storage'">{{ t('无法保存到本机，请及时复制。','Storage unavailable. Copy your kit before leaving.') }}</span>
+      <span v-else>{{ t('该条目信息有误，无法加入。','This item could not be validated.') }}</span>
+      <UiButton variant="quiet" @click="notice=undefined">{{ t('知道了','Dismiss') }}</UiButton>
+    </div>
+  </Teleport>
+  <UiDrawer v-model:open="open" data-kit-drawer :title="t('项目灵感清单','Inspiration kit')+' · '+count+'/24'" :close-label="t('关闭','Close')">
+    <p v-if="!count">{{ t('从设计库加入灵感，组合后可复制交接说明。','Add references or visual samples to build a brief.') }}</p>
     <section v-for="group in groups(items)" :key="group.kind">
       <h3>{{ group.label[lang] }}</h3>
       <p v-if="group.kind==='private'">{{privateWarning[lang]}}</p>
@@ -77,7 +100,7 @@ watch(fallback, () => manual.value?.focus(), { flush:'post' })
       <UiButton :variant="canApply?'secondary':'primary'" data-kit-copy-exec @click="copy(kit.exportExecutableBrief(lang,target),'exec')">
         {{ t('复制可执行交接包','Copy implementation brief') }}
       </UiButton>
-      <UiButton v-if="canApply" data-kit-to-studio @click="apply">{{ t('带入页面编排','Apply in Studio') }}</UiButton>
+      <UiButton v-if="canApply" data-kit-to-studio @click="apply">{{ t('带入页面工作台','Apply in workbench') }}</UiButton>
     </template>
   </UiDrawer>
 </template>

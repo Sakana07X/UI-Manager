@@ -61,8 +61,88 @@ async function offline(browser,origin) {
   await page.close()
 }
 
+async function galleries(page) {
+  const modes=page.locator('[data-library-panel]')
+  await modes.first().waitFor()
+  assert.deepEqual(await modes.evaluateAll(list=>list.map(el=>el.dataset.libraryPanel)),['components','visuals','icons','design'])
+  assert.equal(await modes.first().getAttribute('aria-pressed'),'true')
+  await page.locator('[data-library-panel=visuals]').click()
+  await page.locator('[data-visual-tab=materials]').click()
+  const groups=page.locator('[data-material-group]')
+  await groups.first().waitFor()
+  assert.deepEqual(await groups.evaluateAll(list=>list.map(el=>el.dataset.materialGroup)),['liquid','frost','swiss','flat','oled','bold','data'])
+  const materials=read(join(root,'packages/design-knowledge/extended.json')).entries.filter(e=>['material','style'].includes(e.kind))
+  assert.deepEqual(await groups.locator('[data-material]').evaluateAll(list=>list.map(el=>el.dataset.material).sort()),materials.map(e=>e.id).sort())
+  assert.equal(await groups.locator('details:not([open])').count(),2)
+  for(const [kind,source,count] of [['liquid','bilal-liquid-glass',7],['frost','glisse',6]]) {
+    const group=page.locator('[data-material-group='+kind+']')
+    assert.equal(await group.locator('[data-material^="'+source+'-"]').count(),count)
+    assert.equal(await group.locator('.scene .surface').count(),2)
+    await group.locator('.sample [data-material-playground]').click()
+    await page.locator('[data-live-playground][data-kind=material] [data-blur]').waitFor()
+    await page.keyboard.press('Escape')
+  }
+  await tuneGlass(page,groups)
+  await page.locator('[data-visual-tab=wireframes]').click()
+  await wireframes(page)
+}
+
+async function tuneGlass(page,groups) {
+  await groups.first().locator('summary').click()
+  await groups.first().locator('details [data-material-playground]').first().click()
+  const drawer=page.locator('[data-live-playground][data-kind=material]')
+  for(const key of ['blur','radius','opacity']) {
+    const input=drawer.locator('[data-'+key+']')
+    await input.press('End')
+    assert.equal(await input.inputValue(),key==='opacity'?'100':'32')
+  }
+  const toggle=drawer.locator('[data-toggle-kit]')
+  await toggle.click()
+  const toast=drawer.locator('[data-kit-toast] li')
+  assert.match(await toast.innerText(),/已加入项目灵感清单/)
+  assert.equal(await toast.evaluate(el=>el.getAnimations().length),0)
+  await toggle.click()
+  assert.match(await toast.innerText(),/已从项目灵感清单移除/)
+  await page.keyboard.press('Escape')
+  assert.match(await page.locator('[data-kit-trigger]').innerText(),/0/)
+}
+
+async function wireframes(page) {
+  const cards=page.locator('[data-wireframe]')
+  await cards.first().waitFor()
+  assert.equal(await page.locator('.visuals select').count(),0)
+  const grids=await cards.evaluateAll(list=>list.map(card=>!!card.querySelector('[data-grid]')))
+  assert.ok(grids[0] && grids.includes(false))
+  assert.deepEqual(grids,[...grids].sort().reverse())
+  await page.locator('[data-wire-kind=flow]').click()
+  assert.equal(await cards.locator('[data-grid]').count(),0)
+  const patterns=await cards.evaluateAll(list=>list.map(card=>
+    new Set([...card.querySelectorAll('svg path')].map(p=>p.getAttribute('d'))).size))
+  assert.ok(patterns.length && patterns.every(count=>count>=2))
+  await browseGrid(page,cards)
+}
+
+async function browseGrid(page,cards) {
+  await page.locator('[data-wire-source=meta-astryx]').click()
+  await page.locator('[data-wire-search]').fill('周趋势')
+  assert.equal(await cards.count(),1)
+  await cards.locator('[data-visual-detail]').click()
+  assert.equal(await page.locator('[data-design-sub=catalog]').getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('[data-design-detail]').getAttribute('data-design-detail'),'meta-astryx-dashboard')
+  await page.locator('[data-library-panel=visuals]').click()
+}
+
 async function kit(page) {
-  await page.locator('[data-palette] [data-kit-toggle]').first().click()
+  const toggle=page.locator('[data-palette] [data-kit-toggle]').first()
+  const toast=page.locator('[data-kit-toast] li')
+  await toggle.click()
+  assert.match(await toast.innerText(),/已加入项目灵感清单（当前 1 项）/)
+  await toast.locator('button').click()
+  await toast.waitFor({state:'hidden'})
+  await toggle.click()
+  assert.match(await toast.innerText(),/已从项目灵感清单移除/)
+  await toast.waitFor({state:'hidden',timeout:4000})
+  await toggle.click()
   await page.locator('[data-kit-trigger]').click()
   const select=page.locator('[data-kit-target]')
   assert.equal(await select.inputValue(),'vue3')
@@ -156,9 +236,12 @@ try {
   const page=await browser.newPage({reducedMotion:'reduce'})
   const events=await attach(page)
   await page.goto(origin+'/#/library')
-  await page.locator('[data-library-panel=visuals]').click()
+  await galleries(page)
   await page.locator('.synthesize').first().waitFor()
   assert.equal(await page.locator('.synthesize').count(),25)
+  const card=page.locator('[data-palette]').first()
+  assert.match(await card.innerText(),/正文 \/ 背景 13\.98:1/)
+  assert.equal(await page.locator('[data-palette] a:not(.synthesize)').count(),0)
   await offline(browser,origin)
   await kit(page)
   const palette=await edit(page)

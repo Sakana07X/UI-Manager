@@ -15,7 +15,7 @@ import ToolIcon from '../components/ToolIcon.vue'
 const props = defineProps<{ browser: LibraryBrowser }>()
 const playground = injectPlayground()
 const kit = inject<DesignKitApi>('design-kit-api')!
-const { active, origin, detail, previous, related, fromLayout, sequence, follow, back, returnReference } =
+const { active, origin, detail, previous, related, fromLayout, follow, back, returnReference } =
   props.browser
 const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
 </script>
@@ -30,7 +30,7 @@ const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
     <div class="heading">
       <h2 id="reference-title">{{ active.title[lang] }}</h2>
       <UiButton variant="secondary" :data-kit-toggle="active.id" :aria-pressed="kit.has(active.id)"
-        @click="kit.toggle(selection(active))">{{ kit.has(active.id) ? t('已在选品','In kit') : t('加入选品','Add to kit') }}</UiButton>
+        @click="kit.toggle(selection(active))">{{ kit.has(active.id) ? t('已在清单','In kit') : t('加入灵感清单','Add to kit') }}</UiButton>
       <UiButton v-if="active.kind==='material'" data-open-material @click="playground.open({kind:'material',entry:active})">
         {{ t('体验台调参','Tune in playground') }}
       </UiButton>
@@ -41,7 +41,7 @@ const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
       {{fromLayout ? t('在项目中比较「'+fromLayout.title.zh+'」','Compare “'+fromLayout.title.en+'” in this project') : t('在当前项目中提炼方案','Design for this project')}}
       <ToolIcon name="arrow-right" size="1rem" />
     </RouterLink>
-    <SourcePattern v-if="sequence?.length" :sections="sequence" :geometry="active.geometry" :motion="false" />
+    <SourcePattern v-if="active.sections?.length" :sections="active.sections" :geometry="active.geometry" :motion="false" />
     <button v-if="active.sourceId==='reka-ui'" type="button" data-open-combobox @click="emit('combobox')">
       {{ t('试用组合框','Try the combobox') }} <ToolIcon name="arrow-right" size="1rem" />
     </button>

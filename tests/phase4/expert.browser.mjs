@@ -892,6 +892,7 @@ async function exerciseSkill(page,lang) {
       await panel.getByRole('radio',{name:/CLI \+ Skill/}).check()
     }else{
       await page.locator('#primary-rail a[href$="/library"]').press('Enter')
+      await page.locator('[data-library-panel=design]').click()
       await page.locator('[data-design-entry]').first().waitFor()
       await page.locator('#primary-rail a[href$="/connect"]').press('Enter')
       await agent.press('Enter')

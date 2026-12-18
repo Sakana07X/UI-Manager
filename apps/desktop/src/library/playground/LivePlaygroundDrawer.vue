@@ -72,7 +72,7 @@ watch([output,lang],reset,{ flush:'sync' })
           {{ kit.has(entry.id)?t('移出灵感清单','Remove from kit'):t('加入灵感清单','Add to kit') }}
         </UiButton>
       </div>
-      <p role="status" v-if="rejected">{{ t('未能更新，请检查选品托盘提示。','Check the kit tray for details on the failed update.') }}</p>
+      <p role="status" v-if="rejected">{{ t('未能更新，请检查项目灵感清单提示。','Check the kit tray for details on the failed update.') }}</p>
       <p role="status" v-if="copied || fallback">{{ copied?t('已复制 ','Copied ')+copied.toUpperCase():t('请手动复制下方代码','Copy the code below manually') }}</p>
       <pre v-if="fallback" ref="manual" tabindex="0">{{ fallback==='css'?output.css:output.vue }}</pre>
       <details data-playground-origin>

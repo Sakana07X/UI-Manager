@@ -103,7 +103,7 @@ function relativePath(row:Entry) {
         </div>
         <UiButton :variant="kit.has(item.id)?'quiet':'secondary'" :aria-pressed="kit.has(item.id)"
           :data-private-kit="item.id" @click="kit.toggle(item)">
-          {{kit.has(item.id)?t('移出托盘','Remove from kit'):t('加入托盘','Add to kit')}}
+          {{kit.has(item.id)?t('移出清单','Remove from kit'):t('加入灵感清单','Add to kit')}}
         </UiButton>
       </article>
     </template>

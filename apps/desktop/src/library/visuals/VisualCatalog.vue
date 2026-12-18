@@ -33,20 +33,21 @@ watch([active, () => project.value?.id], reset, { flush:'sync' })
       </button>
     </UiToolbar>
     <SourcePanorama v-if="active===tabs.length" @browse="emit('browse',$event)" />
-    <component v-else :is="tabs[active]!.view" :entries="tabs[active]!.entries" v-slot="{ entry, snippet }">
-      <div class="meta">{{ sources.get(entry.sourceId)?.name }} · {{ sources.get(entry.sourceId)?.license }}</div>
+    <component v-else :is="tabs[active]!.view" :entries="tabs[active]!.entries" v-slot="sample">
+      <div class="meta">{{ sources.get(sample.entry.sourceId)?.name }} · {{ sources.get(sample.entry.sourceId)?.license }}</div>
       <div class="tools">
-        <UiButton :data-kit-toggle="entry.id" :aria-pressed="kit.has(entry.id)" :variant="kit.has(entry.id)?'primary':'secondary'"
-          @click="kit.toggle(selection(entry,snippet))">{{ kit.has(entry.id)?t('已在选品','In kit'):t('加入选品','Add to kit') }}</UiButton>
-        <button v-if="snippet" type="button" :data-copy-css="entry.id" aria-live="polite" @click="copy(snippet,entry.id)">
-          {{ copied===entry.id?t('已复制','Copied'):t('复制 CSS','Copy CSS') }}
+        <UiButton v-if="'tune' in sample && sample.tune" variant="quiet" :data-material-playground="sample.entry.id" @click="sample.tune">{{ t('体验台调参','Tune in playground') }}</UiButton>
+        <UiButton :data-kit-toggle="sample.entry.id" :aria-pressed="kit.has(sample.entry.id)" :variant="kit.has(sample.entry.id)?'primary':'secondary'"
+          @click="kit.toggle(selection(sample.entry,sample.snippet))">{{ kit.has(sample.entry.id)?t('已在清单','In kit'):t('加入灵感清单','Add to kit') }}</UiButton>
+        <button v-if="sample.snippet" type="button" :data-copy-css="sample.entry.id" aria-live="polite" @click="copy(sample.snippet,sample.entry.id)">
+          {{ copied===sample.entry.id?t('已复制','Copied'):t('复制 CSS','Copy CSS') }}
         </button>
-        <button type="button" :data-visual-detail="entry.id" @click="emit('browse',entry.sourceId,entry.id)">
+        <button type="button" :data-visual-detail="sample.entry.id" @click="emit('browse',sample.entry.sourceId,sample.entry.id)">
           {{ t('查看详情','Details') }} ↗
         </button>
       </div>
-      <div v-if="fallback===entry.id" role="status">
-        {{ t('请手动复制','Copy manually') }}<pre tabindex="0">{{ snippet }}</pre>
+      <div v-if="fallback===sample.entry.id" role="status">
+        {{ t('请手动复制','Copy manually') }}<pre tabindex="0">{{ sample.snippet }}</pre>
       </div>
     </component>
   </div>

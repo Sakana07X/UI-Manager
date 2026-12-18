@@ -183,6 +183,7 @@ async function attach(page,{cli,studio},doc) {
 
 async function library(page) {
   const {sources,entries} = read(join(root,'packages/design-knowledge/extended.json'))
+  await page.locator('[data-library-panel=design]').click()
   await page.locator('[data-design-detail]').waitFor()
   assert.equal(await page.locator('[data-design-source] option:not([value=""])').count(),sources.length)
   const summary = await page.locator('.library .summary [role=status]').innerText()
