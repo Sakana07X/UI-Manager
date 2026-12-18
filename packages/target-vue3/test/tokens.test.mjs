@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {cpSync, mkdtempDisposableSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import test from 'node:test'
-import {source, tokens} from '../dist/assets.js'
+import {parseTargetVersion, source, tokens} from '../dist/assets.js'
 import {build, check, lock} from '../dist/index.js'
 
 const here = import.meta.dirname
@@ -17,6 +17,15 @@ const css = dir => read(dir,'src/ui-gen/tokens.css').split('\n').slice(1).join('
 test('target snapshots use the compiler package version', () => {
   const {version} = JSON.parse(read(here,'../package.json'))
   assert.equal(source('.').snapshot().target.version,version)
+})
+
+test('target version rejects malformed package versions', () => {
+  const missing = JSON.parse(read(here,'../package.json'))
+  delete missing.version
+  for (const bad of ['', '   ', '0.1', 'v0.1.1', '0.1.1/../../x', '01.0.0', '0.0.0', missing.version]) {
+    assert.throws(() => parseTargetVersion(bad), /Invalid Vue target version/)
+  }
+  assert.equal(parseTargetVersion('0.1.1'), '0.1.1')
 })
 
 test('both built-ins match generated tokens, including the forced color fallback', () => {

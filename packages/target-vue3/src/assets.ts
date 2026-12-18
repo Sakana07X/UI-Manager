@@ -3,8 +3,15 @@ import { fileURLToPath } from 'node:url'
 import { digest, inside } from './files.js'
 import { slug, type Project } from './model.js'
 
-const targetVersion: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
-if (typeof targetVersion !== 'string' || !targetVersion) throw new Error('Missing Vue target version')
+export function parseTargetVersion(value: unknown): string {
+  if (typeof value !== 'string') throw new Error('Invalid Vue target version')
+  if (!/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(value)) throw new Error('Invalid Vue target version')
+  const parts = value.split('.').map(Number)
+  const oversized = parts.some(part => part > 4294967295)
+  if (oversized || parts.every(part => part === 0)) throw new Error('Invalid Vue target version')
+  return value
+}
+const targetVersion = parseTargetVersion(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version)
 const localRegistry = fileURLToPath(new URL('../registry/core/shared/', import.meta.url))
 export const defaultRegistry = process.env.UI_MANAGER_REGISTRY ?? (existsSync(localRegistry)
   ? localRegistry : fileURLToPath(new URL('../../../registry/core/shared/', import.meta.url)))
