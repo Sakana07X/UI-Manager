@@ -6,29 +6,17 @@ import { chromium } from 'playwright-core'
 import { attachProject,fixture,rendererBuild,root } from './workbench.fixture.mjs'
 import { preview } from 'vite'
 const app = join(root, 'apps/desktop'), configFile = join(app, 'vite.config.mjs')
-const executablePath = [
-  process.env.UI_MANAGER_BROWSER,
+const executablePath = [process.env.UI_MANAGER_BROWSER,
   join(process.env.ProgramFiles ?? '', 'Google/Chrome/Application/chrome.exe'),
   join(process.env['ProgramFiles(x86)'] ?? '', 'Microsoft/Edge/Application/msedge.exe'),
 ].find(path => path && existsSync(path))
-const home = mkdtempSync(join(root,'target/shell-test-'))
-process.env.UI_MANAGER_HOME = home
+const home = process.env.UI_MANAGER_HOME = mkdtempSync(join(root,'target/shell-test-'))
 const binary = join(root, 'target/debug', process.platform === 'win32' ? 'ui-manager.exe' : 'ui-manager')
-function context() {
+async function checkStartup(page,url,isolated) {
   const result = spawnSync(binary, ['context','--page','connect','--workspace-dir',app,'--json'],
     {cwd:root, encoding:'utf8', windowsHide:true, timeout:30000})
   assert.equal(result.status, 0, result.stderr)
-  return JSON.parse(result.stdout)
-}
-async function run(browser,url,isolated) {
-  const page = await browser.newPage({viewport:{width:1280,height:770},colorScheme:'light'})
-  const errors = []
-  page.on('pageerror', e => errors.push(e.message))
-  page.setDefaultTimeout(10000)
-  const button = name => page.getByRole('button',{name,exact:true})
-  const dom = page.locator('html')
-  const noOverflow = async () => assert.ok(await dom.evaluate(el => el.scrollWidth <= innerWidth),page.url())
-  const task = context().task
+  const task = JSON.parse(result.stdout).task
   await attachProject(page,isolated)
   await page.addInitScript(() => {
     const state=window.splashState=[]
@@ -39,16 +27,13 @@ async function run(browser,url,isolated) {
       if(!splash || splash.dataset.leaving!=='true' || state.length)return
       const style=getComputedStyle(splash)
       state.push(overflow(),getComputedStyle(document.querySelector('.ui-shell > main')).overflowY,style.pointerEvents,style.backdropFilter,style.backgroundColor,
-        splash.querySelector('img').src,document.querySelector('.brand img').src,
-        splash.querySelector('.splash-logo').offsetWidth)
+        splash.querySelector('img').src,document.querySelector('.brand img').src,splash.querySelector('.splash-logo').offsetWidth)
     }).observe(document,{attributes:true,subtree:true,attributeFilter:['data-leaving']})
   })
   await page.goto(url)
   await page.locator('[data-project-state=ready]').waitFor()
-  const feed = await page.evaluate(async()=>{
-    const response = await fetch('/__ui-manager/activity',{headers:{'X-UI-Manager':'workbench'},signal:AbortSignal.timeout(5000)})
-    return response.json()
-  })
+  const feed = await page.evaluate(()=>fetch('/__ui-manager/activity',
+    {headers:{'X-UI-Manager':'workbench'},signal:AbortSignal.timeout(5000)}).then(res=>res.json()))
   assert.equal(feed.events[0]?.command,'context')
   assert.equal(feed.usage?.calls,1)
   assert.ok(feed.usage.estimatedTokens > 0)
@@ -57,9 +42,8 @@ async function run(browser,url,isolated) {
   assert.equal((await page.request.get(url + '/__ui-manager/activity')).status(),403)
   await page.getByText(/只读检查/).waitFor()
   assert.equal(await page.locator('dd.pass').count(),5)
-  const settings=page.locator('[data-page=settings]')
-  const trigger=page.locator('.settings-open')
-  const home=page.locator('#primary-rail a[href$="/connect"]')
+}
+async function checkSplash(page) {
   await page.locator('#app-splash').waitFor({state:'detached'})
   const icon=await page.locator('link[rel="icon"]').evaluate(link=>link.href)
   const [leavingOverflow,locked,pointer,filter,background,...brand]=await page.evaluate(()=>window.splashState)
@@ -76,6 +60,9 @@ async function run(browser,url,isolated) {
   assert.deepEqual(brand,[icon,icon,112])
   const brandSize=await page.locator('.brand img').evaluate(img=>[img.naturalWidth,img.parentElement.offsetWidth,img.parentElement.offsetHeight])
   assert.deepEqual(brandSize,[256,30,30])
+}
+async function checkExpertAndRail(page,{settings,trigger,home}) {
+  const button = name => page.getByRole('button',{name,exact:true})
   assert.deepEqual(await page.locator('.rail-heading').allTextContents(),['工作流','资产库','系统'])
   assert.equal(await page.locator('#primary-rail a').count(),6)
   const toggleExpert = async expected => {
@@ -108,11 +95,12 @@ async function run(browser,url,isolated) {
   assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),56)
   await button('展开导航').press('Enter')
   assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),220)
+}
+async function checkPreferences(page,{settings,trigger,home,dom,ink}) {
   await trigger.press('Enter')
   await settings.waitFor()
   assert.ok(await trigger.evaluate(el=>el===document.activeElement))
   assert.equal(await page.getByRole('dialog').count(),0)
-  const ink=settings.locator('[data-workbench-ink]')
   assert.equal(await ink.getByRole('radio').count(),2)
   assert.equal(await dom.getAttribute('data-ink'),'february-ink')
   assert.ok(await ink.getByRole('radio',{name:'二月墨蓝'}).isChecked())
@@ -141,6 +129,19 @@ async function run(browser,url,isolated) {
   await settings.waitFor({state:'hidden'})
   assert.equal(await home.getAttribute('aria-label'),'Workspace')
   assert.ok(await home.evaluate(el=>el===document.activeElement))
+}
+async function run(browser,url,isolated) {
+  const page = await browser.newPage({viewport:{width:1280,height:770},colorScheme:'light'}), errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.setDefaultTimeout(10000)
+  const dom = page.locator('html'), settings=page.locator('[data-page=settings]')
+  const trigger=page.locator('.settings-open'), home=page.locator('#primary-rail a[href$="/connect"]')
+  const ink=settings.locator('[data-workbench-ink]')
+  const controls={settings,trigger,home,dom,ink}
+  await checkStartup(page,url,isolated)
+  await checkSplash(page)
+  await checkExpertAndRail(page,controls)
+  await checkPreferences(page,controls)
   await page.reload()
   await page.getByRole('heading',{name:'Workspace',exact:true}).waitFor()
   assert.equal(await dom.getAttribute('data-theme'),'dark')
@@ -158,10 +159,7 @@ async function run(browser,url,isolated) {
   await home.press('Enter')
   await settings.waitFor({state:'hidden'})
   await page.locator('.expert-details').waitFor()
-  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'})
-  await page.setViewportSize({width:320,height:690})
-  await noOverflow()
-  await checkNavigation(page,url,noOverflow)
+  await checkNavigation(page,url,dom)
   assert.deepEqual(errors,[])
   await page.close()
   const empty=await browser.newPage()
@@ -171,17 +169,18 @@ async function run(browser,url,isolated) {
   await empty.close()
   console.log('Desktop shell: projected activity, usage privacy, keyboard, focus, theme, language, preferences, slots and seven routes passed')
 }
-async function checkNavigation(page,url,noOverflow) {
+async function checkNavigation(page,url,dom) {
+  const noOverflow = async () => assert.ok(await dom.evaluate(el => el.scrollWidth <= innerWidth),page.url())
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'})
+  await page.setViewportSize({width:320,height:690})
+  await noOverflow()
   const rail = page.getByRole('navigation',{name:'Main navigation'})
   assert.equal(await rail.getByRole('link').count(),6)
   const mode=id=>page.locator('[data-workbench-mode="'+id+'"]')
   for (const [id,label,slots] of [
-    ['agent','Connect agent',['agent-guide']],
-    ['sources','Private library & sources',['private-intake','official-sources']],
-    ['settings','Settings & updates',['appearance','updates']],
-    ['studio','Page studio',['tree','stage','properties']],
-    ['library','Design library',['knowledge-library']],
-    ['review','Page studio',['tree','stage','properties']],
+    ['agent','Connect agent',['agent-guide']], ['sources','Private library & sources',['private-intake','official-sources']],
+    ['settings','Settings & updates',['appearance','updates']], ['studio','Page studio',['tree','stage','properties']],
+    ['library','Design library',['knowledge-library']], ['review','Page studio',['tree','stage','properties']],
     ['connect','Workspace',['clients','diagnostics','activity']],
   ]) {
     const target = rail.getByRole('link',{name:label,exact:true})
@@ -200,6 +199,9 @@ async function checkNavigation(page,url,noOverflow) {
     for(const slot of slots) assert.equal(await page.locator('main [data-slot="' + slot + '"]').count(),1)
     await noOverflow()
   }
+  await checkHistoryAndScroll(page,url,mode)
+}
+async function checkHistoryAndScroll(page,url,mode) {
   for(const [step,id] of [['goBack','review'],['goBack','studio'],['goForward','review'],['goForward','connect']]){
     await page[step]()
     await page.waitForURL(url+'/#/'+id)
@@ -221,27 +223,10 @@ async function checkNavigation(page,url,noOverflow) {
   await page.locator('[data-page=settings]').waitFor()
   assert.equal(await main.evaluate(el=>el.scrollTop),0)
 }
-async function appearance(browser,url,isolated) {
-  const page=await browser.newPage({colorScheme:'light',reducedMotion:'reduce'})
-  page.setDefaultTimeout(7000)
-  await attachProject(page,isolated)
+async function checkStoredAppearance(page,url,toggle,root,expectMode) {
   const key='ui-manager:workbench:v1'
-  await page.addInitScript(() => {
-    document.addEventListener('readystatechange', () => {
-      window.bootInk = document.documentElement.dataset.ink
-    }, { once:true })
-  })
-  const toggle=page.locator('[data-appearance-toggle]')
-  const root=page.locator('html')
-  async function expectMode(theme,source) {
-    await page.waitForFunction(expected=>document.documentElement.dataset.theme===expected,theme)
-    assert.equal(await root.getAttribute('data-appearance'),source)
-    assert.equal(await root.getAttribute('data-ink'),'swiss-ink')
-    assert.equal(await root.evaluate(el=>getComputedStyle(el).colorScheme),theme)
-    assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute('content'),theme)
-    assert.match(await toggle.getAttribute('aria-label'),theme==='dark'?/当前深色.*切换到浅色/:/当前浅色.*切换到深色/)
-    assert.equal(await toggle.locator('.rail-label').innerText(),theme==='dark'?'切换到浅色':'切换到深色')
-  }
+  await page.addInitScript(()=>document.addEventListener('readystatechange',
+    ()=>{ window.bootInk=document.documentElement.dataset.ink },{once:true}))
   await page.goto(url+'/#/connect')
   await page.locator('[data-project-state=ready]').waitFor()
   assert.equal(await page.locator('#app-splash').count(),0)
@@ -259,6 +244,22 @@ async function appearance(browser,url,isolated) {
     await page.reload()
     await expectMode(expected,pref.appearance??expected)
   }
+}
+async function appearance(browser,url,isolated) {
+  const page=await browser.newPage({colorScheme:'light',reducedMotion:'reduce'})
+  page.setDefaultTimeout(7000)
+  await attachProject(page,isolated)
+  const toggle=page.locator('[data-appearance-toggle]'), root=page.locator('html')
+  async function expectMode(theme,source) {
+    await page.waitForFunction(expected=>document.documentElement.dataset.theme===expected,theme)
+    assert.equal(await root.getAttribute('data-appearance'),source)
+    assert.equal(await root.getAttribute('data-ink'),'swiss-ink')
+    assert.equal(await root.evaluate(el=>getComputedStyle(el).colorScheme),theme)
+    assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute('content'),theme)
+    assert.match(await toggle.getAttribute('aria-label'),theme==='dark'?/当前深色.*切换到浅色/:/当前浅色.*切换到深色/)
+    assert.equal(await toggle.locator('.rail-label').innerText(),theme==='dark'?'切换到浅色':'切换到深色')
+  }
+  await checkStoredAppearance(page,url,toggle,root,expectMode)
   await page.emulateMedia({colorScheme:'dark'})
   await expectMode('dark','system')
   await toggle.press('Enter')
@@ -270,9 +271,8 @@ async function appearance(browser,url,isolated) {
   await page.reload()
   await expectMode('dark','dark')
   await page.goto(url+'/#/studio')
-  const canvas=page.locator('[data-canvas-theme]')
+  const canvas=page.locator('[data-canvas-theme]'), mode=page.locator('[data-canvas-mode]')
   await page.locator('[data-inspector=theme]').click()
-  const mode=page.locator('[data-canvas-mode]')
   assert.equal(await canvas.getAttribute('data-canvas-theme'),'dark')
   await mode.locator('input[value=light]').check()
   assert.equal(await canvas.getAttribute('data-canvas-theme'),'light')
