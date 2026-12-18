@@ -3,7 +3,7 @@ import { computed, nextTick, onActivated, onMounted, onUnmounted, ref, toRefs, w
 import { UiButton } from '@ui-manager/components'
 import { bound, designGoals, project, requestedScenario } from '../host'
 import { lang, t } from '../preferences'
-import type { Page, Row, DraftEvidence } from './model'
+import { blockTitle, type Page, type Row, type DraftEvidence } from './model'
 import { catalog, sources, byId } from '../components/references'
 import { scenarios, proven, layoutVariant, type Evidence, type Complement, type Proposal } from './proposal'
 import ProposalComparison from './ProposalComparison.vue'
@@ -14,7 +14,7 @@ import ProposalDetails from './ProposalDetails.vue'
 import SourcePattern from '../components/SourcePattern.vue'
 
 const props = defineProps<{page:Page; base:string; blocked:boolean; plan:{fresh:boolean;name:string;id:string;newBrief:string}}>()
-const emit=defineEmits<{accept:[value:{revision:string; pageId:string; evidence:DraftEvidence; page?:Page; rows?:Row[]}]}>()
+const emit=defineEmits<{requested:[];accept:[value:{revision:string; pageId:string; evidence:DraftEvidence; page?:Page; rows?:Row[]}]}>()
 const {fresh,name,id,newBrief}=toRefs(props.plan)
 // Explicit library / picker choices belong to this page's planning session.
 // A candidate inspected for one brief must not become the other mode's input.
@@ -37,6 +37,7 @@ function importScenario(){
   const source=requestedScenario.value
   if(props.blocked || !source)return
   requestedScenario.value=undefined
+  emit('requested')
   if(!source.id){fresh.value=false;return}
   if(!scenarios.some(item=>item.id===source.id))return
   invalidate()
@@ -199,7 +200,7 @@ function adopt(){
         <label v-if="!fresh">{{t('优先展示的区块','Section to prioritize')}}
           <select v-model="priority" data-design-priority :disabled="!!layoutId" :aria-describedby="layouts.length?'layout-scope':undefined">
             <option value="">{{t('保持现有顺序','Keep current order')}}</option>
-            <option v-for="block in blocks" :key="block.id" :value="block.id">{{block.id}}</option>
+            <option v-for="block in blocks" :key="block.id" :value="block.id">{{blockTitle(block)}}</option>
           </select>
         </label>
       </div>
@@ -214,8 +215,8 @@ function adopt(){
       </div>
     </form>
     <p v-if="failure" role="alert">{{failure}}</p>
-    <Teleport v-if="result" to="#studio-proposal-output">
-      <section class="proposal proposal-output" ref="output" tabindex="-1" data-design-proposal aria-labelledby="proposal-heading">
+    <template v-if="result">
+      <section class="proposal-output" ref="output" tabindex="-1" data-design-proposal aria-labelledby="proposal-heading">
         <h3 id="proposal-heading">{{alternatives.length?t('比较候选方案','Compare options'):result.status==='ready'?t('方案草案','Draft proposal'):t('需要补充信息','More information needed')}} · {{fresh?title:page.title}}</h3>
         <p v-for="item in result.missing" :key="item">{{item}}</p>
         <ProposalOptions v-if="alternatives.length" :alternatives="alternatives" :busy="busy" @choose="selectOption"/>
@@ -256,7 +257,7 @@ function adopt(){
         </div>
         <p v-else-if="result.status==='ready'">{{t('未建议变更结构。可按以上依据继续编辑。','No structural change proposed. Use the guidance to continue editing.')}}</p>
       </section>
-    </Teleport>
+    </template>
   </section>
 </template>
 
@@ -275,6 +276,6 @@ textarea { color:inherit; background:var(--ui-bg-surface); border:1px solid var(
 [data-design-proposal] { scroll-margin-block-start:4rem; overflow-wrap:anywhere; outline-offset:.4rem }
 .compare { background:var(--ui-bg-canvas); padding:.75rem; margin-block-start:.6rem }
 .compare p { color:inherit }
-.proposal-output {margin-block:var(--ui-gap)}
+.proposal-output {display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;margin-block:var(--ui-gap)}
 .proposal-output > h3 {margin:0; font-size:1rem}
 </style>

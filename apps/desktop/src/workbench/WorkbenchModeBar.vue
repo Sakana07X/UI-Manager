@@ -6,7 +6,7 @@ import {t} from '../preferences'
 import {useSharedPreview} from '../review/useSharedPreview'
 import ToolIcon from '../components/ToolIcon.vue'
 
-const props=defineProps<{openNotes?:number}>()
+const props=defineProps<{openNotes?:number;truncated?:boolean}>()
 const count=computed(()=>props.openNotes ?? (context.value?.page===pageId.value ? context.value.notes : 0))
 const {link}=useSharedPreview()
 </script>
@@ -19,6 +19,7 @@ const {link}=useSharedPreview()
         <ToolIcon name="studio"/>{{t('编排','Edit')}}
       </RouterLink>
       <RouterLink to="/review" data-workbench-mode="review" :aria-current-value="project?.readOnly ? 'true' : 'page'"
+        :title="truncated?t('批注记录较多，区块计数暂未显示。请在批注面板加载更多。','Section counts are hidden until all notes load. Load more in Review.'):undefined"
         :aria-label="count ? t('批注，'+count+' 条待处理批注','Review, '+count+(count===1?' open note':' open notes')) : undefined">
         <ToolIcon name="review"/>{{t('批注','Review')}}
         <span v-if="count" aria-hidden="true">{{count}}</span>

@@ -8,18 +8,16 @@ import type {ReviewNotes} from '../review/useReviewNotes'
 import ProjectPreview from '../components/ProjectPreview.vue'
 import {slots, type DocumentState, type Draft, type Page} from './model'
 import Rehearsal from './Rehearsal.vue'
-import LayoutEditor from './LayoutEditor.vue'
 
 const props=defineProps<{
   project?:DocumentState; draft?:Draft; page:Page; colors?:Record<string,string>; canvasTheme?:'light'|'dark'
-  notes?:ReviewNotes
+  notes?:ReviewNotes; active?:string
 }>()
-const emit=defineEmits<{status:[value:string]; navigate:[id:string]; annotate:[id:string]}>()
-const active=defineModel<string>('active',{default:''})
+const emit=defineEmits<{select:[id:string]; proposal:[]; navigate:[id:string]; annotate:[id:string]}>()
+
 const planning=computed(()=>!props.notes && !props.project?.draft.pages.some(item=>item.id===props.page.id))
 const imported=computed(()=>selectedPage.value?.id===props.page.id && selectedPage.value.imported)
 const singleImport=computed(()=>!!imported.value && slots(props.page).length===1)
-const editor=ref<InstanceType<typeof LayoutEditor>>()
 const {live,viewport,link}=useSharedPreview()
 const eligible=computed(()=>!planning.value && !props.project?.readOnly && !workspace.value?.readOnly &&
   selectedPage.value?.id===props.page.id && !imported.value)
@@ -33,18 +31,22 @@ const blueprint=ref<InstanceType<typeof Rehearsal>>()
 watch([()=>props.page.id,live],([,showLive],[,wasLive])=>{
   const column=panel.value?.closest('.ui-block')
   if(column)column.scrollTop=0
-  if(wasLive && !showLive)void nextTick(()=>blueprint.value?.reveal(props.notes?.targets.target ?? active.value))
+  if(wasLive && !showLive)void nextTick(()=>blueprint.value?.reveal(props.notes?.targets.target ?? props.active ?? ''))
 },{flush:'post'})
 const shell=ref(true)
 const guides=ref(false)
 function select(id:string) {
   if(props.notes)return emit('annotate',id)
-  active.value=id
-  editor.value?.reveal(id)
+  emit('select',id)
 }
 function selectOutline(id:string) {
   select(id)
   blueprint.value?.reveal(id)
+}
+function recipes() {
+  const heading=panel.value?.closest('.studio')?.querySelector<HTMLElement>('[data-plan-pages]')
+  heading?.focus({preventScroll:true})
+  heading?.scrollIntoView({block:'center'})
 }
 defineExpose({select:selectOutline})
 </script>
@@ -72,6 +74,11 @@ defineExpose({select:selectOutline})
       {{t('完成源码绑定并构建后，可在受管页连接本机实景预览。','After binding the source and building, you can connect a local preview on managed pages.')}}
       {{t('查看运行效果，请在你已启动且信任的 Vue 或 Nuxt 应用中打开实际路由，不要使用简报推断的路径。','To check the result, open the actual route in your trusted running Vue or Nuxt app, not the path inferred in the brief.')}}
     </p>
+    <div v-if="!notes && singleImport" class="studio-line" data-single-import>
+      <RouterLink to="/review">{{t('页面批注','Review page')}}</RouterLink>
+      <button type="button" @click="emit('proposal')">{{t('设计方案','Design proposal')}}</button>
+      <button type="button" @click="recipes">{{t('配方与规划新页','Recipes & new pages')}}</button>
+    </div>
     <p v-if="workspace?.readOnly" role="status">{{t('项目只读，蓝图仅列出已有批注涉及的区块，可查看批注与核销记录。','Read-only project. The blueprint shows sections from existing notes and resolution history.')}}</p>
     <p v-else-if="planning">{{t('草稿页仅支持结构蓝图。','Only the blueprint is available for a draft page.')}}</p>
     <template v-if="notes && !workspace?.readOnly">
@@ -85,12 +92,10 @@ defineExpose({select:selectOutline})
       :editing="writing || !!notes?.targets.message || !!notes?.queue.busy" @select="select"/>
     <Rehearsal ref="blueprint" v-if="!live || !eligible" :page="page" :draft="draft" :project="project" :colors="colors" :canvas-theme="canvasTheme ?? (dark?'dark':'light')"
       :planning="planning" :imported="singleImport" :view="project?.slotSummaries?.[page.id]?.view || (singleImport ? selectedPage?.view : undefined)"
-      :active="notes ? notes.targets.target ?? '' : active" :notes="notes" :width="width" :shell="shell" :guides="guides"
+      :active="notes ? notes.targets.target ?? '' : active ?? ''" :notes="notes" :width="width" :shell="shell" :guides="guides"
       @edit="select" @navigate="emit('navigate',$event)"/>
     <code v-if="notes && expert && context">{{context.view}} · {{context.rev}}</code>
   </UiCard>
-  <LayoutEditor v-if="!notes && project && draft" ref="editor" v-model:active="active" :project="project" :draft="draft" :page="page"
-    :planning="planning" :single-import="singleImport" @status="emit('status',$event)"/>
 </template>
 
 <style scoped>

@@ -109,6 +109,7 @@ try{
   // An unsent note belongs to the selected page and block, never the live preview.
   const folder=evidenceDir()
   const target=page.getByRole('combobox',{name:'区块',exact:true})
+  assert.equal(await target.locator('option[value=diagnostics]').textContent(),'工作区诊断')
   const leaveAndReturn=async()=>{
     await page.locator('#primary-rail a[href$="/library"]').press('Enter')
     await page.locator('[data-design-entry]').first().waitFor()
@@ -127,6 +128,7 @@ try{
   await page.locator('[data-note-draft]').waitFor()
   await page.locator('[data-studio-page-option=studio]').click()
   await page.locator('[data-canvas-block=tree]').waitFor()
+  await target.locator('option[value=tree]').filter({hasText:'页面与区块'}).waitFor({state:'attached'})
   assert.equal(await editor.inputValue(),'')
   await page.locator('[data-studio-page-option=connect]').click()
   await page.locator('[data-canvas-block=clients]').waitFor()
@@ -145,6 +147,7 @@ try{
   await page.getByLabel('批注内容',{exact:true}).fill(note)
   await button('添加批注').click()
   await page.getByText(note,{exact:true}).waitFor()
+  assert.equal(await page.locator('[data-review-status=open] strong').innerText(),'项目页面与绑定')
   await page.locator('[data-workbench-mode=review] span').filter({hasText:'1'}).waitFor()
   assert.equal(events.filter(e=>e[1]==='review add').length,1)
   await page.locator('[data-canvas-block=clients] .count').filter({hasText:'1'}).waitFor()
@@ -171,6 +174,19 @@ try{
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))
   await revealBlock(page)
   await wideBlueprint(page)
+  await page.evaluate(()=>{
+    const invoke=window.__TAURI__.core.invoke
+    window.__TAURI__.core.invoke=async(name,args)=>{
+      const result=await invoke(name,args)
+      return args?.op==='review pull'?{...result,cursor:'more'}:result
+    }
+  })
+  await page.locator('[data-studio-page-option=connect]').click()
+  const partial=page.locator('[data-workbench-mode=review][title*="加载更多"]')
+  await partial.waitFor()
+  await page.locator('[data-workbench-mode=edit]').click()
+  await partial.waitFor()
+  assert.equal(await page.locator('[data-outline=clients] b').count(),0)
   assert.deepEqual(isolated.digest(),before)
   assert.deepEqual(issues,[])
   console.log('PASS: native design library, real project CLI notes, section scope, reload and immutable project')

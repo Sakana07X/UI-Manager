@@ -33,7 +33,7 @@ function changeSummary(value:unknown) {
   const item = value as Draft['pages'][number]
   if (!item.regions) return JSON.stringify(item)
   const rows = Object.values(item.regions).flatMap(group => group.map(row =>
-    row.blocks.map(block => block.icon ? block.id+' ['+block.icon+']' : block.id).join(' + ')))
+    row.blocks.map(block => block.id+(block.icon?' ['+block.icon+']':'')+(block.label?' · '+block.label:'')).join(' + ')))
   return [item.title,rows.join(' → ')].filter(Boolean).join(' · ')
 }
 function apply() {

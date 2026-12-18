@@ -132,7 +132,7 @@ async function open(event:MouseEvent){
         </template>
       </section>
       <p v-else-if="notice" class="inform" data-batch-notice>{{notice}}</p>
-      <p v-if="dirty" class="issue">{{t('有未同步的编排草稿。请先在页面编排中同步或放弃改动，再修改绑定。','Unsynced Studio edits. Sync or discard them in Studio before changing bindings.')}}</p>
+      <p v-if="dirty" class="issue">{{t('有未同步的编排草稿。请先在页面工作台中同步或放弃改动，再修改绑定。','Unsynced Studio edits. Sync or discard them in Studio before changing bindings.')}}</p>
       <template v-if="!review && busy!=='write'">
         <p v-if="recovering" class="issue">{{t('上次写入中断。请先审阅恢复差异，不要开始新的绑定。','A previous write stopped. Review recovery before starting another batch.')}}</p>
         <BatchHelp :has-rows="!!rows.length" />

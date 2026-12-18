@@ -8,7 +8,7 @@ import { slots, addRecipe, type DocumentState, type Draft, type Page } from './m
 
 const props = defineProps<{project:DocumentState; draft:Draft; page:Page; busy:boolean; imported:boolean}>()
 const {project,draft,page,busy}=toRefs(props)
-const emit=defineEmits<{refresh:[]; restore:[]; status:[value:string]}>()
+const emit=defineEmits<{plan:[]; refresh:[]; restore:[]; status:[value:string]}>()
 const current=defineModel<string>('current',{required:true})
 const pageSearch=defineModel<string>('search',{required:true})
 const query = ref('')
@@ -41,16 +41,9 @@ const recipeProblem=computed(()=>{
   return ''
 })
 const pending = computed(() => workspace.value?.bindingPending?.length ?? 0)
-const map=ref<HTMLElement>()
 const records=computed(()=>new Map(workspace.value?.pages.map(item=>[item.id,item])))
 const pageRecord=computed(()=>records.value.get(current.value))
 const pageView=computed(()=>pageRecord.value?.view || (context.value?.page===current.value ? context.value.view : ''))
-function planPage() {
-  const button=map.value?.closest('.studio')?.querySelector<HTMLButtonElement>('[data-design-new]')
-  button?.click()
-  button?.focus({preventScroll:true})
-  button?.scrollIntoView({block:'center'})
-}
 watch(project,()=>{recipe.value=''})
 const thisPending=computed(()=>!!pageView.value && !!workspace.value?.bindingPending?.includes(pageView.value))
 const copyResult=ref<'copied'|'manual'>()
@@ -125,7 +118,7 @@ async function handoff(event:MouseEvent) {
 </script>
 
 <template>
-  <div ref="map" class="tree-controls">
+  <div class="tree-controls">
     <button v-if="pageCommand" type="button" :disabled="busy" @click="handoff">{{ t('复制交接指令','Copy page command') }}</button>
   </div>
   <p v-if="commandFeedback==='copied'" role="status">{{ t('已复制页面交接指令。','Page command copied.') }}</p>
@@ -137,7 +130,7 @@ async function handoff(event:MouseEvent) {
   <p class="active-path" data-current-view>{{t('当前编辑','Editing')}} · <bdi>{{pageView || page.id}}</bdi></p>
   <div v-if="project.library.recipes.length || project.saved || pageRecord?.imported" class="tree-controls">
     <h2 v-if="project.library.recipes.length || pageRecord?.imported" tabindex="-1" data-plan-pages>{{ t('配方与规划新页','Recipes & new pages') }}</h2>
-    <button v-if="pageRecord?.imported" type="button" @click="planPage">{{t('规划新页','Plan a page')}}</button>
+    <button v-if="pageRecord?.imported" type="button" @click="emit('plan')">{{t('规划新页','Plan a page')}}</button>
     <template v-if="project.library.recipes.length">
       <input v-model="query" type="search" :aria-label="t('搜索配方','Search recipes')" :placeholder="t('配方、标签或 ID','Recipe, tag or ID')">
       <select v-model="recipe" :disabled="!results.length" aria-describedby="recipe-hint" :aria-label="t('选择配方','Select recipe')">

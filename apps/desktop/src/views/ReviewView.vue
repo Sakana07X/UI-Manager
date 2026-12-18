@@ -8,7 +8,7 @@ import PageOutline from '../workbench/PageOutline.vue'
 import StudioStage from '../workbench/StudioStage.vue'
 import {studioLanguage} from '../workbench/language'
 import {studio} from '../workbench/bridge'
-import type {DocumentState, Page, Row} from '../workbench/model'
+import {blockTitle, slots, type DocumentState, type Page, type Row} from '../workbench/model'
 import ReviewTimeline from '../review/ReviewTimeline.vue'
 import {useReviewNotes} from '../review/useReviewNotes'
 import '../workbench/main.css'
@@ -43,6 +43,12 @@ const page=computed<Page|undefined>(()=>{
   const main=notes.targets.rows.flatMap(ids=>matchRow(rows,ids))
   return {id:entry.id,title:entry.title,regions:{main},overlays:notes.targets.overlays.map(id=>({id}))}
 })
+const titles=computed(()=>{
+  const saved=doc.value?.draft.pages.find(item=>item.id===pageId.value)
+  const summaries=doc.value?.slotSummaries?.[pageId.value]?.slots
+  const blocks=saved ? [...slots(saved),...saved.overlays] : []
+  return new Map(blocks.map(block=>[block.id,blockTitle(block,summaries?.[block.id])]))
+})
 function matchRow(rows:Row[],ids:string[]) {
   const row=rows.find(r=>r.blocks.length===ids.length && r.blocks.every((b,i)=>b.id===ids[i]))
   return row ?? ids.map(id=>({grid:'12',blocks:[{id,span:12}]}))
@@ -56,7 +62,7 @@ function annotate(id:string) {
 
 <template>
   <section class="studio">
-    <div class="studio-top"><WorkbenchModeBar :open-notes="openNotes"/></div>
+    <div class="studio-top"><WorkbenchModeBar :truncated="!!notes.queue.cursor" :open-notes="openNotes"/></div>
     <div class="work-area" v-if="project && page">
       <ReviewLayout>
         <template #tree>
@@ -68,7 +74,7 @@ function annotate(id:string) {
             @navigate="pageId=$event" @annotate="annotate"/>
         </template>
         <template #properties>
-          <ReviewTimeline ref="timeline" :notes="notes"/>
+          <ReviewTimeline ref="timeline" :titles="titles" :notes="notes"/>
         </template>
       </ReviewLayout>
     </div>

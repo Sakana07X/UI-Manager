@@ -61,18 +61,12 @@ export function slots(page:Page) {
   return Object.values(page.regions).flatMap(rows => rows.flatMap(row => row.blocks))
 }
 
-export function pack(rows:Row[], index:number, grid:string) {
-  const row = rows[index]
-  if (!row || !(grids as readonly string[]).includes(grid)) return
-  const widths = grid.split('+').map(Number)
-  const blocks = rows.slice(index).flatMap(r => r.blocks)
-  if (widths.length > blocks.length) return
-  // Only split or consume neighboring rows; retain untouched overrides further down.
-  let end = index, consumed = 0
-  while (consumed < widths.length) consumed += rows[end++]!.blocks.length
-  const first = widths.map((span,i) => ({...blocks[i]!,span}))
-  const rest = blocks.slice(widths.length,consumed).map(block => ({grid:'12',blocks:[{...block,span:12}]}))
-  rows.splice(index,end-index,{grid,blocks:first},...rest)
+export function pack(row:Row, grid:typeof grids[number]) {
+  const widths=grid.split('+').map(Number)
+  if(!grids.includes(grid) || row.grid===grid || widths.length!==row.blocks.length)return
+  row.grid=grid
+  delete row.columns
+  row.blocks.forEach((block,i)=>{block.span=widths[i]!})
 }
 
 export function addRecipe(draft:Draft, pages:Page[]) {

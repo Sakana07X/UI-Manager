@@ -13,7 +13,7 @@ type Preview = {palette:Palette;scale:[number,string][];wcagVerified:boolean}
 const props=defineProps<{
   project:DocumentState; draft:Draft; call:StudioBridge; busy:boolean; run:ReturnType<typeof useStudioTask>['run']
 }>()
-const emit=defineEmits<{saved:[]}>()
+const emit=defineEmits<{saved:[];requested:[]}>()
 const sources=catalog.entries.filter(entry=>entry.palette)
 const roles={primary:'主色',secondary:'辅色',cta:'行动色',background:'背景',text:'文字'}
 const modes=['light','dark'] as const
@@ -41,6 +41,7 @@ function requested() {
   const request=requestedPaletteSeeds.value
   if (!request || props.project.readOnly) return
   requestedPaletteSeeds.value=undefined
+  emit('requested')
   const {name,...colors}=request
   source.value=sources.find(entry=>entry.title.en===name) ?? sources[0]!
   choose()

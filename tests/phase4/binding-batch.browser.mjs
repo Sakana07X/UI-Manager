@@ -756,6 +756,7 @@ export async function exerciseBindingBatch(browser,url,doc) {
       await shot('studio')
       const siteSearch=one('studio-filter')
       evidence.hints.site=await placeholderSample(siteSearch)
+      await page.locator('[data-inspector=proposal]').click()
       evidence.hints.brief=await placeholderSample(one('design-brief'))
       for(const [field,sample] of Object.entries(evidence.hints)){
         if(sample.ratio<4.5)faintHints.push({name,field,...sample})

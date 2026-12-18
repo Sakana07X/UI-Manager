@@ -11,7 +11,7 @@ import { studioLanguage } from '../workbench/language'
 import ProposalPanel from '../workbench/ProposalPanel.vue'
 import { type StudioBridge, studio } from '../workbench/bridge'
 import { assetRevision } from '../assetBridge'
-import { blockTitle, slots, copy, type DocumentState, type DraftEvidence, type Review, type Page, type Row } from '../workbench/model'
+import { copy, type DocumentState, type DraftEvidence, type Review, type Page, type Row } from '../workbench/model'
 import {readNotes} from './ReviewTransport'
 import {openCounts} from '../review/useReviewNotes'
 import PageOutline from '../workbench/PageOutline.vue'
@@ -45,19 +45,20 @@ const stage=ref<InstanceType<typeof StudioStage>>()
 const active=ref('')
 const visible=ref(true)
 const counts=ref<Map<string,number>>()
-const selection=computed(()=>{
-  const block=page.value && [...slots(page.value),...page.value.overlays].find(b=>b.id===active.value)
-  return block && blockTitle(block,project.value?.slotSummaries?.[current.value]?.slots[block.id])
-})
+const inspector=ref<InstanceType<typeof StudioInspector>>()
+const truncated=ref(false)
 watch(page,()=>{active.value=''})
 onDeactivated(()=>{visible.value=false})
 watch([visible,current,context],async ([shown,id,info],_,cleanup)=>{
   counts.value=undefined
+  truncated.value=false
   if(!shown || info?.page!==id || !info.notes)return
   let valid=true
   cleanup(()=>{valid=false})
   const result=await readNotes(id).catch(()=>undefined)
-  if(valid && result && !result.cursor)counts.value=openCounts(result.items)
+  if(!valid || !result)return
+  truncated.value=!!result.cursor
+  if(!result.cursor)counts.value=openCounts(result.items)
 },{immediate:true})
 const area=ref<HTMLElement>()
 const columns=()=>Array.from(area.value?.querySelectorAll<HTMLElement>('.ui-block') ?? [])
@@ -223,7 +224,7 @@ async function exportTokens() {
 <template>
   <section class="studio" :aria-busy="busy">
     <div class="studio-top">
-      <WorkbenchModeBar :open-notes="pageId===current ? undefined : 0">
+      <WorkbenchModeBar :truncated="truncated" :open-notes="pageId===current ? undefined : 0">
         <template v-if="project">
           <UiBadge :tone="changed?'brand':'neutral'">{{ changed ? t('草稿未同步','Unsynced draft') : t('已读取','Loaded') }}</UiBadge>
           <UiToolbar :label="t('草稿操作','Draft actions')">
@@ -255,25 +256,26 @@ async function exportTokens() {
           <PageOutline v-model:current="current" v-model:search="pageSearch" :page="page" :pages="draft.pages"
             :project="project" :active="active" :counts="counts" @select="stage?.select($event)">
             <StudioTree v-model:current="current" v-model:search="pageSearch" :project="project" :draft="draft"
-              :page="page" :busy="busy" :imported="imported" @refresh="run(refreshBindings)" @restore="loadSavedDraft" @status="status=$event"/>
+              :page="page" :busy="busy" :imported="imported" @plan="inspector?.propose(true)" @refresh="run(refreshBindings)" @restore="loadSavedDraft" @status="status=$event"/>
           </PageOutline>
         </template>
         <template #stage>
-          <StudioStage ref="stage" v-model:active="active" :project="project" :draft="draft" :page="page" :colors="colors" :canvas-theme="canvasTheme"
-            @navigate="current=$event;pageSearch=''" @status="status=$event"/>
-          <div id="studio-proposal-output"></div>
+          <StudioStage ref="stage" :active="active" :project="project" :draft="draft" :page="page" :colors="colors" :canvas-theme="canvasTheme"
+            @navigate="current=$event;pageSearch=''" @select="inspector?.select($event)" @proposal="inspector?.propose(false)"/>
         </template>
         <template #properties>
-          <StudioInspector :selection="selection" v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy"
+          <StudioInspector ref="inspector" v-model:active="active" @status="status=$event" v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy"
             v-model:theme="theme" v-model:seeds="seeds" :valid-seeds="validSeeds" :swatches="swatches"
             @save="save('recipe')" @export-tokens="run(exportTokens)">
             <PaletteSynthesizer :project="project" :draft="draft" :call="call" :run="run" :busy="busy"
-              @saved="status=t('配色已选入草稿，审阅差异后即可同步。','Palette added to draft. Review changes to sync.')"/>
+              @requested="nextTick(()=>inspector?.openTheme())" @saved="status=t('配色已选入草稿，审阅差异后即可同步。','Palette added to draft. Review changes to sync.')"/>
+            <template #proposal>
+              <DraftSources :cited="cited" :page-id="page.id" :evidence-stale="evidenceStale"/>
+              <ProposalPanel :key="page.id" :plan="plan" :page="page" :base="project.revision"
+                :blocked="busy || changed || !!project.readOnly || !workspace?.pages.some(p=>p.id===page?.id)
+                  || loadedAssets!==assetRevision || loadedRevision!==workspace?.revision" @requested="nextTick(()=>inspector?.propose(false))" @accept="acceptProposal"/>
+            </template>
           </StudioInspector>
-          <DraftSources :cited="cited" :page-id="page.id" :evidence-stale="evidenceStale"/>
-          <ProposalPanel :key="page.id" :plan="plan" :page="page" :base="project.revision"
-            :blocked="busy || changed || !!project.readOnly || !workspace?.pages.some(p=>p.id===page?.id)
-              || loadedAssets!==assetRevision || loadedRevision!==workspace?.revision" @accept="acceptProposal"/>
         </template>
       </StudioLayout>
     </div>

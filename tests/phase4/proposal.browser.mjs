@@ -377,6 +377,7 @@ try{
   await button('载入本地草稿').waitFor()
   await page.reload()
   await button('载入本地草稿').click()
+  await page.locator('[data-inspector=proposal]').click()
   await trail.locator(':scope > summary').click()
   const restored=await trail.locator('pre').textContent()
   assert.ok(restored.includes(scenario.id)&&restored.includes(originLayout.id))
@@ -391,9 +392,8 @@ try{
   assert.ok(!events.some(([_,op])=>op==='studio apply'))
   // No published project component is installed in this fixture. Creating
   // real named slots must still validate, without retired placeholder IDs.
-  assert.ok(await page.locator('[data-add-component]').isDisabled())
-  assert.ok(await page.locator('[data-add-slot]').isDisabled())
-  assert.ok(await page.locator('[data-add-overlay]').isDisabled())
+  await page.locator('[data-inspector=block]').click()
+  assert.equal(await page.locator('[data-add-component],[data-add-slot],[data-add-overlay]').count(),0)
   await button('载入本地草稿').click()
   assert.ok(await page.locator('[data-add-component]').isDisabled())
   await page.locator('[data-add-slot]').click()
@@ -409,7 +409,7 @@ try{
     const load=button('载入本地草稿')
     const pending=page.locator('dialog[open][data-replace-draft]')
     const slot=page.locator('[data-move="slot"]')
-    const overlay=page.locator('.studio-panel:has([data-add-overlay]) code').filter({hasText:/^overlay$/})
+    const overlay=page.locator('[data-canvas-block=overlay]')
     const editing=async()=>({slot:await slot.count(),overlay:await overlay.count()})
     const preserved={slot:1,overlay:1}
     const actions=events.length

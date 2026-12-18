@@ -8,7 +8,9 @@ import ToolIcon from '../components/ToolIcon.vue'
 import type {ReviewNotes} from './useReviewNotes'
 import type {Note} from '../views/ReviewTransport'
 
-const {notes} = defineProps<{notes: ReviewNotes}>()
+import {blockTitle} from '../workbench/model'
+const {notes,titles} = defineProps<{notes: ReviewNotes;titles:Map<string,string>}>()
+const title=(id:string)=>titles.get(id) ?? blockTitle({id})
 const {targets, queue} = notes
 const editor = ref<HTMLTextAreaElement>()
 const records=ref<HTMLOListElement>()
@@ -75,7 +77,7 @@ async function copyHandoff() {
       <label>{{t('区块','Section')}}
         <select v-model="targets.target" :disabled="queue.busy">
           <option value="">{{t('整页批注','Whole page')}}</option>
-          <option v-for="key in targets.slots" :key="key" :value="key">{{key}}</option>
+          <option v-for="key in targets.slots" :key="key" :value="key">{{title(key)}}</option>
         </select>
       </label>
       <small v-if="targets.drafts?.has('') && targets.target">{{t('整页批注有未提交草稿。','You have a whole-page draft.')}}</small>
@@ -84,7 +86,7 @@ async function copyHandoff() {
         <small>{{targets.message.length}} / 320</small>
       </div>
       <textarea id="note" ref="editor" v-model="targets.message" :aria-describedby="targets.message?'draft-hint':undefined"
-        rows="3" required maxlength="320" :disabled="queue.busy || targets.target===undefined"
+        :placeholder="t('描述需要调整的地方…','What would you change?')" rows="3" required maxlength="320" :disabled="queue.busy || targets.target===undefined"
         @input="queue.saved=false;queue.cancelled=false"></textarea>
       <p v-if="targets.message" id="draft-hint" data-note-draft>
         {{t('未提交，仅在当前窗口暂存。切换项目或关闭窗口后清除。','Unsubmitted. Kept in this window only until you switch projects or close the window.')}}
@@ -117,9 +119,9 @@ async function copyHandoff() {
     <ol ref="records" v-if="queue.items.length">
       <li v-for="item in queue.items" :key="item.reviewId" :data-review-status="item.status" :class="{target:(item.slot ?? '')===targets.target}">
         <div class="bar">
-          <strong>{{item.slot || t('整页批注','Whole page')}}</strong>
+          <strong>{{item.slot ? title(item.slot) : t('整页批注','Whole page')}}</strong>
           <UiBadge v-if="item.status==='resolved'" :tone="current(item)?'success':'neutral'">
-            {{current(item)?t('已核销 · 当前回执','Resolved · current receipt'):t('已核销 · 历史记录','Resolved · historical')}}
+            {{current(item)?t('已核销 · 当前版本','Resolved · current version'):t('已核销 · 历史版本','Resolved · historical')}}
           </UiBadge>
           <UiBadge v-else tone="warning">{{t('待处理','Open')}}</UiBadge>
         </div>
@@ -128,7 +130,7 @@ async function copyHandoff() {
       </li>
     </ol>
     <p v-else-if="!queue.busy && !queue.failure" class="empty"><ToolIcon name="review"/> {{t('暂无批注。','No notes yet.')}}</p>
-    <UiButton v-if="queue.cursor" variant="secondary" :disabled="queue.busy" @click="notes.more">{{t('加载更多','Load more')}}</UiButton>
+    <UiButton v-if="queue.cursor" variant="secondary" :disabled="queue.busy" @click="notes.more">{{t('加载更多批注','Load more notes')}}</UiButton>
     <ReviewChecks :report="queue.expandedQueue || queue.disconnected ? undefined : queue.validation"/>
     <RouterLink to="/connect">{{t('返回工作区，复制交接内容','Return to Workspace to copy a handoff')}}</RouterLink>
   </aside>

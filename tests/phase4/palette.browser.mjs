@@ -131,7 +131,7 @@ async function sync(page,palette,events) {
   await page.evaluate(()=>window.cancelSave=false)
   await save.click()
   await page.locator('.workshop[open]').waitFor({state:'hidden'})
-  assert.equal(await page.locator('.studio-properties select').first().inputValue(),palette.id)
+  assert.equal(await page.locator('[data-palette-options] input:checked').first().inputValue(),palette.id)
   await page.getByRole('button',{name:'OKLCH 配色合成'}).click()
   await page.locator('.workshop fieldset > label input').fill(palette.id)
   await page.locator('.workshop [role=alert]').getByText(/已存在/).waitFor()

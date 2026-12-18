@@ -3,7 +3,7 @@
 .studio h2 { font-size:1rem; font-weight:600 }
 .studio h3 { font-size:.94rem; margin-block:.75rem .3rem }
 .studio :where(input,select,button:not(.uic)) { max-inline-size:100%; min-inline-size:0; min-block-size:2.25rem; font:inherit }
-.studio :where(input:not([type="range"],[type="checkbox"]),select) {
+.studio :where(input:not([type="range"],[type="checkbox"],[type="radio"]),select) {
   border:1px solid var(--ui-border-default); background:var(--ui-bg-surface); color:var(--ui-text-primary);
   border-radius:.5rem; padding:.45rem .65rem
 }
@@ -29,15 +29,15 @@
 .studio-panel.page-map :is(button:not(.uic),input,select) { font-size:.8125rem }
 .studio button:not(.uic):disabled { color:var(--ui-text-muted); background:var(--wash) }
 .studio-panel > .studio-line h2 { margin-inline-end:auto }
-.studio-properties label { display:grid; gap:.25rem; font-size:.82rem }
+.studio-properties > label { display:grid; gap:.25rem; font-size:.82rem }
 .studio-properties [type="range"] { inline-size:100%; accent-color:var(--ui-brand) }
 .studio-rows { padding:0; list-style:none; display:grid; gap:.4rem }
 .studio-rows > li {
-  padding:.75rem; background:var(--paper); border:1px solid var(--rule);
+  display:flex; background:var(--paper); border:1px solid var(--rule);
   border-radius:var(--panel-radius); box-shadow:var(--shadow-xs)
 }
 .studio-rows button { padding:.3rem .6rem }
-.studio-rows .studio-handle { text-align:start; cursor:grab; flex:1 1 9rem; background:transparent; border-color:transparent }
+.studio-rows .studio-handle { text-align:start; cursor:grab; flex:1; background:transparent; border-color:transparent }
 .studio-rows .studio-handle:active { cursor:grabbing }
 .studio-rows > li:has(.studio-handle:is(:focus-visible,:active)) {
   border-color:var(--ui-brand); box-shadow:var(--shadow-md)

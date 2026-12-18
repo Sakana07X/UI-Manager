@@ -112,7 +112,7 @@ try{
   const refresh=()=>page.getByRole('button',{name:'刷新',exact:true}).click()
   await refresh()
   await history('blocked').waitFor()
-  await page.getByText('已核销 · 历史记录').waitFor()
+  await page.getByText('已核销 · 历史版本').waitFor()
   await page.locator('[data-copy-fix]').click()
   assert.match(await page.evaluate(()=>window.copied),/connect · UI001/)
   await page.evaluate(()=>window.test.checks='stale')

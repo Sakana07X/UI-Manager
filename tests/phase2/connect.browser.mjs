@@ -277,9 +277,11 @@ async function exercise(browser, production) {
       // A clipboard denial is not a studio read error. Preserve unsynced changes
       // and make the exact same command available without a new native request.
       const expected=await page.evaluate(()=>window.copied)
-      const density=page.getByRole('combobox',{name:/^Density/})
+      await page.locator('[data-inspector=theme]').click()
+      const group=page.getByRole('group',{name:'Density',exact:true})
+      const density=group.locator('input:checked')
       const altered=(await density.inputValue())==='compact'?'comfortable':'compact'
-      await density.selectOption(altered)
+      await group.locator('input[value="'+altered+'"]').check()
       await page.getByText('Unsynced draft',{exact:true}).first().waitFor()
       const traces=[]
       const folder=production&&evidenceDir()
@@ -328,7 +330,7 @@ async function exercise(browser, production) {
         }})
       })
       await copyPage.press('Enter')
-      const another=page.locator('.page-map .studio-line').first().locator('button:not([aria-current="page"])').first()
+      const another=page.locator('[data-studio-page-option]:not([aria-current="page"])').first()
       await another.press('Enter')
       await page.evaluate(()=>window.rejectCopy())
       assert.equal(await page.locator('[data-page-handoff]').count(),0)
