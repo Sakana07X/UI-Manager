@@ -205,7 +205,7 @@ async function inspect(page,url,{id,route,regions}) {
   }
   if (id==='studio') await view.locator('[data-move="clients"]').waitFor()
   if (id==='review') {
-    await view.locator('.canvas .ruler').waitFor()
+    await view.locator('.studio-canvas[data-viewport-width="1280"]').waitFor()
     await view.locator('[data-review-status=open]').filter({hasText:message}).waitFor()
     assert.ok(await view.locator('#note').isVisible())
   }
@@ -284,8 +284,11 @@ test('desktop rebuild, Studio reorder, review, seven production routes, CLI/stdi
   assert.equal(studioPage[0].columns.length,3)
   assert.deepEqual(libraryPage.map(row => row.grid),['12','12'])
   assert.deepEqual(libraryPage.map(row => row.blocks[0].id),['library-header','knowledge-library'])
-  assert.equal(reviewPage[0].grid,'8+4')
-  assert.deepEqual(reviewPage[0].blocks.map(block => block.id),['preview-host','review-panel'])
+  assert.deepEqual(doc.pages.filter(p=>p.id==='studio' || p.id==='review').map(p=>p.layoutMode),['workbench','workbench'])
+  assert.equal(reviewPage[0].grid,'3+6+3')
+  assert.deepEqual(reviewPage[0].columns,studioPage[0].columns)
+  for(const [row] of [studioPage,reviewPage])assert.deepEqual([row.tabletGrid,row.mobileGrid],['12','12'])
+  assert.deepEqual(reviewPage[0].blocks.map(block => block.id),['tree','stage','properties'])
   const reviewId = annotate(cli)
   const report = parity(project,doc.pages,edited)
   await render(project,doc)

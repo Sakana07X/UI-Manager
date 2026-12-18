@@ -4,7 +4,7 @@ import { t } from '../preferences'
 import { project as workspace } from '../host'
 import type { Page } from './model'
 
-const props=defineProps<{pages:Page[]; routes:Record<string,string>}>()
+const props=defineProps<{pages:Pick<Page,'id'|'title'>[]; busy?:boolean; routes:Record<string,string>}>()
 const current=defineModel<string>({required:true})
 const list=ref<HTMLElement>()
 const options=computed(()=>{
@@ -14,14 +14,14 @@ const options=computed(()=>{
   return props.pages.map(({id,title})=>{
     const record=records.get(id)
     const route=props.routes[id] || record?.route || record?.view?.replace(/^src\/views\//,'') || id
-    if(record && !record.imported)return {id,title,route}
     const view=record?.view
+    if(record && !record.imported)return {id,title,route,view}
     const known=project?.bindingStatus==='confirmed' ||
       (project?.bindingStatus==='pending' && project.bindingPending)
     const status=!known || !view ? 'unknown' : pending.has(view) ? 'pending' : 'confirmed'
     const label=status==='unknown' ? t('未确认','Unverified') :
       status==='pending' ? t('待核实','Pending') : t('已核实','Confirmed')
-    return {id,title,route,status,label}
+    return {id,title,route,status,label,view}
   })
 })
 const tabStop=computed(()=>props.pages.some(p=>p.id===current.value)?current.value:props.pages[0]?.id)
@@ -47,19 +47,20 @@ function navigate(event:KeyboardEvent,index:number) {
 <template>
   <div ref="list" role="group" data-studio-pages :aria-label="t('选择页面','Choose a page')">
     <button v-for="(item,i) in options" :key="item.id" type="button" :data-studio-page-option="item.id"
-      :aria-current="current===item.id?'page':undefined" :tabindex="tabStop===item.id?0:-1"
+      :disabled="busy" :aria-current="current===item.id?'page':undefined" :tabindex="tabStop===item.id?0:-1"
+      :aria-description="item.label" :aria-label="item.title+' · '+(item.view || item.route)"
       :title="[item.title,item.route,item.label].filter(Boolean).join(' · ')" @keydown="navigate($event,i)" @click="current=item.id">
       <strong>{{item.title}}</strong>
       <span v-if="item.status" role="img" :aria-label="item.label" :data-page-binding-state="item.status">
         {{item.status==='confirmed'?'✓':item.status==='pending'?'!':'?'}}
       </span>
-      <bdi>{{item.route}}</bdi>
+      <bdi v-if="pages.length>8 || item.status">{{item.route}}</bdi>
     </button>
   </div>
 </template>
 
 <style scoped>
-[data-studio-pages] {position:relative; max-block-size:16rem; overflow:auto; scrollbar-width:thin; padding:.35rem}
+[data-studio-pages] {position:relative; max-block-size:17rem; overflow:auto; scrollbar-width:thin; padding:.35rem}
 button {
   inline-size:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
   text-align:start; gap:.1rem .25rem; padding:.35rem .5rem; border-color:transparent

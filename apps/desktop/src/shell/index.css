@@ -280,3 +280,16 @@
     }
   }
 }
+
+@media (min-width:1024px) {
+  .ui-shell > main:has(.studio [data-layout-mode=workbench]) {
+    block-size:calc(100dvh - var(--bar-height));
+    padding:.875rem 1rem;
+  }
+  .route-surface:has(.studio [data-layout-mode=workbench]), .studio:has([data-layout-mode=workbench]) {
+    display:flex; flex-direction:column;
+  }
+  .studio-top {max-block-size:40%; overflow:auto; scrollbar-width:thin; flex:none}
+  .work-area {flex:1; min-block-size:0}
+  .work-area * {scrollbar-width:thin}
+}

@@ -136,7 +136,7 @@ const workbenchCSS = [
   '  .ui-page[data-layout-mode="workbench"] { block-size:100%; min-block-size:0; overflow:hidden; }',
   '  .ui-page[data-layout-mode="workbench"], .ui-page[data-layout-mode="workbench"] .ui-region { grid-auto-rows:minmax(0,1fr); }',
   '  .ui-page[data-layout-mode="workbench"] :is(.ui-region,.ui-row,.ui-row--tracks) { align-items:stretch; min-block-size:0; }',
-  '  .ui-page[data-layout-mode="workbench"] .ui-block { min-block-size:0; overflow-y:auto; overscroll-behavior:contain; }',
+  '  .ui-page[data-layout-mode="workbench"] .ui-block { position:relative; min-block-size:0; overflow-y:auto; overscroll-behavior:contain; }',
   '  .ui-page[data-layout-mode="workbench"] > [data-overlay] { display:contents; }',
   '}',
 ].join('\n')

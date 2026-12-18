@@ -175,7 +175,7 @@ async function checkNavigation(page,url,noOverflow) {
     ['settings','Settings & updates',['appearance','updates']],
     ['studio','Page studio',['tree','stage','properties']],
     ['library','Design library',['knowledge-library']],
-    ['review','Page studio',['preview-host','review-panel']],
+    ['review','Page studio',['tree','stage','properties']],
     ['connect','Workspace',['clients','diagnostics','activity']],
   ]) {
     const target = rail.getByRole('link',{name:label,exact:true})

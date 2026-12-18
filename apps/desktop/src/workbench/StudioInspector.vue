@@ -6,7 +6,7 @@ import type { Swatch } from './useStudioTheme'
 
 defineProps<{
   project:DocumentState;draft:Draft;page:Page;busy:boolean;validSeeds:boolean
-  swatches:Swatch[]
+  selection?:string;swatches:Swatch[]
 }>()
 const emit=defineEmits<{save:[];exportTokens:[]}>()
 const localName=defineModel<string>('name',{required:true})
@@ -16,6 +16,7 @@ const seeds=defineModel<string>('seeds',{required:true})
 
 <template>
   <UiCard class="studio-panel studio-properties">
+    <strong v-if="selection" data-inspected-block>{{t('所选区块','Selected section')}} · {{selection}}</strong>
     <h2>{{ t('主题工坊','Theme workshop') }}</h2>
     <small>{{ t('这里调整全项目配色、字号和密度。下方「项目设计方案」按设计目标生成结构建议。','Set project colors, type and density here. Project design proposal below suggests a structure based on your goals.') }}</small>
     <label v-if="project.library.palettes.some(p=>p.id!=='runtime-neutral')">{{ t('配色','Palette') }}

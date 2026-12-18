@@ -132,7 +132,7 @@
             "columns": [
               "13.5rem",
               "minmax(0,1fr)",
-              "15.5rem"
+              "18rem"
             ],
             "blocks": [
               {
@@ -153,12 +153,14 @@
                 "component": "ui-card",
                 "label": "属性检查器"
               }
-            ]
+            ],
+            "mobileGrid": "12",
+            "tabletGrid": "12"
           }
         ]
       },
       "overlays": [],
-      "layoutMode": "document"
+      "layoutMode": "workbench"
     },
     {
       "id": "agent",
@@ -290,26 +292,39 @@
       "regions": {
         "main": [
           {
-            "grid": "8+4",
+            "grid": "3+6+3",
+            "columns": [
+              "13.5rem",
+              "minmax(0,1fr)",
+              "18rem"
+            ],
             "blocks": [
               {
-                "id": "preview-host",
-                "span": 8,
+                "id": "tree",
+                "span": 3,
                 "component": "ui-card",
-                "label": "页面预览"
+                "label": "页面与区块"
               },
               {
-                "id": "review-panel",
-                "span": 4,
+                "id": "stage",
+                "span": 6,
                 "component": "ui-card",
-                "label": "批注列表"
+                "label": "主舞台"
+              },
+              {
+                "id": "properties",
+                "span": 3,
+                "component": "ui-card",
+                "label": "批注记录"
               }
-            ]
+            ],
+            "mobileGrid": "12",
+            "tabletGrid": "12"
           }
         ]
       },
       "overlays": [],
-      "layoutMode": "document"
+      "layoutMode": "workbench"
     }
   ],
   "routeTransitions": {

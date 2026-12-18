@@ -12,7 +12,7 @@ export type Modes = Record<'light'|'dark',Record<string,string>>
 export type Text = {zh:string; en:string}
 export type Item = {id:string; title:Text; tags:string[]}
 export type Interaction = {trigger:string; target:string; feedback?:string; params?:Record<string,string>}
-export type Block = {id:string; icon?:string; component?:string; span:number; interactions?:Interaction[]}
+export type Block = {id:string; label?:string; icon?:string; component?:string; span:number; interactions?:Interaction[]}
 export type Row = {grid:string; columns?:string[]; blocks:Block[]; tabletGrid?:string; mobileGrid?:string}
 export type Page = {
   id:string; title:string; parentPageId?:string; regions:Record<string,Row[]>
@@ -29,7 +29,13 @@ export type Library = {
 }
 export type Citation = {id:string; ref:string}
 export type DraftEvidence = {pageId:string; basis:Citation[]; related:Citation[]; layoutId?:string}
-export type SlotSummary = {components:string[]; headings:string[]; controls:string[]}
+export type SlotSummary = {title?:string; summary?:string; components:string[]; headings:string[]; controls:string[]}
+export function blockTitle(block:Pick<Block,'id'|'label'|'component'>, summary?:SlotSummary) {
+  const text=block.label?.trim() || summary?.title?.trim() || summary?.headings[0]?.trim()
+  if (text) return text
+  return (block.id || block.component || '').replace(/[-_]+/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2')
+    .replace(/\b[a-z]/g,letter=>letter.toUpperCase())
+}
 export type DocumentState = {
   slotSummaries?:Record<string,{view:string;slots:Record<string,SlotSummary>}>
   savedEvidence?:DraftEvidence; evidenceUnavailable?:boolean

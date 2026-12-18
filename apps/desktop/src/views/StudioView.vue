@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, nextTick, onActivated, provide, reactive, ref } from 'vue'
+import { computed, nextTick, onActivated, provide, reactive, ref, watch, onDeactivated } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import WorkbenchModeBar from '../workbench/WorkbenchModeBar.vue'
 import { useSharedPreview } from '../review/useSharedPreview'
 import { UiBadge, UiButton, UiToolbar } from '@ui-manager/components'
 import StudioLayout from '../ui-gen/studio.layout.vue'
 import { lang, t } from '../preferences'
-import { project as workspace, pageId, readStatus, statusUnavailable } from '../host'
+import { project as workspace, context, pageId, readStatus, statusUnavailable } from '../host'
 import { studioLanguage } from '../workbench/language'
 import ProposalPanel from '../workbench/ProposalPanel.vue'
 import { type StudioBridge, studio } from '../workbench/bridge'
 import { assetRevision } from '../assetBridge'
-import { copy, type DocumentState, type DraftEvidence, type Review, type Page, type Row } from '../workbench/model'
+import { blockTitle, slots, copy, type DocumentState, type DraftEvidence, type Review, type Page, type Row } from '../workbench/model'
+import {readNotes} from './ReviewTransport'
+import {openCounts} from '../review/useReviewNotes'
+import PageOutline from '../workbench/PageOutline.vue'
 import StudioTree from '../workbench/StudioTree.vue'
 import StudioStage from '../workbench/StudioStage.vue'
 import PaletteSynthesizer from '../workbench/PaletteSynthesizer.vue'
@@ -38,18 +41,41 @@ const dialog=ref<InstanceType<typeof StudioReview>>()
 const guide=ref<HTMLElement>()
 const pageSearch=ref('')
 const {link}=useSharedPreview()
-let position:{top:number;page:string;draftPage:string}|undefined
+const stage=ref<InstanceType<typeof StudioStage>>()
+const active=ref('')
+const visible=ref(true)
+const counts=ref<Map<string,number>>()
+const selection=computed(()=>{
+  const block=page.value && [...slots(page.value),...page.value.overlays].find(b=>b.id===active.value)
+  return block && blockTitle(block,project.value?.slotSummaries?.[current.value]?.slots[block.id])
+})
+watch(page,()=>{active.value=''})
+onDeactivated(()=>{visible.value=false})
+watch([visible,current,context],async ([shown,id,info],_,cleanup)=>{
+  counts.value=undefined
+  if(!shown || info?.page!==id || !info.notes)return
+  let valid=true
+  cleanup(()=>{valid=false})
+  const result=await readNotes(id).catch(()=>undefined)
+  if(valid && result && !result.cursor)counts.value=openCounts(result.items)
+},{immediate:true})
+const area=ref<HTMLElement>()
+const columns=()=>Array.from(area.value?.querySelectorAll<HTMLElement>('.ui-block') ?? [])
+let position:{top:number;page:string;draftPage:string;offsets:number[]}|undefined
 onBeforeRouteLeave(to=>{
-  position=to.name==='review' ? {top:window.scrollY,page:pageId.value,draftPage:current.value} : undefined
+  position=to.name==='review' ? {top:window.scrollY,page:pageId.value,draftPage:current.value,offsets:columns().map(el=>el.scrollTop)} : undefined
 })
 onActivated(()=>{
+  visible.value=true
   const saved=position
   position=undefined
   if(!saved || saved.page!==pageId.value)return
   const {top,draftPage}=saved
   if(draft.value?.pages.some(item=>item.id===draftPage))current.value=draftPage
   requestAnimationFrame(()=>{
-    if(guide.value?.isConnected)window.scrollTo({top,behavior:'instant'})
+    if(!area.value?.isConnected)return
+    window.scrollTo({top,behavior:'instant'})
+    columns().forEach((el,i)=>{el.scrollTop=saved.offsets[i] ?? 0})
   })
 })
 function revealGuide() {
@@ -157,7 +183,7 @@ function apply(proof:Review & {pageId?:string},opener?:HTMLElement) {
       } else {
         status.value = proof.kind === 'undo' ? t('已撤回并重新编译。','Restored and recompiled.') : t('已同步并重新编译。','Saved and recompiled.')
       }
-      if(live)status.value+=t(' Vite 会热更新已同步的文件。在「本机实景联动」中重新连接即可核对版本。',' Vite will hot-reload synced files. Reconnect in Live preview to verify the revision.')
+      if(live)status.value+=t(' Vite 会热更新已同步的文件。在「本机实景」中重新连接即可核对版本。',' Vite will hot-reload synced files. Reconnect in Live preview to verify the revision.')
     } finally {
       dialog.value?.close()
     }
@@ -196,68 +222,67 @@ async function exportTokens() {
 
 <template>
   <section class="studio" :aria-busy="busy">
-    <WorkbenchModeBar/>
-    <div class="studio-line">
-      <template v-if="project">
-        <code>{{ project.projectName }}</code>
-        <UiBadge :tone="changed?'brand':'neutral'">{{ changed ? t('草稿未同步','Unsynced draft') : t('已读取','Loaded') }}</UiBadge>
-        <UiToolbar :label="t('草稿操作','Draft actions')">
-          <UiButton variant="secondary" v-if="changed" :disabled="busy" @click="restoreDraft(false)">{{ t('放弃草稿修改','Discard edits') }}</UiButton>
-          <UiButton variant="secondary" :disabled="busy || project.readOnly" @click="save('draft')">{{ t('保存草稿','Save draft') }}</UiButton>
-          <UiButton v-if="!project.readOnly" variant="secondary" :disabled="!canUndo" @click="undo">{{ t('预览撤回','Review undo') }} · {{ project.undoDepth }}/10</UiButton>
-          <UiButton v-if="!project.readOnly" aria-describedby="sync-reason" :disabled="!canSync" @click="sync">{{ t('审阅差异','Review changes') }}</UiButton>
-        </UiToolbar>
-      </template>
-    </div>
-    <p role="status" aria-live="polite" v-show="busy || status">{{ busy ? t('正在处理…','Working…') : status }}</p>
-    <div v-if="failure" role="alert" class="studio-line">
-      <span>{{ failure }}</span>
-      <button type="button" :disabled="busy" @click="run(load)">{{ t('重新读取并放弃草稿','Reload and discard edits') }}</button>
-    </div>
-    <div ref="guide" tabindex="-1" class="sync-guide">
-      <strong id="sync-reason" data-sync-reason>{{syncReason}}</strong>
-      <details v-if="draft && !project?.readOnly">
-        <summary>{{t('如何同步','How to sync')}}</summary>
-        <p>{{t('「保存草稿」只存本机。「审阅差异」和宽屏顶栏的「同步布局」都会先打开变更对照。点「确认同步」并在系统窗口批准后，才会写入项目。','Save draft keeps a local copy. Review changes and Sync layout in the wide-screen top bar both open a comparison. To write to the project, select Confirm sync and approve the system prompt.')}}</p>
-      </details>
-    </div>
+    <div class="studio-top">
+      <WorkbenchModeBar :open-notes="pageId===current ? undefined : 0">
+        <template v-if="project">
+          <UiBadge :tone="changed?'brand':'neutral'">{{ changed ? t('草稿未同步','Unsynced draft') : t('已读取','Loaded') }}</UiBadge>
+          <UiToolbar :label="t('草稿操作','Draft actions')">
+            <UiButton variant="secondary" v-if="changed" :disabled="busy" @click="restoreDraft(false)">{{ t('放弃草稿修改','Discard edits') }}</UiButton>
+            <UiButton variant="secondary" :disabled="busy || project.readOnly" @click="save('draft')">{{ t('保存草稿','Save draft') }}</UiButton>
+            <UiButton v-if="!project.readOnly" variant="secondary" :disabled="!canUndo" @click="undo">{{ t('预览撤回','Review undo') }} · {{ project.undoDepth }}/10</UiButton>
+            <UiButton v-if="!project.readOnly" aria-describedby="sync-reason" :disabled="!canSync" @click="sync">{{ t('审阅差异','Review changes') }}</UiButton>
+          </UiToolbar>
+        </template>
+      </WorkbenchModeBar>
+      <p role="status" aria-live="polite" v-show="busy || status">{{ busy ? t('正在处理…','Working…') : status }}</p>
+      <div v-if="failure" role="alert" class="studio-line">
+        <span>{{ failure }}</span>
+        <button type="button" :disabled="busy" @click="run(load)">{{ t('重新读取并放弃草稿','Reload and discard edits') }}</button>
+      </div>
+      <div ref="guide" tabindex="-1" class="sync-guide">
+        <strong id="sync-reason" data-sync-reason>{{syncReason}}</strong>
+        <details v-if="draft && !project?.readOnly">
+          <summary>{{t('如何同步','How to sync')}}</summary>
+          <p>{{t('「保存草稿」只存本机。「审阅差异」和宽屏顶栏的「同步布局」都会先打开变更对照。点「确认同步」并在系统窗口批准后，才会写入项目。','Save draft keeps a local copy. Review changes and Sync layout in the wide-screen top bar both open a comparison. To write to the project, select Confirm sync and approve the system prompt.')}}</p>
+        </details>
+      </div>
 
-    <p v-if="project?.historyConflict">{{ t('项目已被外部修改，不能直接撤回。','External edits prevent undo.') }}</p>
-    <StudioLayout v-if="project && draft && page">
-      <template #tree>
-        <StudioTree v-model:current="current" v-model:search="pageSearch" :project="project" :draft="draft"
-          :page="page" :busy="busy" :imported="imported" @refresh="run(refreshBindings)" @restore="loadSavedDraft" @status="status=$event"/>
-      </template>
-      <template #stage>
-        <StudioStage :project="project" :draft="draft" :page="page" :colors="colors" :canvas-theme="canvasTheme"
-          @navigate="current=$event;pageSearch=''" @status="status=$event"/>
-      </template>
-      <template #properties>
-        <StudioInspector v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy"
-          v-model:theme="theme" v-model:seeds="seeds" :valid-seeds="validSeeds" :swatches="swatches"
-          @save="save('recipe')" @export-tokens="run(exportTokens)">
-          <PaletteSynthesizer :project="project" :draft="draft" :call="call" :run="run" :busy="busy"
-            @saved="status=t('配色已选入草稿，审阅差异后即可同步。','Palette added to draft. Review changes to sync.')"/>
-        </StudioInspector>
-        <DraftSources :cited="cited" :page-id="page.id" :evidence-stale="evidenceStale"/>
-        <ProposalPanel :key="page.id" :plan="plan" :page="page" :base="project.revision"
-          :blocked="busy || changed || !!project.readOnly || !workspace?.pages.some(p=>p.id===page?.id)
-            || loadedAssets!==assetRevision || loadedRevision!==workspace?.revision" @accept="acceptProposal"/>
-      </template>
-    </StudioLayout>
-    <div id="studio-proposal-output"></div>
-    <p v-if="!busy && project && !changed && !failure && !imported" class="studio-next">
-      <RouterLink to="/review">{{ t('预览已同步的页面结构','Preview synced page structure') }}</RouterLink>
-      <span>{{ t('项目检查命令可从工作区的交接内容中复制。','Copy the check command from the Workspace handoff.') }}</span>
-      <RouterLink to="/connect">{{t('返回工作区','Back to workspace')}}</RouterLink>
-    </p>
+      <p v-if="project?.historyConflict">{{ t('项目已被外部修改，不能直接撤回。','External edits prevent undo.') }}</p>
+    </div>
+    <div ref="area" class="work-area" v-if="project && draft && page">
+      <StudioLayout>
+        <template #tree>
+          <PageOutline v-model:current="current" v-model:search="pageSearch" :page="page" :pages="draft.pages"
+            :project="project" :active="active" :counts="counts" @select="stage?.select($event)">
+            <StudioTree v-model:current="current" v-model:search="pageSearch" :project="project" :draft="draft"
+              :page="page" :busy="busy" :imported="imported" @refresh="run(refreshBindings)" @restore="loadSavedDraft" @status="status=$event"/>
+          </PageOutline>
+        </template>
+        <template #stage>
+          <StudioStage ref="stage" v-model:active="active" :project="project" :draft="draft" :page="page" :colors="colors" :canvas-theme="canvasTheme"
+            @navigate="current=$event;pageSearch=''" @status="status=$event"/>
+          <div id="studio-proposal-output"></div>
+        </template>
+        <template #properties>
+          <StudioInspector :selection="selection" v-model:name="localName" :project="project" :draft="draft" :page="page" :busy="busy"
+            v-model:theme="theme" v-model:seeds="seeds" :valid-seeds="validSeeds" :swatches="swatches"
+            @save="save('recipe')" @export-tokens="run(exportTokens)">
+            <PaletteSynthesizer :project="project" :draft="draft" :call="call" :run="run" :busy="busy"
+              @saved="status=t('配色已选入草稿，审阅差异后即可同步。','Palette added to draft. Review changes to sync.')"/>
+          </StudioInspector>
+          <DraftSources :cited="cited" :page-id="page.id" :evidence-stale="evidenceStale"/>
+          <ProposalPanel :key="page.id" :plan="plan" :page="page" :base="project.revision"
+            :blocked="busy || changed || !!project.readOnly || !workspace?.pages.some(p=>p.id===page?.id)
+              || loadedAssets!==assetRevision || loadedRevision!==workspace?.revision" @accept="acceptProposal"/>
+        </template>
+      </StudioLayout>
+    </div>
     <ReplaceDraft ref="replaceDraftDialog" :project="project" :busy="busy" @replace="restoreDraft(true)"/>
     <StudioReview ref="dialog" :project-name="project?.projectName" :draft="draft" :busy="busy" :cited="cited" @apply="apply" @locate="locate"/>
   </section>
 </template>
 
 <style scoped>
-.studio > .studio-line > .uic-badge {margin-inline-end:auto}
 .sync-guide {font-size:.85rem;line-height:1.55;display:flex;flex-wrap:wrap;gap:.25rem 1rem;scroll-margin-top:4rem;margin-block-end:.65rem}
 .sync-guide summary {color:var(--ui-brand)}
 </style>

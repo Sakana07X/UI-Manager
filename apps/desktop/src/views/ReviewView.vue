@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import {computed, provide, ref, shallowRef, watch} from 'vue'
 import ReviewLayout from '../ui-gen/review.layout.vue'
-import {expert, t} from '../preferences'
-import {context, pageId, project, selectedPage} from '../host'
-import ProjectPreview from '../components/ProjectPreview.vue'
+import {lang} from '../preferences'
+import {pageId, project, selectedPage} from '../host'
 import WorkbenchModeBar from '../workbench/WorkbenchModeBar.vue'
-import {useSharedPreview} from '../review/useSharedPreview'
-import ReviewCanvas from '../review/ReviewCanvas.vue'
+import PageOutline from '../workbench/PageOutline.vue'
+import StudioStage from '../workbench/StudioStage.vue'
+import {studioLanguage} from '../workbench/language'
+import {studio} from '../workbench/bridge'
+import type {DocumentState, Page, Row} from '../workbench/model'
 import ReviewTimeline from '../review/ReviewTimeline.vue'
 import {useReviewNotes} from '../review/useReviewNotes'
+import '../workbench/main.css'
 
-const {viewport} = useSharedPreview()
+provide(studioLanguage,lang)
 const timeline = ref<InstanceType<typeof ReviewTimeline>>()
 const notes = useReviewNotes()
 const openNotes = computed(() => {
@@ -18,55 +21,55 @@ const openNotes = computed(() => {
   if (queue.busy || queue.cursor || queue.disconnected) return
   return queue.items.filter(item => item.pageId === pageId.value && item.status === 'open').length
 })
-const pageChoices = computed(() => {
-  const pages = project.value?.pages ?? []
-  const counts = new Map<string, number>()
-  for (const page of pages) counts.set(page.title, (counts.get(page.title) ?? 0) + 1)
-  return pages.map(page => ({
-    id: page.id,
-    label: counts.get(page.title) === 1 ? page.title : page.title + ' · ' + (page.view || page.id),
-  }))
+const doc=shallowRef<DocumentState>()
+watch([()=>project.value?.revision,()=>project.value?.readOnly,()=>project.value?.ready],async (_,__,cleanup)=>{
+  doc.value=undefined
+  if(!project.value?.ready || project.value.readOnly)return
+  let current=true
+  cleanup(()=>{current=false})
+  try {
+    const result=await studio('studio read',{}) as DocumentState
+    if(current && Array.isArray(result.draft.pages))doc.value=result
+  } catch {
+    // A missing layout must not prevent reviewing targets returned by the host.
+  }
+},{immediate:true})
+const page=computed<Page|undefined>(()=>{
+  const entry=selectedPage.value
+  if(!entry)return
+  const saved=doc.value?.draft.pages.find(p=>p.id===entry.id)
+  const rows=Object.values(saved?.regions ?? {}).flat()
+  const main=notes.targets.rows.flatMap(ids=>matchRow(rows,ids))
+  return {id:entry.id,title:entry.title,regions:{main},overlays:notes.targets.overlays.map(id=>({id}))}
 })
+function matchRow(rows:Row[],ids:string[]) {
+  const row=rows.find(r=>r.blocks.length===ids.length && r.blocks.every((b,i)=>b.id===ids[i]))
+  return row ?? ids.map(id=>({grid:'12',blocks:[{id,span:12}]}))
+}
+function annotate(id:string) {
+  if(notes.queue.busy)return
+  notes.selectSlot(id)
+  timeline.value?.focusNote()
+}
 </script>
 
 <template>
-  <WorkbenchModeBar :open-notes="openNotes"/>
-  <p class="hint">{{t('选择页面或区块，标出希望修改的地方。','Choose a page or section and describe what needs to change.')}}</p>
-  <ReviewLayout>
-    <template #preview-host>
-      <section class="review-area" :aria-label="t('结构预览','Structure preview')">
-        <div class="bar">
-          <label>{{t('项目页面','Page')}}
-            <select v-model="pageId" data-review-page :disabled="notes.queue.busy">
-              <option v-for="entry in pageChoices" :key="entry.id" :value="entry.id">{{entry.label}}</option>
-            </select>
-          </label>
-          <code v-if="selectedPage?.view" data-review-file>{{selectedPage.view}}</code>
-        </div>
-        <p v-if="selectedPage?.imported" id="imported-note" data-preview-imported>
-          <strong>{{t('导入页仅支持结构批注。','Imported pages support structure review only.')}}</strong>
-          {{t('完成源码绑定并构建后，可在受管页连接本机实景预览。','After binding the source and building, you can connect a local preview on managed pages.')}}
-          {{t('查看运行效果，请在你已启动且信任的 Vue 或 Nuxt 应用中打开实际路由，不要使用简报推断的路径。','To check the result, open the actual route in your trusted running Vue or Nuxt app, not the path inferred in the brief.')}}
-        </p>
-        <ReviewCanvas v-model="viewport" :notes="notes" @annotate="timeline?.focusNote()"/>
-        <code v-if="expert && context">{{context.view}} · {{context.rev}}</code>
-        <ProjectPreview v-if="selectedPage && !selectedPage.imported && !project?.readOnly"
-          :viewport="viewport" :slots="notes.targets.slots" :editing="!!notes.targets.message || notes.queue.busy"
-          @select="notes.selectSlot"/>
-      </section>
-    </template>
-    <template #review-panel>
-      <ReviewTimeline ref="timeline" :notes="notes"/>
-    </template>
-  </ReviewLayout>
+  <section class="studio">
+    <div class="studio-top"><WorkbenchModeBar :open-notes="openNotes"/></div>
+    <div class="work-area" v-if="project && page">
+      <ReviewLayout>
+        <template #tree>
+          <PageOutline v-model:current="pageId" :pages="project.pages" :page="page" :project="doc"
+            :active="notes.targets.target" :notes="notes" :counts="notes.counts" @select="annotate"/>
+        </template>
+        <template #stage>
+          <StudioStage :project="doc" :draft="doc?.draft" :page="page" :notes="notes"
+            @navigate="pageId=$event" @annotate="annotate"/>
+        </template>
+        <template #properties>
+          <ReviewTimeline ref="timeline" :notes="notes"/>
+        </template>
+      </ReviewLayout>
+    </div>
+  </section>
 </template>
-
-<style scoped>
-.hint {margin-block-end:.75rem}
-.hint,code {color:var(--ui-text-secondary);font-size:var(--small)}
-.review-area {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
-label {display:flex;align-items:center;gap:.625rem;max-inline-size:100%;white-space:nowrap}
-select {padding:.45rem .65rem;background:var(--paper);border:1px solid var(--ui-border-default);border-radius:var(--ui-control-radius)}
-[data-preview-imported] {font-size:.875rem;background:var(--accent-wash);color:var(--ui-text-primary);padding:.75rem;margin:0;border-radius:var(--ui-control-radius)}
-[data-preview-imported] strong {display:block}
-</style>

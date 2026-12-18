@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, ref, toRefs, watch } from 'vue'
-import { UiButton, UiCard, UiToolbar } from '@ui-manager/components'
-import StudioPages from './StudioPages.vue'
+import { computed, nextTick, onBeforeUnmount, onDeactivated, ref, toRefs, watch } from 'vue'
+import { UiButton } from '@ui-manager/components'
 import BindingStatus from '../components/BindingStatus.vue'
 import { project as workspace, statusBusy, context } from '../host'
 import { lang, expert, t } from '../preferences'
@@ -43,32 +42,15 @@ const recipeProblem=computed(()=>{
 })
 const pending = computed(() => workspace.value?.bindingPending?.length ?? 0)
 const map=ref<HTMLElement>()
-const siteSearch=ref<HTMLInputElement>()
 const records=computed(()=>new Map(workspace.value?.pages.map(item=>[item.id,item])))
 const pageRecord=computed(()=>records.value.get(current.value))
 const pageView=computed(()=>pageRecord.value?.view || (context.value?.page===current.value ? context.value.view : ''))
-const listed=computed(()=>{
-  const q=pageSearch.value.toLowerCase().trim().replaceAll('\\','/')
-  return draft.value?.pages.filter(item=>[item.title,item.id,records.value.get(item.id)?.view,project.value.routes[item.id],records.value.get(item.id)?.route]
-    .join(' ').toLowerCase().includes(q)) ?? []
-})
 function planPage() {
   const button=map.value?.closest('.studio')?.querySelector<HTMLButtonElement>('[data-design-new]')
   button?.click()
   button?.focus({preventScroll:true})
   button?.scrollIntoView({block:'center'})
 }
-function pageLabel(entry:Page) {
-  const duplicate=draft.value.pages.some(p=>p.title===entry.title && p.id!==entry.id)
-  return duplicate ? entry.title+' · '+(records.value.get(entry.id)?.view || entry.id) : entry.title
-}
-function chooseMatch(e:KeyboardEvent) {
-  if (!e.isComposing && listed.value.length===1) current.value=listed.value[0]!.id
-}
-onActivated(async ()=>{
-  await nextTick()
-  if(!listed.value.some(p=>p.id===current.value))pageSearch.value=''
-})
 watch(project,()=>{recipe.value=''})
 const thisPending=computed(()=>!!pageView.value && !!workspace.value?.bindingPending?.includes(pageView.value))
 const copyResult=ref<'copied'|'manual'>()
@@ -143,76 +125,57 @@ async function handoff(event:MouseEvent) {
 </script>
 
 <template>
-  <UiCard class="studio-panel page-map">
-    <div ref="map" class="tree-controls">
-      <h2 :title="project.shell">{{ t('站点地图','Site map') }}</h2>
-      <template v-if="draft.pages.length>8">
-        <small role="status" class="page-count">{{pageSearch.trim()
-          ? t('匹配 '+listed.length+' 页',listed.length+(listed.length===1?' match':' matches'))
-          : t('共 '+draft.pages.length+' 页',draft.pages.length+' pages')}}</small>
-        <input type="search" ref="siteSearch" v-model="pageSearch" data-studio-filter @keydown.enter="chooseMatch"
-          :aria-label="t('筛选站点页面','Filter site pages')" :placeholder="t('页面、路径或 ID','Page, path or ID')">
-        <StudioPages v-if="listed.length" v-model="current" :pages="listed" :routes="project.routes"/>
-        <span v-else>{{t('没有匹配页，当前编辑页未变。','No match. Your active page is unchanged.')}}</span>
-        <button type="button" v-if="pageSearch" @click="pageSearch='';siteSearch?.focus()">{{t('清空筛选','Clear filter')}}</button>
-      </template>
-      <UiToolbar v-else class="studio-line" orientation="vertical" :label="t('选择页面','Choose a page')">
-        <button v-for="entry in draft.pages" :key="entry.id" type="button"
-          :aria-current="page.id===entry.id ? 'page':undefined" @click="current=entry.id">
-          {{ entry.parentPageId ? '↳ ' : '' }}{{ pageLabel(entry) }}
-        </button>
-      </UiToolbar>
-      <button v-if="pageCommand" type="button" :disabled="busy" @click="handoff">{{ t('复制交接指令','Copy page command') }}</button>
-    </div>
-    <p v-if="commandFeedback==='copied'" role="status">{{ t('已复制页面交接指令。','Page command copied.') }}</p>
-    <template v-if="commandFeedback==='manual'">
-      <p role="status" id="command-hint">{{t('剪贴板不可用。请手动复制下方指令，草稿未改动。','Clipboard unavailable. Copy the command below manually. Your draft is unchanged.')}}</p>
-      <textarea ref="manualCommand" data-page-handoff readonly rows="6" :value="pageCommand" spellcheck="false"
-        :aria-label="t('页面交接指令','Page command')" aria-describedby="command-hint"></textarea>
+  <div ref="map" class="tree-controls">
+    <button v-if="pageCommand" type="button" :disabled="busy" @click="handoff">{{ t('复制交接指令','Copy page command') }}</button>
+  </div>
+  <p v-if="commandFeedback==='copied'" role="status">{{ t('已复制页面交接指令。','Page command copied.') }}</p>
+  <template v-if="commandFeedback==='manual'">
+    <p role="status" id="command-hint">{{t('剪贴板不可用。请手动复制下方指令，草稿未改动。','Clipboard unavailable. Copy the command below manually. Your draft is unchanged.')}}</p>
+    <textarea ref="manualCommand" data-page-handoff readonly rows="6" :value="pageCommand" spellcheck="false"
+      :aria-label="t('页面交接指令','Page command')" aria-describedby="command-hint"></textarea>
+  </template>
+  <p class="active-path" data-current-view>{{t('当前编辑','Editing')}} · <bdi>{{pageView || page.id}}</bdi></p>
+  <div v-if="project.library.recipes.length || project.saved || pageRecord?.imported" class="tree-controls">
+    <h2 v-if="project.library.recipes.length || pageRecord?.imported" tabindex="-1" data-plan-pages>{{ t('配方与规划新页','Recipes & new pages') }}</h2>
+    <button v-if="pageRecord?.imported" type="button" @click="planPage">{{t('规划新页','Plan a page')}}</button>
+    <template v-if="project.library.recipes.length">
+      <input v-model="query" type="search" :aria-label="t('搜索配方','Search recipes')" :placeholder="t('配方、标签或 ID','Recipe, tag or ID')">
+      <select v-model="recipe" :disabled="!results.length" aria-describedby="recipe-hint" :aria-label="t('选择配方','Select recipe')">
+        <option disabled value="">{{ t('选择配方','Select recipe') }}</option>
+        <option v-for="item in results" :key="item.id" :value="item.id">
+          {{ item.title[lang] }}{{ item.title[lang]===item.id ? '' : ' · '+item.id }} · {{ t(item.pages.length+' 页',item.pages.length===1?'1 page':item.pages.length+' pages') }}
+        </option>
+      </select>
+      <UiButton variant="secondary" :disabled="!!recipeProblem || busy" aria-describedby="recipe-hint" @click="add">{{ t('从配方添加页面','Add recipe pages') }}</UiButton>
     </template>
-    <p class="active-path" data-current-view>{{t('当前编辑','Editing')}} · <bdi>{{pageView || page.id}}</bdi></p>
-    <div v-if="project.library.recipes.length || project.saved || pageRecord?.imported" class="tree-controls">
-      <h2 v-if="project.library.recipes.length || pageRecord?.imported" tabindex="-1" data-plan-pages>{{ t('配方与规划新页','Recipes & new pages') }}</h2>
-      <button v-if="pageRecord?.imported" type="button" @click="planPage">{{t('规划新页','Plan a page')}}</button>
-      <template v-if="project.library.recipes.length">
-        <input v-model="query" type="search" :aria-label="t('搜索配方','Search recipes')" :placeholder="t('配方、标签或 ID','Recipe, tag or ID')">
-        <select v-model="recipe" :disabled="!results.length" aria-describedby="recipe-hint" :aria-label="t('选择配方','Select recipe')">
-          <option disabled value="">{{ t('选择配方','Select recipe') }}</option>
-          <option v-for="item in results" :key="item.id" :value="item.id">
-            {{ item.title[lang] }}{{ item.title[lang]===item.id ? '' : ' · '+item.id }} · {{ t(item.pages.length+' 页',item.pages.length===1?'1 page':item.pages.length+' pages') }}
-          </option>
-        </select>
-        <UiButton variant="secondary" :disabled="!!recipeProblem || busy" aria-describedby="recipe-hint" @click="add">{{ t('从配方添加页面','Add recipe pages') }}</UiButton>
-      </template>
-      <UiButton v-if="project.saved" variant="secondary" :disabled="busy" aria-haspopup="dialog" @click="emit('restore')">{{ t('载入本地草稿','Load local draft') }}</UiButton>
+    <UiButton v-if="project.saved" variant="secondary" :disabled="busy" aria-haspopup="dialog" @click="emit('restore')">{{ t('载入本地草稿','Load local draft') }}</UiButton>
+  </div>
+  <small v-if="project.library.recipes.length" id="recipe-hint" role="status" class="active-path">
+    {{ recipeProblem || t('将向草稿追加 '+chosenRecipe?.pages.length+' 页，需另行绑定视图。','Adds '+chosenRecipe?.pages.length+' draft pages. View binding is separate.') }}
+  </small>
+  <section v-if="imported || pageRecord?.imported" class="binding-guide" data-binding-guide>
+    <strong data-studio-pending>
+      <template v-if="workspace?.bindingStatus==='pending'">{{t('构建记录：','Build record: ')}}{{pending}} {{t('页待核实，共','pending of')}} {{workspace.pages.length}} {{t('页','pages')}}</template>
+      <template v-else-if="workspace?.bindingStatus==='confirmed'">{{t('构建记录已核实全部导入页。','Build record confirms all imported pages.')}}</template>
+      <template v-else>{{t('暂无匹配的构建记录。','No matching build record.')}}</template>
+    </strong>
+    <BindingStatus v-if="pageRecord && pageView && workspace?.target==='vue3' && !workspace.readOnly" :id="pageRecord.id" :view="pageView"/>
+    <details>
+      <summary>{{t('了解绑定与预览','About bindings and preview')}}</summary>
+      <p v-if="workspace?.bindingStatus==='confirmed'">{{t('仅代表构建时的静态检查。','This reflects static checks at build time only.')}}</p>
+      <p v-if="thisPending">{{t('画布是结构占位，不是运行中的页面。content 表示现有页面内容的插槽，不会自动拆成业务区块。','This is a structure placeholder, not the running page. The content slot holds the existing view. It does not split business components automatically.')}}</p>
+      <p v-else-if="workspace?.bindingStatus==='pending'">{{t('待处理列表中没有当前页。其他页面的状态仍可能影响整项目同步。','This page is not listed as pending. Other pages may affect project-wide changes.')}}</p>
+      <p v-if="imported">{{t('需要调整绑定时，可让开发助手先给出差异。获准构建后刷新记录，再审阅布局差异并确认同步。','Ask your developer to show a diff before changing bindings. After an approved build, refresh the record, review layout changes and confirm sync.')}}</p>
+    </details>
+    <div class="studio-line">
+      <button type="button" v-if="bindingRequest" data-binding-copy @click="copyBinding">{{t('复制本页绑定说明','Copy binding instructions')}}</button>
+      <RouterLink to="/connect">{{t('查看项目诊断','Workspace checks')}}</RouterLink>
+      <button type="button" :disabled="busy || statusBusy" data-binding-refresh @click="emit('refresh')">{{t('刷新构建记录','Refresh build record')}}</button>
+      <RouterLink v-if="pageRecord" to="/review">{{t('预览已保存结构','Preview saved structure')}}</RouterLink>
     </div>
-    <small v-if="project.library.recipes.length" id="recipe-hint" role="status" class="active-path">
-      {{ recipeProblem || t('将向草稿追加 '+chosenRecipe?.pages.length+' 页，需另行绑定视图。','Adds '+chosenRecipe?.pages.length+' draft pages. View binding is separate.') }}
-    </small>
-    <section v-if="imported || pageRecord?.imported" class="binding-guide" data-binding-guide>
-      <strong data-studio-pending>
-        <template v-if="workspace?.bindingStatus==='pending'">{{t('构建记录：','Build record: ')}}{{pending}} {{t('页待核实，共','pending of')}} {{workspace.pages.length}} {{t('页','pages')}}</template>
-        <template v-else-if="workspace?.bindingStatus==='confirmed'">{{t('构建记录已核实全部导入页。','Build record confirms all imported pages.')}}</template>
-        <template v-else>{{t('暂无匹配的构建记录。','No matching build record.')}}</template>
-      </strong>
-      <BindingStatus v-if="pageRecord && pageView && workspace?.target==='vue3' && !workspace.readOnly" :id="pageRecord.id" :view="pageView"/>
-      <details>
-        <summary>{{t('了解绑定与预览','About bindings and preview')}}</summary>
-        <p v-if="workspace?.bindingStatus==='confirmed'">{{t('仅代表构建时的静态检查。','This reflects static checks at build time only.')}}</p>
-        <p v-if="thisPending">{{t('画布是结构占位，不是运行中的页面。content 表示现有页面内容的插槽，不会自动拆成业务区块。','This is a structure placeholder, not the running page. The content slot holds the existing view. It does not split business components automatically.')}}</p>
-        <p v-else-if="workspace?.bindingStatus==='pending'">{{t('待处理列表中没有当前页。其他页面的状态仍可能影响整项目同步。','This page is not listed as pending. Other pages may affect project-wide changes.')}}</p>
-        <p v-if="imported">{{t('需要调整绑定时，可让开发助手先给出差异。获准构建后刷新记录，再审阅布局差异并确认同步。','Ask your developer to show a diff before changing bindings. After an approved build, refresh the record, review layout changes and confirm sync.')}}</p>
-      </details>
-      <div class="studio-line">
-        <button type="button" v-if="bindingRequest" data-binding-copy @click="copyBinding">{{t('复制本页绑定说明','Copy binding instructions')}}</button>
-        <RouterLink to="/connect">{{t('查看项目诊断','Workspace checks')}}</RouterLink>
-        <button type="button" :disabled="busy || statusBusy" data-binding-refresh @click="emit('refresh')">{{t('刷新构建记录','Refresh build record')}}</button>
-        <RouterLink v-if="pageRecord" to="/review">{{t('预览已保存结构','Preview saved structure')}}</RouterLink>
-      </div>
-      <p v-if="copyResult==='copied'" role="status">{{t('已复制，粘贴给开发助手即可。未发送或写入。','Copied. Paste into your coding assistant. Nothing sent or written.')}}</p>
-      <pre v-if="copyResult==='manual'">{{bindingRequest}}</pre>
-    </section>
-  </UiCard>
+    <p v-if="copyResult==='copied'" role="status">{{t('已复制，粘贴给开发助手即可。未发送或写入。','Copied. Paste into your coding assistant. Nothing sent or written.')}}</p>
+    <pre v-if="copyResult==='manual'">{{bindingRequest}}</pre>
+  </section>
 </template>
 
 <style scoped>
@@ -221,14 +184,13 @@ async function handoff(event:MouseEvent) {
   padding-block-start:.65rem;border-block-start:1px solid var(--ui-border-subtle); grid-template-columns:minmax(0,1fr)
 }
 .active-path,.binding-guide pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
-.page-map :is(select,input) {max-inline-size:100%;min-inline-size:0}
-.page-map select {text-overflow:ellipsis}
-.page-map [data-page-handoff] {
+:is(select,input) {max-inline-size:100%;min-inline-size:0}
+select {text-overflow:ellipsis}
+[data-page-handoff] {
   box-sizing:border-box; inline-size:100%; min-inline-size:0; resize:vertical; padding:.625rem;
   border:1px solid var(--ui-border-subtle); border-radius:.5rem; background:var(--ui-bg-surface);
   color:var(--ui-text-primary); font:inherit; overflow-wrap:anywhere
 }
-.page-count {color:var(--ui-text-secondary);font-variant-numeric:tabular-nums}
 .binding-guide .studio-line {margin-top:.25rem}
 .binding-guide a {color:var(--ui-brand)}
 .tree-controls {display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem}

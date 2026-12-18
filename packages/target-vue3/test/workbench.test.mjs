@@ -38,7 +38,7 @@ test('workbench CSS is scoped to the active page and desktop scrolling starts at
   assert.match(locked, /\.ui-shell:has\(\[data-layout-mode="workbench"\]\).*block-size:100dvh/)
   assert.match(locked, /block-size:100%; min-block-size:0; overflow:hidden/)
   assert.match(locked, /ui-row--tracks.*align-items:stretch/)
-  assert.match(locked, /ui-block.*overflow-y:auto; overscroll-behavior:contain/)
+  assert.match(locked, /ui-block.*position:relative;.*overflow-y:auto; overscroll-behavior:contain/)
   assert.deepEqual(build(root).changed, [])
   assert.deepEqual(check(root).pending, [])
 })

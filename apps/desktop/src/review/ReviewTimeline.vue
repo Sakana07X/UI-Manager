@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onDeactivated, ref, watch} from 'vue'
+import {computed, nextTick, onBeforeUnmount, onDeactivated, ref, watch} from 'vue'
 import {UiBadge, UiButton} from '@ui-manager/components'
 import {expert, t} from '../preferences'
 import {pageId, project, writing} from '../host'
@@ -11,7 +11,11 @@ import type {Note} from '../views/ReviewTransport'
 const {notes} = defineProps<{notes: ReviewNotes}>()
 const {targets, queue} = notes
 const editor = ref<HTMLTextAreaElement>()
-defineExpose({focusNote: () => editor.value?.focus()})
+const records=ref<HTMLOListElement>()
+defineExpose({focusNote() {
+  if(editor.value)return editor.value.focus()
+  void nextTick(()=>records.value?.querySelector('.target')?.scrollIntoView({block:'nearest'}))
+}})
 function current(item: Note) {
   return item.resolutionCurrent && !queue.disconnected && !queue.expandedQueue
 }
@@ -110,8 +114,8 @@ async function copyHandoff() {
       <textarea v-if="feedback==='manual'" readonly rows="6" :aria-label="t('待处理批注和复查命令','Open notes and check commands')"
         :value="handoff" @focus="($event.target as HTMLTextAreaElement).select()"></textarea>
     </div>
-    <ol v-if="queue.items.length">
-      <li v-for="item in queue.items" :key="item.reviewId" :data-review-status="item.status">
+    <ol ref="records" v-if="queue.items.length">
+      <li v-for="item in queue.items" :key="item.reviewId" :data-review-status="item.status" :class="{target:(item.slot ?? '')===targets.target}">
         <div class="bar">
           <strong>{{item.slot || t('整页批注','Whole page')}}</strong>
           <UiBadge v-if="item.status==='resolved'" :tone="current(item)?'success':'neutral'">
@@ -146,6 +150,7 @@ p,small,code {color:var(--ui-text-secondary);margin:0;font-size:var(--small)}
 .empty {display:flex;gap:.5rem;align-items:center;justify-content:center}
 ol {list-style:none;margin:0 0 0 .375rem;padding-inline-start:1rem;border-inline-start:1px solid var(--ui-border-default)}
 li {position:relative;gap:.375rem}
+li.target {border-color:var(--ui-brand)}
 li + li {margin-block-start:.75rem}
 li::before {
   content:"";position:absolute;inset-inline-start:calc(-1rem - 6px);inset-block-start:1.125rem;

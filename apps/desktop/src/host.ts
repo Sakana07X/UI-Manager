@@ -263,7 +263,7 @@ export async function readContext() {
     if (run === request) contextBusy.value = false
   }
 }
-watch([pageId,() => project.value?.id,() => project.value?.revision,() => project.value?.ready], readContext)
+watch([pageId,() => project.value?.id,() => project.value?.revision,() => project.value?.ready,() => project.value?.readOnly], readContext)
 
 // Copy only the visible line. A late clipboard failure must not focus a different page.
 export function useHandoffCopy(line:()=>string) {

@@ -1,5 +1,5 @@
 .studio { min-inline-size:0; container-type:inline-size }
-.studio h1 { margin-inline-end:auto }
+.studio h1 { font-size:1.15rem }
 .studio h2 { font-size:1rem; font-weight:600 }
 .studio h3 { font-size:.94rem; margin-block:.75rem .3rem }
 .studio :where(input,select,button:not(.uic)) { max-inline-size:100%; min-inline-size:0; min-block-size:2.25rem; font:inherit }
@@ -14,13 +14,12 @@
 .studio [role="alert"] { color:var(--ui-danger); margin-block:.75rem; overflow-wrap:anywhere }
 .studio [role="status"]:not(.uic-sr) { margin-block:.25rem .65rem; min-block-size:1lh }
 .studio-panel {
-  display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; margin-block-end:.85rem;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem;
   color:var(--ui-text-primary); min-inline-size:0
 }
+.studio-panel:has(+ :not(:empty)) { margin-block-end:.85rem }
 .studio-line { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; min-inline-size:0 }
 .studio-line > * { min-inline-size:0 }
-.studio > .studio-line:first-child { margin-block-end:.875rem }
-.studio > .studio-line code { font-size:var(--small); color:var(--ui-text-secondary) }
 .studio .sync-guide { padding-block:.25rem; color:var(--ui-text-secondary) }
 .studio .sync-guide p { margin:0; color:var(--ui-text-secondary) }
 .studio .studio-frame { box-shadow:inset 0 1px 4px color-mix(in oklab,var(--shade) 10%,transparent) }
@@ -70,8 +69,6 @@
   border-radius:var(--ui-control-radius); background:var(--paper)
 }
 .studio button:not(.uic,[aria-current=page],[aria-pressed=true]):enabled:hover { background:var(--ui-brand-subtle); color:var(--ui-brand) }
-.studio-next { margin-block-start:var(--ui-gap); display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; font-size:var(--small); color:var(--ui-text-secondary) }
-.studio-next a { color:var(--ui-brand); text-underline-offset:.2em }
 .studio-dialog:modal, .studio-dialog::backdrop { overscroll-behavior:contain }
 .studio-dialog::backdrop { overflow:hidden }
 .studio-dialog li { padding-block:.75rem; border-block-start:1px solid var(--rule) }
@@ -80,9 +77,6 @@
 .review-compare p { display:grid; gap:.375rem; margin:0; padding:.65rem; background:var(--wash) }
 .review-compare p:last-child { background:var(--accent-wash); border-inline-start:3px solid var(--ui-brand) }
 .review-compare small { font-size:var(--ui-caption); color:var(--ui-text-secondary) }
-@media (max-width:40rem) {
-  .studio-next span, .studio .studio-line > code { display:none }
-}
 .proposal label.include { display:flex; align-items:center; gap:.6rem; min-height:2.75rem; cursor:pointer }
 .proposal .include input { inline-size:1.1rem; block-size:1.1rem; flex-shrink:0 }
 .proposal summary { padding-block:.5rem; color:var(--ui-brand); font-weight:600 }

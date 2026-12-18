@@ -7,6 +7,7 @@ import {connectionError,request,usePort,usePreviewSession,validLink,type State,t
 const fields=usePort()
 const {port,portValid,portBlurred}=fields
 const viewport=ref('desktop')
+const live=ref(false)
 const link=shallowRef<Link>()
 const state=ref<State|''>('')
 const active=ref<'opening'|'loaded'|'mounted'|'closed'|'idle'>('idle')
@@ -136,6 +137,7 @@ function forget() {
   port.value=''
   portBlurred.value=false
   viewport.value='desktop'
+  live.value=false
   warning.value=''
 }
 
@@ -165,5 +167,5 @@ export function usePreviewLifetime() {
 }
 
 export function useSharedPreview(){
-  return {...fields,link,viewport,state,active,busy,warning,suggestion,offered,outdated,connect,disconnect,open}
+  return {...fields,link,live,viewport,state,active,busy,warning,suggestion,offered,outdated,connect,disconnect,open}
 }

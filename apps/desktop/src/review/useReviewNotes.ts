@@ -2,14 +2,18 @@ import {computed, onBeforeUnmount, reactive, ref, watch} from 'vue'
 import {choosing, context, contextFailed, noteDrafts, pageId, project, selectedPage, readContext, readStatus, writing} from '../host'
 import {readNotes, addNote, type Note, type Validation} from '../views/ReviewTransport'
 
-function useTargets() {
-  const rows = computed(() => context.value?.rows.filter(row => row.length) ?? [])
-  const overlays = computed(() => context.value?.overlays ?? [])
+function useTargets(queue:Queue['queue']) {
+  const rows = computed(() => {
+    if (!project.value?.readOnly) return context.value?.rows.filter(row => row.length) ?? []
+    return [...new Set(queue.items.flatMap(item => item.slot ? [item.slot] : []))].map(id => [id])
+  })
+  const overlays = computed(() => project.value?.readOnly ? [] : context.value?.overlays ?? [])
   const slots = computed(() => [...rows.value.flat(), ...overlays.value])
   const pageKey = computed(() => JSON.stringify([pageId.value, selectedPage.value?.view ?? selectedPage.value?.route]))
   const drafts = computed(() => noteDrafts.value.get(pageKey.value))
   const target = ref<string>()
   function restore() {
+    if (project.value?.readOnly) { target.value = ''; return }
     if (!contextFailed.value && context.value?.page !== pageId.value) return
     const recent = Array.from(drafts.value?.keys() ?? []).reverse().find(key => !key || slots.value.includes(key))
     target.value = recent ?? slots.value[0] ?? ''
@@ -121,12 +125,12 @@ async function submit({queue, pull}: Queue, targets: Targets) {
 }
 
 export function useReviewNotes() {
-  const targets = useTargets()
   const session = useQueue()
   const {queue, pull} = session
+  const targets = useTargets(queue)
   observe(session, targets)
   function selectSlot(id: string) {
-    if (!queue.busy && targets.slots.includes(id)) targets.target = id
+    if (!queue.busy && (!id || targets.slots.includes(id))) targets.target = id
   }
   async function refresh() {
     if (queue.busy) return
@@ -141,12 +145,17 @@ export function useReviewNotes() {
       if (queue.session === request) queue.busy = false
     }
   }
-  const counts = computed(() => {
-    const result = new Map<string, number>()
-    for (const {slot} of queue.items) result.set(slot ?? '', (result.get(slot ?? '') ?? 0) + 1)
-    return result
-  })
+  const counts = computed(() => openCounts(queue.items))
   return reactive({targets, queue, counts, selectSlot, refresh, more: () => pull(true), add: () => submit(session, targets)})
 }
 
 export type ReviewNotes = ReturnType<typeof useReviewNotes>
+
+export function openCounts(items:Note[]) {
+  const counts=new Map<string,number>()
+  for(const item of items) {
+    const key=item.slot ?? ''
+    if(item.status==='open')counts.set(key,(counts.get(key) ?? 0)+1)
+  }
+  return counts
+}

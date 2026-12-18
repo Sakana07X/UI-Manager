@@ -41,22 +41,18 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
 .ui-shell :where(.uic-toolbar button[aria-pressed=true], .results .entry[aria-current=true]) {
   box-shadow: var(--surface-rim), var(--shadow-xs);
 }
-.review-area .wire-row button { box-shadow: var(--shadow-xs) }
-.review-area .wire-row button[aria-pressed=true] { box-shadow: inset 0 0 0 1px currentColor, var(--shadow-sm) }
-.review-area .canvas { box-shadow: var(--surface-rim) }
-.review-area code, .starter-demo code {
+.starter-demo code {
   background: var(--wash);
   padding: .2rem .45rem;
   border-radius: var(--ui-control-radius);
 }
 .uic-badge { font-variant-numeric: tabular-nums; box-shadow: var(--surface-rim) }
 .ui-shell :is(.uic-modal, .studio-dialog, .batch-window, [role=tooltip]) { box-shadow: var(--shadow-float) }
-.ui-shell :where(.uic-button, .intro button, .studio button, .wire-row button):enabled:not(:where([data-motion-compare] *)):focus-visible {
+.ui-shell :where(.uic-button, .intro button, .studio button):enabled:not(:where([data-motion-compare] *)):focus-visible {
   outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  .ui-shell :where(.uic-button, .project-home .intro > button, .project-starter a):not(:where(:disabled, [aria-disabled=true], [data-motion-compare] *)):hover,
-  .review-area .wire-row button:enabled:hover:not([aria-pressed=true]) {
+  .ui-shell :where(.uic-button, .project-home .intro > button, .project-starter a):not(:where(:disabled, [aria-disabled=true], [data-motion-compare] *)):hover {
     box-shadow: var(--shadow-sm);
   }
   .uic-card:has(:enabled:hover, a:hover, summary:hover) {
@@ -75,19 +71,19 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
 @media (pointer: fine) and (forced-colors: none) {
   @supports (appearance: base-select) and selector(select::picker(select)) {
     /* Keep native arrow-key selection in the recipe picker. */
-    :where(.review-area, .queue, .studio) select:not(:where(.page-map select)),
-    :where(.review-area, .queue, .studio) select:not(:where(.page-map select))::picker(select) {
+    :where(.queue, .studio) select:not(:where(.page-map select)),
+    :where(.queue, .studio) select:not(:where(.page-map select))::picker(select) {
       appearance: base-select;
     }
-    :where(.review-area, .queue, .studio) select::picker(select) {
+    :where(.queue, .studio) select::picker(select) {
       color: var(--ui-text-primary);
       background: var(--ui-bg-elevated);
       border: 1px solid var(--rule);
       border-radius: var(--ui-control-radius);
       padding: .25rem;
     }
-    :where(.review-area, .queue, .studio) option { padding: .5rem; border-radius: .25rem }
-    :where(.review-area, .queue, .studio) option:is(:checked, :hover, :focus-visible) {
+    :where(.queue, .studio) option { padding: .5rem; border-radius: .25rem }
+    :where(.queue, .studio) option:is(:checked, :hover, :focus-visible) {
       color: var(--ui-brand); background: var(--accent-wash);
     }
   }
@@ -117,13 +113,10 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
     animation: appear var(--ease);
   }
   .uic-card { transition: box-shadow var(--motion-base) ease-out, border-color var(--ease) }
-  @media (hover: hover) and (pointer: fine) {
-    .wire-row button:enabled:hover:not(:active) { transform: translateY(-1px) }
-  }
   .ui-shell .uic-modal[open] { animation: inspect-open var(--motion-base) var(--ease-out-expo) }
   .ui-shell .uic-drawer[open] { animation: uic-reveal var(--motion-slow) var(--ease-out-expo) }
   .ui-shell :where(.uic-button, .workspace-bar button, .rail-tools button, .uic-toolbar button,
-    .intro button, .actions button, .options button, .studio button, .review-area button, .queue button,
+    .intro button, .actions button, .options button, .studio button, .queue button,
     .uic-modal button, .results .entry, [data-design-detail] button):enabled:not(:where([aria-disabled=true], [data-motion-compare] *, .studio-handle)) {
     transition: transform var(--motion-fast) var(--ease-spring), background-color var(--ease),
       color var(--ease), border-color var(--ease), box-shadow var(--ease);
@@ -133,7 +126,7 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
       transition-timing-function: ease-out;
     }
   }
-  .ui-shell :is(.lab, .studio-panel, .setup-review, .copy-sample, .review-area) details[open]:not([data-batch-file], [data-batch-help]) > :not(summary),
+  .ui-shell :is(.lab, .studio-panel, .setup-review, .copy-sample) details[open]:not([data-batch-file], [data-batch-help]) > :not(summary),
   .ui-shell .batch-window [data-batch-help][open] > div { animation: field-unfold var(--flow-detail) }
   .ui-shell :is(.batch-window, .studio-dialog):modal { animation: inspect-open var(--flow-enter) }
   .ui-shell .batch-window [data-batch-review="bind"],

@@ -17,7 +17,7 @@ const route = useRoute()
 const router = useRouter()
 usePreviewLifetime()
 const section = computed(() => route.name === 'review' ? 'studio' : route.name)
-const needsProject = computed(() => section.value === 'studio' && (!project.value?.ready || project.value.readOnly))
+const needsProject = computed(() => section.value === 'studio' && (!project.value?.ready || (route.name==='studio' && project.value.readOnly)))
 provide('open-private-library', () => router.push('/sources'))
 const { available, focused, maximized, windowError, control, drag } = useWindowControls()
 const maximizeLabel = computed(() => maximized.value ? t('还原窗口','Restore window') : t('最大化','Maximize'))
@@ -121,7 +121,7 @@ onMounted(readStatus)
             <button v-if="group.system" type="button" data-appearance-toggle :aria-label="themeAction" :title="themeAction" @click="toggleTheme">
               <ToolIcon :name="dark ? 'sun' : 'moon'" /><span class="rail-label">{{ themeLabel }}</span>
             </button>
-            <RouterLink v-for="item in group.items" :key="item.id" :to="item.path"
+            <RouterLink v-for="item in group.items" :key="item.id" :to="item.id==='studio' && project?.readOnly ? '/review' : item.path"
               :class="{ 'settings-open': item.id === 'settings' }" :aria-current="section===item.id ? 'page' : undefined"
               :title="item.title" :aria-label="item.title">
               <ToolIcon :name="item.icon" /><span class="rail-label">{{ item.title }}</span>

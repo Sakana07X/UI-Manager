@@ -719,12 +719,16 @@ try{
   await legacy.addInitScript(()=>{
     localStorage.setItem('ui-manager:workbench:v1',JSON.stringify({ink:'prior-choice',lang:'en',appearance:'dark',expert:true}))
     const project={id:'legacy',name:'Retired',revision:'old',target:'vue3',gate:'L1',ready:true,
-      readOnly:true,retiredAssets:['palettes/old.palette.json'],pages:[{id:'main',title:'Inbox',route:'/'}]}
+      readOnly:true,retiredAssets:['palettes/old.palette.json'],pages:[{id:'main',title:'Inbox',route:'/'},{id:'next',title:'Sent',route:'/sent'}]}
     window.requests=[]
     window.__TAURI__={core:{invoke:async(name,args={})=>{
       window.requests.push(name)
       if(name==='desktop_status')return {appVersion:'test',project,updates:'unconfigured',activity:{events:[]}}
-      if(name==='project_review'&&args.op==='review pull'&&args.payload.includeResolved===true)return {items:[{pageId:'main',reviewId:'n',message:'Legacy note',status:'open',slot:null}]}
+      if(name==='project_review'&&args.op==='review pull'&&args.payload.includeResolved===true){
+        const {pageId}=args.payload
+        return {items:[{pageId,reviewId:'n',message:'Legacy note '+pageId,status:'open',slot:'subject'},
+          {pageId,reviewId:'r',message:'Earlier receipt',status:'resolved',slot:'subject'}]}
+      }
       if(name==='intake_list'&&args.scope==='global')return {items:[],truncated:false}
       window.requests.push('unexpected')
       throw Error('Read only')
@@ -736,9 +740,14 @@ try{
   await legacy.locator('[data-appearance-toggle]').click()
   assert.equal(await legacy.evaluate(()=>JSON.parse(localStorage.getItem('ui-manager:workbench:v1')).ink),'prior-choice')
   await legacy.goto(origin+'/#/review')
-  await legacy.locator('[data-view=review] [data-retired-assets]').waitFor()
-  assert.equal(await legacy.locator('[data-page=review]').count(),0)
-  assert.equal(await legacy.evaluate(()=>window.requests.includes('project_review')),false)
+  await legacy.locator('[data-page=review] [data-review-status=open]').filter({hasText:'Legacy note main'}).waitFor()
+  await legacy.locator('[data-outline=subject]').click()
+  assert.equal(await legacy.locator('[data-canvas-block=subject] .count').innerText(),'1')
+  assert.equal(await legacy.locator('[data-review-status=resolved].target').innerText().then(t=>t.includes('Earlier receipt')),true)
+  await legacy.locator('[data-studio-page-option=next]').click()
+  await legacy.getByText('Legacy note next').waitFor()
+  assert.equal(await legacy.locator('#note,[data-workbench-mode=edit],[data-preview-panel],[data-proposal],[data-load-mcp],[data-load-cli]').count(),0)
+  assert.equal(await legacy.evaluate(()=>window.requests.includes('unexpected')),false)
   await legacy.goto(origin+'/#/agent')
   await legacy.locator('[data-agent-inactive]').waitFor()
   assert.equal(await legacy.locator('[data-load-cli],[data-load-mcp]').count(),0)
