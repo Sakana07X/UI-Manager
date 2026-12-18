@@ -48,8 +48,6 @@ body > [data-kit-toast] { position: fixed; inset-block-start: 0 }
     --ui-brand-subtle: #EBECEF;
     --ui-border-strong: #18181B;
     --ui-text-inverse: #FFFFFF;
-    --ink: var(--ui-brand);
-    --accent-wash: var(--ui-brand-subtle);
     --ui-control-radius: .375rem;
   }
   :root[data-theme="dark"][data-ink="swiss-ink"] {

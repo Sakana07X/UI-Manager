@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-import { attachProject,fixture,rendererBuild } from './workbench.fixture.mjs'
+import { attachProject,fixture,rendererBuild,root } from './workbench.fixture.mjs'
 import { preview } from 'vite'
-const root = resolve(import.meta.dirname,'../..')
-const app = join(root, 'apps/desktop')
-const configFile = join(app, 'vite.config.mjs')
+const app = join(root, 'apps/desktop'), configFile = join(app, 'vite.config.mjs')
 const executablePath = [
   process.env.UI_MANAGER_BROWSER,
   join(process.env.ProgramFiles ?? '', 'Google/Chrome/Application/chrome.exe'),
@@ -70,19 +68,14 @@ async function run(browser,url,isolated) {
   const main=page.locator('.ui-shell > main')
   assert.ok(await page.evaluate(()=>[document.documentElement,document.body].every(el=>
     getComputedStyle(el).overflowY==='hidden' && el.scrollHeight<=el.clientHeight)))
-  assert.ok(await main.evaluate(el=>{
-    el.scrollTop=100
-    const moved=el.scrollTop>0 && !window.scrollY && el.getBoundingClientRect().top===52
-    el.scrollTop=0
-    return moved
-  }))
+  await main.evaluate(el=>el.scrollTop=100)
+  assert.ok(await main.evaluate(el=>el.scrollTop>0 && !window.scrollY && el.getBoundingClientRect().top===52))
   assert.deepEqual([locked,pointer],['hidden','none'])
   assert.match(filter,/^blur\(22px\) saturate\((1\.45|145%)\)$/)
   assert.match(background,/^rgba\(.+, 0\.\d+\)$/)
   assert.deepEqual(brand,[icon,icon,112])
-  assert.deepEqual(await page.locator('.brand img').evaluate(img=>[
-    img.naturalWidth,img.parentElement.offsetWidth,img.parentElement.offsetHeight
-  ]),[256,30,30])
+  const brandSize=await page.locator('.brand img').evaluate(img=>[img.naturalWidth,img.parentElement.offsetWidth,img.parentElement.offsetHeight])
+  assert.deepEqual(brandSize,[256,30,30])
   assert.deepEqual(await page.locator('.rail-heading').allTextContents(),['工作流','资产库','系统'])
   assert.equal(await page.locator('#primary-rail a').count(),6)
   const toggleExpert = async expected => {
@@ -115,7 +108,6 @@ async function run(browser,url,isolated) {
   assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),56)
   await button('展开导航').press('Enter')
   assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),220)
-  await main.evaluate(el=>el.scrollTop=110)
   await trigger.press('Enter')
   await settings.waitFor()
   assert.ok(await trigger.evaluate(el=>el===document.activeElement))
@@ -130,12 +122,13 @@ async function run(browser,url,isolated) {
   assert.equal(await dom.getAttribute('data-theme'),'light')
   const swiss=async (hex,color,inverse)=>{
     await settings.getByRole('switch').check()
-    await page.waitForFunction(c=>getComputedStyle(document.querySelector('.settings-card [data-variant=primary]')).backgroundColor===c,color)
+    await settings.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)))
     assert.deepEqual(await settings.evaluate(el=>{
       const style=selector=>getComputedStyle(el.querySelector(selector))
       return [getComputedStyle(document.documentElement).getPropertyValue('--ui-brand').trim().toUpperCase(),
-        style('[data-variant=primary]').color,style('input[type=radio]:checked').accentColor,style('[role=switch]').backgroundColor]
-    }),[hex,inverse,color,color])
+        style('[data-variant=primary]').backgroundColor,style('[data-variant=primary]').color,
+        style('[data-workbench-ink] input:checked').accentColor,style('[role=switch]').backgroundColor]
+    }),[hex,color,inverse,color,color])
   }
   await swiss('#18181B','rgb(24, 24, 27)','rgb(255, 255, 255)')
   await settings.getByRole('radio',{name:'English'}).check()
@@ -207,19 +200,26 @@ async function checkNavigation(page,url,noOverflow) {
     for(const slot of slots) assert.equal(await page.locator('main [data-slot="' + slot + '"]').count(),1)
     await noOverflow()
   }
-  await page.goBack()
-  await page.waitForURL(url + '/#/review')
-  assert.equal(await mode('review').getAttribute('aria-current'),'page')
-  await page.goBack()
-  await page.waitForURL(url + '/#/studio')
-  await page.goForward()
-  await page.waitForURL(url + '/#/review')
-  await page.goForward()
-  await page.waitForURL(url + '/#/connect')
+  for(const [step,id] of [['goBack','review'],['goBack','studio'],['goForward','review'],['goForward','connect']]){
+    await page[step]()
+    await page.waitForURL(url+'/#/'+id)
+    if(id==='review')assert.equal(await mode('review').getAttribute('aria-current'),'page')
+  }
   await page.goto(url+'/#/preview')
   await page.waitForURL(url+'/#/review')
   await mode('edit').press('Enter')
   await page.waitForURL(url+'/#/studio')
+  const main=page.locator('.ui-shell > main')
+  await page.locator('[data-page=studio]').waitFor()
+  assert.equal(await main.evaluate(el=>{el.scrollTop=300;return el.scrollTop}),300)
+  await mode('review').dispatchEvent('click')
+  await page.locator('[data-page=review]').waitFor()
+  assert.equal(await main.evaluate(el=>el.scrollTop),0)
+  await mode('edit').press('Enter')
+  await page.waitForFunction(()=>document.querySelector('[data-page=studio]')?.closest('main').scrollTop===300)
+  await page.locator('.settings-open').click()
+  await page.locator('[data-page=settings]').waitFor()
+  assert.equal(await main.evaluate(el=>el.scrollTop),0)
 }
 async function appearance(browser,url,isolated) {
   const page=await browser.newPage({colorScheme:'light',reducedMotion:'reduce'})

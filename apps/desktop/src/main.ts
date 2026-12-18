@@ -18,7 +18,10 @@ const router = createRouter({
     { path: '/preview', redirect: '/review' },
     { path: '/:pathMatch(.*)*', redirect: '/connect' },
   ],
-  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+  scrollBehavior(to, from) {
+    if (to.name !== from.name) document.querySelector('.ui-shell > main')?.scrollTo({ top: 0, behavior: 'instant' })
+    return false
+  },
 })
 createApp(App).use(router).mount('#app')
 void router.isReady().then(() => {

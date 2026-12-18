@@ -55,14 +55,15 @@ const choices=(labels:Record<string,string>)=>Object.entries(labels).map(([value
         :aria-pressed="panel===key" @click="panel=key">{{title}}</button>
     </UiToolbar>
     <LayoutEditor v-show="panel==='block'" v-model:active="active" :page="page" :project="project" :draft="draft"
-      :busy="busy" @select="select" @status="emit('status',$event)"/>
-    <Teleport v-if="expert && summary" :key="active" defer to=".inspector [data-developer]">
-      <div class="source-details">
-        <p v-if="summary.components.length">{{t('组件','Components')}} <code v-for="item in summary.components" :key="item">&lt;{{item}} /&gt;</code></p>
-        <p v-if="summary.controls.length">{{t('控件','Controls')}} <code>{{summary.controls.join(' · ')}}</code></p>
-        <p v-if="summary.headings.length">{{t('标题','Headings')}} {{summary.headings.join(' · ')}}</p>
-      </div>
-    </Teleport>
+      :busy="busy" @select="select" @status="emit('status',$event)">
+      <template #developer-details>
+        <div v-if="expert && summary" class="source-details">
+          <p v-if="summary.components.length">{{t('组件','Components')}} <code v-for="item in summary.components" :key="item">&lt;{{item}} /&gt;</code></p>
+          <p v-if="summary.controls.length">{{t('控件','Controls')}} <code>{{summary.controls.join(' · ')}}</code></p>
+          <p v-if="summary.headings.length">{{t('标题','Headings')}} {{summary.headings.join(' · ')}}</p>
+        </div>
+      </template>
+    </LayoutEditor>
     <div v-show="panel==='proposal'"><slot name="proposal"/></div>
     <UiCard v-show="panel==='theme'" class="studio-panel studio-properties">
       <h2>{{ t('全局主题','Project theme') }}</h2>

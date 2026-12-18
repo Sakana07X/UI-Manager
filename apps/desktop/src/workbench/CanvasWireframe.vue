@@ -38,9 +38,7 @@ function actionLabel({trigger,target}:Interaction) {
       <i v-for="n in (kind==='table'?9:3)" :key="n"/>
     </span>
     <span v-if="draft">{{t('草稿','Draft')}}</span>
-    <template v-if="imported">
-      <span>{{t('整体业务视图插槽 · 仅静态分析，不运行项目代码','Whole view slot · Static analysis only. Project code is never run.')}}</span>
-    </template>
+    <span v-if="imported">{{t('整体业务视图插槽 · 仅静态分析，不运行项目代码','Whole view slot · Static analysis only. Project code is never run.')}}</span>
     <span v-if="planning">{{t('规划命名槽 · 待业务视图绑定','Planned slot · Awaiting view binding')}}</span>
     <span v-else-if="!summary">{{t('暂无源码摘要','Source summary unavailable')}}</span>
     <span v-for="(action,i) in block.interactions" :key="action.target+'-'+i" class="action">{{actionLabel(action)}}</span>
@@ -51,8 +49,10 @@ function actionLabel({trigger,target}:Interaction) {
 .blueprint {display:grid; grid-template-columns:minmax(0,1fr); gap:.35em; inline-size:100%; color:var(--ui-text-secondary); font-size:.9em}
 .heading {display:flex; align-items:center; flex-wrap:wrap; gap:.25em .4em}
 strong {font-size:1.1em; font-weight:650; color:var(--ui-text-primary)}
-.size {margin-inline-start:auto; font-variant-numeric:tabular-nums}
-.size {min-inline-size:0; border-radius:.35em; padding:.12em .35em; background:var(--ui-bg-subtle)}
+.size {
+  margin-inline-start:auto; min-inline-size:0; font-variant-numeric:tabular-nums;
+  border-radius:.35em; padding:.12em .35em; background:var(--ui-bg-subtle)
+}
 .count {margin-inline-start:auto;border-radius:1em;padding:.1em .5em;background:var(--ui-brand);color:var(--ui-text-inverse)}
 .miniature {display:grid;gap:.35em;grid-template-columns:repeat(3,minmax(0,1fr));color:var(--ui-brand);min-height:3.5em}
 .miniature i {border-radius:.25em;border:1px solid color-mix(in oklab,currentColor 40%,transparent);background:color-mix(in oklab,currentColor 8%,transparent)}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {preview} from 'vite'
@@ -21,6 +22,36 @@ function wideProject(command,...args) {
     row.columns=['600px','600px','180px']
   }
   return result
+}
+
+async function insertProjectIcon(page,project) {
+  const binary=join(root,'target/debug',process.platform==='win32'?'ui-manager.exe':'ui-manager')
+  await page.exposeBinding('searchIcons',({frame},args)=>{
+    assert.equal(frame,page.mainFrame())
+    assert.deepEqual(args,{projectId:project.id,query:'arrow',limit:30,lang:'zh'})
+    return JSON.parse(execFileSync(binary,['icon','search',args.query,'--limit','30','--lang',args.lang,
+      '--workspace-dir',isolated.workspace,'--json'],{encoding:'utf8',windowsHide:true,timeout:20000,
+      env:{...process.env,UI_MANAGER_HOME:isolated.home}}))
+  })
+  await page.evaluate(()=>{
+    const core=window.__TAURI__.core, invoke=core.invoke
+    core.invoke=(name,args)=>name==='project_icon_search'?window.searchIcons(args):invoke(name,args)
+  })
+  const query=page.locator('[data-icon-query]')
+  await query.fill('arrow')
+  await query.press('Enter')
+  const result=page.locator('[data-icon-result="tabler:arrow-down"]')
+  assert.equal(await result.getAttribute('aria-pressed'),'false')
+  await result.click()
+  assert.equal(await result.getAttribute('aria-pressed'),'true')
+  await page.locator('[data-icon-slot]').selectOption('clients')
+  await page.locator('[data-insert-icon]').click()
+  await page.getByText(/tabler:arrow-down → clients · 已插入草稿/).waitFor()
+  const icon=page.locator('[data-canvas-block=clients] use[href$="#tabler:arrow-down"]')
+  assert.equal(await icon.count(),1)
+  await page.getByRole('button',{name:'放弃草稿修改'}).click()
+  assert.equal(await icon.count(),0)
+  assert.deepEqual(isolated.digest(),before)
 }
 
 async function revealBlock(page) {
@@ -79,8 +110,8 @@ try{
   const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1340,height:950},serviceWorkers:'block'})
   page.setDefaultTimeout(9000)
   page.on('pageerror',e=>issues.push(e.message))
-  page.on('console',e=>{if(e.type()==='error')issues.push(e.text())})
-  const {events}=await attachProject(page,{...isolated,run:wideProject})
+  page.on('console',e=>{if(['error','warning'].includes(e.type()))issues.push(e.text())})
+  const {events,project}=await attachProject(page,{...isolated,run:wideProject})
   await page.route('**/*',route=>{
     const url=new URL(route.request().url())
     if(url.origin===origin)return route.continue()
@@ -110,6 +141,7 @@ try{
   assert.equal(await page.locator('[data-icon-concept]').count(),60)
   await page.locator('[data-icon-query]').fill('settings')
   assert.equal(await bundled.count(),4)
+  await insertProjectIcon(page,project)
   await page.goto(origin+'/#/review')
   await page.locator('[data-canvas-block]').first().waitFor()
   assert.equal(await page.locator('iframe').count(),0)
@@ -205,12 +237,19 @@ try{
   await page.locator('[data-workbench-mode=edit]').click()
   await partial.waitFor()
   assert.equal(await page.locator('[data-outline=clients] b').count(),0)
+  const developer=page.locator('[data-slot=properties] [data-developer]')
+  await page.locator('[data-canvas-block=clients]').click()
+  assert.equal(await developer.locator('.source-details').count(),0)
   await page.locator('.settings-open').click()
-  await page.getByRole('switch',{name:'专家模式'}).check()
+  const expert=page.getByRole('switch',{name:'专家模式'})
+  assert.equal(await expert.isChecked(),false)
+  await expert.check()
   await page.locator('#primary-rail a[href$="/studio"]').click()
+  await developer.locator('summary').click()
+  assert.match(await developer.innerText(),/#clients[\s\S]*<ProjectPages \/>[\s\S]*button · details · input · textarea/)
+  assert.deepEqual(issues,[])
   await page.locator('[data-canvas-block=diagnostics]').click()
   assert.equal(await page.locator('.studio-canvas code,.studio-canvas .tags').count(),0)
-  const developer=page.locator('[data-slot=properties] [data-developer]')
   await developer.locator('summary').click()
   assert.match(await developer.innerText(),/#diagnostics[\s\S]*<Diagnostics \/>/)
   await page.locator('[data-canvas-block=clients]').click()

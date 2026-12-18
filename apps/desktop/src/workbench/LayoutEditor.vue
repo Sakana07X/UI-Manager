@@ -151,6 +151,7 @@ function bind(block:Block,index:number,target:string) {
         <details v-if="block || overlay" :key="active" data-developer>
           <summary>{{t('开发者详情','Developer details')}}</summary>
           <p><code>#{{active}}</code> · {{block?.component ?? overlay?.component ?? (block?t('命名槽','Named slot'):t('浮层槽','Overlay slot'))}}</p>
+          <slot name="developer-details"/>
           <template v-if="block">
             <div class="studio-line" v-if="block.icon">
               <code>{{block.icon}}</code>
