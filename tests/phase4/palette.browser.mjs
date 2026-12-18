@@ -53,12 +53,52 @@ async function offline(browser,origin) {
   for(const value of Object.values(entries[0].palette.values))assert(command.includes(value))
   const key='ui-manager:design-kit:v1:global'
   const item={kind:'style',id:'test',sourceId:'source',sourceName:'Source',title:{zh:'标题',en:'Title'}}
-  for(const unsafe of [{snippet:'../secret'},{url:'https://example.org/%2e%2e/private'},{id:'\\private'},{id:'\ud800'}]){
+  const paths=['doc,/Users/demo/private.txt','doc；/home/demo/private','doc%2C%2FUsers%2Fdemo%2Fprivate.txt',
+    'doc%EF%BC%9B/home/demo/private','doc,C:/private','doc%2CC%3A%5Cprivate','doc,%5C%5Cserver%5Cprivate']
+  for(const unsafe of [{snippet:'../secret'},{url:'https://example.org/%2e%2e/private'},{id:'\\private'},{id:'\ud800'},
+    ...paths.map(path=>({url:'https://example.org/'+path}))]){
     await page.evaluate(([key,value])=>localStorage.setItem(key,value),[key,JSON.stringify([{...item,...unsafe}])])
     await page.reload()
-    assert.match(await page.locator('[data-kit-trigger]').innerText(),/0/)
+    assert.match(await page.locator('[data-kit-trigger]').innerText(),/0/,unsafe.url)
   }
+  const url='https://github.com/org/repo/blob/ref/src/users/demo.vue'
+  const full=Array.from({length:24},(_,i)=>({...item,id:'test-'+i,url}))
+  await page.evaluate(([key,value])=>localStorage.setItem(key,value),[key,JSON.stringify(full)])
+  await page.reload()
+  await fullKit(page,url)
   await page.close()
+}
+
+async function fullKit(page,url) {
+  const trigger=page.locator('[data-kit-trigger]')
+  assert.match(await trigger.innerText(),/24/)
+  await trigger.click()
+  await page.locator('[data-kit-copy]').click()
+  assert.ok((await page.locator('[data-kit-drawer] pre').innerText()).includes(url))
+  await page.keyboard.press('Escape')
+  await page.locator('[data-library-panel=visuals]').click()
+  await page.locator('[data-visual-tab=materials]').click()
+  const card=page.locator('[data-material]').first()
+  await card.locator('[data-kit-toggle]').click()
+  const notice=page.locator('.notice')
+  assert.match(await notice.innerText(),/Kit full/)
+  const first=await notice.elementHandle()
+  await card.locator('[data-material-playground]').click()
+  const drawer=page.locator('[data-live-playground][open]')
+  await drawer.locator('.notice').waitFor()
+  await drawer.locator('[data-toggle-kit]').click()
+  assert.match(await drawer.locator('.notice').innerText(),/Kit full/)
+  assert.equal(await first.evaluate(el=>el.isConnected),false)
+  await drawer.locator('.notice button').click()
+  await notice.waitFor({state:'detached'})
+  await page.setViewportSize({width:1280,height:800})
+  await drawer.locator('[data-toggle-kit]').click()
+  const box=await drawer.boundingBox()
+  const hint=await notice.boundingBox()
+  assert.ok(hint.x>=box.x && hint.x+hint.width<=box.x+box.width)
+  await page.keyboard.press('Escape')
+  await page.locator('body > .notice button').click()
+  assert.match(await trigger.innerText(),/24/)
 }
 
 async function galleries(page) {

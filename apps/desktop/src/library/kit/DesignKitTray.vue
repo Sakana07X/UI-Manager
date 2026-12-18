@@ -10,12 +10,21 @@ import type { KitTarget } from './types'
 import { appendGoal, groups, privateLabel, privateWarning, useCopy, type useDesignKit } from './useDesignKit'
 
 const kit = inject<ReturnType<typeof useDesignKit>>('design-kit-api')!
+const playground = injectPlayground()
 const { items, count, notice, change } = kit
 const toasts = ref<{id:string;message:string}[]>([])
 const host = ref<HTMLElement>(document.body)
 let serial = 0
-watch([items,notice], ([next], [prev], cleanup) => {
+function syncHost() {
   host.value = document.querySelector<HTMLElement>('dialog:modal') ?? document.body
+}
+watch(notice, (current, _, cleanup) => {
+  if (!current) return
+  const timer = setTimeout(() => { notice.value = undefined },5000)
+  cleanup(() => clearTimeout(timer))
+}, { immediate:true })
+watch([items,notice], ([next], [prev], cleanup) => {
+  syncHost()
   toasts.value = []
   if (next===prev || notice.value || !change.value) return
   const message = change.value==='added'
@@ -27,10 +36,18 @@ watch([items,notice], ([next], [prev], cleanup) => {
 })
 const target = ref<KitTarget>('vue3')
 const open = ref(false)
-watch([open,injectPlayground().spec], () => {
+watch([open,playground.spec], ([tray,spec], _, cleanup) => {
   toasts.value = []
-  host.value = document.body
-})
+  if (!tray && !spec) {
+    host.value = document.body
+    return
+  }
+  syncHost()
+  // The lazy playground may mount after this render.
+  const observer = new MutationObserver(syncHost)
+  observer.observe(document.body,{ subtree:true, attributes:true, attributeFilter:['open'] })
+  cleanup(() => observer.disconnect())
+}, { flush:'post', immediate:true })
 const router = useRouter()
 const canApply = computed(() => count.value && project.value?.ready && !project.value.readOnly && !dirty.value)
 function apply() {
@@ -55,9 +72,9 @@ watch(fallback, () => manual.value?.focus(), { flush:'post' })
   </UiButton>
   <Teleport :to="host">
     <UiToast data-kit-toast v-model:items="toasts" :label="t('清单提示','Kit updates')" :dismiss-prefix="t('关闭','Dismiss ')" />
-    <div v-if="notice" role="status" class="notice">
-      <span v-if="notice==='full'">{{ t('已选满 24 项，请先移除一项。','Kit full (24). Remove an item first.') }}</span>
-      <span v-else-if="notice==='storage'">{{ t('无法保存到本机，请及时复制。','Storage unavailable. Copy your kit before leaving.') }}</span>
+    <div v-if="notice" :key="notice.id" role="status" class="notice">
+      <span v-if="notice.reason==='full'">{{ t('已选满 24 项，请先移除一项。','Kit full (24). Remove an item first.') }}</span>
+      <span v-else-if="notice.reason==='storage'">{{ t('无法保存到本机，请及时复制。','Storage unavailable. Copy your kit before leaving.') }}</span>
       <span v-else>{{ t('该条目信息有误，无法加入。','This item could not be validated.') }}</span>
       <UiButton variant="quiet" @click="notice=undefined">{{ t('知道了','Dismiss') }}</UiButton>
     </div>
@@ -114,5 +131,6 @@ h3 { color:var(--ui-brand); font-size:.9rem }
 .row>div { min-width:0; display:grid; gap:.3rem; overflow-wrap:anywhere }
 .notice { position:fixed; bottom:1rem; inset-inline:1rem; margin:auto; width:fit-content; z-index:10;
   background:var(--ui-bg-elevated); border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius); padding:.5rem .8rem }
+dialog > .notice { position:sticky; inset-inline:auto; bottom:0; max-width:100% }
 pre { padding:.7rem; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.82rem; background:var(--wash); user-select:all }
 </style>

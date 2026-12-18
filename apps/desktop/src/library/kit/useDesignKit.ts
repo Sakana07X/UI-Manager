@@ -82,7 +82,8 @@ function safeUrl(raw: string): boolean {
     if (/^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168)\./.test(host)) return false
     if (/^\[(?:::|f[cd]|fe[89ab])/.test(host)) return false
     const embeddedPath = /(?:^|[^\p{L}\p{N}_])\//u
-    if ([url.search,url.hash].some(part => embeddedPath.test(part) || embeddedPath.test(decodeURIComponent(part)))) return false
+    const parts = [url.pathname.slice(1), url.search, url.hash]
+    if (parts.some(part => embeddedPath.test(part) || embeddedPath.test(decodeURIComponent(part)))) return false
     if ([...url.searchParams].some(([key,value]) => embeddedPath.test(key) || embeddedPath.test(value))) return false
     // URL normalizes dot segments away, so check the original input as well.
     const localPath = /\\|[a-z]:\/|\/@fs(?:[/?#&]|$)|(?:^|[/?#&=])\.\.(?:[/?#&]|$)/i
@@ -243,10 +244,13 @@ export function appendGoal(goal: string, addition: string) {
   return line ? (goal ? goal+'\n' : '')+line : goal
 }
 
+type Rejection = 'full'|'storage'|'invalid'
 function createDesignKit() {
   const items = ref<KitItem[]>([])
   const change = ref<'added'|'removed'>()
-  const notice = ref<'full'|'storage'|'invalid'>()
+  const notice = ref<{id:number; reason:Rejection}>()
+  let serial = 0
+  const reject = (reason:Rejection) => { notice.value = {id:++serial,reason} }
   const key = computed(() => 'ui-manager:design-kit:v1:'+(project.value?.id || 'global'))
   watch(key, value => {
     notice.value = undefined
@@ -254,7 +258,7 @@ function createDesignKit() {
     try { items.value = restore(value) }
     catch (error) {
       items.value = []
-      if (!(error instanceof SyntaxError)) notice.value = 'storage'
+      if (!(error instanceof SyntaxError)) reject('storage')
     }
   }, { immediate:true, flush:'sync' })
   function save(next: KitItem[]) {
@@ -262,14 +266,14 @@ function createDesignKit() {
     items.value = next
     notice.value = undefined
     try { localStorage.setItem(key.value,JSON.stringify(next)) }
-    catch { notice.value = 'storage' }
+    catch { reject('storage') }
   }
   const has = (id: string) => items.value.some(item => item.id === id)
   const remove = (id: string) => save(items.value.filter(item => item.id !== id))
   function toggle(item: KitItem) {
-    if (!valid(item)) { notice.value = 'invalid'; return }
+    if (!valid(item)) return reject('invalid')
     if (has(item.id)) return remove(item.id)
-    if (items.value.length >= 24) { notice.value = 'full'; return }
+    if (items.value.length >= 24) return reject('full')
     save([...items.value,item])
   }
   const kit: DesignKitApi = {
