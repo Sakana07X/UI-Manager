@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {cpSync, mkdtempDisposableSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import test from 'node:test'
-import {tokens} from '../dist/assets.js'
+import {source, tokens} from '../dist/assets.js'
 import {build, check, lock} from '../dist/index.js'
 
 const here = import.meta.dirname
@@ -13,6 +13,11 @@ const read = (dir,file) => readFileSync(join(dir,file),'utf8')
 const engine = read(here,'../../../registry/core/shared/runtime/engine.json')
 const brief = dir => JSON.parse(read(dir,'.ui-manager.json'))
 const css = dir => read(dir,'src/ui-gen/tokens.css').split('\n').slice(1).join('\n').trimEnd()
+
+test('target snapshots use the compiler package version', () => {
+  const {version} = JSON.parse(read(here,'../package.json'))
+  assert.equal(source('.').snapshot().target.version,version)
+})
 
 test('both built-ins match generated tokens, including the forced color fallback', () => {
   const runtime = JSON.parse(engine)
@@ -142,6 +147,11 @@ test('one pinned runtime supports both presets and rejects stale builds', t => {
   assert.deepEqual(build(root).changed,['src/ui-gen/tokens.css'])
   assert.deepEqual(build(root).changed,[])
   assert.deepEqual(check(root).pending,[])
+  const old = JSON.stringify({...neutral,target:{...neutral.target,version:'0.1.0'}})
+  writeFileSync(join(root,'.ui-manager/lock.json'),old)
+  assert.throws(()=>build(root),/lock mismatch/)
+  assert.throws(()=>lock(root),/Existing project lock differs/)
+  assert.equal(read(root,'.ui-manager/lock.json'),old)
   writeFileSync(join(root,'.ui-manager/lock.json'),JSON.stringify({...neutral,assets:[]}))
   assert.throws(()=>build(root),/lock mismatch/)
   assert.throws(()=>check(root),/lock mismatch/)

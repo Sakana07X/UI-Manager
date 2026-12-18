@@ -20,6 +20,6 @@ body:
     id: environment
     attributes:
       label: Environment / 运行环境
-      placeholder: "Windows 11 x64, Node 24.20.0, Rust 1.100.0, UI-Manager 0.1.0"
+      placeholder: "Windows 11 x64, Node 24.20.0, Rust 1.100.0, UI-Manager 0.1.1"
     validations:
       required: true

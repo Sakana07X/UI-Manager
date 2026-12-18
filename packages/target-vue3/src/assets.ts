@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { digest, inside } from './files.js'
 import { slug, type Project } from './model.js'
 
+const targetVersion: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
+if (typeof targetVersion !== 'string' || !targetVersion) throw new Error('Missing Vue target version')
 const localRegistry = fileURLToPath(new URL('../registry/core/shared/', import.meta.url))
 export const defaultRegistry = process.env.UI_MANAGER_REGISTRY ?? (existsSync(localRegistry)
   ? localRegistry : fileURLToPath(new URL('../../../registry/core/shared/', import.meta.url)))
@@ -52,7 +54,7 @@ export function source(root: string, registry: string = defaultRegistry, overrid
     return asset as T
   }
   function snapshot() {
-    return {schemaVersion:1, target:{id:'@ui-manager/target-vue3',version:'0.1.0'},
+    return {schemaVersion:1, target:{id:'@ui-manager/target-vue3',version:targetVersion},
       ...(process.env.UI_MANAGER_ASSET_VERSION ? {release:process.env.UI_MANAGER_ASSET_VERSION} : {}),
       assets:[...reads.keys()].sort().map(k => reads.get(k)!)}
   }

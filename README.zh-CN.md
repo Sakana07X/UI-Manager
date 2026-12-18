@@ -79,7 +79,7 @@ ui-manager palette synthesize --primary "#2563EB" --secondary "#3B82F6" --cta "#
 
 桌面端默认采用 `subtle` 动效，`--ui-spring-sm`、`--ui-spring-md`、`--ui-spring-lg` 分别为 140、180、240 毫秒。系统开启减弱动效（`prefers-reduced-motion: reduce`）时，三档时长自动归零。
 
-**选品托盘的交接目标。** 选择 Vue 3 可使用完整编译器和 Nuxt 集成，选择 HTML 可生成静态页面与令牌，选择 Web 可交接跨框架 CSS 变量。任意 Web 技术栈都可使用离线知识检索和 `--ui-*` 令牌。React 和 Svelte 编译器已预留接口，仍在规划中。
+**项目灵感清单的交接目标。** 选择 Vue 3 可使用完整编译器和 Nuxt 集成，选择 HTML 可生成静态页面与令牌，选择 Web 可交接跨框架 CSS 变量。任意 Web 技术栈都可使用离线知识检索和 `--ui-*` 令牌。React 和 Svelte 编译器已预留接口，仍在规划中。
 
 ### 换一个对话继续检查同一项目
 

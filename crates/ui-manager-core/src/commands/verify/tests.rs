@@ -1,6 +1,27 @@
 //! Declared shared styles are page entry points, not leaked page styles.
 use super::*;
 
+#[test]
+fn snapshot_uses_the_hashed_target_lock_or_package_default() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let snapshot = |target: &str| {
+        let brief = json!({"target":target,"pages":[]});
+        snapshot_for(root, "project", &brief, &json!({})).unwrap()
+    };
+    assert_eq!(snapshot("vue3")["targetVersion"], env!("CARGO_PKG_VERSION"));
+    fs::create_dir(root.join(".ui-manager")).unwrap();
+    let path = ".ui-manager/lock.json";
+    for (target, version) in [("vue3", "1.2.3"), ("html", "0.1.0")] {
+        let id = format!("@ui-manager/target-{target}");
+        let raw = json!({"target":{"id":id,"version":version}}).to_string();
+        fs::write(root.join(path), &raw).unwrap();
+        let result = snapshot(target);
+        assert_eq!(result["targetVersion"], version);
+        assert_eq!(result["files"][path], sha(raw));
+    }
+}
+
 fn rules_for<'a>(rows: &'a [Value], file: &str) -> Vec<&'a str> {
     let mut rules = rows
         .iter()

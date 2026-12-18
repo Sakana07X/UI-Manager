@@ -79,7 +79,7 @@ ui-manager palette synthesize --primary "#2563EB" --secondary "#3B82F6" --cta "#
 
 The desktop uses the `subtle` motion level. Its `--ui-spring-sm`, `--ui-spring-md` and `--ui-spring-lg` tokens resolve to 140, 180 and 240 ms. All three drop to zero under `prefers-reduced-motion: reduce`.
 
-**Design kit targets.** Choose Vue 3 for the full compiler and Nuxt integration, HTML for static pages and tokens, or Web for framework-independent CSS variables. Any web stack can use the offline guidance and `--ui-*` tokens. The React and Svelte compiler interfaces are reserved for planned implementations.
+**Inspiration kit targets.** Choose Vue 3 for the full compiler and Nuxt integration, HTML for static pages and tokens, or Web for framework-independent CSS variables. Any web stack can use the offline guidance and `--ui-*` tokens. The React and Svelte compiler interfaces are reserved for planned implementations.
 
 ### Continue in a new conversation
 

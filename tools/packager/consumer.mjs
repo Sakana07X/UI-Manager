@@ -21,7 +21,9 @@ function exercise(dir,home,central){
   assert.equal(doctor.checks.cli,true,'Packaged sibling not recognized')
   assert.deepEqual(execute('build',[]).changed,[])
   assert.equal(execute('check',['--all']).status,'pass')
-  const compiler=join(installed(dir,'@ui-manager/target-vue3'),'dist/cli.js')
+  const target=installed(dir,'@ui-manager/target-vue3')
+  assert.equal(read(join(dir,'.ui-manager/lock.json')).target.version,read(join(target,'package.json')).version)
+  const compiler=join(target,'dist/cli.js')
   assert.deepEqual(JSON.parse(run(process.execPath,[compiler,'check',dir],dir)).pending,[])
   return result
 }

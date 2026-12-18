@@ -10,7 +10,6 @@ fn hashes(root: &Path, b: &Value) -> Result<(Value, Value)> {
     collect(root, ".ui-manager/overrides", &mut sources)?;
     for key in [
         ".ui-manager.json",
-        ".ui-manager/lock.json",
         ".ui-manager/generated.json",
         "tsconfig.json",
         "package.json",
@@ -35,11 +34,27 @@ fn hashes(root: &Path, b: &Value) -> Result<(Value, Value)> {
     }
     Ok((files, outputs))
 }
+fn target_version(root: &Path, files: &mut Value) -> Result<String> {
+    let key = ".ui-manager/lock.json";
+    let fallback = env!("CARGO_PKG_VERSION");
+    if !under(root, key)?.try_exists()? {
+        return Ok(fallback.into());
+    }
+    let raw = workspace::bounded(root, key, 2 * 1024 * 1024)?;
+    let lock: Value = serde_json::from_slice(&raw)?;
+    files[key] = sha(raw).into();
+    Ok(lock["target"]["version"]
+        .as_str()
+        .filter(|version| !version.is_empty())
+        .unwrap_or(fallback)
+        .into())
+}
 pub fn snapshot(s: &Store, b: &Value, a: &Value) -> Result<Value> {
     snapshot_for(&s.root, &s.id, b, a)
 }
 pub(super) fn snapshot_for(root: &Path, id: &str, b: &Value, a: &Value) -> Result<Value> {
-    let (files, outputs) = hashes(root, b)?;
+    let (mut files, outputs) = hashes(root, b)?;
+    let version = target_version(root, &mut files)?;
     let digest = sha(json!([files, outputs]).to_string());
     let rev = sha(b.to_string());
     let all = a["all"] == true || b["gateLevel"] == "L3" || a.get("pageId").is_none();
@@ -51,7 +66,7 @@ pub(super) fn snapshot_for(root: &Path, id: &str, b: &Value, a: &Value) -> Resul
     };
     Ok(
         json!({"project":id,"worktree":id,"scope":scope,"all":all,"target":b["target"],
-        "targetVersion":"0.1.0","gate":b["gateLevel"],"rev":rev,"snapshotKind":"workspace",
+        "targetVersion":version,"gate":b["gateLevel"],"rev":rev,"snapshotKind":"workspace",
         "via":via,"snapshot":digest,"files":files,"outputs":outputs,"diagnostics":[],"skipped":[]}),
     )
 }
