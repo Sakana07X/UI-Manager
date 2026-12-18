@@ -6,7 +6,7 @@ import {checkEmbeddedDesign,design,designInputs} from '../quality/knowledge.mjs'
 import {chromium} from 'playwright-core'
 import {confined,digest,put,root,run} from './inputs.mjs'
 
-async function verifyReferences(staged,page,origin){
+function verifiedCatalog(staged){
   const catalog=readFileSync(confined(staged.app,join(staged.app,design,'extended.json')))
   const inputs=designInputs()
   const approved=inputs.find(([path])=>path===design+'extended.json')
@@ -14,8 +14,15 @@ async function verifyReferences(staged,page,origin){
   for(const exe of ['ui-manager.exe','ui-manager-mcp.exe']){
     checkEmbeddedDesign(readFileSync(join(staged.app,exe)),inputs)
   }
+  return catalog
+}
+
+async function verifyReferences(staged,page,origin){
+  const catalog=verifiedCatalog(staged)
   const {sources,entries}=JSON.parse(catalog)
   await page.goto(origin+'/#/library')
+  await page.locator('[data-hub-section=widgets][aria-pressed=true]').waitFor()
+  await page.locator('[data-library-panel=design]').click()
   const source=page.locator('[data-design-source]'),search=page.locator('[data-design-search]')
   await search.waitFor()
   assert.deepEqual(await source.locator('option').evaluateAll(rows=>rows.map(row=>row.value)),['',...sources.map(s=>s.id)])
@@ -48,7 +55,7 @@ async function verifyReferences(staged,page,origin){
   return {catalogSha256:digest(catalog),verified,retiredCardAbsent:true}
 }
 
-export async function verifyRenderer(staged){
+function verifyCompanions(staged){
   const project=join(staged.dir,'probe')
   mkdirSync(project)
   const command=(op,...args)=>JSON.parse(run(join(staged.app,'ui-manager.exe'),
@@ -66,6 +73,9 @@ export async function verifyRenderer(staged){
   assert.equal(server.command,join(staged.app,'ui-manager-mcp.exe'))
   assert.deepEqual(server.args,['--workspace-dir',project])
   put(staged.dir,'doctor.json',JSON.stringify({kind:report.kind,checks:report.checks},null,2)+'\n')
+}
+
+function rendererFiles(staged){
   const files=JSON.parse(readFileSync(join(staged.dir,'frontend.json')))
   const dist=join(root,'apps/desktop/dist')
   const data=new Map(Object.entries(files).map(([name,sha])=>{
@@ -83,6 +93,27 @@ export async function verifyRenderer(staged){
     assert([...data].some(([file,bytes])=>file.endsWith('.js')&&bytes.includes(marker)),
       'Missing on-demand project handoff: '+marker)
   }
+  return data
+}
+
+async function verifyFirstRun(page,origin,data){
+  await page.goto(origin+'/#/connect')
+  await page.locator('[data-project-state="empty"]').waitFor()
+  assert(await page.locator('[data-choose-project]').first().isDisabled())
+  const brand=await page.locator('.workspace-bar .brand-mark img').evaluate(async image=>{
+    await image.decode()
+    return [image.naturalWidth,image.naturalHeight,image.currentSrc,document.querySelector('link[rel="icon"]')?.href]
+  })
+  assert.deepEqual(brand.slice(0,2),[256,256])
+  assert.equal(brand[2],brand[3])
+  assert.equal(digest(data.get(new URL(brand[2]).pathname)),digest(readFileSync(join(root,'apps/desktop/src/assets/ui-manager-logo.png'))))
+  assert.equal(await page.evaluate(()=>Boolean(window.__TAURI__)),false)
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+}
+
+export async function verifyRenderer(staged){
+  verifyCompanions(staged)
+  const data=rendererFiles(staged)
   const executablePath=[
     process.env.UI_MANAGER_BROWSER,
     join(process.env.ProgramFiles??'','Google/Chrome/Application/chrome.exe'),
@@ -107,18 +138,7 @@ export async function verifyRenderer(staged){
       }
       return route.fulfill({contentType:mime[extname(file)]??'application/octet-stream',body:data.get(file)})
     })
-    await page.goto(origin+'/#/connect')
-    await page.locator('[data-project-state="empty"]').waitFor()
-    assert(await page.locator('[data-choose-project]').first().isDisabled())
-    const brand=await page.locator('[data-ui-brand]').evaluate(async image=>{
-      await image.decode()
-      return [image.naturalWidth,image.naturalHeight,image.currentSrc,document.querySelector('link[rel="icon"]')?.href]
-    })
-    assert.deepEqual(brand.slice(0,2),[256,256])
-    assert.equal(brand[2],brand[3])
-    assert.equal(digest(data.get(new URL(brand[2]).pathname)),digest(readFileSync(join(root,'apps/desktop/src/assets/ui-manager-logo.png'))))
-    assert.equal(await page.evaluate(()=>Boolean(window.__TAURI__)),false)
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await verifyFirstRun(page,origin,data)
     const references=await verifyReferences(staged,page,origin)
     assert.deepEqual(errors,[])
     put(staged.dir,'renderer-test.json',JSON.stringify({

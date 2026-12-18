@@ -257,8 +257,8 @@ impl Fixture {
         let mut artifacts = vec![];
         for (kind, file, data) in [
             ("core", "registry-core-0.1.1.tar.gz", tar(files)),
-            ("vue3", "ui-manager-target-vue3-0.1.0.tgz", vec![1]),
-            ("components", "ui-manager-components-0.1.0.tgz", vec![2]),
+            ("vue3", "ui-manager-target-vue3-0.1.1.tgz", vec![1]),
+            ("components", "ui-manager-components-0.1.1.tgz", vec![2]),
             ("cli", "ui-manager.exe", vec![3]),
         ] {
             fs::write(dir.join(file), &data)?;

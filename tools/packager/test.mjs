@@ -5,7 +5,7 @@ import {generateKeyPairSync,sign,verify} from 'node:crypto'
 import {build,executable} from './build.mjs'
 import {consumers} from './consumer.mjs'
 import {assertExactInputs} from '../quality/knowledge.mjs'
-import {root,tree,output,run,confined,candidate,write,read,raw,sha,packageFile} from './release.mjs'
+import {root,tree,output,run,confined,candidate,write,read,raw,sha,packageFile,releaseVersion} from './release.mjs'
 
 const portable=join(output,'portable')
 
@@ -42,13 +42,14 @@ function fixture(tmp){
     write(join(dirname(exe),path),raw(join(portable,path)))
   }
   for(const [path,data] of inputs.filter(([key])=>key.startsWith('registry/')))write(join(dirname(exe),path),data)
-  const artifacts={cli:['ui-manager.exe',bytes]}
-  for(const [kind,file] of Object.entries(packageFile))artifacts[kind]=[file,raw(join(local,file))]
   const home=join(tmp,'state')
   const env={UI_MANAGER_HOME:home}
   write(join(home,'.local-release-test'),pub)
   const version=(name,version,items=inputs,alter)=>{
     const path=join(tmp,name)
+    const artifacts={cli:['ui-manager.exe',bytes]}
+    for(const [kind,file] of Object.entries(packageFile))
+      artifacts[kind]=[file.replace(releaseVersion,version),raw(join(local,file))]
     candidate(path,keys,items,artifacts,version,alter)
     return path
   }
@@ -191,6 +192,11 @@ function rejectUpdates(tmp,version,fail,home,inputs,beta,mirror){
   fail(['--mirror',altered],/signature/)
   const badDigest=version('digest','0.1.1',inputs,m=>{m.artifacts[0].sha256='0'.repeat(64)})
   fail(['--offline',badDigest],/digest/)
+  const stale=version('stale-package','0.1.1',inputs,m=>{
+    const pkg=m.artifacts.find(a=>a.kind==='vue3')
+    pkg.file=pkg.file.replace(m.version,'0.1.0')
+  })
+  fail(['--offline',stale],/Invalid artifact metadata/)
   const invalid=version('incompatible','1.0.0')
   fail(['--offline',invalid],/Incompatible/)
   fail(['--offline',beta],/channel/)
@@ -255,18 +261,20 @@ function testUpdates(tmp){
   assert.equal(cli(['--rollback']).current,'0.1.0')
   assert.equal(cli(['--offline',beta,'--channel','beta']).current,'0.1.2')
   assert.equal(cli(['--rollback']).current,'0.1.0')
-  verifyCliRestore(home,cli,fail,base,mirror)
+  verifyCliRestore(home,cli,fail,version,base,mirror)
   assert.deepEqual(raw(user),Buffer.from('untouched'))
   console.log(JSON.stringify({offlineMs:first.elapsedMs,mirrorMs:switched.elapsedMs,rollback:true,cliRestore:true,
     legacyReadOnlyMigration:true,pinnedOfflineRebuild:true,admission:'channel + signature + hash + version + license + paths + space + index',interruptedBeforeActivation:true}))
 }
-function verifyCliRestore(home,cli,fail,base,mirror){
+function verifyCliRestore(home,cli,fail,version,base,mirror){
+  const current=version('cli-current',releaseVersion)
+  const mismatch=releaseVersion==='0.1.1'?base:mirror
   const installed=join(home,'cli/ui-manager.exe')
-  assert.equal(cli(['--cli','--offline',base]).backup,false)
+  assert.equal(cli(['--cli','--offline',current]).backup,false)
   const oldHash=sha(raw(installed))
-  fail(['--cli','--offline',mirror],/self-check/)
+  fail(['--cli','--offline',mismatch],/self-check/)
   assert.equal(oldHash,sha(raw(installed)))
-  assert.equal(cli(['--cli','--offline',base]).backup,true)
+  assert.equal(cli(['--cli','--offline',current]).backup,true)
   assert.equal(cli(['--cli','--rollback']).restored,true)
   assert.equal(sha(raw(installed)),oldHash)
 }

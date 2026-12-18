@@ -102,8 +102,8 @@ fn payloads(root: &Path, m: &Manifest) -> io::Result<(Vec<u8>, Vec<u8>)> {
     for artifact in &m.artifacts {
         let name = match artifact.kind.as_str() {
             "core" => format!("registry-core-{}.tar.gz", m.version),
-            "vue3" => "ui-manager-target-vue3-0.1.0.tgz".into(),
-            "components" => "ui-manager-components-0.1.0.tgz".into(),
+            "vue3" => format!("ui-manager-target-vue3-{}.tgz", m.version),
+            "components" => format!("ui-manager-components-{}.tgz", m.version),
             "cli" => "ui-manager.exe".into(),
             _ => return Err(invalid("Unsupported artifact")),
         };

@@ -7,7 +7,7 @@ import {existsSync,mkdirSync,mkdtempSync,renameSync,rmSync,readFileSync} from 'n
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {checkEmbeddedDesign} from '../quality/knowledge.mjs'
-import {root,output,tree,raw,read,write,files,sha,npm,run,confined,candidate,packageFile} from './release.mjs'
+import {root,output,tree,raw,read,write,files,sha,npm,run,confined,candidate,packageFile,releaseVersion} from './release.mjs'
 
 const helpers=['tools/adapters/doctor.mjs','schemas/validate.mjs','schemas/asset.schema.json',
   ...['cli','private','convert','io','svg','tokens'].map(name=>'tools/sync/'+name+'.mjs'),
@@ -21,7 +21,7 @@ export function executable(pub){
   const bins=pub?['--bin','ui-manager']:['-p','ui-manager-mcp','--bins']
   run('cargo',['build','--offline','--locked','--release','-p','ui-manager-cli',...bins],root,env)
   const exe=join(target,'release/ui-manager.exe')
-  assert.equal(run(exe,['--version']),'ui-manager 0.1.0')
+  assert.equal(run(exe,['--version']),'ui-manager '+releaseVersion)
   const bytes=raw(exe)
   assert(!bytes.includes(Buffer.from(root))&&!bytes.includes(Buffer.from(process.env.USERPROFILE)),'Absolute build path embedded')
   return bytes
@@ -43,7 +43,7 @@ function pack(base,kind,inputs){
   add('THIRD_PARTY_NOTICES.md',raw(join(root,'THIRD_PARTY_NOTICES.md')))
   if(vue){
     pkg.files.push('registry')
-    for(const [name,value] of inputs)if(name.startsWith('registry/'))add(name,value)
+    for(const [name,value] of inputs.filter(([path])=>path.startsWith('registry/')))add(name,value)
   }
   add('package.json',JSON.stringify(pkg,null,2)+'\n')
   const [report]=JSON.parse(npm(['pack','--json','--pack-destination',base],stage))
@@ -63,6 +63,21 @@ function publish(parent,name){
   const old=mkdtempSync(join(output,'previous-'))
   renameSync(dest,join(old,name))
   try{renameSync(from,dest)}catch(error){renameSync(join(old,name),dest);throw error}
+}
+function portableBinaries(portable,signed,inputs,pub){
+  const clean=executable()
+  const mcp=raw(confined(root,join(root,'target/packager-cargo/release/ui-manager-mcp.exe')))
+  checkEmbeddedDesign(signed,inputs)
+  for(const content of [clean,mcp]){
+    checkEmbeddedDesign(content,inputs)
+    verifyBytes(content,'release executable')
+    assert.equal(content.subarray(0,2).toString('ascii'),'MZ')
+    for(const text of [pub,root,process.env.USERPROFILE])assert(!content.includes(Buffer.from(text)),'Nonportable executable')
+  }
+  write(join(portable,'ui-manager-mcp.exe'),mcp)
+  write(join(portable,'THIRD_PARTY_RUST.txt'),rustNotices())
+  write(join(portable,'ui-manager.exe'),clean)
+  return {clean,mcp}
 }
 export async function build(){
   verifyPublicInputs()
@@ -90,18 +105,7 @@ export async function build(){
     for(const path of helpers)write(join(portable,path),raw(confined(root,join(root,path))))
     const {name,version}=read(join(root,'packages/target-vue3/package.json'))
     write(join(portable,'packages/target-vue3/package.json'),JSON.stringify({name,version})+'\n')
-    const clean=executable()
-    const mcp=raw(confined(root,join(root,'target/packager-cargo/release/ui-manager-mcp.exe')))
-    checkEmbeddedDesign(cli[1],inputs)
-    for(const content of [clean,mcp]){
-      checkEmbeddedDesign(content,inputs)
-      verifyBytes(content,'release executable')
-      assert.equal(content.subarray(0,2).toString('ascii'),'MZ')
-      for(const text of [pub,root,process.env.USERPROFILE])assert(!content.includes(Buffer.from(text)),'Nonportable executable')
-    }
-    write(join(portable,'ui-manager-mcp.exe'),mcp)
-    write(join(portable,'THIRD_PARTY_RUST.txt'),rustNotices())
-    write(join(portable,'ui-manager.exe'),clean)
+    const {clean,mcp}=portableBinaries(portable,cli[1],inputs,pub)
     publish(tmp,'local')
     publish(tmp,'portable')
     if(process.env.UI_MANAGER_CANDIDATE==='phase4')runtime()

@@ -26,25 +26,24 @@ function exercise(dir,home,central){
   return result
 }
 
-async function production(dir,pluginEnabled){
+async function production(dir,approved){
   const from=async(id,path)=>import(pathToFileURL(join(installed(dir,id),path)).href)
   const vite=await from('vite','dist/node/index.js')
   const vue=await from('@vitejs/plugin-vue','dist/index.mjs')
+  const siblings=new Set((approved??[]).filter(([name])=>name===design+'extended.json'||name.endsWith('/LICENSE.txt'))
+    .map(([name])=>join(dir,'../..',name)))
   const assertLocal={
     name:'installed-only',
     moduleParsed(info){
       const path=info.id.split('?')[0]
       if(!/^[a-z]:\//i.test(path))return
       const actual=realpathSync(path)
-      // Only the two vetted sibling files imported by the renderer are permitted.
-      const data=join(dir,'../../packages/design-knowledge/extended.json')
-      const license=join(dir,'../../packages/design-knowledge/extensions/reka-ui/LICENSE.txt')
-      assert(actual.startsWith(realpathSync(dir)+sep)||(pluginEnabled&&[data,license].includes(actual)),
+      assert(actual.startsWith(realpathSync(dir)+sep)||siblings.has(actual),
         'Unexpected ancestor dependency '+path)
     },
   }
   const plugins=[vue.default(),assertLocal]
-  if(pluginEnabled){
+  if(approved){
     const pkg=await from('@ui-manager/target-vue3','dist/plugin.js')
     plugins.push(pkg.uiManager())
   }
@@ -73,7 +72,7 @@ async function desktopFallback(dir){
     })
     await page.goto(origin+'/index.html#/connect')
     await page.locator('[data-project-state="empty"]').waitFor()
-    const brand=page.locator('[data-ui-brand]')
+    const brand=page.locator('.workspace-bar .brand-mark img')
     await brand.waitFor()
     const icon=await brand.evaluate(async image=>{
       await image.decode()
@@ -87,6 +86,8 @@ async function desktopFallback(dir){
     assert.equal(sha(raw(file)),sha(raw(join(dir,'src/assets/ui-manager-logo.png'))))
     assert(await page.locator('[data-choose-project]').first().isDisabled())
     await page.goto(origin+'/index.html#/library')
+    await page.locator('[data-hub-section=widgets][aria-pressed=true]').waitFor()
+    await page.locator('[data-library-panel=design]').click()
     await page.locator('[data-design-search]').waitFor()
     await page.locator('[data-design-entry]').first().waitFor()
     assert.equal(await page.locator('iframe[src*="gallery"]').count(),0)
@@ -100,61 +101,63 @@ async function verify(folder){
   const envHome=join(folder,'state')
   const runtime=join(folder,'runtime')
   const orders=join(folder,'orders')
-  const desktop=join(folder,'apps/desktop')
   const cli=join(runtime,'ui-manager.exe')
-  try{
-    const portable=join(output,'portable')
-    copy(portable,runtime,files(portable,/^(?:ui-manager(?:-mcp)?\.exe|THIRD_PARTY_NOTICES\.md|THIRD_PARTY_RUST\.txt|(?:registry|packages|tools|schemas)\/.+)$/))
-    assert(existsSync(join(runtime,'ui-manager-mcp.exe')))
-    assert(raw(join(runtime,'THIRD_PARTY_RUST.txt')).includes('https://crates.io/crates/httparse/'))
-    install(runtime,false)
-    assert(!existsSync(join(runtime,'packages/target-vue3/dist/cli.js')))
-    mkdirSync(orders)
-    run(cli,['new','--target','vue3','--json'],orders,{UI_MANAGER_HOME:envHome})
-    install(orders,true)
-    const detached=join(folder,'without-tools')
-    copy(runtime,detached,['tools/adapters/doctor.mjs'])
-    const noCli=JSON.parse(run(process.execPath,[join(detached,'tools/adapters/doctor.mjs'),'--workspace-dir',orders,'--json'],runtime))
-    assert.equal(noCli.checks.cli,false,'Workspace or cwd must not supply a CLI')
-    assert.deepEqual(read(join(orders,'.ui-manager.json')).pages.map(p=>p.id),['home'])
-    assert(!existsSync(join(orders,'src/orders.ts')))
-    assert(!existsSync(join(runtime,'packages/target-vue3/example')))
-    assert(!existsSync(join(runtime,'tools/adapters/lab.mjs')))
-    assert(!existsSync(join(orders,'node_modules/@ui-manager/target-vue3/runtime')))
-    const original=sha(raw(join(orders,'src/views/HomeView.vue')))
-    exercise(orders,envHome,cli)
-    await production(orders,false)
-    assert.equal(original,sha(raw(join(orders,'src/views/HomeView.vue'))))
-    const extensions=await verifyExtensions(orders)
-    const source=join(root,'apps/desktop')
-    const approved=designInputs()
-    const snapshot=files(join(runtime,design),/^[\w./-]+$/).map(path=>[design+path,raw(join(runtime,design,path))])
-    assertExactInputs(snapshot,approved)
-    copy(runtime,folder,approved.map(([name])=>name))
-    const workspaceFiles=['index.html','tsconfig.json','.ui-manager.json','.ui-manager/lock.json']
-    copy(source,desktop,workspaceFiles)
-    const src=join(source,'src')
-    for(const path of files(src,/^[\w./-]+$/)){
-      if(path.startsWith('ui-gen/'))continue
-      if(path!=='components/upstream/NOTICES.txt'&&!/\.(?:vue|ts|mjs|js|css|svg|json|png)$/.test(path))continue
-      copy(source,desktop,['src/'+path])
-    }
-    // The preview library belongs to the desktop build, not to starter projects
-    // or the shipped compiler. Never resolve it from a parent workspace.
-    const pinned=read(join(root,'package-lock.json')).packages['node_modules/reka-ui']
-    write(join(desktop,'package.json'),JSON.stringify({private:true,type:'module',
-      devDependencies:{'reka-ui':pinned.version}}))
-    install(desktop,true)
-    const actual=read(join(desktop,'package-lock.json')).packages['node_modules/reka-ui']
-    assert.equal(actual.integrity,pinned.integrity,'Different Reka UI package')
-    assert.equal(read(join(installed(desktop,'reka-ui'),'package.json')).version,pinned.version)
-    exercise(desktop,envHome,cli)
-    await production(desktop,true)
-    const dist=join(desktop,'dist')
-    verifyRendererFiles(files(dist,/^[\w./-]+$/).map(name=>[name,raw(join(dist,name))]))
-    await desktopFallback(desktop)
-    console.log(JSON.stringify({installed:'starter+desktop',isolated:true,emptyProject:true,extensions}))
-  }finally{/* Native Vite bindings are released when this child exits. */}
+  const portable=join(output,'portable')
+  copy(portable,runtime,files(portable,/^(?:ui-manager(?:-mcp)?\.exe|THIRD_PARTY_NOTICES\.md|THIRD_PARTY_RUST\.txt|(?:registry|packages|tools|schemas)\/.+)$/))
+  assert(existsSync(join(runtime,'ui-manager-mcp.exe')))
+  assert(raw(join(runtime,'THIRD_PARTY_RUST.txt')).includes('https://crates.io/crates/httparse/'))
+  install(runtime,false)
+  assert(!existsSync(join(runtime,'packages/target-vue3/dist/cli.js')))
+  mkdirSync(orders)
+  run(cli,['new','--target','vue3','--json'],orders,{UI_MANAGER_HOME:envHome})
+  install(orders,true)
+  const detached=join(folder,'without-tools')
+  copy(runtime,detached,['tools/adapters/doctor.mjs'])
+  const noCli=JSON.parse(run(process.execPath,[join(detached,'tools/adapters/doctor.mjs'),'--workspace-dir',orders,'--json'],runtime))
+  assert.equal(noCli.checks.cli,false,'Workspace or cwd must not supply a CLI')
+  assert.deepEqual(read(join(orders,'.ui-manager.json')).pages.map(p=>p.id),['home'])
+  assert(!existsSync(join(orders,'src/orders.ts')))
+  assert(!existsSync(join(runtime,'packages/target-vue3/example')))
+  assert(!existsSync(join(runtime,'tools/adapters/lab.mjs')))
+  assert(!existsSync(join(orders,'node_modules/@ui-manager/target-vue3/runtime')))
+  const original=sha(raw(join(orders,'src/views/HomeView.vue')))
+  exercise(orders,envHome,cli)
+  await production(orders)
+  assert.equal(original,sha(raw(join(orders,'src/views/HomeView.vue'))))
+  const extensions=await verifyExtensions(orders)
+  await verifyDesktop(folder,runtime,envHome,cli)
+  console.log(JSON.stringify({installed:'starter+desktop',isolated:true,emptyProject:true,extensions}))
+}
+
+async function verifyDesktop(folder,runtime,envHome,cli){
+  const desktop=join(folder,'apps/desktop')
+  const source=join(root,'apps/desktop')
+  const approved=designInputs()
+  const snapshot=files(join(runtime,design),/^[\w./-]+$/).map(path=>[design+path,raw(join(runtime,design,path))])
+  assertExactInputs(snapshot,approved)
+  copy(runtime,folder,approved.map(([name])=>name))
+  const workspaceFiles=['index.html','tsconfig.json','.ui-manager.json','.ui-manager/lock.json']
+  copy(source,desktop,workspaceFiles)
+  const src=join(source,'src')
+  for(const path of files(src,/^[\w./-]+$/)){
+    if(path.startsWith('ui-gen/'))continue
+    if(path!=='components/upstream/NOTICES.txt'&&!/\.(?:vue|ts|mjs|js|css|svg|json|png)$/.test(path))continue
+    copy(source,desktop,['src/'+path])
+  }
+  // The preview library belongs to the desktop build, not to starter projects
+  // or the shipped compiler. Never resolve it from a parent workspace.
+  const pinned=read(join(root,'package-lock.json')).packages['node_modules/reka-ui']
+  write(join(desktop,'package.json'),JSON.stringify({private:true,type:'module',
+    devDependencies:{'reka-ui':pinned.version}}))
+  install(desktop,true)
+  const actual=read(join(desktop,'package-lock.json')).packages['node_modules/reka-ui']
+  assert.equal(actual.integrity,pinned.integrity,'Different Reka UI package')
+  assert.equal(read(join(installed(desktop,'reka-ui'),'package.json')).version,pinned.version)
+  exercise(desktop,envHome,cli)
+  await production(desktop,approved)
+  const dist=join(desktop,'dist')
+  verifyRendererFiles(files(dist,/^[\w./-]+$/).map(name=>[name,raw(join(dist,name))]))
+  await desktopFallback(desktop)
 }
 
 export function consumers(){

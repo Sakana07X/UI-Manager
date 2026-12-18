@@ -51,13 +51,17 @@
 
 ## 能做什么
 
-- **查找设计思路。** 把不同来源对同一问题的建议放在一起，合并重复内容，保留各自的适用条件和出处。设计库已内置 20 个已核定来源的 320 条设计参考，覆盖结构、动效、交互与无障碍，并提供 3 项离线交互试点：列表与详情的宽窄布局适配、带键盘语义的可排序表格，以及数值过渡与减弱动效对照。
-- **编排页面。** 多个页面共用导航和外框。调整栅格、筛选区、列表和抽屉的位置时，继续使用项目已有的组件。三栏页面编排把页面树、支持桌面、平板与手机三端切换的比例画布，以及主题与提案检查器放在一起。修改先留在草稿中；草稿可单独保存在本机而不修改项目文件，同步写入项目布局则需先审阅差异并确认。
+v0.1.1 的侧栏按用途分组。「工作流」包括项目工作区、页面工作台和连接 Agent，「资产库」包括设计库、私有库与来源，「系统」提供设置与更新。
+
+- **浏览设计库的四个展厅。** 在「交互微件与组件」中试用 MIT 可玩微件，在通用交互体验台调整参数。还可以浏览配色、材质与页面骨架，横向比较 4 套共 240 枚图标，或检索 20 个已核定来源的 320 条设计规范参考。切换展厅时，仍可随时打开项目灵感清单。
+- **在页面工作台编排和批注。** 桌面端采用全幅三栏布局，页面树、画布和检查器固定在同一视口内。直接点选画布上的区块即可编辑，也可以把检查器切换到「主题」或「方案」。切换桌面、平板和手机宽度，给具体区块添加批注。草稿可单独保存在本机，不改动项目文件。同步前需审阅差异并确认。
 - **统一设计。** 用同一组设计令牌管理颜色、字体、间距和动效。例如，修改主按钮的颜色后，订单页和详情页可以一起更新。
-- **预览页面结构。** 选择项目和页面，查看区块顺序与分组，给具体区块添加批注。默认在不运行项目代码、也不会自动启动 Vue 应用的安全结构视图中查看。需要对照实际渲染效果时，先在受信任副本中启用预览适配器并启动 Vite，再在可写项目里选择已开放预览的非导入页，填写本机 Vite 端口并连接，随后点击「在独立窗口打开」（`Open separate window`）查看页面；在该窗口中点选区块作为批注目标，并在批注面板提交内容。
+- **对照本机实景。** 「结构蓝图」默认只展示布局，不运行项目代码。要看实际效果，先在受信任副本中启用预览适配器并启动 Vite。在可写项目中选择已保存、已开放预览的非导入页，切换到「本机实景」，填写本机 Vite 端口并连接，再点击「在独立窗口打开」。在该窗口点选区块，即可回到页面工作台为它添加批注。
 - **让改动可复现。** `.ui-manager/lock.json` 记录项目采用的资源版本和内容摘要。团队成员使用相同输入和工具版本时，应得到相同的布局文件。
 
-**默认模式**用于选择项目与页面、填写设计要求、检查布局、批注、同步和撤回。你可以复制交接内容给编程助手，应用不会自动发送。两种模式都能从工作区的「连接 Agent」查看 CLI + Skill 用法，或在没有终端时确认生成单项目 MCP stdio 配置。配置需手动启用，生成不代表外部客户端已连接。**专家模式**额外显示资源锁摘要（SHA-256）、编译器版本、诊断明细、页面决策 JSON 和 CLI 复查命令，并在编排页提供种子色、对比度与令牌导出。切换模式不会增加权限或跳过写入确认。
+**默认模式**用于选择项目与页面、填写设计要求、检查布局、批注、同步和撤回。**专家模式**额外显示资源锁摘要（SHA-256）、编译器版本、诊断明细、页面决策 JSON 和 CLI 复查命令，并在页面工作台提供种子色、对比度与令牌导出。切换模式不会增加权限或跳过写入确认。
+
+**连接 Agent** 是两种模式下均可使用的独立三步向导。第一步选择接入方式与工具，第二步准备项目 Skill 或选择 MCP stdio 配置格式，第三步复制指令或配置。应用不会自动发送。单项目配置需在客户端手动启用，并另行核实连接。
 
 工作台主题与预览项目的配色相互独立。
 
@@ -65,7 +69,7 @@
 
 20 个来源的 320 条参考均可离线检索。运行 `ui-manager knowledge search --query contrast --framework vue --json` 按框架筛选，再把结果中的条目 ID 代入 `ui-manager knowledge get ID --json`，查看建议和出处。MCP 客户端可用 `knowledge_search` 的可选参数 `framework` 筛选，再向 `knowledge_get` 传入 `assetId`。
 
-引擎 0.4.0 内置一个基线预设 `workbench-slate`。打开可写项目，在视觉与骨架墙的 25 套 UI UX Pro Max 配色中任选一套，点击「合成双主题」。主题工坊用五个可编辑的十六进制种子色生成 11 级 OKLCH 主色色阶和浅深两套主题，每套含 22 个核心色槽。核心文字配对满足 WCAG AA 对比度要求（至少 4.5:1）。还可通过 `extras` 添加最多 16 对浅深扩展色，请按实际用途另行核对对比度。点击「保存并选入草稿」，再审阅差异并确认同步，即可在 `tokens.css` 中使用 `--ui-<name>`。
+引擎 0.4.0 内置一个基线预设 `workbench-slate`。打开可写项目，在「配色、材质与骨架」的 25 套 UI UX Pro Max 配色中任选一套，点击「合成双主题」。主题工坊用五个可编辑的十六进制种子色生成 11 级 OKLCH 主色色阶和浅深两套主题，每套含 22 个核心色槽。核心文字配对满足 WCAG AA 对比度要求（至少 4.5:1）。还可通过 `extras` 添加最多 16 对浅深扩展色，请按实际用途另行核对对比度。点击「保存并选入草稿」，再审阅差异并确认同步，即可在 `tokens.css` 中使用 `--ui-<name>`。
 
 也可以在命令行离线预览，以下命令不会写入文件。
 
@@ -79,11 +83,11 @@ ui-manager palette synthesize --primary "#2563EB" --secondary "#3B82F6" --cta "#
 
 ### 换一个对话继续检查同一项目
 
-例如，应用在 `outer/repo`，但 DeepSeek Harness（DSH）打开的是 `outer`。在 DSH 工作区列表中悬停核对完整路径，不要只看显示名。DSH [从会话工作目录向上找最近的 `.git`](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/src/discover.ts#L152-L170)，找不到才用工作目录；[不会递归查找子项目](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/src/discover.ts#L209-L218)。
+先核对客户端实际打开的目录。例如，工作区可能是 `outer`，而包含 `.ui-manager.json` 的应用位于 `outer/repo`。
 
-1. 在 UI-Manager 打开有 `.ui-manager.json` 的应用。进入「连接 Agent → CLI + Skill → DeepSeek Harness (DSH)」。两边根目录相同，预览当前应用目录即可。若 DSH 实际打开的是应用的直接上级，点击「选择 DSH 会话实际打开的工作区」，明确选择该目录。上级放置会让同一工作区的其他会话也有机会读到此说明；不希望共享时，只使用应用目录。
-2. 核对目标和两份内容，再确认安装。DSH 目标是所选根下的 `.dsh/skills/ui-manager/`，Codex 使用应用内的 `.agents/skills/ui-manager/`。上级方案在 `SKILL.md` 标出相对应用路径，如 `./repo`。从该文件所在目录向上三级得到工作区，再定位实际应用；所有 CLI 命令的 `--workspace-dir` 仍指向核实后的应用绝对路径。不是绑定外层目录。
-3. 在所选工作区新开 DSH 会话。启用[本地发现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md)时，同名项目 Skill 以 `.dsh/skills` 优先于 `.agents/skills`。先在[输入框候选](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-skill/README.md)核对来源，确认后可发 `/ui-manager 只读检查 about 的布局绑定`。安装只放置文件，不刷新客户端目录、不改全局配置、不自动发送。已有副本不静默覆盖；如有同名冲突，不要写入另一个位置遮蔽原件。
+1. 在 UI-Manager 打开应用。进入「连接 Agent」，选择「CLI + Skill」和所用客户端，预览安装到应用目录的内容。若客户端支持上级工作区且实际打开的是应用的直接上级，可明确选择该目录。同一工作区的其他会话也可能读到这份说明。
+2. 核对目标和两份文档，再确认安装。选择上级工作区时，说明中会标明相对应用路径，如 `./repo`。所有 CLI 命令的 `--workspace-dir` 仍应指向核实后的应用绝对路径。
+3. 在所选工作区新开对话，先核实候选 Skill 的来源，再请求只读检查页面绑定。安装不会刷新客户端目录、修改全局配置或自动发送消息。遇到同名冲突时，先核对已有副本，避免另装一份将它遮蔽。
 
 如果上层另有 Git 根、目录不符合范围或没有正确候选，不要继续向上复制。可直接说：「读取 UI-Manager 安装目录中 resources/ui-manager/SKILL.md，只读检查当前应用 about 的布局绑定。」路径不明时用「连接 Agent」中核实的完整路径。将 `about` 换成页面 ID。检查命令为 `ui-manager binding status --workspace-dir <应用根目录> --page about --json`，退出 0 仅表示只读核对已完成。请看 `status`：`bound` 仅表示本页静态结构匹配；`pending` 也包括 Vue 语法错误（`reason: syntax`）和无法静态判断的结构（`reason: unsupported`）。例如 `issue: missing-end-tag` 会尽可能定位到未闭合的起始标签。可选的 `line`、`column` 从 1 起算，列按 UTF-16 计。核对不更新构建记录，也不代表项目检查或实际渲染通过。修改和构建另需授权。
 
@@ -124,7 +128,7 @@ src/ui-gen/ 生成的布局和样式，与 src/views/ 现有业务逻辑组合
 
 例如，给订单页增加导出功能时，助手可以先查到 `toolbar` 和项目现有的按钮组件，在业务视图里接入导出权限与接口。布局编译器负责生成页面结构，检查工具负责指出已经失效的槽位绑定。
 
-选好场景后，可以在应用根目录指定结构做只读比较，例如 `ui-manager context --page home --brief "展示产品优势" --scenario uupm-scenario-3 --layout uupm-layout-31 --json`。把 `home` 换成已有页面 ID。MCP 的 `context` 和规划新页面的 `studio propose` JSON 使用 `layoutId`。结构必须适用于所选场景，不能同时指定优先区块 `priority`。页面不兼容时仅保留参考。是否采用结构，仍需在编排页另行选择并审阅。
+选好场景后，可以在应用根目录指定结构做只读比较，例如 `ui-manager context --page home --brief "展示产品优势" --scenario uupm-scenario-3 --layout uupm-layout-31 --json`。把 `home` 换成已有页面 ID。MCP 的 `context` 和规划新页面的 `studio propose` JSON 使用 `layoutId`。结构必须适用于所选场景，不能同时指定优先区块 `priority`。页面不兼容时仅保留参考。是否采用结构，仍需在页面工作台另行选择并审阅。
 
 ## 安装
 
@@ -151,7 +155,7 @@ src/ui-gen/ 生成的布局和样式，与 src/views/ 现有业务逻辑组合
 
 | 部分 | 技术选型 | 用途 |
 | --- | --- | --- |
-| 桌面应用 | Tauri 2、Vue 3.5 | 在 Windows x64 上提供页面编排、设计资源浏览和结构预览 |
+| 桌面应用 | Tauri 2、Vue 3.5 | 在 Windows x64 上提供页面工作台、设计库和本机实景预览 |
 | 核心引擎 | Rust | 解析页面结构、计算设计令牌、校验引用并生成布局 |
 | Vue 编译与预览 | TypeScript、`@vue/compiler-sfc`、Lightning CSS、Vite | 编译 Vue 单文件组件与样式，检查槽位绑定，刷新本地预览 |
 | 本地存储与搜索 | SQLite、FTS5 | 在本机按中英文名称检索组件、图标、页面模板和动效 |
@@ -217,7 +221,7 @@ npm run desktop:dev
 npm run desktop:build
 ```
 
-此命令生成 `target/windows/UI-Manager_0.1.0_x64-setup.exe`，不会自动安装。用 `npm run phase4:test:mcp -- <APP_DIR>` 验证打包的 stdio 服务，将 `<APP_DIR>` 换成预览版的 `target/desktop-native/work/windows-stage-dev/app` 文件夹。检查需要同目录的 MCP 程序，使用隔离的订单示例副本。
+此命令生成 `target/windows/UI-Manager_0.1.1_x64-setup.exe`，不会自动安装。用 `npm run phase4:test:mcp -- <APP_DIR>` 验证打包的 stdio 服务，将 `<APP_DIR>` 换成预览版的 `target/desktop-native/work/windows-stage-dev/app` 文件夹。检查需要同目录的 MCP 程序，使用隔离的订单示例副本。
 
 </details>
 
@@ -247,7 +251,7 @@ npm run desktop:build
 <details>
 <summary><strong>页面批注为什么只显示线框？</strong></summary>
 
-批注页默认按所选项目的配置，以安全结构画布展示页面，不会自动启动你的 Vue 应用。如需对照真实渲染效果，先在受信任副本中启用预览适配器并启动 Vite，再在可写项目中选择已开放预览的非导入页，填写本机 Vite 端口并连接，然后点击「在独立窗口打开」（`Open separate window`）；在独立预览窗口中点选区块作为批注目标，并在批注面板提交内容。订单页仍是源码示例（`npm run demo:vue`），不是桌面预置项目。
+页面工作台默认显示结构蓝图，不会自动启动 Vue 应用。要查看渲染效果，请按[本机实景说明](#能做什么)连接项目。导入页和草稿新页仅支持结构蓝图。订单页是单独的源码示例，可用 `npm run demo:vue` 打开。
 
 </details>
 

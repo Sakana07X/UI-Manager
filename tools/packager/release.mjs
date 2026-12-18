@@ -7,6 +7,7 @@ import {lstatSync,mkdirSync,readFileSync,readdirSync,writeFileSync,realpathSync}
 import {dirname,join,resolve,relative,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
+import {currentVersion,parseVersion} from '../windows/inputs.mjs'
 
 export const root=realpathSync(fileURLToPath(new URL('../../',import.meta.url)))
 if(process.argv.includes('--phase4'))process.env.UI_MANAGER_CANDIDATE='phase4'
@@ -17,7 +18,17 @@ export const output=mode?join(root,'target/desktop-native/work',mode,'companion'
 export const sha=data=>createHash('sha256').update(data).digest('hex')
 export const raw=file=>readFileSync(file)
 export const read=file=>JSON.parse(raw(file))
-export const packageFile={vue3:'ui-manager-target-vue3-0.1.0.tgz',components:'ui-manager-components-0.1.0.tgz'}
+export const releaseVersion=currentVersion()
+function packageName(folder,prefix){
+  const {version}=read(confined(root,join(root,'packages',folder,'package.json')))
+  parseVersion(version)
+  assert.equal(version,releaseVersion,'Release version mismatch: '+folder)
+  return prefix+version+'.tgz'
+}
+export const packageFile={
+  vue3:packageName('target-vue3','ui-manager-target-vue3-'),
+  components:packageName('ui-components','ui-manager-components-')
+}
 export function confined(base,path){
   assert(!relative(base,path).startsWith('..')&&resolve(path).startsWith(base+sep),'Expected a scoped child')
   let dir=base
@@ -113,7 +124,7 @@ export function tar(inputs){
   return gzipSync(Buffer.concat([...blocks,Buffer.alloc(1024)]),{level:9})
 }
 
-export function candidate(dir,keypair,inputs,artifacts,version='0.1.0',alter=()=>{}){
+export function candidate(dir,keypair,inputs,artifacts,version=releaseVersion,alter=()=>{}){
   const data={core:['registry-core-'+version+'.tar.gz',tar(inputs)],...artifacts}
   const manifest={schemaVersion:1,version,channel:'stable',compatibility:{minimum:'0.1.0',maximumExclusive:'0.2.0'},
     artifacts:Object.entries(data).map(([kind,[file,bytes]])=>({kind,file,bytes:bytes.length,sha256:sha(bytes)})),

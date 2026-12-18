@@ -51,13 +51,17 @@ Here are three ways to arrange the same page.
 
 ## What it does
 
-- **Find design ideas.** Compare recommendations from multiple sources, group overlapping advice, and keep track of when each option applies and where it came from. The design library includes 320 design references from 20 vetted sources covering structure, motion, interaction, and accessibility, plus three offline interactive pilots: a list-and-detail layout that adapts to wide and narrow widths, a sortable table with keyboard semantics, and a numeric transition with a reduced-motion comparison.
-- **Arrange pages.** Share navigation and a common frame across pages. Reposition grids, filters, lists, and drawers while keeping your existing components. The three-pane page studio brings together a page tree, a proportional canvas with desktop, tablet, and phone width switching, and a theme and proposal inspector. Changes stay in a draft; you can save a draft locally without changing project files, while syncing the layout to the project requires reviewing the differences and confirming.
+In v0.1.1 the sidebar groups **Workspace**, **Page studio** and **Connect agent** under Workflow, **Design library** and **Private library & sources** under Assets, and **Settings & updates** under System.
+
+- **Explore four galleries.** Try MIT-licensed widgets and adjust examples in the live playground. Browse palettes, materials and wireframes, compare 240 icons across four sets, or search 320 design references from 20 vetted sources. The project’s inspiration kit stays within reach across all four galleries.
+- **Arrange and annotate pages.** On desktop, Page studio fills the viewport with a page tree, canvas and inspector. Select a block on the canvas to edit it, or switch the inspector to Theme or Proposal. Check desktop, tablet and phone widths and attach notes to individual blocks. Save drafts locally without changing project files. Review the differences and confirm before syncing.
 - **Keep styles consistent.** Use design tokens for colors, typography, spacing, and motion. Changing the primary button color in one place can update both the orders list and the detail page.
-- **Review the page structure.** Choose a project and page to inspect block order and grouping, and attach notes to blocks. By default this uses a safe structure view that does not run project code and does not start your Vue app automatically. When you need the rendered page, start Vite with the preview adapter in a trusted copy. In a writable project, choose a non-imported page with preview enabled, enter the local Vite port and connect, then click **Open separate window** to view the page. Click a section in that window to select it as the annotation target, then submit the note in the review panel.
+- **Check the rendered page.** The structure blueprint displays the layout without running project code. For a live preview, start Vite with the preview adapter in a trusted copy. In a writable project, select a saved, non-imported page with preview enabled. Switch to **Live preview**, connect to the local Vite port and choose **Open separate window**. Select a block in that window to target a note in Page studio.
 - **Reproduce a layout.** The `.ui-manager/lock.json` file records asset versions and content hashes. Teammates using the same inputs and tool versions should get identical layout files.
 
-**Standard mode** covers project and page selection, a design brief you can copy to your coding assistant, layout review, notes, sync and undo. Copying does not send the brief. In either mode, choose **Connect agent** in the workspace for CLI + Skill instructions or, without a terminal, approve a single-project MCP stdio configuration. Enable it manually in the client. Generating a configuration does not verify an external connection. **Expert mode** adds the asset lock and its SHA-256, compiler version, diagnostic details, page decisions in JSON, and CLI checks. Studio also exposes seed colors, contrast and token export. Switching modes does not grant additional permissions or bypass confirmation.
+**Standard mode** covers project and page selection, briefs, layout review, notes, sync and undo. **Expert mode** adds the asset lock and its SHA-256, compiler version, diagnostics, page decisions in JSON and CLI checks, plus seed colors, contrast and token export in Page studio. Switching modes keeps the same permissions and confirmations.
+
+**Connect agent** is a separate three-step wizard in both modes. Choose a connection method and tool, prepare a project Skill or select an MCP stdio configuration format, then copy the instructions or configuration. Nothing is sent automatically. Enable the single-project configuration in your client and verify the connection there.
 
 The workbench theme is independent of the project palette in the preview.
 
@@ -65,7 +69,7 @@ The workbench theme is independent of the project palette in the preview.
 
 All 320 entries from 20 sources are available offline. Run `ui-manager knowledge search --query contrast --framework vue --json` to filter by framework, then `ui-manager knowledge get ID --json` with an ID from the results to read the guidance and attribution. MCP clients can use `knowledge_search` with the optional `framework` filter and `knowledge_get` with `assetId`.
 
-Engine 0.4.0 ships one baseline preset, `workbench-slate`. In a writable project, choose **Synthesize Light/Dark** on any of the 25 UI UX Pro Max palettes in the visual wall. The theme workshop uses five editable hex seeds to generate an 11-step OKLCH primary scale and two themes with 22 core roles each. Core text pairs meet WCAG AA (at least 4.5:1). You can add up to 16 paired light and dark colors in `extras`. Check their contrast for your intended use. Choose **Save & Apply to Draft**, then review and confirm sync to compile the custom roles as `--ui-<name>` in `tokens.css`.
+Engine 0.4.0 ships one baseline preset, `workbench-slate`. In a writable project, choose **Synthesize Light/Dark** on any of the 25 UI UX Pro Max palettes under **Palettes, materials & wireframes**. The theme workshop uses five editable hex seeds to generate an 11-step OKLCH primary scale and two themes with 22 core roles each. Core text pairs meet WCAG AA (at least 4.5:1). You can add up to 16 paired light and dark colors in `extras`. Check their contrast for your intended use. Choose **Save & Apply to Draft**, then review and confirm sync to compile the custom roles as `--ui-<name>` in `tokens.css`.
 
 Preview the same colors offline without writing files.
 
@@ -79,11 +83,11 @@ The desktop uses the `subtle` motion level. Its `--ui-spring-sm`, `--ui-spring-m
 
 ### Continue in a new conversation
 
-Suppose DeepSeek Harness (DSH) opens `outer` but the managed app lives in `outer/repo`. Hover over the workspace entry to check the full path. DSH [walks upward to the nearest Git marker](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/src/discover.ts#L152-L170), falling back to the session working directory. It [does not search child apps recursively](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/src/discover.ts#L209-L218).
+Check which folder your client opens. For example, the workspace might be `outer` while the app containing `.ui-manager.json` is in `outer/repo`.
 
-1. Open the app containing `.ui-manager.json` in UI-Manager. Choose **Connect agent → CLI + Skill → DeepSeek Harness (DSH)**. If the roots match, preview the current app folder. If DSH opens its immediate parent, use **Choose the workspace open in DSH** and select that folder explicitly. Other sessions in that workspace may discover the instructions too. Use the app folder alone if you do not want this.
-2. Review the destination and both documents before confirming. The DSH bundle goes under the chosen root's `.dsh/skills/ui-manager/`; Codex uses the app's `.agents/skills/ui-manager/`. For a parent workspace, `SKILL.md` records a relative app locator such as `./repo`. Resolve it from the workspace three levels above the skill folder. Every CLI call still uses the verified absolute app path for `--workspace-dir`, never the parent.
-3. Start a new DSH session in the selected workspace. With [filesystem discovery](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md) enabled, project names in `.dsh/skills` outrank the same names in `.agents/skills`. Check the source in the [composer suggestions](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-skill/README.md) before sending `/ui-manager Check the layout binding of about, read only.` Placing files does not refresh the client catalog, change global settings or send a message. Existing copies are not silently replaced. Do not shadow a conflicting skill with another copy.
+1. Open the app in UI-Manager. In **Connect agent**, choose **CLI + Skill** and your client. Preview installation in the app folder. If the client supports a parent workspace and opens the app’s immediate parent, select that folder explicitly. Other sessions in that workspace may also discover the instructions.
+2. Review the destination and both documents before confirming. For a parent workspace, the instructions include the relative app path, such as `./repo`. Keep `--workspace-dir` pointed at the verified absolute app path.
+3. Start a new conversation in that workspace. Verify the suggested Skill’s source before asking for a read-only binding check. Installation does not refresh the client catalog, change global settings or send a message. Resolve any conflict with an existing copy before installing elsewhere.
 
 If a higher Git root applies, the folder is out of scope or the correct entry is absent, do not keep copying upward. Ask: “Read resources/ui-manager/SKILL.md in the UI-Manager installation folder and check this app's about page binding, read only.” Supply the verified full path from **Connect agent** if needed. Replace `about` with the page ID. The command is `ui-manager binding status --workspace-dir <app-root> --page about --json`. Exit 0 means the read-only query completed. Check `status`: `bound` confirms only static structure on that page; `pending` includes invalid Vue syntax (`reason: syntax`) and unsupported constructs (`reason: unsupported`). For example, `issue: missing-end-tag` points to the opening tag when available. Optional `line` and `column` are one-based (UTF-16 columns). This does not update build records, pass the project gate or verify rendering. Editing and building require separate permission.
 
@@ -124,7 +128,7 @@ Your layout and style choices live in your project. AI coding tools with command
 
 For example, when you ask for an export action, the assistant can look up `toolbar` and the project’s existing button component, then connect the export permission and API in your Vue view. The compiler generates the layout, and the checker flags broken slot bindings.
 
-To review a specific structure after choosing a scenario, run `ui-manager context --page home --brief "Show product benefits" --scenario uupm-scenario-3 --layout uupm-layout-31 --json` in the app root. Replace `home` with a saved page ID. MCP `context` and the JSON input to `studio propose` for new pages use `layoutId`. The layout must match the scenario and cannot be combined with `priority`. Incompatible pages keep the reference only. Review and choose the layout separately in Studio.
+To review a specific structure after choosing a scenario, run `ui-manager context --page home --brief "Show product benefits" --scenario uupm-scenario-3 --layout uupm-layout-31 --json` in the app root. Replace `home` with a saved page ID. MCP `context` and the JSON input to `studio propose` for new pages use `layoutId`. The layout must match the scenario and cannot be combined with `priority`. Incompatible pages keep the reference only. Review and choose the layout separately in Page studio.
 
 ## Install
 
@@ -217,7 +221,7 @@ Open `target/desktop-native/work/windows-stage-dev/app/ui-manager-desktop.exe`. 
 npm run desktop:build
 ```
 
-This prepares `target/windows/UI-Manager_0.1.0_x64-setup.exe` without installing it. To verify the packaged stdio server, run `npm run phase4:test:mcp -- <APP_DIR>`, replacing `<APP_DIR>` with the preview’s `target/desktop-native/work/windows-stage-dev/app` folder. The check requires the sibling MCP executable and uses an isolated copy of the sample.
+This prepares `target/windows/UI-Manager_0.1.1_x64-setup.exe` without installing it. To verify the packaged stdio server, run `npm run phase4:test:mcp -- <APP_DIR>`, replacing `<APP_DIR>` with the preview’s `target/desktop-native/work/windows-stage-dev/app` folder. The check requires the sibling MCP executable and uses an isolated copy of the sample.
 
 </details>
 
@@ -247,7 +251,7 @@ Those tools are for building from source. A packaged desktop installer won’t r
 <details>
 <summary><strong>Why does page review show a wireframe?</strong></summary>
 
-Page review shows the page as a safe structure canvas from the selected project’s configuration and does not start your Vue app automatically. To check the real rendering, start Vite with the preview adapter in a trusted copy, then, in a writable project, open a non-imported page with preview enabled, enter the local Vite port, connect, and click **Open separate window**. Click a section in the preview window to select it as the annotation target, then submit the note in the review panel. The orders demo is still a source example available via `npm run demo:vue`, not a preloaded desktop project.
+Page studio starts with a structure blueprint and leaves your Vue app stopped. For a rendered page, follow the [live preview instructions](#what-it-does). Imported pages and new draft pages only support the blueprint. The orders demo is a separate source example available via `npm run demo:vue`.
 
 </details>
 
