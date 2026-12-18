@@ -250,11 +250,13 @@ fn choose_at(
     let Ok((root, home)) = scope(path, home) else {
         return Ok(report("blocked", false, vec![]));
     };
+    let profile = profile
+        .map(|p| local(p).unwrap_or_else(|_| p.canonicalize().unwrap_or_else(|_| p.to_path_buf())));
     if root
         .file_name()
         .and_then(|s| s.to_str())
         .is_none_or(excluded)
-        || is_os_or_profile_boundary(&root, profile)
+        || is_os_or_profile_boundary(&root, profile.as_deref())
     {
         return Ok(report("blocked", false, vec![]));
     }
@@ -389,7 +391,7 @@ fn choose_at(
             let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
-            if excluded(&name) || is_os_or_profile_boundary(&entry.path(), profile) {
+            if excluded(&name) || is_os_or_profile_boundary(&entry.path(), profile.as_deref()) {
                 continue;
             }
             let Ok(meta) = entry.metadata() else {
@@ -760,5 +762,15 @@ mod tests {
             assert_eq!(report["items"], json!([]));
             assert!(selected.is_none());
         }
+        let unnormalized = profile.join("Desktop").join("..");
+        let report = choose_at(
+            &profile.join("Desktop"),
+            &home,
+            &mut selected,
+            Some(&unnormalized),
+        )
+        .unwrap();
+        assert_eq!(report["reason"], "blocked", "{report}");
+        assert!(selected.is_none());
     }
 }
