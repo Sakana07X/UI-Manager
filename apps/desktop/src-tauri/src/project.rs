@@ -1,7 +1,9 @@
 //! Desktop authority is one local directory selected by a native dialog. The
 //! webview gets only an opaque session ID, never a general filesystem bridge.
 pub(crate) mod binding;
+mod boundary;
 pub(crate) mod discovery;
+pub(crate) mod history;
 pub(crate) mod intake;
 mod ipc;
 mod operations;
@@ -68,7 +70,7 @@ pub(crate) struct Project {
     initial_review: Option<(String, Value)>,
     skill_review: Option<String>,
     binding_review: Option<binding::Review>,
-    dsh_workspace: Option<(PathBuf, [u32; 3])>,
+    skill_workspace: Option<(PathBuf, [u32; 3])>,
 }
 impl Project {
     #[cfg(test)]
@@ -82,6 +84,9 @@ impl Project {
             .flatten()
     }
     fn open_entry(root: &Path, home: &Path, manual: Option<&str>) -> Result<Self> {
+        Self::load(root, home, manual, false)
+    }
+    fn load(root: &Path, home: &Path, manual: Option<&str>, managed: bool) -> Result<Self> {
         let root = local(root)?;
         let home = local(home)?;
         let app = local(&base()?)?;
@@ -93,6 +98,9 @@ impl Project {
         getrandom::fill(&mut nonce).map_err(|_| FAILED)?;
         let id = format!("{:032x}", u128::from_le_bytes(nonce));
         let summary = commands::inspect_project_entry(&root, manual).map_err(error)?;
+        if managed && summary["ready"] != true {
+            return Err(STALE);
+        }
         let plan = if summary["ready"] == false && summary["setup"].is_object() {
             trusted(&app)?;
             let preview = commands::prepare_desktop_entry(&root, &home, manual).map_err(error)?;
@@ -112,7 +120,7 @@ impl Project {
             initial_review: None,
             skill_review: None,
             binding_review: None,
-            dsh_workspace: None,
+            skill_workspace: None,
         })
     }
 
@@ -243,21 +251,13 @@ impl Project {
     }
 }
 
-pub fn current() -> Result<Value> {
-    let state = SELECTED.lock().map_err(|_| FAILED)?;
-    match state.as_ref() {
-        Some(p) => p.describe(),
-        None => Ok(Value::Null),
-    }
-}
-
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Binding {
     project_id: String,
 }
 
-fn parse<T: serde::de::DeserializeOwned, R: tauri::Runtime>(
+pub(crate) fn parse<T: serde::de::DeserializeOwned, R: tauri::Runtime>(
     window: &tauri::WebviewWindow<R>,
     request: &tauri::ipc::Request<'_>,
 ) -> Result<T> {
@@ -267,6 +267,9 @@ fn parse<T: serde::de::DeserializeOwned, R: tauri::Runtime>(
     let tauri::ipc::InvokeBody::Json(value) = request.body() else {
         return Err(INVALID);
     };
+    if !value.is_object() {
+        return Err(INVALID);
+    }
     serde_json::from_value(value.clone()).map_err(|_| INVALID)
 }
 
@@ -278,6 +281,12 @@ async fn scoped(
         let start = std::time::Instant::now();
         let mut selected = SELECTED.lock().map_err(|_| FAILED)?;
         let result = call(&mut selected);
+        if matches!(op.as_str(), "choose project" | "setup project")
+            && let (Some(project), Ok(summary)) = (&*selected, &result)
+            && summary["ready"] == true
+        {
+            history::remember(project, summary);
+        }
         if !op.is_empty() {
             crate::diagnostics::record(&op, result.is_ok(), start);
         }

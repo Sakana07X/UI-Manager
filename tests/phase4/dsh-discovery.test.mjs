@@ -25,17 +25,16 @@ function discover(cwd, gitMarkers, files) {
     if(gitMarkers.has(path.join(here,'.git'))) { root=here; break }
     if(here===path.dirname(here))break
   }
-  const candidates=[]
-  for(const base of ['.dsh','.agents']) {
-    const prefix=path.join(root,base,'skills')+'/'
-    for(const [file,text] of files) {
-      if(!file.startsWith(prefix))continue
-      const relative=file.slice(prefix.length)
-      if(!/^[^/]+(?:\.md|\/SKILL\.md)$/.test(relative))continue
-      if(header.test(text))candidates.push(file)
-    }
+  return ['.dsh','.agents'].flatMap(base=>candidates(files,path.join(root,base,'skills')+'/'))
+}
+function candidates(files,prefix){
+  const matches=[]
+  for(const [file,text] of files){
+    if(!file.startsWith(prefix))continue
+    const relative=file.slice(prefix.length)
+    if(/^[^/]+(?:\.md|\/SKILL\.md)$/.test(relative) && header.test(text))matches.push(file)
   }
-  return candidates
+  return matches
 }
 
 test('bundled workflow has one user-visible name and a relative companion',()=>{
@@ -43,6 +42,7 @@ test('bundled workflow has one user-visible name and a relative companion',()=>{
   assert(!doc.includes('\r'))
   assert(doc.includes('(references/browser-verification.md)'))
   assert(doc.includes('binding status --workspace-dir') && doc.includes('--page about --json'))
+  assert.match(doc,/check --workspace-dir '[^']+' --all --json/)
   assert(companion.includes('/ui-manager ') && companion.includes('resources/ui-manager/SKILL.md'))
   assert(!doc.includes(marker))
 })
@@ -79,4 +79,13 @@ test('project .dsh outranks .agents; check flat-name collisions, not only direct
   files.delete(flat)
   files.set(entry(workspace),parentDoc)
   assert.deepEqual(discover(workspace,new Set(),files),[entry(workspace),shared])
+})
+
+test('nested app sessions use the nearest repository, including a worktree marker',()=>{
+  const nested=workspace+'/apps/desktop'
+  const files=new Map([[entry(workspace),doc],[entry(nested),doc]])
+  const markers=new Set([workspace+'/.git'])
+  assert.deepEqual(discover(nested,markers,files),[entry(workspace)])
+  markers.add(nested+'/.git')
+  assert.deepEqual(discover(nested,markers,files),[entry(nested)])
 })

@@ -119,7 +119,10 @@ pub fn report(root: &Path, desktop: &Path) -> Doctor {
         },
         skill_status: json!({
             "codex": crate::project::skill::status(root, "codex"),
-            "dshApp": crate::project::skill::status(root, "dsh")
+            "dshApp": crate::project::skill::status(root, "dsh"),
+            "claude":crate::project::skill::status(root,"claude"),
+            "opencode":crate::project::skill::status(root,"opencode"),
+            "repository":crate::project::skill::repository(root)
         }),
         layout_detail,
     }
@@ -151,13 +154,10 @@ pub async fn desktop_status<R: tauri::Runtime>(
         let ready = crate::project::manifest().is_ok_and(|files| {
             files.contains_key("bin/node.exe") && root.join("bin/node.exe").is_file()
         });
-        Ok(status_payload(
-            version,
-            source_id,
-            ready,
-            crate::project::current()?,
-            &updater,
-        ))
+        let (project, recent) = crate::project::history::current()?;
+        let mut status = status_payload(version, source_id, ready, project, &updater);
+        status["recentProjects"] = recent;
+        Ok(status)
     })
     .await
     .map_err(|_| "OPERATION_FAILED")?
@@ -175,10 +175,12 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().canonicalize().unwrap();
         let doctor = || serde_json::to_value(report(&root, &root)).unwrap();
+        let repository = crate::project::skill::repository(&root);
+        let expected = |codex: &str, dsh: &str| json!({"codex":codex,"dshApp":dsh,"claude":"new","opencode":"new","repository":repository});
         let empty = doctor();
         assert_eq!(empty["checks"]["mcp"], false);
         assert!(empty["checks"]["cli"].is_boolean());
-        assert_eq!(empty["skillStatus"], json!({"codex":"new","dshApp":"new"}));
+        assert_eq!(empty["skillStatus"], expected("new", "new"));
         assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
         fs::write(root.join("ui-manager-mcp.exe"), b"tampered").unwrap();
         assert_eq!(doctor()["checks"]["mcp"], false);
@@ -186,18 +188,18 @@ mod tests {
             publish(&root, client, || Ok(()), || Ok(Value::Null)).unwrap();
         }
         let status = || doctor()["skillStatus"].clone();
-        assert_eq!(status(), json!({"codex":"exact","dshApp":"exact"}));
+        assert_eq!(status(), expected("exact", "exact"));
         let shadow = root.join(".dsh/skills/ui-manager.md");
         fs::write(&shadow, b"shadow").unwrap();
         assert_eq!(status()["dshApp"], "conflict");
         fs::remove_file(shadow).unwrap();
         let folder = root.join(".agents/skills/ui-manager");
         fs::write(folder.join("extra"), b"private").unwrap();
-        assert_eq!(status(), json!({"codex":"conflict","dshApp":"exact"}));
+        assert_eq!(status(), expected("conflict", "exact"));
         fs::remove_file(folder.join("extra")).unwrap();
         fs::remove_file(folder.join("SKILL.md")).unwrap();
         fs::write(root.join(".dsh/skills/ui-manager/SKILL.md"), b"changed").unwrap();
-        assert_eq!(status(), json!({"codex":"conflict","dshApp":"conflict"}));
+        assert_eq!(status(), expected("conflict", "conflict"));
     }
 
     #[cfg(windows)]

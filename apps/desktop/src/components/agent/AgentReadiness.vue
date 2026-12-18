@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { project, writing, type SkillState } from '../../host'
+import { project, writing, type Client, type SkillState } from '../../host'
 import { t } from '../../preferences'
 
 const props = defineProps<{
   active:boolean; found?:boolean; failed:boolean; verified:boolean; ready:boolean; skill?:SkillState; parent?:boolean; busy:boolean
 }>()
 const mode = defineModel<'cli'|'mcp'>({required:true})
-const client = defineModel<'codex'|'dsh'|'manual'>('client',{required:true})
+const client = defineModel<Client>('client',{required:true})
 const cli = computed(()=>mode.value==='cli')
 const program = computed(()=>props.verified || (!props.failed && props.found===true))
 const prepared = computed(()=>cli.value ? client.value!=='manual' && props.skill==='exact' : props.verified)
@@ -80,8 +80,12 @@ const skillLabel = computed(()=>{
         <legend>{{t('编码助手','Coding assistant')}}</legend>
         <label><input type="radio" name="skill-client" v-model="client" value="codex"> Codex</label>
         <label><input type="radio" name="skill-client" v-model="client" value="dsh" aria-label="DeepSeek Harness (DSH)"> DSH</label>
+        <label><input type="radio" name="skill-client" v-model="client" value="claude"> Claude Code</label>
+        <label><input type="radio" name="skill-client" v-model="client" value="opencode"> OpenCode</label>
         <label><input type="radio" name="skill-client" v-model="client" value="manual">{{t('手动配置','Manual setup')}}</label>
       </fieldset>
+      <p v-if="failed || found===false" role="alert">{{cli?'CLI':'MCP'}} · {{t('未找到程序或核验失败，请检查安装文件。','Program missing or unverified. Check your installation.')}}</p>
+      <slot />
     </section>
   </template>
 </template>

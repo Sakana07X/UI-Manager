@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import RecentProjects from '../components/workspace/WorkspaceGuide.vue'
 import WorkspaceGuide from '../components/WorkspaceGuide.vue'
 import { useRoute } from 'vue-router'
 import { UiButton, UiCard } from '@ui-manager/components'
@@ -10,7 +11,7 @@ import Diagnostics from '../components/Diagnostics.vue'
 import ActivityPanel from '../components/ActivityPanel.vue'
 import ExpertDetails from '../components/ExpertDetails.vue'
 import { expert, t } from '../preferences'
-import { chooseProject, choosing, dirty, native, project, projectError, recoveryNeeded, validInitialFiles } from '../host'
+import { chooseProject, choosing, dirty, native, status, project, projectError, recoveryNeeded, validInitialFiles } from '../host'
 const route = useRoute()
 const setupFiles = computed(() => {
   const plan = project.value
@@ -63,9 +64,10 @@ const setupFiles = computed(() => {
           <li>{{ t('进入页面工作台或连接 Agent','Arrange layouts or connect an agent') }}</li>
           <li>{{ t('预览、批注与校验同步','Preview, annotate, check and sync') }}</li>
         </ol>
+        <RecentProjects @open="chooseProject(false,$event)" />
         <div class="actions">
           <UiButton data-choose-project :aria-disabled="!native || choosing" :disabled="!native" @click="chooseProject()">
-            <ToolIcon name="folder" />{{ choosing ? t('等待选择…','Selecting…') : t('选择项目文件夹','Choose project folder') }}
+            <ToolIcon name="folder" />{{ choosing ? t('等待选择…','Selecting…') : status?.recentProjects?.length ? t('选择其他项目文件夹…','Choose another project folder…') : t('选择项目文件夹','Choose project folder') }}
           </UiButton>
           <RouterLink to="/library"><ToolIcon name="library" size="1rem"/>{{ t('浏览设计库','Design library') }}</RouterLink>
         </div>

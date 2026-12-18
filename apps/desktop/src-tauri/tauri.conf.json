@@ -28,6 +28,9 @@
           "permissions": [
             "allow-workspace-doctor",
             "allow-desktop-status",
+            "allow-desktop-set-locale",
+            "allow-project-reopen",
+            "allow-project-forget",
             "allow-desktop-update-inspect-offline",
             "allow-studio",
             "allow-project-choose",

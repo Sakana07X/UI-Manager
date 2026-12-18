@@ -59,6 +59,9 @@ fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 
     tauri::generate_handler![
         workspace_doctor,
         desktop_status,
+        picker::desktop_set_locale,
+        project::history::project_reopen,
+        project::history::project_forget,
         update::desktop_update_inspect_offline,
         studio,
         project_choose,

@@ -6,12 +6,13 @@ import { UiButton } from '@ui-manager/components'
 import ToolIcon from './components/ToolIcon.vue'
 import BrandMark from './components/BrandMark.vue'
 import AppShell from './ui-gen/app-shell.layout.vue'
+import WorkspaceGuide from './components/workspace/WorkspaceGuide.vue'
 import ProjectPicker from './components/ProjectPicker.vue'
 import { navigation } from './shell'
 import { usePreviewLifetime } from './review/useSharedPreview'
 import ConnectView from './views/ConnectView.vue'
 import { appearance, dark, t, toggleTheme, collapsed } from './preferences'
-import { chooseProject, choosing, dirty, writing, native, project, readStatus, recoveryNeeded } from './host'
+import { chooseProject, choosing, dirty, writing, native, project, projectError, status, readStatus, recoveryNeeded } from './host'
 
 const route = useRoute()
 const router = useRouter()
@@ -40,6 +41,11 @@ const themeAction = computed(() => [
 watchEffect(() => {
   document.title = (route.meta.title?.() ?? t('工作台', 'Workbench')) + ' · UI-Manager'
 })
+const switcher=ref<HTMLElement>()
+function switchProject(key?:string){
+  switcher.value?.hidePopover()
+  void chooseProject(false,key)
+}
 const surface = ref<HTMLElement>()
 let previous = project.value
 watch(choosing,async inPicker=>{
@@ -52,11 +58,12 @@ watch(choosing,async inPicker=>{
     if (project.value !== selected || router.currentRoute.value.name !== 'connect') return
   }
   await nextTick()
+  window.scrollTo({top:0,behavior:'instant'})
+  document.querySelector('.ui-shell > main')?.scrollTo({top:0,behavior:'instant'})
   const heading = surface.value?.querySelector('h1')
   if (!heading) return
   heading.tabIndex=-1
   heading.focus({preventScroll:true})
-  window.scrollTo({top:0,behavior:'instant'})
 },{flush:'sync'})
 onMounted(readStatus)
 </script>
@@ -77,8 +84,12 @@ onMounted(readStatus)
           <button v-if="project && native" data-choose-project type="button" class="switch-project" :aria-busy="choosing"
             :aria-disabled="choosing || writing || dirty" :disabled="writing || dirty"
             :aria-label="t('切换项目：','Switch project: ')+project.name" :title="t('切换项目：','Switch project: ')+project.name"
-            @click="chooseProject()"><ToolIcon name="folder"/><strong>{{ project.name }}</strong><ToolIcon name="chevron-down" size="1rem"/></button>
+            :popovertarget="status?.recentProjects?.length?'recent-projects':undefined" @click="!status?.recentProjects?.length && switchProject()"><ToolIcon name="folder"/><strong>{{ project.name }}</strong><ToolIcon name="chevron-down" size="1rem"/></button>
           <strong v-else>{{ project?.name ?? t('未打开项目','No project open') }}</strong>
+          <div v-if="project && native" id="recent-projects" ref="switcher" popover="auto">
+            <WorkspaceGuide @open="switchProject" />
+            <UiButton variant="secondary" :disabled="choosing || writing || dirty" @click="switchProject()">{{t('选择其他项目文件夹…','Choose another project folder…')}}</UiButton>
+          </div>
           <span v-if="project">{{ project.target }}</span>
           <span v-if="project?.ready" :title="t('项目门禁', 'Project gate')">{{ project.gate }}</span>
         </div>
@@ -138,6 +149,7 @@ onMounted(readStatus)
           {{ t('窗口操作未完成，请重试。','Window action unavailable. Try again.') }}
           <button type="button" :aria-label="t('关闭提示','Dismiss message')" @click="windowError=false"><ToolIcon name="close" size="1rem"/></button>
         </div>
+        <p v-if="projectError==='open' && route.name!=='connect'" role="alert" class="project-error">{{t('无法打开该项目，请重新选择项目文件夹。','Could not open this project. Choose its folder again.')}}</p>
         <p v-if="recoveryNeeded" role="alert" class="project-error">{{ t('检测到上次写入中断。请先备份项目，完成恢复后重新选择项目。','A previous write was interrupted. Back up and recover the project, then select it again.') }}</p>
         <RouterView v-slot="{ Component }">
           <KeepAlive :key="project?.id ?? 'empty'" :include="project ? ['ConnectView','StudioView'] : ['ConnectView','LibraryView']">
@@ -151,6 +163,8 @@ onMounted(readStatus)
 </template>
 
 <style scoped>
+.switch-project {anchor-name:--project-button}
+#recent-projects {position:fixed;position-anchor:--project-button;inset:3.25rem auto auto 1rem;inset-inline-start:clamp(1rem,anchor(left),100vw - 21rem);margin:0;inline-size:min(20rem,100vw - 2rem);max-block-size:calc(100dvh - 5rem);padding:1rem;background:var(--paper);color:var(--ui-text-primary);border:1px solid var(--rule);border-radius:var(--panel-radius);overflow:auto}
 .sync-explain { position:relative }
 .sync-explain button { color:var(--ui-brand); white-space:nowrap }
 .sync-explain span { position:absolute; inset-inline-end:0; inset-block-start:100%; inline-size:min(18rem,50vw); padding:.75rem; line-height:1.55; color:var(--ui-text-primary); background:var(--ui-bg-elevated); border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius) }
