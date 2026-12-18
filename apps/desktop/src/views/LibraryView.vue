@@ -4,7 +4,8 @@ import { UiButton, UiToolbar } from '@ui-manager/components'
 import { project, context } from '../host'
 import { t, lang } from '../preferences'
 import LibraryLayout from '../ui-gen/library.layout.vue'
-const MotionStudio = defineAsyncComponent(() => import('../library/motion/MotionStudio.vue'))
+import { usePlayground } from '../library/playground/usePlayground'
+const LivePlaygroundDrawer = defineAsyncComponent(() => import('../library/playground/LivePlaygroundDrawer.vue'))
 const ComponentHub = defineAsyncComponent(() => import('../library/showcase/ComponentHub.vue'))
 import IconLab from '../components/IconLab.vue'
 import ToolIcon from '../components/ToolIcon.vue'
@@ -20,27 +21,24 @@ const VisualCatalog = defineAsyncComponent(() => import('../library/visuals/Visu
 const PrivateLibraryPanel = defineAsyncComponent(() => import('../library/kit/PrivateLibraryPanel.vue'))
 const kit = useDesignKit()
 provide('design-kit-api', kit)
-const Pilots = defineAsyncComponent(() => import('../library/pilots/InteractivePilots.vue'))
+const playground = usePlayground()
+provide('live-playground', playground)
 const openPrivate = inject<() => void>('open-private-library')
 const browser = useLibraryBrowser()
 const { active, origin, mobileDetail, detail } = browser
 const modes = [
   { id:'design', zh:'设计参考', en:'References' },
   { id:'visuals', zh:'视觉与骨架墙', en:'Visual wall' },
-  { id:'components', zh:'上游组件', en:'Upstream components' },
-  { id:'motion', zh:'动效对比', en:'Compare motion' },
+  { id:'components', zh:'交互微件与组件', en:'Widgets & components' },
   { id:'icons', zh:'项目图标与 SVG', en:'Project icons & SVG' },
   { id:'private', zh:'本地私有', en:'Private' },
-  { id:'pilots', zh:'交互试点', en:'Interactive pilots' },
 ] as const
 type Mode = typeof modes[number]['id']
 const panel = ref<Mode>('design')
-const preferred = ref<'Combobox'>()
-const motionOrigin = ref('')
+const initial = ref('')
 
 function show(mode: Mode, id = '') {
-  preferred.value = id === 'Combobox' ? id : undefined
-  motionOrigin.value = mode === 'motion' ? id : ''
+  initial.value = id
   panel.value = mode
 }
 
@@ -60,7 +58,7 @@ async function browse(source: string, entry?: string) {
 }
 
 async function returnToReference() {
-  const trigger = panel.value === 'motion' ? '[data-open-motion]' : '[data-open-combobox]'
+  const trigger = initial.value !== 'Combobox' ? '[data-open-motion]' : '[data-open-combobox]'
   show('design')
   await nextTick()
   detail.value?.querySelector<HTMLButtonElement>(trigger)?.focus()
@@ -86,18 +84,16 @@ async function returnToReference() {
     </template>
     <template #knowledge-library>
       <section class="library" aria-labelledby="library-title">
-        <ComponentHub v-if="panel==='components'" :initial="preferred" @back="returnToReference" />
-        <MotionStudio v-else-if="panel==='motion'" :key="project?.id" :disabled="context?.motion==='none'"
-          :initial="motionOrigin" @back="returnToReference" />
+        <ComponentHub v-if="panel==='components'" :key="initial" :initial="initial"
+          :disabled="context?.motion==='none'" @back="returnToReference" />
         <IconLab v-else-if="panel==='icons'" />
         <PrivateLibraryPanel v-else-if="panel==='private'" :key="project?.id" @open="openPrivate?.()" />
-        <Pilots v-else-if="panel==='pilots'" />
         <VisualCatalog v-else-if="panel==='visuals'" @browse="browse" />
         <div v-else class="browser" :class="{ reading: mobileDetail }">
           <div class="controls"><ReferenceFilters :browser="browser" /></div>
           <div v-if="active && origin" class="split">
             <ReferenceList :browser="browser" />
-            <ReferenceDetail :browser="browser" @combobox="show('components','Combobox')" @motion="show('motion',$event)" />
+            <ReferenceDetail :browser="browser" @combobox="show('components','Combobox')" @motion="show('components',$event)" />
           </div>
           <div v-else class="empty" data-design-empty>
             <h2>{{ catalog.entries.length ? t('没有匹配的参考','No matching references') : t('当前版本没有可用的设计参考','No references in this version') }}</h2>
@@ -107,6 +103,7 @@ async function returnToReference() {
       </section>
     </template>
   </LibraryLayout>
+  <LivePlaygroundDrawer v-if="playground.spec.value" :key="playground.spec.value.entry.id" />
 </template>
 
 <style scoped>

@@ -101,5 +101,5 @@ export const builtins = [
     `<UiTable caption="Sizes" :columns="[{key:'px',label:'px',sortable:true}]" :rows="[{px:16},{px:8}]" />`),
 ]
 
-export const patternSources = ['uiverse-galaxy','ui-moments','reka-ui','kubai-icons-vue']
+export const patternSources = ['reka-ui','kubai-icons-vue']
 export const patterns = patternSources.flatMap(id => catalog.entries.filter(entry => entry.sourceId === id))

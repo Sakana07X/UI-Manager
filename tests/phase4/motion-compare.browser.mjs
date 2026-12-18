@@ -4,6 +4,7 @@ import { existsSync, lstatSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { verifyPlayground, verifyMaterial } from './playground.mjs'
 
 const root=resolve(import.meta.dirname,'../..')
 const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFiles??'','Google/Chrome/Application/chrome.exe'),
@@ -42,11 +43,18 @@ try {
     const flip=compare.getByRole('switch')
     const thumb=flip.locator('.thumb')
     const duration=target=>target.evaluate(el=>getComputedStyle(el).transitionDuration)
-    await click('[data-library-panel=motion]')
+    await click('[data-library-panel=components]')
+    await page.locator('[data-widget-gallery]').waitFor()
+    assert.equal(await page.locator('[data-hub-section=widgets]').getAttribute('aria-pressed'),'true')
+    assert.equal(await page.locator('[data-library-panel=pilots],[data-library-panel=motion]').count(),0)
+    await click('[data-hub-section=motion]')
     await compare.waitFor()
     await widthOk()
     assert.equal(await compare.locator('article').count(),3)
-    assert.equal(await enable.isChecked(),false)
+    assert.equal(await enable.isChecked(),width!==375)
+    assert.equal(await compare.getAttribute('data-playing'),String(width!==375))
+    assert.equal(await duration(thumb),width===375?'0s':'0.4s')
+    if(width!==375) await enable.uncheck()
     assert.equal(await compare.getAttribute('data-playing'),'false')
     assert.equal(await compare.locator('[data-motion-brief]').count(),0)
     await flip.click()
@@ -176,8 +184,9 @@ try {
         const box=el.getBoundingClientRect()
         return box.top>=0 && box.bottom<=innerHeight
       }))
-      assert.equal(await enable.isChecked(),false)
-      assert.equal(await compare.getAttribute('data-playing'),'false')
+      assert.equal(await enable.isChecked(),true)
+      assert.equal(await compare.getAttribute('data-playing'),'true')
+      assert.equal(await page.locator('[data-hub-section=motion]').getAttribute('aria-pressed'),'true')
       assert.equal(await compare.locator('[data-motion-choose]:checked').count(),0)
       assert.equal(await compare.locator('[data-motion-brief]').count(),0)
       assert.equal(await flip.getAttribute('aria-checked'),'false')
@@ -192,14 +201,19 @@ try {
       assert.ok(await focused(entry(id)))
     }
     // The regular tab must not inherit the previous deep link.
-    await click('[data-library-panel=motion]')
+    await click('[data-library-panel=components]')
+    await click('[data-hub-section=motion]')
     assert.equal(await compare.locator('[data-motion-source]').first().getAttribute('data-motion-example'),'opacity')
     assert.equal(await compare.locator('[data-motion-back]').count(),0)
+    await widthOk()
+    await page.evaluate(()=>{window.deny=false})
+    await verifyPlayground(page)
+    await verifyMaterial(page)
     await widthOk()
     await page.close()
   }
   assert.deepEqual(errors,[])
-  console.log('PASS: upstream interaction previews, explicit opt in, keyboard, pointer, reduced motion, handoff, mobile, offline.')
+  console.log('PASS: upstream interaction previews, motion defaults, widgets and playground, keyboard, pointer, reduced motion, handoff, mobile, offline.')
 } finally {
   await browser?.close()
   if(server) await new Promise(resolve=>server.httpServer.close(resolve))

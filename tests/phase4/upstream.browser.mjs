@@ -42,6 +42,7 @@ try {
       await widthOk()
     }
     await click('[data-library-panel=components]')
+    await click('[data-hub-section=reka]')
     await choose('Accordion')
     const triggers=page.locator('[data-component-preview] button[aria-expanded]')
     assert.equal(await triggers.count(),3)
@@ -146,6 +147,7 @@ try {
     }
     await launch.press('Enter')
     await page.locator('[data-upstream-detail=Combobox]').waitFor()
+    assert.equal(await page.locator('[data-hub-section=reka]').getAttribute('aria-pressed'),'true')
     const focused=await isFocused(combo)
     const hasBack=await back.isVisible()
     assert.equal(await combo.getAttribute('aria-expanded'),'false')
@@ -168,6 +170,7 @@ try {
     await back.click()
     await restored()
     await click('[data-library-panel=components]')
+    await click('[data-hub-section=reka]')
     await page.locator('[data-upstream]').waitFor()
     assert.equal(await back.count(),0)
     await widthOk()

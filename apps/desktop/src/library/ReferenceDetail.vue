@@ -2,6 +2,7 @@
 import { inject } from 'vue'
 import { UiButton } from '@ui-manager/components'
 import type { DesignKitApi } from './kit/types'
+import { injectPlayground } from './playground/usePlayground'
 import { selection } from './kit/useDesignKit'
 import { t, lang } from '../preferences'
 import type { LibraryBrowser } from './useLibraryBrowser'
@@ -12,6 +13,7 @@ import SourcePattern from '../components/SourcePattern.vue'
 import ToolIcon from '../components/ToolIcon.vue'
 
 const props = defineProps<{ browser: LibraryBrowser }>()
+const playground = injectPlayground()
 const kit = inject<DesignKitApi>('design-kit-api')!
 const { active, origin, detail, previous, related, fromLayout, sequence, follow, back, returnReference } =
   props.browser
@@ -29,6 +31,9 @@ const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
       <h2 id="reference-title">{{ active.title[lang] }}</h2>
       <UiButton variant="secondary" :data-kit-toggle="active.id" :aria-pressed="kit.has(active.id)"
         @click="kit.toggle(selection(active))">{{ kit.has(active.id) ? t('已在选品','In kit') : t('加入选品','Add to kit') }}</UiButton>
+      <UiButton v-if="active.kind==='material'" data-open-material @click="playground.open({kind:'material',entry:active})">
+        {{ t('体验台调参','Tune in playground') }}
+      </UiButton>
     </div>
     <p v-if="active.kind!=='scenario' && active.when?.[lang] && (lang==='zh' || !active.timing)" class="scenario">{{ active.when[lang] }}</p>
     <RouterLink v-if="active.kind==='scenario' && project?.ready && !project.readOnly && !dirty" data-design-in-studio
@@ -78,7 +83,7 @@ const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
       <details :key="active.id">
         <summary>{{ t('查看出处与收录范围','Provenance and coverage') }}</summary>
         <p>{{ origin.coverage[lang] }}</p>
-        <p v-if="origin.id==='reka-ui'" data-component-scope>{{ t('以上仅指参考资料。实际组件另见「上游组件」。','This scope applies to references only. See Upstream components for live examples.') }}</p>
+        <p v-if="origin.id==='reka-ui'" data-component-scope>{{ t('以上仅指参考资料。实际组件另见「交互微件与组件 → Reka UI」。','This scope applies to references only. See Widgets & components → Reka UI for live examples.') }}</p>
         <dl class="citations">
           <div><dt>{{t('资料原文','Source')}}</dt><dd><code>{{ active.url }}</code></dd></div>
           <div><dt>{{t('许可','License')}}</dt><dd><code data-design-license>{{licenseLink(origin)}}</code></dd></div>

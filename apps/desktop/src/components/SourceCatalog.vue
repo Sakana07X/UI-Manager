@@ -45,7 +45,7 @@ const icons = computed(()=>snapshot.sources.filter(row=>matches(row,[row.name,ro
           <details>
             <summary>{{t('查看本地许可','View local license')}} · {{source.version}}</summary>
             <p>{{source.author}}</p>
-            <p v-if="source.id==='reka-ui'">{{ t('预览与依赖许可另见「设计库 → 上游组件」。','See Design library → Upstream components for previews and dependency notices.') }}</p>
+            <p v-if="source.id==='reka-ui'">{{ t('预览与依赖许可另见「设计库 → 交互微件与组件 → Reka UI」。','See Design library → Widgets & components → Reka UI for previews and dependency notices.') }}</p>
             <code>{{licenseLink(source) || source.url}}</code>
             <pre tabindex="0">{{source.text}}</pre>
           </details>

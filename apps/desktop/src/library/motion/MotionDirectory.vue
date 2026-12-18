@@ -3,14 +3,16 @@ import { selection as referenceItem } from '../kit/useDesignKit'
 import { computed, ref } from 'vue'
 import { UiBadge, UiButton } from '@ui-manager/components'
 import { t, lang } from '../../preferences'
-import { sources } from '../../components/references'
-import type { Entry, Selection } from '../showcase/BuiltinCatalog'
+import { catalog, sources } from '../../components/references'
+import { injectPlayground } from '../playground/usePlayground'
+import type { Selection } from '../showcase/BuiltinCatalog'
 
-const props = defineProps<{ entries:Entry[]; selection:Selection }>()
-const emit = defineEmits<{ load:[entry:Entry] }>()
+defineProps<{ selection:Selection }>()
+const playground = injectPlayground()
+const entries = catalog.entries.filter(entry => entry.kind==='motion' || entry.timing)
 const filter = ref('')
-const origins = [...new Set(props.entries.map(entry => entry.sourceId))]
-const shown = computed(() => props.entries.filter(e => !filter.value || e.sourceId===filter.value)
+const origins = [...new Set(entries.map(entry => entry.sourceId))]
+const shown = computed(() => entries.filter(e => !filter.value || e.sourceId===filter.value)
   .map(entry => ({ entry, item:referenceItem(entry) })))
 </script>
 
@@ -37,7 +39,7 @@ const shown = computed(() => props.entries.filter(e => !filter.value || e.source
           <p>{{ entry.counterexample[lang] }}</p><code>{{ entry.url }}</code>
         </details>
         <footer>
-          <UiButton variant="secondary" data-load-preset @click="emit('load',entry)">{{ t('载入游乐场','Load preset') }}</UiButton>
+          <UiButton variant="secondary" data-load-preset @click="playground.open({kind:'motion',entry})">{{ t('体验台调参','Tune in playground') }}</UiButton>
           <UiButton variant="quiet" :aria-pressed="selection.has(item.id)" @click="selection.toggle(item)">{{ selection.label(item.id) }}</UiButton>
         </footer>
       </article>
@@ -46,6 +48,7 @@ const shown = computed(() => props.entries.filter(e => !filter.value || e.source
 </template>
 
 <style scoped>
+section { padding-block:1rem; line-height:1.55; overflow-wrap:anywhere }
 h2 { font-size:1.2rem }
 nav, footer, .tags { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem }
 nav { margin:.8rem 0 1.1rem }
