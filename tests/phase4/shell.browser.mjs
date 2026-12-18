@@ -5,7 +5,6 @@ import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { attachProject,fixture,rendererBuild } from './workbench.fixture.mjs'
 import { preview } from 'vite'
-
 const root = resolve(import.meta.dirname,'../..')
 const app = join(root, 'apps/desktop')
 const configFile = join(app, 'vite.config.mjs')
@@ -14,7 +13,6 @@ const executablePath = [
   join(process.env.ProgramFiles ?? '', 'Google/Chrome/Application/chrome.exe'),
   join(process.env['ProgramFiles(x86)'] ?? '', 'Microsoft/Edge/Application/msedge.exe'),
 ].find(path => path && existsSync(path))
-
 const home = mkdtempSync(join(root,'target/shell-test-'))
 process.env.UI_MANAGER_HOME = home
 const binary = join(root, 'target/debug', process.platform === 'win32' ? 'ui-manager.exe' : 'ui-manager')
@@ -24,7 +22,6 @@ function context() {
   assert.equal(result.status, 0, result.stderr)
   return JSON.parse(result.stdout)
 }
-
 async function run(browser,url,isolated) {
   const page = await browser.newPage({viewport:{width:1280,height:770},colorScheme:'light'})
   const errors = []
@@ -43,7 +40,7 @@ async function run(browser,url,isolated) {
       const splash=document.getElementById('app-splash')
       if(!splash || splash.dataset.leaving!=='true' || state.length)return
       const style=getComputedStyle(splash)
-      state.push(overflow(),style.pointerEvents,style.backdropFilter,style.backgroundColor,
+      state.push(overflow(),getComputedStyle(document.querySelector('.ui-shell > main')).overflowY,style.pointerEvents,style.backdropFilter,style.backgroundColor,
         splash.querySelector('img').src,document.querySelector('.brand img').src,
         splash.querySelector('.splash-logo').offsetWidth)
     }).observe(document,{attributes:true,subtree:true,attributeFilter:['data-leaving']})
@@ -67,17 +64,19 @@ async function run(browser,url,isolated) {
   const home=page.locator('#primary-rail a[href$="/connect"]')
   await page.locator('#app-splash').waitFor({state:'detached'})
   const icon=await page.locator('link[rel="icon"]').evaluate(link=>link.href)
-  const [leavingOverflow,pointer,filter,background,...brand]=await page.evaluate(()=>window.splashState)
+  const [leavingOverflow,locked,pointer,filter,background,...brand]=await page.evaluate(()=>window.splashState)
   assert.deepEqual(await page.evaluate(()=>window.bootOverflow),['hidden','hidden'])
   assert.deepEqual(leavingOverflow,['hidden','hidden'])
-  assert.ok(await page.evaluate(()=>[document.documentElement,document.body].every(el=>getComputedStyle(el).overflowY!=='hidden')))
-  assert.ok(await page.evaluate(()=>{
-    window.scrollTo(0,100)
-    const moved=window.scrollY>0
-    window.scrollTo(0,0)
+  const main=page.locator('.ui-shell > main')
+  assert.ok(await page.evaluate(()=>[document.documentElement,document.body].every(el=>
+    getComputedStyle(el).overflowY==='hidden' && el.scrollHeight<=el.clientHeight)))
+  assert.ok(await main.evaluate(el=>{
+    el.scrollTop=100
+    const moved=el.scrollTop>0 && !window.scrollY && el.getBoundingClientRect().top===52
+    el.scrollTop=0
     return moved
   }))
-  assert.equal(pointer,'none')
+  assert.deepEqual([locked,pointer],['hidden','none'])
   assert.match(filter,/^blur\(22px\) saturate\((1\.45|145%)\)$/)
   assert.match(background,/^rgba\(.+, 0\.\d+\)$/)
   assert.deepEqual(brand,[icon,icon,112])
@@ -116,7 +115,7 @@ async function run(browser,url,isolated) {
   assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),56)
   await button('展开导航').press('Enter')
   assert.equal(await page.locator('#primary-rail').evaluate(el => el.offsetWidth),220)
-  await page.evaluate(() => window.scrollTo(0,110))
+  await main.evaluate(el=>el.scrollTop=110)
   await trigger.press('Enter')
   await settings.waitFor()
   assert.ok(await trigger.evaluate(el=>el===document.activeElement))
@@ -129,12 +128,22 @@ async function run(browser,url,isolated) {
   assert.ok(await ink.getByRole('radio',{name:'瑞士黑白'}).isChecked())
   assert.equal(await dom.getAttribute('data-ink'),'swiss-ink')
   assert.equal(await dom.getAttribute('data-theme'),'light')
+  const swiss=async (hex,color,inverse)=>{
+    await settings.getByRole('switch').check()
+    await page.waitForFunction(c=>getComputedStyle(document.querySelector('.settings-card [data-variant=primary]')).backgroundColor===c,color)
+    assert.deepEqual(await settings.evaluate(el=>{
+      const style=selector=>getComputedStyle(el.querySelector(selector))
+      return [getComputedStyle(document.documentElement).getPropertyValue('--ui-brand').trim().toUpperCase(),
+        style('[data-variant=primary]').color,style('input[type=radio]:checked').accentColor,style('[role=switch]').backgroundColor]
+    }),[hex,inverse,color,color])
+  }
+  await swiss('#18181B','rgb(24, 24, 27)','rgb(255, 255, 255)')
   await settings.getByRole('radio',{name:'English'}).check()
   assert.equal(await dom.getAttribute('lang'),'en')
   assert.equal(await ink.getByRole('radio',{name:'February Ink'}).count(),1)
   assert.ok(await ink.getByRole('radio',{name:'Swiss Ink'}).isChecked())
   await settings.getByRole('radio',{name:'Dark'}).check()
-  await settings.getByRole('switch',{name:'Expert mode'}).check()
+  await swiss('#F4F4F5','rgb(244, 244, 245)','rgb(9, 9, 11)')
   await home.press('Enter')
   await settings.waitFor({state:'hidden'})
   assert.equal(await home.getAttribute('aria-label'),'Workspace')
@@ -162,9 +171,13 @@ async function run(browser,url,isolated) {
   await checkNavigation(page,url,noOverflow)
   assert.deepEqual(errors,[])
   await page.close()
+  const empty=await browser.newPage()
+  await empty.goto(url+'/#/agent')
+  await empty.locator('[data-page=agent]').waitFor()
+  assert.ok(await empty.locator('.ui-shell > main,.workspace-rail').evaluateAll(nodes=>nodes.length===2 && nodes.every(el=>el.scrollHeight<=el.clientHeight)))
+  await empty.close()
   console.log('Desktop shell: projected activity, usage privacy, keyboard, focus, theme, language, preferences, slots and seven routes passed')
 }
-
 async function checkNavigation(page,url,noOverflow) {
   const rail = page.getByRole('navigation',{name:'Main navigation'})
   assert.equal(await rail.getByRole('link').count(),6)

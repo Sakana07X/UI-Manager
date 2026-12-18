@@ -79,72 +79,62 @@ async function insert(){
 </script>
 <template>
   <section class="icon-lab" data-project-icons>
-    <header class="bar">
-      <h2>{{t('项目图标','Project icons')}}</h2>
-      <UiButton v-if="ready" variant="secondary" :disabled="writing" data-import-svg :aria-expanded="importing" @click="importing=!importing">
-        <ToolIcon name="folder" />{{importing?t('收起并取消暂存','Close and cancel staging'):t('导入本地 SVG','Import local SVG')}}
-      </UiButton>
-    </header>
-    <p v-if="!native">{{t('使用桌面应用访问本机图标索引和导入功能。','Use the desktop app for local icon search and import.')}}</p>
-    <p v-else-if="project?.readOnly">{{t('只读项目不能导入或插入图标。','A read-only project cannot import or insert icons.')}}</p><p v-else-if="!ready">
-      {{t('图标检索与导入使用当前项目的图标库。','Search and import use the active project’s icon library.')}}
-      <RouterLink to="/connect">{{t('打开项目','Open a project')}}</RouterLink>
-    </p>
-    <template v-else>
-      <div v-if="importing" class="icon-import"><SourceIntake scope="project" icons-only @admitted="admitted"/></div>
-      <form @submit.prevent="find">
-        <input type="search" v-model="query" data-icon-query maxlength="96" :placeholder="t('按中英文搜索，例如：查找 / search','Search by alias, e.g. search or 查找')" :aria-label="t('搜索项目图标','Search project icons')">
-        <UiButton type="submit" :disabled="busy || !query.trim()">{{t('查找图标','Find icons')}}</UiButton>
-      </form>
-      <p v-if="busy" role="status">{{t('搜索中…','Searching…')}}</p>
-      <p v-if="failed" role="alert">{{failed}}</p>
-      <p v-if="matches && !matches.length" role="status">{{t('当前图标库中没有匹配结果。','No match in this project’s icon library.')}}</p>
-      <div class="icons" v-if="matches?.length">
-        <button type="button" v-for="item in matches" :key="item.id" :data-icon-result="item.id" :aria-pressed="active===item.id" @click="active=item.id;copied='';failed=''">
-          <SpriteIcon v-if="!item.id.startsWith('custom:')" :sprite="sprite" :name="item.id" size="26"/>
-          <small v-else>{{t('本机 SVG · 仅名称','Local SVG · name only')}}</small>
-          <strong>{{item.id}}</strong>
-          <small>{{item.aliases?.join(' · ')}}</small>
-        </button>
-      </div>
-      <section v-if="selected" class="icon-detail">
-        <div class="bar">
-          <code>{{selected.usage}}</code>
-          <UiButton variant="secondary" data-copy-icon @click="copy"><ToolIcon name="copy"/>{{copied===active?t('已复制','Copied'):t('复制调用代码','Copy snippet')}}</UiButton>
+    <IconCompareMatrix v-model="query" :ready="ready" @search="find">
+      <template v-if="ready" #actions>
+        <UiButton type="submit" :disabled="busy || !query.trim()">{{t('搜索项目图标','Search project')}}</UiButton>
+        <UiButton type="button" variant="secondary" :disabled="writing" data-import-svg :aria-expanded="importing" @click="importing=!importing">
+          <ToolIcon name="folder" />{{importing?t('收起并取消暂存','Close and cancel staging'):t('导入本地 SVG','Import local SVG')}}
+        </UiButton>
+      </template>
+      <p v-if="!native">{{t('使用桌面应用访问本机图标索引和导入功能。','Use the desktop app for local icon search and import.')}}</p>
+      <p v-else-if="project?.readOnly">{{t('只读项目不能导入或插入图标。','A read-only project cannot import or insert icons.')}}</p><p v-else-if="!ready">
+        {{t('图标检索与导入使用当前项目的图标库。','Search and import use the active project’s icon library.')}}
+        <RouterLink to="/connect">{{t('打开项目','Open a project')}}</RouterLink>
+      </p>
+      <template v-else>
+        <div v-if="importing" class="icon-import"><SourceIntake scope="project" icons-only @admitted="admitted"/></div>
+        <p v-if="busy" role="status">{{t('搜索中…','Searching…')}}</p>
+        <p v-if="failed" role="alert">{{failed}}</p>
+        <p v-if="matches && !matches.length" role="status">{{t('当前图标库中没有匹配结果。','No match in this project’s icon library.')}}</p>
+        <div class="icons" v-if="matches?.length">
+          <button type="button" v-for="item in matches" :key="item.id" :data-icon-result="item.id" :aria-pressed="active===item.id" @click="active=item.id;copied='';failed=''">
+            <SpriteIcon v-if="!item.id.startsWith('custom:')" :sprite="sprite" :name="item.id" size="26"/>
+            <small v-else>{{t('本机 SVG · 仅名称','Local SVG · name only')}}</small>
+            <strong>{{item.id}}</strong>
+            <small>{{item.aliases?.join(' · ')}}</small>
+          </button>
         </div>
-        <label>{{t('目标页面','Page')}}
-          <select v-model="pageId" :disabled="writing" aria-describedby="icon-target-path">
-            <option v-for="entry in project?.pages" :key="entry.id" :value="entry.id">{{targetLabel(entry)}}</option>
-          </select>
-        </label>
-        <p id="icon-target-path" role="status">{{selectedPage?.view || selectedPage?.id}}</p>
-        <label>{{t('区块','Section')}}
-          <select v-model="slot" data-icon-slot :disabled="!slots.length || writing">
-            <option value="" disabled>{{t('选择要放置图标的区块','Choose a section')}}</option>
-            <option v-for="entry in slots" :key="entry" :value="entry">{{entry}}</option>
-          </select>
-        </label>
-        <p v-if="context && !context.complete">{{t('仅列出当前上下文中的区块。','Showing only sections in the current page context.')}}</p>
-        <p>{{t('替换所选区块的前置图标。只修改草稿，审阅同步后才写入项目。','Replaces the section’s leading icon in a draft. Only an approved sync writes to the project.')}}</p>
-        <UiButton data-insert-icon :disabled="!slot || writing" @click="insert">{{t('插入编排草稿','Insert into draft')}} · {{selectedPage?.id}}</UiButton>
-      </section>
-    </template>
-    <details class="public-browser" :open="!ready" data-public-icons>
-      <summary>{{t('浏览随附图标','Browse bundled icons')}} · 240</summary>
-      <IconCompareMatrix/>
-    </details>
+        <section v-if="selected" class="icon-detail">
+          <div class="bar">
+            <code>{{selected.usage}}</code>
+            <UiButton variant="secondary" data-copy-icon @click="copy"><ToolIcon name="copy"/>{{copied===active?t('已复制','Copied'):t('复制调用代码','Copy snippet')}}</UiButton>
+          </div>
+          <label>{{t('目标页面','Page')}}
+            <select v-model="pageId" :disabled="writing" aria-describedby="icon-target-path">
+              <option v-for="entry in project?.pages" :key="entry.id" :value="entry.id">{{targetLabel(entry)}}</option>
+            </select>
+          </label>
+          <p id="icon-target-path" role="status">{{selectedPage?.view || selectedPage?.id}}</p>
+          <label>{{t('区块','Section')}}
+            <select v-model="slot" data-icon-slot :disabled="!slots.length || writing">
+              <option value="" disabled>{{t('选择要放置图标的区块','Choose a section')}}</option>
+              <option v-for="entry in slots" :key="entry" :value="entry">{{entry}}</option>
+            </select>
+          </label>
+          <p v-if="context && !context.complete">{{t('仅列出当前上下文中的区块。','Showing only sections in the current page context.')}}</p>
+          <p>{{t('替换所选区块的前置图标。只修改草稿，审阅同步后才写入项目。','Replaces the section’s leading icon in a draft. Only an approved sync writes to the project.')}}</p>
+          <UiButton data-insert-icon :disabled="!slot || writing" @click="insert">{{t('插入编排草稿','Insert into draft')}} · {{selectedPage?.id}}</UiButton>
+        </section>
+      </template>
+    </IconCompareMatrix>
   </section>
 </template>
 <style scoped>
-.public-browser summary { font-weight:600 }
-.public-browser { min-width:0 }
-.icon-lab,.icon-detail { display:grid; gap:.875rem; min-width:0; max-width:62rem }
+.icon-lab,.icon-detail { display:grid; grid-template-columns:minmax(0,1fr); gap:.875rem; min-width:0 }
 .icon-lab p { margin:0; color:var(--ui-text-secondary); font-size:.875rem }
 .icon-lab p[role=alert] { color:var(--ui-danger) }
-.icon-lab form { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem }
-.icon-lab input { flex:1 1 15rem }
-.icon-lab :is(input,select) { min-height:2.4rem; padding:.45rem .75rem; border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius); background:var(--ui-bg-surface) }
-.icons { display:grid; gap:.625rem; grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr)) }
+.icon-lab select { min-height:2.4rem; padding:.45rem .75rem; border:1px solid var(--ui-border-default); border-radius:var(--ui-control-radius); background:var(--ui-bg-surface) }
+.icons { display:grid; gap:.625rem; grid-template-columns:repeat(auto-fill,minmax(min(10rem,100%),1fr)) }
 .icons button { display:grid; justify-items:start; gap:.35rem; min-width:0; overflow-wrap:anywhere; text-align:left; padding:.9rem; border:1px solid var(--ui-border-subtle); background:var(--ui-bg-surface); border-radius:.5rem }
 .icons button[aria-pressed=true] { border:2px solid var(--ui-brand); background:var(--accent-wash); color:var(--ui-text-primary) }
 .icon-detail,.icon-import { padding-block:1rem; border-block:1px solid var(--rule); max-width:42rem }

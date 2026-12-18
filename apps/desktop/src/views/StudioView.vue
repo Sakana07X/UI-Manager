@@ -61,10 +61,11 @@ watch([visible,current,context],async ([shown,id,info],_,cleanup)=>{
   if(!result.cursor)counts.value=openCounts(result.items)
 },{immediate:true})
 const area=ref<HTMLElement>()
+const main=()=>area.value?.closest('main')
 const columns=()=>Array.from(area.value?.querySelectorAll<HTMLElement>('.ui-block') ?? [])
 let position:{top:number;page:string;draftPage:string;offsets:number[]}|undefined
 onBeforeRouteLeave(to=>{
-  position=to.name==='review' ? {top:window.scrollY,page:pageId.value,draftPage:current.value,offsets:columns().map(el=>el.scrollTop)} : undefined
+  position=to.name==='review' ? {top:main()?.scrollTop ?? 0,page:pageId.value,draftPage:current.value,offsets:columns().map(el=>el.scrollTop)} : undefined
 })
 onActivated(()=>{
   visible.value=true
@@ -75,7 +76,7 @@ onActivated(()=>{
   if(draft.value?.pages.some(item=>item.id===draftPage))current.value=draftPage
   requestAnimationFrame(()=>{
     if(!area.value?.isConnected)return
-    window.scrollTo({top,behavior:'instant'})
+    main()?.scrollTo({top,behavior:'instant'})
     columns().forEach((el,i)=>{el.scrollTop=saved.offsets[i] ?? 0})
   })
 })

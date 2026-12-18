@@ -25,8 +25,12 @@
   --ease-spring: cubic-bezier(.34, 1.45, .64, 1);
   --ease: var(--motion-fast) var(--ease-out-expo);
   accent-color: var(--ink);
-  scroll-padding-block-start: calc(var(--bar-height) + .75rem);
 }
+html, body {
+  block-size: 100%;
+  overflow: hidden;
+}
+body > [data-kit-toast] { position: fixed; inset-block-start: 0 }
 :root[data-theme="dark"] {
   --surface-rim: inset 0 1px 0 color-mix(in oklab, var(--ui-text-primary) 6%, transparent);
   --surface-glass: color-mix(in oklab, var(--paper) 86%, transparent);
@@ -39,15 +43,37 @@
 
 @media (forced-colors: none) {
   :root[data-ink="swiss-ink"] {
-    --ink: var(--ui-text-primary);
-    --accent-wash: var(--ui-bg-subtle);
+    --ui-brand: #18181B;
+    --ui-brand-hover: #27272A;
+    --ui-brand-subtle: #EBECEF;
+    --ui-border-strong: #18181B;
+    --ui-text-inverse: #FFFFFF;
+    --ink: var(--ui-brand);
+    --accent-wash: var(--ui-brand-subtle);
     --ui-control-radius: .375rem;
+  }
+  :root[data-theme="dark"][data-ink="swiss-ink"] {
+    --ui-brand: #F4F4F5;
+    --ui-brand-hover: #E4E4E7;
+    --ui-brand-subtle: #27272A;
+    --ui-border-strong: #F4F4F5;
+    --ui-text-inverse: #09090B;
   }
 }
 
 @media (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root { scrollbar-color: var(--ui-border-default) transparent }
-  :where(html, .workspace-rail, .options, .setup-list ul, .results, dialog, pre) { scrollbar-width: thin }
+  @supports not selector(::-webkit-scrollbar) {
+    .ui-shell * { scrollbar-width: thin }
+  }
+  .ui-shell ::-webkit-scrollbar { width: 6px; height: 6px }
+  .ui-shell ::-webkit-scrollbar-track { background: transparent }
+  .ui-shell ::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ui-text-primary) 28%, transparent);
+  }
+  .ui-shell ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--ui-text-primary) 48%, transparent);
+  }
 }
 @media (prefers-contrast: more) {
   :root { --rule: var(--ui-border-default) }

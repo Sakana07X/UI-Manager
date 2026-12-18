@@ -9,7 +9,9 @@ import type { DesignKitApi } from '../kit/types'
 
 const kit = inject<DesignKitApi>('design-kit-api')!
 const { copy, copied, fallback, reset } = useCopy()
-const query = ref('')
+defineProps<{ready:boolean}>()
+defineEmits<{search:[]}>()
+const query = defineModel<string>({required:true})
 const prefix = ref('')
 const matrix = ref(false)
 const size = ref(24)
@@ -45,7 +47,17 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="browser">
+  <div class="browser" data-public-icons>
+    <form class="controls" role="search" @submit.prevent="$emit('search')">
+      <input v-model="query" data-public-icon-query :data-icon-query="ready || undefined" type="search" maxlength="96" :spellcheck="false"
+        :aria-label="t('按中英文或图标 ID 搜索','Search by alias or icon ID')" :placeholder="t('搜索图标 · 设置 / settings','Find icons or IDs')">
+      <select v-model="prefix" :aria-label="t('图标来源','Icon source')">
+        <option value="">{{ t('全部来源','All sources') }}</option>
+        <option v-for="(pack,i) in packs" :key="pack" :value="pack">{{ columns[i] }}</option>
+      </select>
+      <slot name="actions"/>
+    </form>
+    <slot/>
     <div class="controls">
       <div class="switch">
         <button type="button" data-icon-view="grid" :aria-pressed="!matrix" @click="matrix=false">
@@ -60,16 +72,9 @@ const rows = computed(() => {
           :aria-pressed="size===n" @click="size=n">{{ n }}px</button>
       </div>
     </div>
-    <div class="controls" role="search">
-      <input v-model="query" data-public-icon-query type="search" :spellcheck="false"
-        :aria-label="t('按中英文或图标 ID 搜索','Search by alias or icon ID')" :placeholder="t('搜索 · 设置 / settings','Find icons or IDs')">
-      <select v-model="prefix" :aria-label="t('图标来源','Icon source')">
-        <option value="">{{ t('全部来源','All sources') }}</option>
-        <option v-for="(pack,i) in packs" :key="pack" :value="pack">{{ columns[i] }}</option>
-      </select>
-    </div>
-    <p v-if="matches.length">{{ t('点击图标复制 ID，点击 Vue 复制调用代码。插入页面请使用项目检索。',
-      'Click an icon to copy its ID or Vue for code. Use project search to insert it.') }}</p>
+    <p v-if="matches.length">{{ t('点击图标复制 ID，点击 Vue 复制调用代码。','Click an icon to copy its ID or Vue for code.') }}
+      <span v-if="ready">{{ t('搜索项目图标后可插入草稿。','Search the project to insert an icon into a draft.') }}</span>
+    </p>
     <p v-else role="status">{{ t('无匹配图标','No icons found') }}</p>
     <div v-if="matrix && matches.length" class="columns" :class="{ single:prefix }">
       <span>{{ t('概念','Concept') }}</span>
@@ -102,9 +107,9 @@ const rows = computed(() => {
 </template>
 
 <style scoped>
-.browser { container-type:inline-size; margin-block:1rem; font-size:.875rem }
+.browser { container-type:inline-size; min-width:0; font-size:.875rem }
 .controls,.switch,.tools { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem }
-.controls { justify-content:space-between; margin-bottom:.75rem }
+.controls { justify-content:space-between; margin-block:.75rem }
 .switch { background:var(--wash); border-radius:var(--ui-control-radius); padding:.25rem; gap:.15rem }
 button,input,select { border-radius:var(--ui-control-radius); padding:.45rem .65rem; min-width:0; color:inherit; font:inherit }
 button { min-height:2.1rem; overflow-wrap:anywhere; border:0; background:transparent; cursor:pointer }
@@ -137,6 +142,6 @@ pre { font-size:.8rem; white-space:pre-wrap; user-select:all }
   .switch { flex:1 1 100%; font-size:.8rem }
   .switch button { flex:auto; padding-inline:.3rem }
 }
-.single { grid-template-columns:6rem minmax(0,14rem) }
+.single { grid-template-columns:6rem minmax(0,1fr) }
 .single h3 { grid-column:1 }
 </style>

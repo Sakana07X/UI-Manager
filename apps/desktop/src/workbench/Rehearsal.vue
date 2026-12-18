@@ -8,7 +8,7 @@ import CanvasWireframe from './CanvasWireframe.vue'
 
 const { t } = useStudioLanguage()
 const props = defineProps<{
-  planning:boolean; imported:boolean; view?:string
+  planning:boolean; imported:boolean
   notes?:ReviewNotes; width:number; guides:boolean; shell:boolean
   draft?:Draft; page:Page; project?:DocumentState; colors?:Record<string,string>; canvasTheme:'dark'|'light'; active:string
 }>()
@@ -82,11 +82,10 @@ function span(row:Row,i:number) {
           <span v-else>{{project?.projectName ?? workspace?.name}}</span>{{page.title}}
         </header>
         <div class="body">
-          <nav v-if="shell && width>=640" class="nav" aria-labelledby="nearby-pages">
-            <span id="nearby-pages">{{t('相邻页示意','Nearby pages preview')}}</span>
-            <button v-for="item in navigation" :key="item.id" type="button" :disabled="notes?.queue.busy" :aria-current="item.id===page.id?'page':undefined"
-              :title="item.title" @click="emit('navigate',item.id)">{{item.title}}</button>
-          </nav>
+          <div v-if="shell && width>=640" class="nav" aria-hidden="true">
+            <span>{{t('相邻页示意','Nearby pages preview')}}</span>
+            <span v-for="item in navigation" :key="item.id" :class="{current:item.id===page.id}"></span>
+          </div>
           <div class="layout">
             <div v-if="guides" class="guides" data-grid-guides aria-hidden="true"><i v-for="n in 12" :key="n"/></div>
             <div v-for="row in Object.values(page.regions).flat()" :key="row.blocks[0]!.id"
@@ -95,7 +94,7 @@ function span(row:Row,i:number) {
                 :aria-label="caption(block)"
                 :style="{gridColumn:tracks(row)?'auto':'span '+span(row,i)}" :aria-pressed="active===block.id" @click="emit('edit',block.id)">
                 <CanvasWireframe :block="block" :summary="source.get(block.id)"
-                  :size="(tracks(row) && row.columns?.[i]?.replace('minmax(0,1fr)','1fr')) || span(row,i)+'/12'" :planning="planning" :imported="imported" :view="view"
+                  :size="(tracks(row) && row.columns?.[i]?.replace('minmax(0,1fr)','1fr')) || span(row,i)+'/12'" :planning="planning" :imported="imported"
                   :count="notes?.counts.get(block.id)" :draft="notes?.targets.drafts?.has(block.id)"/>
               </button>
             </div>
@@ -104,15 +103,14 @@ function span(row:Row,i:number) {
         <div v-if="overlays.length" class="studio-line overlays">
           <span v-for="o in overlays" :key="o.id" :class="{linked:o.triggers.some(b=>b.id===active)}">
             <button type="button" :disabled="notes?.queue.busy" :data-canvas-block="o.id" :aria-pressed="active===o.id" @click="emit('edit',o.id)">
-              {{t('浮层','Overlay')}} · {{o.id}} {{notes?.counts.get(o.id)}}
+              {{t('浮层','Overlay')}} · {{blockTitle(o)}} {{notes?.counts.get(o.id)}}
             </button>
 
-            <button v-for="b in o.triggers" :key="b.id" type="button" :disabled="notes?.queue.busy" @click="emit('edit',b.id)">← #{{b.id}}</button>
+            <button v-for="b in o.triggers" :key="b.id" type="button" :disabled="notes?.queue.busy" @click="emit('edit',b.id)">← {{blockTitle(b,source.get(b.id))}}</button>
           </span>
         </div>
       </div>
     </div>
-    <code v-if="view && !imported" class="view">{{view}}</code>
     <div class="studio-line pager">
       <button type="button" :disabled="notes?.queue.busy || index<=0" :aria-label="t('上一页','Previous page')" @click="emit('navigate',pages[index-1]!.id)">←</button>
       <output>{{page.title}} · {{index+1}} / {{pages.length}}</output>
@@ -145,9 +143,8 @@ header span {color:var(--ui-text-secondary); font-size:.9em}
 .body {display:flex}
 .nav {display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:.45em; inline-size:18%; border-inline-end:1px solid var(--ui-border-subtle)}
 .nav span {font-size:.85em; text-align:center; color:var(--ui-text-secondary)}
-.nav button {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:.25em; font-size:.85em; background:transparent; border-color:transparent}
-.nav button[aria-current] {background:var(--ui-brand-subtle); color:var(--ui-brand)}
-.view {font-size:var(--ui-caption); color:var(--ui-text-secondary)}
+.nav span + span {height:.65em;margin-block:.35em;border-radius:.25em;background:var(--ui-bg-subtle)}
+.nav .current {background:var(--ui-border-default)}
 .overlays {padding:var(--space); font-size:.9em}
 .overlays span {padding:.3em; border:1px solid var(--ui-border-default); border-radius:.4em}
 .overlays button {background:var(--ui-bg-surface); padding:.25em; margin-inline-start:.25em}

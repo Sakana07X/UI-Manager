@@ -1,24 +1,30 @@
 .ui-shell {
-  --rail: 220px;
-  display: grid;
+  --rail: 220px; display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  align-items: start;
+  grid-template-rows: var(--bar-height) minmax(0, 1fr);
+  align-items: stretch;
+  block-size: 100vh;
+  block-size: 100dvh;
+  min-block-size: 0;
+  overflow: hidden;
 }
 .ui-shell.compact { --rail: 56px }
-.ui-shell > main { min-inline-size: 0; padding: 1.5rem var(--gutter) }
+.ui-shell > main {
+  block-size: 100%; min-block-size: 0; min-inline-size: 0;
+  position: relative;
+  overflow: hidden auto; overscroll-behavior: contain;
+  padding: 1.5rem var(--gutter); scroll-padding-block-start: .75rem;
+}
+body:has(#app-splash) .ui-shell > main { overflow: hidden }
+.ui-shell > main .results { inset-block-start: .5rem }
 .route-surface { inline-size:100%; max-inline-size:none; margin-inline:auto }
 .route-surface:is([data-view=connect],[data-view=agent],[data-view=settings]) { max-inline-size:96rem }
 .route-surface[data-view=sources] { display:flex; flex-direction:column }
 .route-surface[data-view=sources] > :not([data-page]) { flex:none }
 
-.workspace-bar, #primary-rail {
-  position: sticky;
-  background: var(--paper);
-}
+.workspace-bar, #primary-rail { background: var(--paper) }
 .workspace-bar {
   grid-column: 1 / -1;
-  inset-block-start: 0;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -103,9 +109,9 @@
   color: var(--ui-text-primary);
   background: var(--wash);
 }
-#primary-rail { inset-block-start:var(--bar-height); min-inline-size:0 }
+#primary-rail { min-inline-size:0 }
 .workspace-rail {
-  block-size: calc(100dvh - var(--bar-height));
+  block-size: 100%; overscroll-behavior: contain;
   border-inline-end: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
@@ -162,7 +168,7 @@
 }
 .window-alert {
   position: sticky;
-  inset-block-start: calc(var(--bar-height) + .5rem);
+  inset-block-start: 0;
   z-index: 4;
   display: flex;
   align-items: center;
@@ -186,6 +192,7 @@
 }
 
 @media (min-width: 801px) {
+  #primary-rail { block-size: 100%; min-block-size: 0; overflow: hidden }
   .workspace-rail { min-inline-size: 0; overflow-x: hidden }
   .brand strong, .rail-label { white-space: nowrap; overflow: hidden }
   .compact .brand, .compact .workspace-rail :is(button, a) { justify-content: center; padding-inline: 0 }
@@ -202,12 +209,11 @@
   .workspace-tools > button { display: none }
 }
 @media (max-width: 800px) {
-  .ui-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr }
+  .ui-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--bar-height) auto minmax(0, 1fr) }
   .ui-shell > main { padding: 1rem }
   .workspace-bar .rail-toggle { display: none }
   .brand { flex-basis: auto; padding-inline: .5rem .875rem }
   .workspace-id { padding-inline: .5rem }
-  #primary-rail { position:static }
   .workspace-rail {
     block-size: auto;
     display:grid;
@@ -283,13 +289,12 @@
 
 @media (min-width:1024px) {
   .ui-shell > main:has(.studio [data-layout-mode=workbench]) {
-    block-size:calc(100dvh - var(--bar-height));
+    overflow:hidden;
     padding:.875rem 1rem;
   }
   .route-surface:has(.studio [data-layout-mode=workbench]), .studio:has([data-layout-mode=workbench]) {
     display:flex; flex-direction:column;
   }
-  .studio-top {max-block-size:40%; overflow:auto; scrollbar-width:thin; flex:none}
+  .studio-top {max-block-size:40%; overflow:auto; flex:none}
   .work-area {flex:1; min-block-size:0}
-  .work-area * {scrollbar-width:thin}
 }

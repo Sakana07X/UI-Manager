@@ -33,7 +33,7 @@ watch([()=>props.page.id,live],([,showLive],[,wasLive])=>{
   if(column)column.scrollTop=0
   if(wasLive && !showLive)void nextTick(()=>blueprint.value?.reveal(props.notes?.targets.target ?? props.active ?? ''))
 },{flush:'post'})
-const shell=ref(true)
+const shell=ref(false)
 const guides=ref(false)
 function select(id:string) {
   if(props.notes)return emit('annotate',id)
@@ -59,6 +59,11 @@ defineExpose({select:selectOutline})
       <button type="button" data-stage="live" :aria-pressed="live && eligible" :disabled="!eligible"
         @click="live=true">{{t('本机实景','Live preview')}}</button>
     </div>
+    <p v-if="!live || !eligible" class="stage-hint">
+      {{notes ? t('结构蓝图展示静态布局，不运行应用代码。','The blueprint shows the layout without running app code.')
+        : t('结构蓝图可编排网格与区块，不运行应用代码。','Arrange grids and blocks without running app code.')}}
+      <button v-if="eligible" type="button" @click="live=true">{{t('切换到本机实景，连接运行中的页面 →','Open live preview to connect a running page →')}}</button>
+    </p>
     <div class="studio-line options-line">
       <div class="segments" role="group" :aria-label="t('视口宽度','Viewport width')">
         <button v-for="[id,size,label] in devices" :key="id" type="button" :data-viewport="size"
@@ -91,7 +96,7 @@ defineExpose({select:selectOutline})
     <ProjectPreview v-if="eligible && (live || link)" v-show="live" :compact="!notes" :viewport="viewport" :slots="targets"
       :editing="writing || !!notes?.targets.message || !!notes?.queue.busy" @select="select"/>
     <Rehearsal ref="blueprint" v-if="!live || !eligible" :page="page" :draft="draft" :project="project" :colors="colors" :canvas-theme="canvasTheme ?? (dark?'dark':'light')"
-      :planning="planning" :imported="singleImport" :view="project?.slotSummaries?.[page.id]?.view || (singleImport ? selectedPage?.view : undefined)"
+      :planning="planning" :imported="singleImport"
       :active="notes ? notes.targets.target ?? '' : active ?? ''" :notes="notes" :width="width" :shell="shell" :guides="guides"
       @edit="select" @navigate="emit('navigate',$event)"/>
     <code v-if="notes && expert && context">{{context.view}} · {{context.rev}}</code>
@@ -101,6 +106,8 @@ defineExpose({select:selectOutline})
 <style scoped>
 .segments {display:flex;flex-wrap:wrap;gap:.2rem;padding:.2rem;background:var(--wash);border-radius:var(--ui-control-radius)}
 .segments button {flex:auto;background:transparent;border-color:transparent;font-size:.9rem;font-weight:600}
+.stage-hint {font-size:var(--small);color:var(--ui-text-secondary);margin:0}
+.stage-hint button {color:var(--ui-brand);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:.2em}
 .options-line {gap:.35rem}
 .options-line button {font-size:var(--small);padding:.25rem .45rem;font-variant-numeric:tabular-nums}
 .options-line .segments {margin-inline-end:auto}

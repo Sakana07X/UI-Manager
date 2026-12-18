@@ -58,11 +58,12 @@ async function canvas(page) {
   assert.doesNotMatch(await diagnostics.innerText(),/#diagnostics|<Diagnostics \/>/)
   assert.ok((await diagnostics.locator('[data-miniature]').count())>0)
   assert.equal(await page.locator('.studio-canvas').getAttribute('data-viewport-width'),'1280')
-  assert.match(await page.locator('.studio-panel .view').innerText(),/src\/views\/ConnectView.vue/)
+  assert.match(await page.locator('[data-current-view]').innerText(),/src\/views\/ConnectView.vue/)
   const shell=page.locator('[data-toggle-shell]')
+  assert.equal(await shell.getAttribute('aria-pressed'),'false')
+  assert.equal(await page.locator('[data-app-shell],.studio-canvas .nav').count(),0)
   await shell.click()
-  assert.equal(await page.locator('[data-app-shell]').count(),0)
-  await shell.click()
+  assert.equal(await page.locator('[data-app-shell]').count(),1)
   const grid=page.locator('[data-toggle-grid]')
   assert.equal(await grid.getAttribute('aria-pressed'),'false')
   await grid.click()
@@ -77,6 +78,8 @@ async function canvas(page) {
     if(size===1280)await desktopColumns(page)
     assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight))
   }
+  await shell.click()
+  assert.equal(await page.locator('[data-app-shell]').count(),0)
   await page.locator('[data-canvas-block=activity]').click()
   assert.ok(await page.locator('[data-edit-block=activity]').evaluate(el=>el===document.activeElement))
   assert.equal(await page.locator('[data-slot=stage] :is([data-grid-choice],[data-move],[data-developer])').count(),0)
@@ -113,7 +116,8 @@ async function canvas(page) {
 }
 
 async function desktopColumns(page) {
-  const nav=page.locator('.studio-canvas').getByRole('navigation',{name:'相邻页示意'})
+  const nav=page.locator('.studio-canvas .nav[aria-hidden=true]')
+  assert.equal(await nav.locator('button,a,[tabindex]').count(),0)
   assert.match(await nav.innerText(),/相邻页示意/)
   assert.match(await page.locator('[data-canvas-block=activity]').innerText(),/12\/12/)
   await page.locator('.pager button').last().click()
@@ -563,7 +567,8 @@ async function importedPages(browser,url,doc,width,lang) {
 async function importedCanvas(page) {
   const content=page.locator('[data-canvas-block=content]')
   assert.equal(await content.locator('.action').innerText(),'refresh')
-  assert.match(await content.innerText(),/src\/views\/admin\/area-30\/index.vue/)
+  assert.equal(await content.locator('code').count(),0)
+  assert.match(await page.locator('[data-current-view]').innerText(),/src\/views\/admin\/area-30\/index.vue/)
   assert.match(await content.innerText(),/暂无源码摘要|Source summary unavailable/)
   await content.click()
   const label=page.locator('[data-block-label]')

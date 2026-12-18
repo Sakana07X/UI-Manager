@@ -16,6 +16,7 @@ const theme=defineModel<'host'|'light'|'dark'>('theme',{required:true})
 const seeds=defineModel<string>('seeds',{required:true})
 
 const panel=ref<'block'|'theme'|'proposal'>('block')
+const summary=computed(()=>props.project.slotSummaries?.[props.page.id]?.slots[active.value])
 const root=ref<HTMLElement>()
 const tabs=computed(()=>({block:t('区块','Block'),theme:t('主题','Theme'),proposal:t('方案','Proposal')}))
 function reveal(selector:string) {
@@ -55,6 +56,13 @@ const choices=(labels:Record<string,string>)=>Object.entries(labels).map(([value
     </UiToolbar>
     <LayoutEditor v-show="panel==='block'" v-model:active="active" :page="page" :project="project" :draft="draft"
       :busy="busy" @select="select" @status="emit('status',$event)"/>
+    <Teleport v-if="expert && summary" :key="active" defer to=".inspector [data-developer]">
+      <div class="source-details">
+        <p v-if="summary.components.length">{{t('组件','Components')}} <code v-for="item in summary.components" :key="item">&lt;{{item}} /&gt;</code></p>
+        <p v-if="summary.controls.length">{{t('控件','Controls')}} <code>{{summary.controls.join(' · ')}}</code></p>
+        <p v-if="summary.headings.length">{{t('标题','Headings')}} {{summary.headings.join(' · ')}}</p>
+      </div>
+    </Teleport>
     <div v-show="panel==='proposal'"><slot name="proposal"/></div>
     <UiCard v-show="panel==='theme'" class="studio-panel studio-properties">
       <h2>{{ t('全局主题','Project theme') }}</h2>
@@ -97,7 +105,8 @@ const choices=(labels:Record<string,string>)=>Object.entries(labels).map(([value
 </template>
 
 <style scoped>
-.inspector {scroll-margin-block-start:var(--bar-height);min-inline-size:0}
+.inspector {scroll-margin-block-start:.75rem;min-inline-size:0}
+.source-details code {display:inline-block;margin-inline-end:.4rem;color:var(--ui-text-primary)}
 .switcher {margin-bottom:.75rem}
 .switcher button {flex:1;padding:.375rem .5rem;font-size:.875rem;font-weight:600}
 .switcher [aria-pressed=true] {background:var(--ui-brand);color:var(--ui-text-inverse);border-color:transparent}
