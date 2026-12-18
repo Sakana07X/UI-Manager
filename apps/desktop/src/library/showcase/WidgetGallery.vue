@@ -5,7 +5,7 @@ import { lang, t } from '../../preferences'
 import { byId, licenseLink, sources } from '../../components/references'
 import ToolIcon from '../../components/ToolIcon.vue'
 import { injectPlayground } from '../playground/usePlayground'
-import { settings } from '../playground/settings'
+import { settings, widgetConfig } from '../playground/settings'
 import PlayableWidget from '../playground/PlayableWidget.vue'
 
 const playground = injectPlayground()
@@ -52,7 +52,7 @@ const shown = computed(() => cards.filter(c => (!filter.value || filter.value===
     <div class="wall">
       <article v-for="{entry,origin,motion} in shown" :key="entry.id" :data-widget="entry.id">
         <div class="pad">
-          <PlayableWidget :config="{ ...motion, duration:playground.blocked.value?0:motion.duration, english:lang==='en' }" />
+          <PlayableWidget :config="widgetConfig(motion,playground.blocked.value?0:motion.duration,lang==='en')" />
         </div>
         <h3>{{ entry.title[lang] }}</h3>
         <div class="row">

@@ -36,7 +36,7 @@ const selection = useSelection()
     <PatternGallery :selection="selection" />
   </template>
   <BuiltinGallery v-else-if="section==='builtin'" :selection="selection" />
-  <InteractivePilots v-else-if="section==='templates'" />
+  <InteractivePilots v-else-if="section==='templates'" :disabled="disabled" />
   <template v-else>
     <MotionCompare :disabled="disabled" :initial="combo?'':initial" @back="emit('back')" />
     <MotionDirectory :selection="selection" />

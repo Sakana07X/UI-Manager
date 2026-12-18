@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, inject, nextTick, provide, ref } from 'vue'
 import { UiButton, UiToolbar } from '@ui-manager/components'
-import { project, context } from '../host'
+import { project } from '../host'
 import { t, lang } from '../preferences'
 import LibraryLayout from '../ui-gen/library.layout.vue'
 import { usePlayground } from '../library/playground/usePlayground'
@@ -85,7 +85,7 @@ async function returnToReference() {
     <template #knowledge-library>
       <section class="library" aria-labelledby="library-title">
         <ComponentHub v-if="panel==='components'" :key="initial" :initial="initial"
-          :disabled="context?.motion==='none'" @back="returnToReference" />
+          :disabled="playground.disabled.value" @back="returnToReference" />
         <IconLab v-else-if="panel==='icons'" />
         <PrivateLibraryPanel v-else-if="panel==='private'" :key="project?.id" @open="openPrivate?.()" />
         <VisualCatalog v-else-if="panel==='visuals'" @browse="browse" />
@@ -103,7 +103,7 @@ async function returnToReference() {
       </section>
     </template>
   </LibraryLayout>
-  <LivePlaygroundDrawer v-if="playground.spec.value" :key="playground.spec.value.entry.id" />
+  <LivePlaygroundDrawer v-if="playground.spec.value" :spec="playground.spec.value" />
 </template>
 
 <style scoped>

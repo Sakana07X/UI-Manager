@@ -14,14 +14,18 @@ export function materialTokens({blur,radius,opacity}:Material) {
   return { '--blur':blur+'px', '--radius':radius+'px', '--opacity':opacity+'%' }
 }
 
-export function materialCss(settings:Material) {
-  const tokens = Object.entries(materialTokens(settings)).map(([key,value]) => key+': '+value+';').join(' ')
-  return `.material { ${tokens}
-  border-radius: var(--radius); background: var(--ui-bg-surface,Canvas); color: var(--ui-text-primary,CanvasText);
+function declarations(tokens:Record<string,string|number>) {
+  return Object.entries(tokens).map(([key,value]) => key+': '+value+';').join(' ')
+}
+
+export function materialCss(settings:Material, board='light') {
+  return `.material { ${declarations(materialTokens(settings))}
+  color-scheme: ${board==='dark'?'dark':'light'};
+  border-radius: var(--radius); background: Canvas; color: CanvasText;
 }
 @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
 @supports (backdrop-filter: blur(1px)) {
-  .material.glass { backdrop-filter: blur(var(--blur)); background: color-mix(in srgb,var(--ui-bg-surface,Canvas) var(--opacity),transparent); }
+  .material.glass { backdrop-filter: blur(var(--blur)); background: color-mix(in srgb,Canvas var(--opacity),transparent); }
 }
 }`
 }
@@ -54,3 +58,39 @@ export function settings(entry:Entry, widget:boolean) {
   return { kind, duration:Math.max(40,Math.min(600,ms)), easing, amount:kind==='press'?5:12 }
 }
 export type Settings = ReturnType<typeof settings>
+
+export function widgetConfig({kind,amount,easing}:Settings, duration:number, english:boolean) {
+  const variables = {
+    '--scale':1+amount/200, '--dim':.9-amount/100,
+    '--time':duration+'ms', '--amount':amount+'px',
+    '--curve':easing==='none'?'linear':easing,
+  }
+  return { kind, duration, english, variables }
+}
+
+type Origin = { name:string; version:string; license:string }
+function exportsFor(origin:Origin, tokens:string, css:string, vue:string) {
+  const safe = (s:string) => /^[\p{L}\p{N} .’'-]{1,96}$/u.test(s) && !s.includes('--') ? s : '—'
+  const credit = 'Local demo by UI-Manager · Upstream reference: ' +
+    [origin.name,origin.version,origin.license].map(safe).join(' · ')
+  return { tokens, css:`/* ${credit} */\n${css}`, vue:`<!-- ${credit} -->\n${vue}` }
+}
+
+export function motionExport(origin:Origin, config:ReturnType<typeof widgetConfig>, source:string, styles:string) {
+  const tokens = `.playable { ${declarations(config.variables)} }`
+  const data = JSON.stringify(config).replaceAll('<','\\u003c')
+  const vue = source.replace('defineProps<{ config:Config }>()',() => `{ config: ${data} as Config }`)
+    .replace('<style scoped src="./index.css"></style>',() => `<style scoped>\n${styles}\n</style>`)
+  return exportsFor(origin,tokens,tokens+'\n'+styles,vue)
+}
+
+export function materialExport(origin:Origin, material:Material, board:string) {
+  const css = materialCss(material,board)
+  return exportsFor(origin,css,css,`<template>
+  <div class="material glass"><slot>Glass</slot></div>
+  <div class="material">Solid</div>
+</template>
+<style scoped>
+${css}
+</style>`)
+}

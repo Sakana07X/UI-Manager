@@ -6,7 +6,9 @@ import { t } from '../../preferences'
 const media = window.matchMedia('(prefers-reduced-motion: reduce)')
 const system = ref(media.matches)
 const manual = ref(false)
-const reduced = computed(() => system.value || manual.value)
+const props = defineProps<{ disabled:boolean }>()
+const blocked = computed(() => system.value || props.disabled)
+const reduced = computed(() => blocked.value || manual.value)
 const target = ref(50)
 const value = ref(target.value)
 let frame = 0
@@ -48,10 +50,11 @@ watch([target, reduced], ([end, instant]) => {
       :variant="target===level ? 'primary' : 'secondary'" @click="target=level">{{ level }}%</UiButton>
   </UiToolbar>
   <label>
-    <input v-model="manual" type="checkbox" data-pilot-reduce>
+    <input :checked="reduced" :disabled="blocked" @change="manual=!manual" type="checkbox" data-pilot-reduce>
     {{ t('减弱动效','Reduce motion') }}
   </label>
   <p v-if="system">{{ t('系统已启用减弱动效，数值将直接到达目标。','System reduced motion is on. Values change instantly.') }}</p>
+  <p v-else-if="disabled">{{ t('当前项目未启用动效，数值将直接到达目标。','Project motion is off. Values change instantly.') }}</p>
   <p v-else>{{ t('连续选择不同目标，比较平滑转向和直接跳转。','Choose targets in quick succession to compare a smooth change of direction with an instant update.') }}</p>
 </template>
 

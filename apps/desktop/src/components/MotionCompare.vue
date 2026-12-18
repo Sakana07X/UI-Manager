@@ -32,9 +32,9 @@ const shown=computed(()=>{
 })
 const media=window.matchMedia('(prefers-reduced-motion: reduce)')
 const reduced=ref(media.matches)
-const enabled=ref(!reduced.value && !props.disabled)
+const optedOut=ref(reduced.value)
 const blocked=computed(()=>reduced.value || props.disabled)
-const playing=computed(()=>enabled.value && !blocked.value)
+const playing=computed(()=>!optedOut.value && !blocked.value)
 const active=ref('')
 const on=ref(false)
 const chosen=ref<string[]>([])
@@ -67,7 +67,8 @@ onBeforeUnmount(()=>{
   media.removeEventListener('change',syncPreference)
   window.removeEventListener('blur',release)
 })
-watch(blocked,value=>{if(value) enabled.value=false;release()},{flush:'sync'})
+watch(reduced,value=>{if(value) optedOut.value=true},{flush:'sync'})
+watch(blocked,release,{flush:'sync'})
 const evidence=computed(()=>{
   const entries=[...selected.value.map(s=>s.entry), ...(chosen.value.includes(examples[1].id)?[cancel]:[]),guard]
   return entries.flatMap(entry=>{
@@ -104,8 +105,8 @@ async function copy(){
         <h2>{{ t('试一试交互反馈','Try the interactions') }}</h2>
         <p>{{ t('按上游参数演示，外观沿用工作台。只在这里预览，不修改项目。','Source parameters with workbench styling. Preview only; no project changes.') }}</p>
       </div>
-      <label><input type="checkbox" data-motion-enable v-model="enabled" :disabled="blocked" />
-        {{ reduced?t('系统已减少动态效果','Reduced motion is on'):disabled?t('项目已禁用动效','Project motion is off'):enabled?t('预览动效已开启','Motion on'):t('静态对照 · 启用动效','Static · Enable motion') }}
+      <label><input type="checkbox" data-motion-enable :checked="playing" :disabled="blocked" @change="optedOut=!optedOut" />
+        {{ reduced?t('系统已减少动态效果','Reduced motion is on'):disabled?t('当前项目未启用动效','Project motion is off'):playing?t('预览动效已开启','Motion on'):t('静态对照 · 启用动效','Static · Enable motion') }}
       </label>
     </div>
     <p v-if="!samples.length">{{ t('当前没有可核对的动效。','No verified motion examples.') }}</p>

@@ -1,5 +1,5 @@
 import { computed, inject, onScopeDispose, ref, shallowRef } from 'vue'
-import { context } from '../../host'
+import { context, project } from '../../host'
 import type { Spec } from './settings'
 
 export function usePlayground() {
@@ -9,10 +9,12 @@ export function usePlayground() {
   const sync = () => { reduced.value = media.matches }
   media.addEventListener('change',sync)
   onScopeDispose(() => media.removeEventListener('change',sync))
-  const blocked = computed(() => reduced.value || context.value?.motion==='none')
+  const disabled = computed(() => Boolean(project.value) &&
+    context.value?.motion!=='subtle' && context.value?.motion!=='expressive')
+  const blocked = computed(() => reduced.value || disabled.value)
   function open(next:Spec) { spec.value = next }
   function close() { spec.value = undefined }
-  return { spec, open, close, blocked, reduced }
+  return { spec, open, close, disabled, blocked, reduced }
 }
 
 export function injectPlayground() {

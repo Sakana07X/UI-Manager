@@ -6,53 +6,39 @@ import { sources, licenseLink } from '../../components/references'
 import { useCopy, selection } from '../kit/useDesignKit'
 import type { DesignKitApi } from '../kit/types'
 import { injectPlayground } from './usePlayground'
-import { settings, materialCss, materialSettings, materialTokens } from './settings'
+import { settings, materialExport, motionExport, materialSettings, materialTokens, widgetConfig, type Spec } from './settings'
 import PlaygroundControls from './PlaygroundControls.vue'
 import PlayableWidget from './PlayableWidget.vue'
 import widgetSource from './PlayableWidget.vue?raw'
+import widgetCss from './index.css?raw'
 
-const widgetCss = widgetSource.split('<style scoped>')[1]!.split('<\/style>')[0]!
-
-const { spec, close, blocked, reduced } = injectPlayground()
-const current = spec.value!
-const { entry, kind } = current
-const origin = sources.get(entry.sourceId)!
+const { close, blocked, reduced } = injectPlayground()
+const props = defineProps<{ spec:Spec }>()
+const entry = computed(() => props.spec.entry)
+const kind = computed(() => props.spec.kind)
+const origin = computed(() => sources.get(entry.value.sourceId)!)
 const board = ref('light')
 const speed = ref('1')
 const still = ref(false)
-const motion = reactive(settings(entry,kind==='widget'))
-const material = reactive(materialSettings(current.kind==='material'?current:{}))
-const frozen = computed(() => blocked.value || still.value || motion.easing==='none')
-const duration = computed(() => frozen.value ? 0 : Math.round(motion.duration/Number(speed.value)))
-const config = computed(() => ({ ...motion, duration:duration.value, english:lang.value==='en' }))
-const tokens = computed(() => {
-  if (kind==='material') return materialCss(material)
-  const curve = motion.easing==='none' ? 'linear' : motion.easing
-  return `.playable { --time: ${duration.value}ms; --curve: ${curve}; --amount: ${motion.amount}px;
-  --scale: ${1+motion.amount/200}; --dim: ${.9-motion.amount/100}; }`
-})
-const css = computed(() => kind==='material'?tokens.value:tokens.value+'\n'+widgetCss)
-const vue = computed(() => {
-  if (kind==='material') return `<template>
-  <div class="material glass"><slot>Glass</slot></div>
-  <div class="material">Solid</div>
-</template>
-<style scoped>
-${css.value}
-<\/style>`
-  return widgetSource.replace('defineProps<{ config:Config }>()','{ config: '+JSON.stringify(config.value)+' as Config }')
-})
+const motion = computed(() => reactive(settings(entry.value,kind.value==='widget')))
+const material = computed(() => reactive(materialSettings(props.spec.kind==='material'?props.spec:{})))
+const frozen = computed(() => blocked.value || still.value || motion.value.easing==='none')
+const duration = computed(() => frozen.value ? 0 : Math.round(motion.value.duration/Number(speed.value)))
+const config = computed(() => widgetConfig(motion.value,duration.value,lang.value==='en'))
+const output = computed(() => kind.value==='material'
+  ? materialExport(origin.value,material.value,board.value)
+  : motionExport(origin.value,config.value,widgetSource,widgetCss))
 const kit = inject<DesignKitApi>('design-kit-api')!
 const rejected = ref(false)
 function toggleKit() {
-  const before = kit.has(entry.id)
-  kit.toggle(selection(entry,tokens.value))
-  rejected.value = before===kit.has(entry.id)
+  const before = kit.has(entry.value.id)
+  kit.toggle(selection(entry.value,output.value.tokens))
+  rejected.value = before===kit.has(entry.value.id)
 }
 const { copy, copied, fallback, reset } = useCopy()
 const manual = ref<HTMLElement>()
 watch(fallback, () => manual.value?.focus(), { flush:'post' })
-watch([vue,lang],reset,{ flush:'sync' })
+watch([output,lang],reset,{ flush:'sync' })
 </script>
 
 <template>
@@ -76,19 +62,19 @@ watch([vue,lang],reset,{ flush:'sync' })
       </div>
       <p v-if="kind!=='material'" role="status">
         {{ duration }} ms · {{ frozen?t('静态对照','Static'):motion.easing }}
-        <strong v-if="blocked">{{ reduced?t('系统已减弱动效','Reduced motion is on'):t('项目已禁用动效','Project motion is off') }}</strong>
+        <strong v-if="blocked">{{ reduced?t('系统已减弱动效','Reduced motion is on'):t('当前项目未启用动效','Project motion is off') }}</strong>
       </p>
-      <PlaygroundControls :kind="kind" :motion="motion" :material="material" />
+      <PlaygroundControls :key="entry.id+kind" :kind="kind" :motion="motion" :material="material" />
       <div class="row">
-        <UiButton data-copy-vue @click="copy(vue,'vue')">{{ t('复制 Vue 3','Copy Vue 3') }}</UiButton>
-        <UiButton data-copy-css variant="secondary" @click="copy(css,'css')">{{ t('复制 CSS','Copy CSS') }}</UiButton>
+        <UiButton data-copy-vue @click="copy(output.vue,'vue')">{{ t('复制 Vue 3','Copy Vue 3') }}</UiButton>
+        <UiButton data-copy-css variant="secondary" @click="copy(output.css,'css')">{{ t('复制 CSS','Copy CSS') }}</UiButton>
         <UiButton data-toggle-kit variant="quiet" :aria-pressed="kit.has(entry.id)" @click="toggleKit">
           {{ kit.has(entry.id)?t('移出灵感清单','Remove from kit'):t('加入灵感清单','Add to kit') }}
         </UiButton>
       </div>
       <p role="status" v-if="rejected">{{ t('未能更新，请检查选品托盘提示。','Check the kit tray for details on the failed update.') }}</p>
       <p role="status" v-if="copied || fallback">{{ copied?t('已复制 ','Copied ')+copied.toUpperCase():t('请手动复制下方代码','Copy the code below manually') }}</p>
-      <pre v-if="fallback" ref="manual" tabindex="0">{{ fallback==='css'?css:vue }}</pre>
+      <pre v-if="fallback" ref="manual" tabindex="0">{{ fallback==='css'?output.css:output.vue }}</pre>
       <details data-playground-origin>
         <summary>{{ origin.name }} · {{ origin.license }} · {{ t('署名与出处','Credits') }}</summary>
         <p>{{ origin.author }} · {{ origin.version }}</p>
@@ -112,11 +98,12 @@ watch([vue,lang],reset,{ flush:'sync' })
   border-radius:var(--ui-control-radius); border:1px solid var(--rule); overflow:clip;
 }
 [data-board-color=dark] { color-scheme:dark }
-.materials { display:flex; gap:.7rem; padding:1rem; background:linear-gradient(125deg,var(--ui-info-subtle),var(--ui-danger-subtle),var(--ui-warning-subtle)); border-radius:1rem }
-.materials strong { padding:1.7rem .9rem; border-radius:var(--radius); background:var(--ui-bg-surface); color:var(--ui-text-primary) }
+.materials { display:flex; gap:.7rem; padding:1rem; border-radius:1rem;
+  background:linear-gradient(125deg,color-mix(in srgb,Canvas 65%,var(--ui-brand)),color-mix(in srgb,Canvas 65%,var(--ui-danger)),color-mix(in srgb,Canvas 65%,var(--ui-warning))); }
+.materials strong { padding:1.7rem .9rem; border-radius:var(--radius); background:Canvas; color:CanvasText }
 @media (prefers-reduced-transparency:no-preference) and (forced-colors:none) {
 @supports (backdrop-filter:blur(1px)) {
-  .materials .glass { backdrop-filter:blur(var(--blur)); background:color-mix(in srgb,var(--ui-bg-surface) var(--opacity),transparent) }
+  .materials .glass { backdrop-filter:blur(var(--blur)); background:color-mix(in srgb,Canvas var(--opacity),transparent) }
 }
 }
 @media (max-width:639px) {

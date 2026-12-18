@@ -130,6 +130,7 @@
   "apps/desktop/src/library/playground/LivePlaygroundDrawer.vue",
   "apps/desktop/src/library/playground/PlayableWidget.vue",
   "apps/desktop/src/library/playground/PlaygroundControls.vue",
+  "apps/desktop/src/library/playground/index.css",
   "apps/desktop/src/library/playground/settings.ts",
   "apps/desktop/src/library/playground/usePlayground.ts",
   "apps/desktop/src/library/showcase/BuiltinCatalog.ts",

@@ -7,6 +7,7 @@ import SortableTable from './SortableTable.vue'
 import NumberTransition from './NumberTransition.vue'
 
 export type Sample = { id: string; name: string; screens: number; progress: number; note: string }
+defineProps<{ disabled:boolean }>()
 
 const pilots = [
   { id:'list', zh:'列表与详情', en:'List & detail', source:'Nuxt Dashboard' },
@@ -51,7 +52,7 @@ const rows = computed<Sample[]>(() => [
     </div>
     <ListDetail v-if="mode.id==='list'" :rows="rows" />
     <SortableTable v-else-if="mode.id==='table'" :rows="rows" />
-    <NumberTransition v-else />
+    <NumberTransition v-else :disabled="disabled" />
   </UiCard>
 </template>
 

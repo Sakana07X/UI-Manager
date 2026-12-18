@@ -11,6 +11,85 @@ const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFil
   join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe'),'/opt/google/chrome/chrome'].find(p=>p&&existsSync(p))
 assert(executablePath,'Use an installed browser; no download')
 const errors=[]
+
+function projectHost() {
+  let index=0
+  const project=()=>({id:String(index===3?2:index),name:'Demo '+index,target:'vue3',gate:'L2',revision:'r'+index,
+    ready:true,pages:[{id:'home',title:'Home',route:'/'}]})
+  window.__TAURI__={core:{invoke:async(name,args)=>{
+    if(name==='desktop_status')return {project:project(),appVersion:'test',updates:'unconfigured'}
+    if(name==='project_choose'){index++;return project()}
+    if(name!=='project_review'||args.op!=='context')throw Error('Unexpected request '+name)
+    const result={page:'home',rows:[],motion:'subtle'}
+    if(!index)return result
+    if(index===4){window.failed=true;throw Error('Unavailable')}
+    return new Promise(resolve=>{
+      window.reply=motion=>{delete window.reply;resolve({...result,motion})}
+    })
+  }}}
+}
+
+async function staticExamples(page) {
+  const click=selector=>page.locator(selector).click()
+  const toggle=page.locator('[data-motion-enable]')
+  await page.locator('[data-motion-compare][data-playing=false]').waitFor()
+  assert.ok(await toggle.isDisabled() && !await toggle.isChecked())
+  assert.equal(await page.locator('[data-motion-compare] .thumb').evaluate(el=>getComputedStyle(el).transitionDuration),'0s')
+  await click('[data-hub-section=widgets]')
+  assert.equal(await page.locator('[data-widget] .playable[data-static=true]').count(),22)
+  await click('[data-widget=ui-moments-actions-send] [data-open-widget]')
+  const drawer=page.locator('[data-live-playground][open]')
+  await drawer.waitFor()
+  assert.ok(await drawer.locator('[data-static-toggle]').isDisabled())
+  assert.ok(await drawer.locator('[data-static-toggle]').isChecked())
+  assert.equal(await drawer.locator('[data-duration-ms]').getAttribute('data-duration-ms'),'0')
+  await drawer.locator('.playable button').click()
+  assert.equal(await drawer.locator('.playable').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+  await page.keyboard.press('Escape')
+  await click('[data-hub-section=templates]')
+  await click('[data-pilot=number]')
+  assert.ok(await page.locator('[data-pilot-reduce]').isDisabled())
+  await click('[data-target="100"]')
+  assert.equal(await page.locator('[data-pilot-value]').innerText(),'100%')
+  await click('[data-hub-section=motion]')
+  assert.ok(await toggle.isDisabled())
+}
+
+async function projectPolicy(page) {
+  await page.addInitScript(projectHost)
+  await page.reload()
+  async function openMotion() {
+    await page.locator('[data-library-panel=components]').click()
+    await page.locator('[data-hub-section=motion]').click()
+  }
+  await openMotion()
+  const playing=page.locator('[data-motion-compare][data-playing=true]')
+  const choose=page.locator('[data-choose-project]')
+  await playing.waitFor()
+  await choose.click()
+  await page.waitForFunction(()=>!!window.reply)
+  await openMotion()
+  await staticExamples(page)
+  await page.evaluate(()=>window.reply('none'))
+  await staticExamples(page)
+  await choose.click()
+  await page.waitForFunction(()=>!!window.reply)
+  await openMotion()
+  assert.ok(await page.locator('[data-motion-enable]').isDisabled())
+  await page.evaluate(()=>window.reply('expressive'))
+  await playing.waitFor()
+  // Same project, new revision: the mounted comparison must stop until policy resolves.
+  await choose.click()
+  await page.waitForFunction(()=>!!window.reply)
+  assert.ok(await page.locator('[data-motion-enable]').isDisabled())
+  await page.evaluate(()=>window.reply('subtle'))
+  await playing.waitFor()
+  await choose.click()
+  await page.waitForFunction(()=>window.failed)
+  await openMotion()
+  await staticExamples(page)
+}
+
 let server, browser
 try {
   server=await preview({configFile:false,build:{outDir:join(root,'apps/desktop/dist')},preview:{host:'127.0.0.1',port:0,open:false}})
@@ -210,6 +289,7 @@ try {
     await verifyPlayground(page)
     await verifyMaterial(page)
     await widthOk()
+    if(lang==='en' && width===1160)await projectPolicy(page)
     await page.close()
   }
   assert.deepEqual(errors,[])
