@@ -13,6 +13,62 @@ const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFil
   join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')].find(path=>path&&existsSync(path))
 const settings={host:'127.0.0.1',port:0,open:false}
 const issues=[]
+function wideProject(command,...args) {
+  const result=isolated.run(command,...args)
+  if(command==='read'){
+    const row=result.draft.pages.find(page=>page.id==='studio').regions.main[0]
+    assert.equal(row.grid,'3+6+3')
+    row.columns=['600px','600px','180px']
+  }
+  return result
+}
+
+async function revealBlock(page) {
+  await page.setViewportSize({width:1280,height:450})
+  const stage=page.locator('[data-slot=stage]')
+  await stage.evaluate(el=>{el.scrollTop=0})
+  const last=page.locator('[data-canvas-block=activity]')
+  const visible=()=>last.evaluate(el=>{
+    const box=el.getBoundingClientRect(),column=el.closest('[data-slot=stage]').getBoundingClientRect()
+    return box.top>=column.top-1 && box.bottom<=column.bottom+1
+  })
+  assert.ok(!await visible())
+  await page.locator('[data-outline=activity]').click()
+  assert.ok(await visible(),'outline must reveal the selected block')
+  await page.locator('[data-stage=live]').click()
+  await page.locator('[data-stage=blueprint]').click()
+  await last.waitFor()
+  assert.ok(await visible(),'returning from live preview must reveal the selected block')
+}
+
+async function wideBlueprint(page) {
+  await page.setViewportSize({width:1280,height:800})
+  await page.locator('[data-studio-page-option=studio]').click()
+  for(const mode of ['edit','review']){
+    await page.locator('[data-workbench-mode='+mode+']').click()
+    const frame=page.locator(mode==='edit'?'[data-page=studio] .studio-frame':'[data-page=review] .studio-frame')
+    const third=frame.locator('[data-canvas-block=properties]')
+    await third.filter({hasText:'180px'}).waitFor()
+    assert.equal(await frame.locator('[data-app-shell]').count(),1)
+    await third.scrollIntoViewIfNeeded()
+    assert.ok(await frame.evaluate(el=>{
+      el.scrollLeft=el.scrollWidth
+      return getComputedStyle(el).overflowX==='auto' && el.scrollLeft>0 && el.clientHeight===el.scrollHeight
+    }),mode+' must scroll only inside the wide blueprint')
+    assert.ok(await third.evaluate(el=>{
+      const box=el.getBoundingClientRect(),outer=el.closest('.studio-frame').getBoundingClientRect()
+      return box.left>=outer.left && box.right<=outer.right && box.top>=outer.top && box.bottom<=outer.bottom &&
+        el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
+    }),mode+' third track must be fully visible and reachable')
+    await third.click()
+    assert.equal(await third.getAttribute('aria-pressed'),'true')
+    assert.equal(await page.locator('[data-outline=properties]').getAttribute('aria-pressed'),'true')
+    if(mode==='edit')assert.match(await page.locator('[data-inspected-block]').innerText(),/属性检查器/)
+    else assert.equal(await page.getByRole('combobox',{name:'区块',exact:true}).inputValue(),'properties')
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+}
+
 let server,browser
 try{
   server=await preview({build:rendererBuild,configFile:join(root,'apps/desktop/vite.config.mjs'),preview:settings})
@@ -22,7 +78,7 @@ try{
   page.setDefaultTimeout(9000)
   page.on('pageerror',e=>issues.push(e.message))
   page.on('console',e=>{if(e.type()==='error')issues.push(e.text())})
-  const {events}=await attachProject(page,isolated)
+  const {events}=await attachProject(page,{...isolated,run:wideProject})
   await page.route('**/*',route=>{
     const url=new URL(route.request().url())
     if(url.origin===origin)return route.continue()
@@ -113,6 +169,8 @@ try{
   assert.ok(await editor.evaluate(el=>el===document.activeElement))
   assert.deepEqual(await page.evaluate(()=>document.getAnimations().map(a=>a.animationName)),[])
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))
+  await revealBlock(page)
+  await wideBlueprint(page)
   assert.deepEqual(isolated.digest(),before)
   assert.deepEqual(issues,[])
   console.log('PASS: native design library, real project CLI notes, section scope, reload and immutable project')

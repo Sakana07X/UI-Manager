@@ -26,14 +26,26 @@ const navigation=computed(()=>{
 const overlays=computed(()=>props.page.overlays.map(({id})=>({
   id, triggers:slots(props.page).filter(b=>b.interactions?.some(a=>a.target==='overlay:'+id)),
 })))
+function reveal(id:string) {
+  if(!id)return
+  const block=frame.value?.querySelector('[data-canvas-block="'+CSS.escape(id)+'"]')
+  block?.scrollIntoView({block:'nearest',inline:'nearest',
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+defineExpose({reveal})
+let resize=0
 const observer=new ResizeObserver(([entry])=>{
-  if(entry && entry.contentRect.width)requestAnimationFrame(()=>{available.value=entry.contentRect.width})
+  cancelAnimationFrame(resize)
+  if(entry?.contentRect.width)resize=requestAnimationFrame(()=>{available.value=entry.contentRect.width})
 })
 onMounted(()=>{
   available.value=frame.value!.clientWidth
   observer.observe(frame.value!)
 })
-onUnmounted(()=>observer.disconnect())
+onUnmounted(()=>{
+  observer.disconnect()
+  cancelAnimationFrame(resize)
+})
 const css=computed(()=>({
   '--canvas-width':props.width+'px',
   '--scale':scale.value || 1,
@@ -95,7 +107,7 @@ function span(row:Row,i:number) {
               {{t('浮层','Overlay')}} · {{o.id}} {{notes?.counts.get(o.id)}}
             </button>
 
-            <button v-for="b in o.triggers" :key="b.id" type="button" @click="emit('edit',b.id)">← #{{b.id}}</button>
+            <button v-for="b in o.triggers" :key="b.id" type="button" :disabled="notes?.queue.busy" @click="emit('edit',b.id)">← #{{b.id}}</button>
           </span>
         </div>
       </div>
@@ -112,7 +124,7 @@ function span(row:Row,i:number) {
 .pager {font-size:var(--small);justify-content:center}
 .pager output {text-align:center; flex:1}
 .studio-frame {
-  overflow:clip; background:var(--ui-bg-canvas);
+  overflow-x:auto; scrollbar-width:thin; background:var(--ui-bg-canvas);
   color:var(--ui-text-primary);
   border:1px solid var(--ui-border-subtle); border-radius:var(--ui-control-radius)
 }

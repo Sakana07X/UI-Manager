@@ -719,7 +719,7 @@ try{
   await legacy.addInitScript(()=>{
     localStorage.setItem('ui-manager:workbench:v1',JSON.stringify({ink:'prior-choice',lang:'en',appearance:'dark',expert:true}))
     const project={id:'legacy',name:'Retired',revision:'old',target:'vue3',gate:'L1',ready:true,
-      readOnly:true,retiredAssets:['palettes/old.palette.json'],pages:[{id:'main',title:'Inbox',route:'/'},{id:'next',title:'Sent',route:'/sent'}]}
+      readOnly:true,retiredAssets:['palettes/old.palette.json'],pages:[{id:'main',title:'Inbox',route:'/'},{id:'next',title:'Inbox',route:'/sent'}]}
     window.requests=[]
     window.__TAURI__={core:{invoke:async(name,args={})=>{
       window.requests.push(name)
@@ -741,6 +741,9 @@ try{
   assert.equal(await legacy.evaluate(()=>JSON.parse(localStorage.getItem('ui-manager:workbench:v1')).ink),'prior-choice')
   await legacy.goto(origin+'/#/review')
   await legacy.locator('[data-page=review] [data-review-status=open]').filter({hasText:'Legacy note main'}).waitFor()
+  assert.equal(await legacy.locator('#primary-rail a[aria-current=page]').count(),1)
+  assert.equal(await legacy.locator('nav a[aria-current=page][href$="/review"]').count(),1)
+  assert.deepEqual(await legacy.locator('[data-studio-pages] bdi').allInnerTexts(),['/','/sent'])
   await legacy.locator('[data-outline=subject]').click()
   assert.equal(await legacy.locator('[data-canvas-block=subject] .count').innerText(),'1')
   assert.equal(await legacy.locator('[data-review-status=resolved].target').innerText().then(t=>t.includes('Earlier receipt')),true)
@@ -748,6 +751,7 @@ try{
   await legacy.getByText('Legacy note next').waitFor()
   assert.equal(await legacy.locator('#note,[data-workbench-mode=edit],[data-preview-panel],[data-proposal],[data-load-mcp],[data-load-cli]').count(),0)
   assert.equal(await legacy.evaluate(()=>window.requests.includes('unexpected')),false)
+  assert.ok(await legacy.evaluate(()=>!window.requests.includes('studio')))
   await legacy.goto(origin+'/#/agent')
   await legacy.locator('[data-agent-inactive]').waitFor()
   assert.equal(await legacy.locator('[data-load-cli],[data-load-mcp]').count(),0)

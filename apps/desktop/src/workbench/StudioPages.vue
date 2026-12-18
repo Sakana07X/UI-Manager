@@ -24,6 +24,7 @@ const options=computed(()=>{
     return {id,title,route,status,label,view}
   })
 })
+const showRoutes=computed(()=>props.pages.length>8 || new Set(props.pages.map(p=>p.title)).size!==props.pages.length)
 const tabStop=computed(()=>props.pages.some(p=>p.id===current.value)?current.value:props.pages[0]?.id)
 watchPostEffect(()=>{
   const box=list.value
@@ -54,7 +55,7 @@ function navigate(event:KeyboardEvent,index:number) {
       <span v-if="item.status" role="img" :aria-label="item.label" :data-page-binding-state="item.status">
         {{item.status==='confirmed'?'✓':item.status==='pending'?'!':'?'}}
       </span>
-      <bdi v-if="pages.length>8 || item.status">{{item.route}}</bdi>
+      <bdi v-if="showRoutes || item.status">{{item.route}}</bdi>
     </button>
   </div>
 </template>

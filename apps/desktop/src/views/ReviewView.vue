@@ -14,6 +14,7 @@ import {useReviewNotes} from '../review/useReviewNotes'
 import '../workbench/main.css'
 
 provide(studioLanguage,lang)
+const stage=ref<InstanceType<typeof StudioStage>>()
 const timeline = ref<InstanceType<typeof ReviewTimeline>>()
 const notes = useReviewNotes()
 const openNotes = computed(() => {
@@ -60,10 +61,10 @@ function annotate(id:string) {
       <ReviewLayout>
         <template #tree>
           <PageOutline v-model:current="pageId" :pages="project.pages" :page="page" :project="doc"
-            :active="notes.targets.target" :notes="notes" :counts="notes.counts" @select="annotate"/>
+            :active="notes.targets.target" :notes="notes" :counts="notes.counts" @select="stage?.select($event)"/>
         </template>
         <template #stage>
-          <StudioStage :project="doc" :draft="doc?.draft" :page="page" :notes="notes"
+          <StudioStage ref="stage" :project="doc" :draft="doc?.draft" :page="page" :notes="notes"
             @navigate="pageId=$event" @annotate="annotate"/>
         </template>
         <template #properties>

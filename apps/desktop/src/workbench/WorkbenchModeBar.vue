@@ -18,7 +18,7 @@ const {link}=useSharedPreview()
       <RouterLink v-if="!project?.readOnly" to="/studio" data-workbench-mode="edit">
         <ToolIcon name="studio"/>{{t('编排','Edit')}}
       </RouterLink>
-      <RouterLink to="/review" data-workbench-mode="review"
+      <RouterLink to="/review" data-workbench-mode="review" :aria-current-value="project?.readOnly ? 'true' : 'page'"
         :aria-label="count ? t('批注，'+count+' 条待处理批注','Review, '+count+(count===1?' open note':' open notes')) : undefined">
         <ToolIcon name="review"/>{{t('批注','Review')}}
         <span v-if="count" aria-hidden="true">{{count}}</span>
@@ -33,13 +33,12 @@ const {link}=useSharedPreview()
 .modes,nav,a {display:flex;align-items:center}
 .modes {flex-wrap:wrap;gap:.5rem 1rem;margin-block-end:.625rem}
 .modes h1 {margin:0}
-nav {padding:.2rem;background:var(--wash);border:1px solid var(--rule);border-radius:var(--panel-radius)}
+nav {margin-inline-end:auto;padding:.2rem;background:var(--wash);border:1px solid var(--rule);border-radius:var(--panel-radius)}
 a {min-block-size:2.25rem;gap:.375rem;padding:.25rem .75rem;font-size:.875rem;font-weight:600;
   text-decoration:none;color:var(--ui-text-secondary);border-radius:var(--ui-control-radius)}
 a[aria-current] {background:var(--ui-brand);color:var(--ui-text-inverse)}
 a:not([aria-current]):is(:hover,:focus-visible) {color:var(--ui-brand)}
 nav span {font-variant-numeric:tabular-nums;border:1px solid;border-radius:1rem;padding-inline:.35rem;font-size:var(--ui-caption)}
-nav {margin-inline-end:auto}
 @media (max-width:32rem) {
   .modes {justify-content:space-between;gap:.5rem}
   nav {flex:1 0 100%}

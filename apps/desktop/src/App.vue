@@ -121,10 +121,12 @@ onMounted(readStatus)
             <button v-if="group.system" type="button" data-appearance-toggle :aria-label="themeAction" :title="themeAction" @click="toggleTheme">
               <ToolIcon :name="dark ? 'sun' : 'moon'" /><span class="rail-label">{{ themeLabel }}</span>
             </button>
-            <RouterLink v-for="item in group.items" :key="item.id" :to="item.id==='studio' && project?.readOnly ? '/review' : item.path"
-              :class="{ 'settings-open': item.id === 'settings' }" :aria-current="section===item.id ? 'page' : undefined"
-              :title="item.title" :aria-label="item.title">
-              <ToolIcon :name="item.icon" /><span class="rail-label">{{ item.title }}</span>
+            <RouterLink v-for="item in group.items" :key="item.id" custom v-slot="{href,navigate}"
+              :to="item.id==='studio' && project?.readOnly ? '/review' : item.path">
+              <a :href="href" @click="navigate" :class="{ 'settings-open': item.id === 'settings' }"
+                :aria-current="section===item.id ? 'page' : undefined" :title="item.title" :aria-label="item.title">
+                <ToolIcon :name="item.icon" /><span class="rail-label">{{ item.title }}</span>
+              </a>
             </RouterLink>
           </div>
         </nav>

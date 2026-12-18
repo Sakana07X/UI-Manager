@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue'
+import {computed, nextTick, ref, watch} from 'vue'
 import {UiCard} from '@ui-manager/components'
 import {context, contextFailed, project as workspace, selectedPage, writing} from '../host'
 import {dark, expert, t} from '../preferences'
@@ -27,11 +27,13 @@ const targets=computed(()=>props.notes?.targets.slots ?? slots(props.page).map(b
 const devices=computed(()=>[
   ['desktop',1280,t('桌面','Desktop')],['tablet',768,t('平板','Tablet')],['phone',375,t('手机','Phone')],
 ] as const)
-const width=computed(()=>devices.value.find(([id])=>id===viewport.value)![1])
+const width=computed(()=>devices.value.find(([id])=>id===viewport.value)?.[1] ?? 1280)
 const panel=ref<HTMLElement>()
-watch([()=>props.page.id,live],()=>{
+const blueprint=ref<InstanceType<typeof Rehearsal>>()
+watch([()=>props.page.id,live],([,showLive],[,wasLive])=>{
   const column=panel.value?.closest('.ui-block')
   if(column)column.scrollTop=0
+  if(wasLive && !showLive)void nextTick(()=>blueprint.value?.reveal(props.notes?.targets.target ?? active.value))
 },{flush:'post'})
 const shell=ref(true)
 const guides=ref(false)
@@ -40,7 +42,11 @@ function select(id:string) {
   active.value=id
   editor.value?.reveal(id)
 }
-defineExpose({select})
+function selectOutline(id:string) {
+  select(id)
+  blueprint.value?.reveal(id)
+}
+defineExpose({select:selectOutline})
 </script>
 
 <template>
@@ -77,7 +83,7 @@ defineExpose({select})
     </template>
     <ProjectPreview v-if="eligible && (live || link)" v-show="live" :compact="!notes" :viewport="viewport" :slots="targets"
       :editing="writing || !!notes?.targets.message || !!notes?.queue.busy" @select="select"/>
-    <Rehearsal v-if="!live || !eligible" :page="page" :draft="draft" :project="project" :colors="colors" :canvas-theme="canvasTheme ?? (dark?'dark':'light')"
+    <Rehearsal ref="blueprint" v-if="!live || !eligible" :page="page" :draft="draft" :project="project" :colors="colors" :canvas-theme="canvasTheme ?? (dark?'dark':'light')"
       :planning="planning" :imported="singleImport" :view="project?.slotSummaries?.[page.id]?.view || (singleImport ? selectedPage?.view : undefined)"
       :active="notes ? notes.targets.target ?? '' : active" :notes="notes" :width="width" :shell="shell" :guides="guides"
       @edit="select" @navigate="emit('navigate',$event)"/>

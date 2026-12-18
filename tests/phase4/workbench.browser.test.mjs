@@ -75,7 +75,7 @@ async function canvas(page) {
     assert.equal(width,size)
     assert.equal(await page.locator('[data-app-shell] [data-hamburger]').count(),Number(width<640))
     if(size===1280)await desktopColumns(page)
-    assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth))
+    assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight))
   }
   await page.locator('[data-canvas-block=activity]').click()
   assert.ok(await page.locator('[data-edit-block=activity]').evaluate(el=>el.open && el.contains(document.activeElement)))
@@ -101,7 +101,7 @@ async function desktopColumns(page) {
   const tracks=await page.locator('.studio-preview-row button').evaluateAll(items=>items.map(item=>item.getBoundingClientRect().top))
   assert.equal(tracks.length,3)
   assert.equal(new Set(tracks).size,1)
-  assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  assert.ok(await page.locator('.studio-frame').evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight))
   await page.locator('.pager button').first().click()
   await page.locator('[data-canvas-block=diagnostics]').waitFor()
 }
@@ -139,7 +139,7 @@ test('production A edits only isolated B after review; B displays the new order,
       const stage=page.locator('[data-slot=stage]')
       const scroll=await stage.evaluate(el=>{el.scrollTop=320;return el.scrollTop})
       assert.ok(scroll>0)
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),850)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight===window.innerHeight))
       await page.locator('[data-workbench-mode=review]').evaluate(link=>link.click())
       assert.equal(await page.locator('[data-studio-pages] [aria-current]').getAttribute('data-studio-page-option'),'connect')
       await page.locator('[data-workbench-mode=edit]').click()
