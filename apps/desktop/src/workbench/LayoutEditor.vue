@@ -123,21 +123,23 @@ function bind(block:Block,index:number,target:string) {
         <h2>{{t('当前区块','Current block')}}</h2>
         <p>{{t('在左侧大纲或中间画布点选区块，即可调整排版与名称。','Select a block in the outline or canvas to edit its name and layout.')}}</p>
       </template>
-      <fieldset :disabled="busy || project.readOnly">
+      <fieldset :disabled="busy || project.readOnly" :aria-label="t('区块属性与行布局','Block properties and row layout')">
         <template v-if="block && position">
           <label>{{t('可读名称','Display name')}}
             <input :key="active" data-block-label :value="block.label" :placeholder="title(block)"
+              :aria-invalid="invalid" :aria-describedby="invalid?'block-label-error':undefined"
               @input="rename" @compositionend="rename">
           </label>
-          <small v-if="invalid" role="alert">{{t('限 80 个字符，不可含尖括号、花括号或控制字符。','Use up to 80 characters without angle brackets, braces or control characters.')}}</small>
+          <small v-if="invalid" id="block-label-error" role="alert">{{t('限 80 个字符，不可含尖括号、花括号或控制字符。','Use up to 80 characters without angle brackets, braces or control characters.')}}</small>
           <strong>{{t('第 '+(position.index+1)+' 行 · 列宽','Row '+(position.index+1)+' · Columns')}}</strong>
-          <UiToolbar class="grids" :label="t('列宽','Columns')">
+          <UiToolbar class="grids" :label="t('列宽','Columns')" :aria-describedby="position.row.columns?'custom-columns-hint':undefined">
             <button v-for="grid in choices" :key="grid" type="button" :data-grid-choice="grid"
               :aria-pressed="position.row.grid===grid" @click="pack(position.row,grid)">
               <span aria-hidden="true"><i v-for="(n,j) in grid.split('+')" :key="grid+'-'+j" :style="{flex:n}"/></span>
               {{grid==='12'?t('整行','Full width'):grid}}
             </button>
           </UiToolbar>
+          <small v-if="position.row.columns" id="custom-columns-hint">{{t('当前行使用自定义列宽。切换后将改用标准比例，切回原栅格也不会恢复自定义列宽。','This row uses custom widths. Changing the grid replaces them with standard proportions, even if you switch back.')}}</small>
           <div class="studio-line">
             <UiButton variant="secondary" :disabled="!position.index" @click="move(position.rows,position.index,position.index-1)">{{t('上移本行','Move row up')}}</UiButton>
             <UiButton variant="secondary" :disabled="position.index===position.rows.length-1" @click="move(position.rows,position.index,position.index+1)">{{t('下移本行','Move row down')}}</UiButton>

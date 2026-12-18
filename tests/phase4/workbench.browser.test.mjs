@@ -126,6 +126,29 @@ async function desktopColumns(page) {
   await page.locator('[data-canvas-block=diagnostics]').waitFor()
 }
 
+async function saveStandardColumns(page,isolated) {
+  const row=draft=>draft.pages.find(p=>p.id==='studio').regions.main[0]
+  const original=isolated.run('read').draft
+  const before=row(original)
+  assert.equal(before.grid,'3+6+3')
+  assert.deepEqual(before.columns,['13.5rem','minmax(0,1fr)','18rem'])
+  await page.locator('[data-studio-page-option=studio]').click()
+  await page.locator('[data-outline=stage]').click()
+  const hint=page.locator('#custom-columns-hint')
+  assert.match(await hint.innerText(),/自定义列宽.*标准比例/)
+  await page.locator('[data-grid-choice="4+4+4"]').click()
+  assert.equal(await hint.count(),0)
+  await page.getByRole('button',{name:'保存草稿',exact:true}).click()
+  await page.getByText('已在本机保存，未同步到项目。',{exact:true}).waitFor()
+  const {draft,saved}=isolated.run('read')
+  assert.deepEqual(draft,original)
+  const expected=structuredClone(original)
+  delete row(expected).columns
+  row(expected).grid='4+4+4'
+  for(const block of row(expected).blocks)block.span=4
+  assert.deepEqual(saved,expected)
+}
+
 test('production A edits only isolated B after review; B displays the new order, works and can undo', async t => {
   const isolated=fixture(t)
   const {workspace,home,digest}=isolated
@@ -155,13 +178,19 @@ test('production A edits only isolated B after review; B displays the new order,
       await page.locator('[data-inspector=proposal]').click()
       await page.locator('[data-canvas-block=diagnostics]').click()
       const label=page.locator('[data-block-label]')
+      assert.ok(await page.getByRole('group',{name:'区块属性与行布局'}).isVisible())
       const name='连接状态'
       await label.fill('🌿'.repeat(80))
       for(const invalid of ['<tag>','{x}','a\u007fb','名'.repeat(81)]){
         await label.fill(invalid)
         assert.equal(await label.inputValue(),'🌿'.repeat(80))
+        assert.equal(await label.getAttribute('aria-invalid'),'true')
+        assert.equal(await label.getAttribute('aria-describedby'),'block-label-error')
+        assert.ok(await page.locator('#block-label-error[role=alert]').isVisible())
       }
       await label.fill(name)
+      assert.equal(await label.getAttribute('aria-invalid'),'false')
+      assert.equal(await label.getAttribute('aria-describedby'),null)
       assert.equal(await page.locator('[data-canvas-block=diagnostics] strong').innerText(),name)
       assert.equal(await page.locator('[data-outline=diagnostics] span').innerText(),name)
       await button('审阅差异').click()
@@ -234,6 +263,8 @@ test('production A edits only isolated B after review; B displays the new order,
       await page.setViewportSize({width:375,height:800})
       await canvas(page)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await saveStandardColumns(page,isolated)
+      assert.deepEqual(digest(),original)
       await page.close()
     } finally { await a.close() }
     const demo = await serve(app,outputA)
@@ -272,6 +303,8 @@ async function importedPages(browser,url,doc,width,lang) {
     doc.projectName='Inventory'
     doc.draft.pages=pages.map(({id,title})=>({id,title,overlays:[],regions:{main:[{grid:'12',blocks:[{id:'content',span:12}]}]}}))
     doc.draft.density='comfortable'
+    // Restoring the label after deleting it moves it behind interactions.
+    doc.draft.pages[30].regions.main[0].blocks[0].label='库存明细'
     doc.draft.pages[30].regions.main[0].blocks[0].interactions=[{trigger:'click',target:'refresh'}]
     doc.draft.pages[62].regions.main.push({grid:'12',blocks:[{id:'summary',span:12}]})
     doc.routes=Object.fromEntries(pages.map(p=>[p.id,p.route]))
@@ -532,6 +565,15 @@ async function importedCanvas(page) {
   assert.equal(await content.locator('.action').innerText(),'refresh')
   assert.match(await content.innerText(),/src\/views\/admin\/area-30\/index.vue/)
   assert.match(await content.innerText(),/暂无源码摘要|Source summary unavailable/)
+  await content.click()
+  const label=page.locator('[data-block-label]')
+  const choose=page.locator('[data-choose-project]')
+  assert.equal(await label.inputValue(),'库存明细')
+  await label.fill('')
+  assert.ok(await choose.isDisabled())
+  await label.fill('库存明细')
+  assert.ok(await choose.isEnabled())
+  assert.ok(await page.locator('[data-sync-layout]').isDisabled())
   const actions=page.locator('[data-single-import]')
   assert.match(await actions.locator('a').getAttribute('href'),/\/review$/)
   await actions.locator('button').first().click()

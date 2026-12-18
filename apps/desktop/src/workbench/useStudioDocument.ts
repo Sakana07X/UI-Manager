@@ -6,6 +6,13 @@ import { slots, copy, type DocumentState, type Draft, type DraftEvidence } from 
 import type { StudioBridge } from './bridge'
 import { useStudioTask } from './useStudioTask'
 
+function draftKey(draft?:Draft) {
+  return JSON.stringify(draft, (_,value) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key,value[key]]))
+  })
+}
+
 export function useStudioDocument(call:StudioBridge) {
   const project = ref<DocumentState>()
   const draft = ref<Draft>()
@@ -13,7 +20,8 @@ export function useStudioDocument(call:StudioBridge) {
   const loadedRevision=ref('')
   const loadedAssets=ref(-1)
   const page = computed(() => draft.value?.pages.find(p => p.id===current.value) ?? draft.value?.pages[0])
-  const changed = computed(() => JSON.stringify(project.value?.draft) !== JSON.stringify(draft.value))
+  const baseline = computed(() => draftKey(project.value?.draft))
+  const changed = computed(() => baseline.value !== draftKey(draft.value))
   // Keep the user's selected sources beside (not inside) the editable layout.
   // A local save can restore the selection. Preview, sync and recipes never carry it.
   const evidence=ref<DraftEvidence>()
