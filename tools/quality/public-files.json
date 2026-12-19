@@ -127,7 +127,7 @@
   "apps/desktop/src/components/upstream/NOTICES.txt",
   "apps/desktop/src/components/upstream/UpstreamPanel.vue",
   "apps/desktop/src/components/upstream/registry.ts",
-  "apps/desktop/src/components/workspace/WorkspaceGuide.vue",
+  "apps/desktop/src/components/workspace/RecentProjects.vue",
   "apps/desktop/src/expert.ts",
   "apps/desktop/src/global.css",
   "apps/desktop/src/host.ts",

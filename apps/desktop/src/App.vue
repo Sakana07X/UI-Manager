@@ -6,7 +6,7 @@ import { UiButton } from '@ui-manager/components'
 import ToolIcon from './components/ToolIcon.vue'
 import BrandMark from './components/BrandMark.vue'
 import AppShell from './ui-gen/app-shell.layout.vue'
-import WorkspaceGuide from './components/workspace/WorkspaceGuide.vue'
+import RecentProjects from './components/workspace/RecentProjects.vue'
 import ProjectPicker from './components/ProjectPicker.vue'
 import { navigation } from './shell'
 import { usePreviewLifetime } from './review/useSharedPreview'
@@ -87,7 +87,7 @@ onMounted(readStatus)
             :popovertarget="status?.recentProjects?.length?'recent-projects':undefined" @click="!status?.recentProjects?.length && switchProject()"><ToolIcon name="folder"/><strong>{{ project.name }}</strong><ToolIcon name="chevron-down" size="1rem"/></button>
           <strong v-else>{{ project?.name ?? t('未打开项目','No project open') }}</strong>
           <div v-if="project && native" id="recent-projects" ref="switcher" popover="auto">
-            <WorkspaceGuide @open="switchProject" />
+            <RecentProjects @open="switchProject" />
             <UiButton variant="secondary" :disabled="choosing || writing || dirty" @click="switchProject()">{{t('选择其他项目文件夹…','Choose another project folder…')}}</UiButton>
           </div>
           <span v-if="project">{{ project.target }}</span>

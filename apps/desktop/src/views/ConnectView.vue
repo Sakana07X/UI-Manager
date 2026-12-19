@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import RecentProjects from '../components/workspace/WorkspaceGuide.vue'
+import RecentProjects from '../components/workspace/RecentProjects.vue'
 import WorkspaceGuide from '../components/WorkspaceGuide.vue'
 import { useRoute } from 'vue-router'
 import { UiButton, UiCard } from '@ui-manager/components'
