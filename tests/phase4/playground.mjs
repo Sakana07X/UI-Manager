@@ -105,9 +105,20 @@ export async function verifyPlayground(page) {
   assert.equal(await drawer.locator('.playable button').getAttribute('aria-checked'),'true')
   await page.keyboard.press('Escape')
   await drawer.waitFor({state:'hidden'})
-  await page.locator('[data-hub-section=builtin]').click()
+  await page.locator('[data-hub-section=reka]').click()
+  await page.locator('[data-compiler-reference] > summary').click()
+  await page.locator('[data-builtin]').first().waitFor()
   assert.equal(await page.locator('[data-builtin]').count(),27)
+  const add=page.locator('[data-builtin=Button] button[aria-pressed]').last()
+  await add.click()
+  assert.equal(await add.getAttribute('aria-pressed'),'true')
+  await add.click()
+  assert.equal(await add.getAttribute('aria-pressed'),'false')
   await page.locator('[data-hub-section=widgets]').click()
+  await widgetDrawer(page,drawer)
+}
+
+async function widgetDrawer(page,drawer) {
   await widgets(page)
   const launch=page.locator('[data-widget=ui-moments-actions-send] [data-open-widget]')
   await launch.click()
