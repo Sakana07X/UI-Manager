@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onActivated, onDeactivated, onMounted, ref, shallowRef, watch } from 'vue'
 import { lang, t } from '../../preferences'
 import ToolIcon from '../ToolIcon.vue'
 import type { Selection } from '../../library/showcase/BuiltinCatalog'
@@ -9,6 +9,9 @@ import notices from './NOTICES.txt?raw'
 const props = defineProps<{ initial?: 'Combobox'; selection:Selection; disabled:boolean }>()
 const emit=defineEmits<{ back:[] }>()
 const explorer=ref<HTMLElement>()
+const active = ref(true)
+onDeactivated(() => { active.value = false })
+onActivated(() => { active.value = true })
 onMounted(()=>{
   if(props.initial==='Combobox') explorer.value?.querySelector<HTMLInputElement>('[role="combobox"]')?.focus()
 })
@@ -99,7 +102,7 @@ async function copy(kind: 'code' | 'handoff') {
       </div>
       <div class="stage">
         <div class="preview" data-component-preview>
-          <component :is="selected.view" :english="lang==='en'"
+          <component v-if="active" :is="selected.view" :english="lang==='en'"
             v-bind="['Dialog','Accordion'].includes(selected.name) ? {disabled} : {}" />
         </div>
         <aside>
@@ -136,7 +139,8 @@ async function copy(kind: 'code' | 'handoff') {
         <dl>
           <dt>{{ t('组件来源','Component source') }}</dt><dd>{{ details.url }}</dd>
           <template v-if="selected.rules.length"><dt>{{ t('键盘操作','Keyboard interaction') }}</dt><dd>{{ details.keyboard }}</dd></template>
-          <dt>{{ t('示例许可','Example license') }}</dt><dd>{{ source.licenseUrl }}</dd>
+          <dt>{{ selected.group==='patterns' ? t('Reka UI 依赖许可','Reka UI dependency license') : t('示例许可','Example license') }}</dt>
+          <dd>{{ source.licenseUrl }}</dd>
         </dl>
         <pre tabindex="0">{{ source.demoLicense }}</pre>
         <details><summary>{{ t('组件及依赖声明','Component and dependency notices') }}</summary>
