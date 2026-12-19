@@ -51,19 +51,21 @@ Here are three ways to arrange the same page.
 
 ## What it does
 
-In v0.1.1 the sidebar groups **Workspace**, **Page studio** and **Connect agent** under Workflow, **Design library** and **Private library & sources** under Assets, and **Settings & updates** under System.
+In v0.1.2 the sidebar groups **Workspace**, **Page studio** and **Connect agent** under Workflow, **Design library** and **Private library & sources** under Assets, and **Settings & updates** under System.
 
-- **Explore four galleries.** Try MIT-licensed widgets and adjust examples in the live playground. Browse palettes, materials and wireframes, compare 240 icons across four sets, or search 320 design references from 20 vetted sources. The project’s inspiration kit stays within reach across all four galleries.
+- **Explore four galleries.** The component hub has two views: 20 live components built on Reka UI 2.12.0, each with interaction and keyboard guidance plus runnable source, and 22 original MIT widgets from UI Moments and Uiverse Galaxy that you can play with in place. Adjust examples in the centered, wide two-column live playground, where glass and non-glass materials and styles each open their own specimen with matching controls. Browse palettes, materials and wireframes, compare all 240 icons across four sets in the full-width, default-open comparison, or search 320 design references from 20 vetted sources. Sources, licenses and links to each source’s entries live in the single **Sources** catalog. The project’s inspiration kit stays within reach across all four galleries.
 - **Arrange and annotate pages.** On desktop, Page studio fills the viewport with a page tree, canvas and inspector. Select a block on the canvas to edit it, or switch the inspector to Theme or Proposal. Check desktop, tablet and phone widths and attach notes to individual blocks. Save drafts locally without changing project files. Review the differences and confirm before syncing.
 - **Keep styles consistent.** Use design tokens for colors, typography, spacing, and motion. Changing the primary button color in one place can update both the orders list and the detail page.
-- **Check the rendered page.** The structure blueprint displays the layout without running project code. For a live preview, start Vite with the preview adapter in a trusted copy. In a writable project, select a saved, non-imported page with preview enabled. Switch to **Live preview**, connect to the local Vite port and choose **Open separate window**. Select a block in that window to target a note in Page studio.
+- **Check the rendered page.** The clean structure blueprint displays the layout without running project code or developer labels. For a live preview, start Vite with the preview adapter in a trusted copy. In a writable project, select a saved, non-imported page with preview enabled. Switch to **Live preview**, connect to the local Vite port and choose **Open separate window**. Select a block in that window to target a note in Page studio.
 - **Reproduce a layout.** The `.ui-manager/lock.json` file records asset versions and content hashes. Teammates using the same inputs and tool versions should get identical layout files.
 
 **Standard mode** covers project and page selection, briefs, layout review, notes, sync and undo. **Expert mode** adds the asset lock and its SHA-256, compiler version, diagnostics, page decisions in JSON and CLI checks, plus seed colors, contrast and token export in Page studio. Switching modes keeps the same permissions and confirmations.
 
-**Connect agent** is a separate three-step wizard in both modes. Choose a connection method and tool, prepare a project Skill or select an MCP stdio configuration format, then copy the instructions or configuration. Nothing is sent automatically. Enable the single-project configuration in your client and verify the connection there.
+**Connect agent** is a separate three-step wizard in both modes. Choose a connection method and tool, prepare a project Skill or select an MCP stdio configuration format, then copy the instructions or configuration. The scope step defaults to the whole project, with an optional single page. Nothing is sent automatically. Enable the single-project configuration in your client and verify the connection there.
 
-The workbench theme is independent of the project palette in the preview.
+Project Skills support monorepo layouts at both the app folder and a parent workspace folder (up to the repository root): Codex and DSH use `.agents/skills` or `.dsh/skills`, Claude Code uses `.claude/skills`, and OpenCode uses `.opencode/skills`. Native file and confirmation dialogs follow the app language, in Chinese or English only. Recent projects are kept across restarts and updates, so you can reopen a project from the project menu instead of starting from an empty workspace.
+
+The workbench theme is independent of the project palette in the preview. Light and dark themes both offer the fixed monochrome **Swiss Ink** appearance, and scrolling stays inside the content area instead of appearing beside the window controls.
 
 ### Offline search and theme workshop
 
@@ -85,7 +87,7 @@ The desktop uses the `subtle` motion level. Its `--ui-spring-sm`, `--ui-spring-m
 
 Check which folder your client opens. For example, the workspace might be `outer` while the app containing `.ui-manager.json` is in `outer/repo`.
 
-1. Open the app in UI-Manager. In **Connect agent**, choose **CLI + Skill** and your client. Preview installation in the app folder. If the client supports a parent workspace and opens the app’s immediate parent, select that folder explicitly. Other sessions in that workspace may also discover the instructions.
+1. Open the app in UI-Manager. In **Connect agent**, choose **CLI + Skill** and your client. Preview installation in the app folder, or in a parent workspace folder up to the repository root when your client scans that level. Other sessions in that workspace may also discover the instructions.
 2. Review the destination and both documents before confirming. For a parent workspace, the instructions include the relative app path, such as `./repo`. Keep `--workspace-dir` pointed at the verified absolute app path.
 3. Start a new conversation in that workspace. Verify the suggested Skill’s source before asking for a read-only binding check. Installation does not refresh the client catalog, change global settings or send a message. Resolve any conflict with an existing copy before installing elsewhere.
 
@@ -221,7 +223,7 @@ Open `target/desktop-native/work/windows-stage-dev/app/ui-manager-desktop.exe`. 
 npm run desktop:build
 ```
 
-This prepares `target/windows/UI-Manager_0.1.1_x64-setup.exe` without installing it. To verify the packaged stdio server, run `npm run phase4:test:mcp -- <APP_DIR>`, replacing `<APP_DIR>` with the preview’s `target/desktop-native/work/windows-stage-dev/app` folder. The check requires the sibling MCP executable and uses an isolated copy of the sample.
+This prepares `target/windows/UI-Manager_0.1.2_x64-setup.exe` without installing it. To verify the packaged stdio server, run `npm run phase4:test:mcp -- <APP_DIR>`, replacing `<APP_DIR>` with the preview’s `target/desktop-native/work/windows-stage-dev/app` folder. The check requires the sibling MCP executable and uses an isolated copy of the sample.
 
 </details>
 

@@ -16,7 +16,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 pub(super) const OLD: &str = "0.1.0";
-pub(super) const NEW: &str = "0.1.1";
+pub(super) const NEW: &str = "0.1.2";
 pub(super) type Files = BTreeMap<&'static str, Vec<u8>>;
 
 pub(super) fn current() -> Files {
@@ -39,6 +39,8 @@ pub(super) fn engine_030() -> Files {
 fn previous_icons() -> Files {
     let mut files = engine_030();
     let mut notice = String::from_utf8(files.remove(NOTICE).unwrap()).unwrap();
+    let (head, rest) = notice.split_once(" The desktop also includes").unwrap();
+    notice = head.to_owned() + rest.split_once("both licenses.").unwrap().1;
     for (path, size, digest) in crate::registry::PREVIOUS_ICONS {
         let mut index: Value = serde_json::from_slice(&files[path]).unwrap();
         let icons = index["icons"].as_object_mut().unwrap();
@@ -256,9 +258,9 @@ impl Fixture {
         fs::create_dir(&dir)?;
         let mut artifacts = vec![];
         for (kind, file, data) in [
-            ("core", "registry-core-0.1.1.tar.gz", tar(files)),
-            ("vue3", "ui-manager-target-vue3-0.1.1.tgz", vec![1]),
-            ("components", "ui-manager-components-0.1.1.tgz", vec![2]),
+            ("core", "registry-core-0.1.2.tar.gz", tar(files)),
+            ("vue3", "ui-manager-target-vue3-0.1.2.tgz", vec![1]),
+            ("components", "ui-manager-components-0.1.2.tgz", vec![2]),
             ("cli", "ui-manager.exe", vec![3]),
         ] {
             fs::write(dir.join(file), &data)?;

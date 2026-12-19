@@ -88,6 +88,7 @@ async function desktopFallback(dir){
     assert.equal(sha(raw(file)),sha(raw(join(dir,'src/assets/ui-manager-logo.png'))))
     assert(await page.locator('[data-choose-project]').first().isDisabled())
     await page.goto(origin+'/index.html#/library')
+    await page.locator('[data-hub-section=widgets]').click()
     await page.locator('[data-hub-section=widgets][aria-pressed=true]').waitFor()
     await page.locator('[data-library-panel=design]').click()
     await page.locator('[data-design-search]').waitFor()

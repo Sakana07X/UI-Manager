@@ -37,7 +37,8 @@ async function authentic(page,gallery) {
   }
   const lift=demo('afraid-yak').locator('.label-char').last()
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-demo=afraid-yak] .label-char:last-child')).fontSize==='14px')
-  assert.equal(await lift.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42),-20)
+  await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('[data-demo=afraid-yak] .label-char:last-child')).transform).m42+20)<0.01)
+  assert.ok(Math.abs(await lift.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42)+20)<0.01)
   const code=demo('actions-hint')
   await code.locator('input').first().fill('0x000')
   await code.locator('[data-state=error]').waitFor()

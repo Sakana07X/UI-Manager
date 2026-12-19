@@ -67,6 +67,9 @@ function fixture(tmp){
 function previousPair(inputs){
   const files=new Map(inputs)
   let notice=files.get('THIRD_PARTY_NOTICES.md').toString().replaceAll('\r\n','\n')
+  const added=' The desktop also includes MIT adaptations of ten original UI Moments controls by 观默 (Guanmo) and twelve Uiverse Galaxy widgets. See the [widget notices](apps/desktop/src/components/upstream/widgets/NOTICES.txt) for each author, revision, source file and both licenses.'
+  assert.ok(notice.includes(added))
+  notice=notice.replace(added,'')
   for(const [path,data] of inputs){
     if(!path.endsWith('.index.json'))continue
     const index=JSON.parse(data)

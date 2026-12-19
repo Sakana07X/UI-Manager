@@ -19,6 +19,7 @@ function desktop() {
       if (window.rejectBundle) throw Error('private details')
       return window.bundle ?? {cancelled:true}
     }
+    if (args[0] === 'desktop_set_locale') return
     if (args[0] !== 'desktop_status') throw Error('Unexpected IPC')
     if (window.hold) await new Promise(resolve => { window.resume = resolve })
     const configured = !!window.feed && !window.invalidKey
@@ -92,7 +93,7 @@ async function inspect(page, center) {
   await button.click()
   await center.getByText(/Inspection failed/).waitFor()
   assert.doesNotMatch(await center.innerText(),/private details|0\.1\.3/)
-  const calls = await page.evaluate(() => window.calls.filter(([cmd])=>cmd!=='desktop_status'))
+  const calls = await page.evaluate(() => window.calls.filter(([cmd])=>cmd!=='desktop_status'&&cmd!=='desktop_set_locale'))
   assert.deepEqual(calls,Array(6).fill(['desktop_update_inspect_offline']))
 }
 

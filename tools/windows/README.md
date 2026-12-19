@@ -34,8 +34,8 @@ before use. A child-process error remains a failure, even after JSON output.
   project workflows, bounded activity and updater. Only the harness receives a
   temporary desktop project for testing. No preview server is required.
 - `node tools/windows/build.mjs --prepared` or `npm run desktop:test -- --prepared` skips generation and requires fresh desktop and standalone `npm run pack:phase4` outputs. For a
-  local two-version test only, append `--fixture-a` to build 0.1.0 instead of
-  0.1.1. Rebuild from clean, approved inputs before release.
+  local two-version test only, append `--fixture-a` to build 0.1.1 instead of
+  0.1.2. Rebuild from clean, approved inputs before release.
 
 The build verifies `ui-manager-mcp.exe` in the assembled directory by launching
 a temporary stdio session against a copied repository-only test project. It checks the
@@ -47,8 +47,8 @@ subset; Vue checks require the bundled compiler and runtime.
 
 ## Output and recovery
 
-The verified setup file is `target/windows/UI-Manager_0.1.1_x64-setup.exe`.
-Only an explicit `--fixture-a` build produces the corresponding 0.1.0 file.
+The verified setup file is `target/windows/UI-Manager_0.1.2_x64-setup.exe`.
+Only an explicit `--fixture-a` build produces the corresponding 0.1.1 file.
 A new installer replaces that version by a same-volume rename **after** the
 archive, extracted hashes and offline signature checks. The versioned digest
 receipt lives under `target/desktop-native/work/`. If a previous file is
@@ -145,8 +145,8 @@ Frontend preferences are origin-scoped. No real client profiles are edited.
 ## Isolated lifecycle still required
 
 Use a disposable Windows 11 x64 machine with WebView2. Transfer only the
-verified installers and compare their hashes. For normal testing use 0.1.1.
-For upgrade testing start with 0.1.0. Both are builds of the same application
+verified installers and compare their hashes. For normal testing use 0.1.2.
+For upgrade testing start with 0.1.1. Both are builds of the same application
 (`UI Manager`, identifier `local.ui-manager.desktop`), not parallel installs.
 The default per-user folder is `%LOCALAPPDATA%\UI Manager`. The stock template
 permits downgrades.

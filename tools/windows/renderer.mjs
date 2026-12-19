@@ -21,6 +21,7 @@ async function verifyReferences(staged,page,origin){
   const catalog=verifiedCatalog(staged)
   const {sources,entries}=JSON.parse(catalog)
   await page.goto(origin+'/#/library')
+  await page.locator('[data-hub-section=widgets]').click()
   await page.locator('[data-hub-section=widgets][aria-pressed=true]').waitFor()
   await page.locator('[data-library-panel=design]').click()
   const source=page.locator('[data-design-source]'),search=page.locator('[data-design-search]')

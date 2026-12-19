@@ -748,6 +748,7 @@ export async function exerciseBindingBatch(browser,url,doc) {
       evidence.jumpSelection=await visibleSelection('team-62','jump-selection')
       assert.ok(await page.locator('#page-title').evaluate(el=>el===document.activeElement))
       await one('connect-agent').press('Enter')
+      await page.locator('[data-agent-page]').selectOption('team-62')
       await one('agent-probe').filter({hasText:'team-62'}).waitFor()
       await page.locator('#agent-heading').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
       await shot('agent')

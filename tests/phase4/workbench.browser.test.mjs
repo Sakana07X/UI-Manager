@@ -41,6 +41,8 @@ async function compile(directory, output) {
     resolve:{alias:{
       '../../../../packages/design-knowledge/extended.json':join(root,'packages/design-knowledge/extended.json'),
       '../../../../../packages/design-knowledge/extensions/reka-ui/LICENSE.txt?raw':join(root,'packages/design-knowledge/extensions/reka-ui/LICENSE.txt')+'?raw',
+      '../../../../../../packages/design-knowledge/extensions/ui-moments/LICENSE.txt?raw':join(root,'packages/design-knowledge/extensions/ui-moments/LICENSE.txt')+'?raw',
+      '../../../../../../packages/design-knowledge/extensions/uiverse-galaxy/LICENSE.txt?raw':join(root,'packages/design-knowledge/extensions/uiverse-galaxy/LICENSE.txt')+'?raw',
     }},
     configFile:join(root,'apps/desktop/vite.config.mjs'), logLevel:'error',
     build:{outDir:output,emptyOutDir:false}})
