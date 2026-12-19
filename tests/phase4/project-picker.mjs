@@ -36,17 +36,18 @@ try {
       const answers=[
         found([first]),found([],'views',true),found([],'managed'),found([first]),found([first,other])
       ]
-      let stale=true
+      let stale=true,chosen=null
       window.pickerEvents=[]
       window.__TAURI__={core:{invoke:async(name,args)=>{
-        if(name==='desktop_status')return {project:null,appVersion:'fixture',updates:'unconfigured',usage:null}
+        if(name==='desktop_status')return {project:chosen,appVersion:'fixture',updates:'unconfigured',usage:null}
+        if(name==='desktop_set_locale'){if(!args||(args.locale!=='zh'&&args.locale!=='en'))throw Error('Invalid locale');return null}
         window.pickerEvents.push([name,args])
         if(name==='project_choose')return answers.shift()
         if(name==='project_pick'){
           if(args.id===null)return null
           if(stale){stale=false;throw Error('INVALID_SESSION')}
           if(args.id!==other.id)throw Error('Wrong project')
-          return {id:'chosen',revision:'r1',name:'Dashboard',target:'vue3',gate:'L1',ready:false,review:'review',
+          return chosen={id:'chosen',revision:'r1',name:'Dashboard',target:'vue3',gate:'L1',ready:false,review:'review',
             pages:[{id:'home',title:'Home',route:'/'}],
             setup:{files:['.ui-manager.json','.ui-manager/lock.json',...files],pending:['src/App.vue'],inferredRoutes:true,
               bindings:[{id:'home',view:'src/App.vue',layout:'src/ui-gen/home.layout.vue',slot:'content'}]}}
@@ -109,6 +110,7 @@ try {
       window.pickerEvents=[]
       window.__TAURI__={core:{invoke:async(name,args)=>{
         if(name==='desktop_status')return {appVersion:'test',updates:'unconfigured',project:selected}
+        if(name==='desktop_set_locale'){if(!args||(args.locale!=='zh'&&args.locale!=='en'))throw Error('Invalid locale');return null}
         window.pickerEvents.push([name,args])
         if(name==='project_choose')return answers.shift()
         if(name==='project_pick'){
@@ -211,9 +213,10 @@ try {
         bindingStatus:'unverified',bindingPending:pages.map(p=>p.view)}
       const state=window.baseline={events:[],mode:'ok',reason:'ok',project:null}
       window.__TAURI__={core:{async invoke(name,args={}){
+        if(name==='desktop_set_locale'){if(!args||(args.locale!=='zh'&&args.locale!=='en'))throw Error('Invalid locale');return null}
         state.events.push([name,args])
         if(name==='desktop_status')return {project:state.project,appVersion:'test',updates:'unconfigured'}
-        if(name==='project_choose')return {...project,ready:false,review:'selected',setup:{framework:'nuxt',basis:'pages',
+        if(name==='project_choose')return state.project={...project,ready:false,review:'selected',setup:{framework:'nuxt',basis:'pages',
           bindings:pages,files:['.ui-manager.json','.ui-manager/lock.json',...files]}}
         if(args.projectId!==project.id)throw Error('Unscoped action')
         if(name==='project_setup' && args.review==='selected')return state.project=project

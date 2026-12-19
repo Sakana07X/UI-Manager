@@ -99,6 +99,7 @@ export async function attachProject(page, isolated, {selected=true, setup=false,
       setup:{files:['.ui-manager.json','.ui-manager/lock.json','.ui-manager/generated.json',
         ...Object.keys(read(join(workspace,'.ui-manager/generated.json'))).map(file=>'src/ui-gen/'+file)],pending:[],inferredRoutes:true}} : project
     if(name==='desktop_status')return {appVersion:'test',project:active?summary():null,updates:'unconfigured',activity:{events:[],usage:null}}
+    if(name==='desktop_set_locale'){assert.ok(args&&(args.locale==='zh'||args.locale==='en'));return null}
     events.push([name,args.op])
     if(name==='project_choose'){ active=true; pending=setup; return summary() }
     assert.ok(active)

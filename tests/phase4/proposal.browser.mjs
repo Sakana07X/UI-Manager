@@ -727,6 +727,7 @@ try{
       readOnly:true,retiredAssets:['palettes/old.palette.json'],pages:[{id:'main',title:'Inbox',route:'/'},{id:'next',title:'Inbox',route:'/sent'}]}
     window.requests=[]
     window.__TAURI__={core:{invoke:async(name,args={})=>{
+      if(name==='desktop_set_locale'){if(!args||(args.locale!=='zh'&&args.locale!=='en'))throw Error('Invalid locale');return null}
       window.requests.push(name)
       if(name==='desktop_status')return {appVersion:'test',project,updates:'unconfigured',activity:{events:[]}}
       if(name==='project_review'&&args.op==='review pull'&&args.payload.includeResolved===true){

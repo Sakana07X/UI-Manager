@@ -15,8 +15,8 @@ const executablePath = [
 ].find(path => path && existsSync(path))
 
 async function exercise(browser, production) {
-  const server = production ? await preview({configFile,build:rendererBuild,preview:{port:0}})
-    : await createServer({configFile,server:{port:0}})
+  const server = production ? await preview({configFile,build:rendererBuild,preview:{port:53173}})
+    : await createServer({configFile,server:{port:53173}})
   let cleanup
   const isolated=fixture({after(fn){cleanup=fn}})
   try {
@@ -168,6 +168,13 @@ async function exercise(browser, production) {
     assert.equal(await help.locator('[data-agent-ready]').innerText(),'待确认路径')
     const progress=help.locator('[data-agent-progress]')
     assert.match(await progress.innerText(),/1\/3/)
+    assert.equal(await page.locator('[data-agent-page]').inputValue(),'all')
+    await help.locator('[data-copy-first]').click()
+    assert.match(await page.evaluate(()=>window.copied),/不要修改文件。 ui-manager check --all --json$/)
+    assert.doesNotMatch(await page.evaluate(()=>window.copied),/O'Brien|Vue 项目/)
+    await page.locator('[data-agent-page]').selectOption('review')
+    assert.equal(await page.locator('[data-agent-page]').inputValue(),'review')
+    await help.locator('[data-agent-probe]').filter({hasText:'ui-manager context --page review --json'}).waitFor()
     await help.locator('[data-copy-first]').click()
     assert.match(await page.evaluate(()=>window.copied),/不要修改文件。 ui-manager context --page review --json$/)
     assert.doesNotMatch(await page.evaluate(()=>window.copied),/O'Brien|Vue 项目/)
@@ -181,7 +188,7 @@ async function exercise(browser, production) {
     assert.equal(await help.locator('[data-agent-ready]').innerText(),'待生成配置')
     assert.equal(await help.locator('[data-agent-config]').innerText(),'未生成')
     assert.match(await progress.innerText(),/0\/3/)
-    assert.match(await safety.innerText(),/仅在没有终端时使用 MCP stdio[\s\S]*check\(fix=true\)[\s\S]*review_resolve[\s\S]*tools\/list/)
+    assert.match(await safety.innerText(),/仅在没有终端时使用 MCP stdio[\s\S]*check\(fix=true\)[\s\S]*review_resolve[\s\S]*按范围只读调用 check 或 context/)
     assert.equal(await help.locator('[data-agent-settings]').count(),0)
     assert.equal(await page.evaluate(()=>window.mcpRequests),0)
     await help.locator('[data-load-mcp]').click()
@@ -268,7 +275,7 @@ async function exercise(browser, production) {
     assert.match(await help.innerText(),/Use MCP stdio only without a terminal/)
     await stdio.press('Escape')
     await page.locator('[data-copy-handoff]:enabled').click()
-    assert.match(await page.evaluate(()=>window.copied),/CLI \+ Skill[\s\S]+ui-manager context --page studio --json[\s\S]+Only without a terminal.*MCP stdio/)
+    assert.match(await page.evaluate(()=>window.copied),/CLI \+ Skill[\s\S]+ui-manager context --page review --json[\s\S]+Only without a terminal.*MCP stdio/)
     await page.goto(url+'/#/studio')
     const copyPage=page.getByRole('button',{name:'Copy page command',exact:true})
     await copyPage.click()
