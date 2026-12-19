@@ -1,4 +1,5 @@
 use super::*;
+use crate::project::tests::scratch;
 
 fn managed(path: &Path) {
     let desktop = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
@@ -14,8 +15,41 @@ fn remember_at(root: &Path, home: &Path) -> String {
     project.id
 }
 #[test]
+fn locked_history_replacement_does_not_abort_a_valid_switch() {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows::Win32::Storage::FileSystem::FILE_SHARE_READ;
+
+    let temp = scratch();
+    let home = temp.path().join("history");
+    let next = temp.path().join("next");
+    remember_at(&next, &home);
+    remember_at(&temp.path().join("previous"), &home);
+    let (restored, recent) = startup(&home, true);
+    let (previous, _) = restored.unwrap();
+    let old_id = previous.id.clone();
+    let mut selected = Some(previous);
+    let path = home.join(FILE);
+    let original = fs::read(&path).unwrap();
+    let guard = fs::File::options()
+        .read(true)
+        .share_mode(FILE_SHARE_READ.0)
+        .open(&path)
+        .unwrap();
+    let key = recent[1]["key"].as_str().unwrap();
+    let summary = switch(&home, key, &mut selected).unwrap();
+    let current = selected.unwrap();
+    assert_eq!(current.root, next.canonicalize().unwrap());
+    assert_ne!(current.id, old_id);
+    assert_eq!(current.describe().unwrap(), summary);
+    assert_eq!(fs::read(&path).unwrap(), original);
+    drop(guard);
+    remember(&current, &summary);
+    assert_eq!(read(&path).unwrap().last.unwrap().key, key);
+}
+
+#[test]
 fn restart_and_switch_keep_only_eight_safe_labels() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path().join("history");
     for i in 0..8 {
         remember_at(&temp.path().join(format!("app{i}")), &home);
@@ -47,7 +81,7 @@ fn restart_and_switch_keep_only_eight_safe_labels() {
 }
 #[test]
 fn missing_replaced_or_linked_roots_do_not_restore() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path().join("history");
     let root = temp.path().join("app");
     remember_at(&root, &home);
@@ -75,7 +109,7 @@ fn missing_replaced_or_linked_roots_do_not_restore() {
 
 #[test]
 fn invalid_or_busy_history_never_breaks_startup() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path();
     let path = home.join(FILE);
     for raw in [vec![0; MAX as usize + 1], b"{".to_vec()] {
@@ -95,7 +129,7 @@ fn invalid_or_busy_history_never_breaks_startup() {
 
 #[test]
 fn wrong_identity_and_lost_marker_are_not_reopened() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let root = temp.path().join("portal");
     let home = temp.path().join("history");
     remember_at(&root, &home);
@@ -114,7 +148,7 @@ fn wrong_identity_and_lost_marker_are_not_reopened() {
 
 #[test]
 fn restoration_requires_a_recent_project_and_a_bounded_manifest() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path().join("history");
     let root = temp.path().join("portal");
     remember_at(&root, &home);
@@ -133,7 +167,7 @@ fn restoration_requires_a_recent_project_and_a_bounded_manifest() {
 
 #[test]
 fn untrusted_labels_and_keys_never_reach_the_switcher() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path().join("history");
     remember_at(&temp.path().join("portal"), &home);
     let path = home.join(FILE);
@@ -151,7 +185,7 @@ fn untrusted_labels_and_keys_never_reach_the_switcher() {
 // A separate process owns the initial selection and data home.
 #[test]
 fn restart_ipc() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path().join("history");
     let old = remember_at(&temp.path().join("first"), &home);
     let last = remember_at(&temp.path().join("second"), &home);

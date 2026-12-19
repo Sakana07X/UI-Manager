@@ -1,5 +1,12 @@
 use super::{ipc::Operation, json, operations::validate};
 
+#[cfg(windows)]
+pub(super) fn scratch() -> tempfile::TempDir {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
+    std::fs::create_dir_all(&root).unwrap();
+    tempfile::tempdir_in(root).unwrap()
+}
+
 #[test]
 fn reject_unbound_or_unexpected_inputs() {
     for op in [

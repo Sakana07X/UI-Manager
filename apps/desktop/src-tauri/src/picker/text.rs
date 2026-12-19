@@ -29,6 +29,7 @@ pub(super) fn current() -> Locale {
 }
 type Pair = (&'static str, &'static str);
 pub(super) const TITLE: Pair = ("确认更改", "Confirm changes");
+pub(super) const PREVIEW_TITLE: Pair = ("本地页面预览", "Local preview");
 pub(super) const CONTINUE: Pair = ("是否继续？", "Continue?");
 pub(super) const SAVE: Pair = (
     "请先保存编辑器改动，暂停自动改写文件的工具。写入期间仅在本机保留临时恢复副本。不构建、不改生成文件。",
@@ -185,6 +186,12 @@ mod tests {
             chinese = chinese.replace(token, "");
         }
         assert!(!chinese.chars().any(|c| c.is_ascii_alphabetic()), "{zh}");
+    }
+    #[test]
+    fn preview_window_uses_one_language() {
+        pure(PREVIEW_TITLE);
+        assert_eq!(Locale::Zh.get(PREVIEW_TITLE), "本地页面预览");
+        assert_eq!(Locale::En.get(PREVIEW_TITLE), "Local preview");
     }
     #[test]
     fn native_dialogs_use_one_language() {

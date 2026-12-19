@@ -192,14 +192,13 @@ fn switch(home: &Path, key: &str, selected: &mut Option<Project>) -> Result<Valu
             .iter()
             .find(|r| r.entry.key == key)
             .ok_or(STALE)?;
-        let (project, summary) = row.entry.open(home)?;
-        discovery::reset()?;
-        intake::on_switch(selected.as_ref())?;
-        data.record(&project, &summary)?;
-        Ok((project, summary))
+        row.entry.open(home)
     })?;
+    discovery::reset()?;
+    intake::on_switch(selected.as_ref())?;
     preview::disconnect();
-    *selected = Some(project);
+    let current = selected.insert(project);
+    remember(current, &summary);
     Ok(summary)
 }
 

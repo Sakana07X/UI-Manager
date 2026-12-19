@@ -53,6 +53,8 @@
   "apps/desktop/src-tauri/src/project/operations.rs",
   "apps/desktop/src-tauri/src/project/preview.rs",
   "apps/desktop/src-tauri/src/project/preview/win.rs",
+  "apps/desktop/src-tauri/src/project/preview/win/frame.rs",
+  "apps/desktop/src-tauri/src/project/preview/win/isolation.rs",
   "apps/desktop/src-tauri/src/project/skill.rs",
   "apps/desktop/src-tauri/src/project/skill/files.rs",
   "apps/desktop/src-tauri/src/project/skill/publish.rs",

@@ -1,4 +1,5 @@
 use super::*;
+use crate::project::tests::scratch;
 fn app(root: &Path, home: &Path) -> Project {
     let desktop = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     fs::create_dir_all(root.join(".ui-manager")).unwrap();
@@ -9,7 +10,7 @@ fn app(root: &Path, home: &Path) -> Project {
 }
 #[test]
 fn install_in_ancestor_with_relative_app() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path().join("history");
     for (client, folder) in [
         ("codex", ".agents"),
@@ -42,7 +43,7 @@ fn install_in_ancestor_with_relative_app() {
 }
 #[test]
 fn reject_invalid_depth_names_and_links() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let home = temp.path().join("history");
     let root = temp.path().join("repository");
     let mut project = app(&root.join("packages/web/apps/desktop"), &home);
@@ -78,7 +79,7 @@ fn reject_extra_fields() {
 
 #[test]
 fn stale_workspace_and_marker_changes_do_not_publish() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let root = temp.path().join("repo");
     let mut project = app(&root.join("apps/desktop"), &temp.path().join("history"));
     let id = project.id.clone();
@@ -98,7 +99,7 @@ fn stale_workspace_and_marker_changes_do_not_publish() {
 
 #[test]
 fn changing_an_intermediate_folder_invalidates_preview() {
-    let temp = tempfile::tempdir().unwrap();
+    let temp = scratch();
     let repo = temp.path().join("repository");
     let apps = repo.join("apps");
     let moved = repo.join("previous");

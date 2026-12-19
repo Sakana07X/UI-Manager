@@ -31,7 +31,9 @@ function desktop(){
     if(name!=='project_skill_preview')throw Error(name)
     const client=args.client
     const folder={dsh:'.dsh',opencode:'.opencode',claude:'.claude',codex:'.agents'}[client]
-    const scope={kind:'parent',workspaceName:'UI-Manager',appName:'desktop',appRelative:'./apps/desktop',gitRoot:'parent',appGit:false}
+    const scope=args.workspace==='app'
+      ? {kind:'app',workspaceName:'desktop',appName:'desktop',appRelative:'.',gitRoot:'unknown',appGit:false}
+      : {kind:'parent',workspaceName:'UI-Manager',appName:'desktop',appRelative:'./apps/desktop',gitRoot:'parent',appGit:false}
     const files=['SKILL.md','references/browser-verification.md'].map(file=>({
       path:folder+'/skills/ui-manager/'+file,state:'new',content:'--workspace-dir ./apps/desktop',sha256:'b'.repeat(64),
     }))
@@ -56,6 +58,13 @@ test('recent project switcher sends only keys and respects the native folder cho
   await page.waitForFunction(()=>document.querySelectorAll('[data-reopen]').length===2)
   await page.locator('[data-reopen]').first().click()
   const switcher=page.locator('.switch-project')
+  await switcher.press('Enter')
+  const menu=page.locator('#recent-projects')
+  await menu.locator('[data-reopen]').first().focus()
+  assert(await menu.evaluate(el=>el.matches(':popover-open') && el.contains(document.activeElement)))
+  await page.keyboard.press('Escape')
+  assert.equal(await menu.evaluate(el=>el.matches(':popover-open')),false)
+  assert(await switcher.evaluate(el=>document.activeElement===el))
   await switcher.click()
   await page.locator('#recent-projects [data-reopen]').last().click()
   await switcher.filter({hasText:'Portal'}).waitFor()
@@ -79,9 +88,16 @@ test('project checks default to all pages and selected workspace paths stay rela
   assert.equal(await page.locator('input[name=skill-client]').count(),5)
   for(const [client,path] of Object.entries({codex:'.agents',dsh:'.dsh',claude:'.claude',opencode:'.opencode'})){
     await page.locator('[name=skill-client][value='+client+']').check()
+    await page.locator('[data-install-skill]').click()
+    await page.locator('[data-skill-confirm]').waitFor()
+    const app=await page.locator('.skill-entry').innerText()
+    assert(app.includes('desktop/'+path+'/skills/ui-manager/'))
+    assert.equal(app.includes('DSH'),client==='dsh')
     await page.locator('[data-dsh-choose]').click()
     await page.locator('[data-skill-confirm]').waitFor()
-    assert((await page.locator('.skill-entry').innerText()).includes('UI-Manager/'+path+'/skills/ui-manager/'))
+    const note=await page.locator('.skill-entry').innerText()
+    assert(note.includes('UI-Manager/'+path+'/skills/ui-manager/'))
+    assert.equal(note.includes('DSH'),client==='dsh')
   }
   assert.equal(await page.locator('[data-agent-probe]').innerText(),'ui-manager check --all --json')
   await page.locator('[data-load-cli]').click()

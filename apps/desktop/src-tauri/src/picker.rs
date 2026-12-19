@@ -2,6 +2,12 @@
 //! by the renderer. The native prompt names the selected root before each write.
 mod text;
 use text::{Locale, current};
+
+#[cfg(windows)]
+pub(crate) fn preview_title() -> &'static str {
+    current().get(text::PREVIEW_TITLE)
+}
+
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Language {

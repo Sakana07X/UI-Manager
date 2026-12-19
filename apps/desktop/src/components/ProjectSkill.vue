@@ -201,7 +201,9 @@ async function copyFile(file:SkillFile) {
       <p v-if="clientChoice==='dsh'">{{t('DSH 只扫描最近的 .git 仓库根目录，建议选择仓库根。子目录中的 Skill 不会被发现。','DSH scans only the nearest .git root. Choose that root so the Skill is visible.')}}</p>
       <p v-else>{{t('可选当前应用或向上四级以内的工作区。多应用仓库建议选择 .git 根目录，便于共享。','Choose the app or a workspace up to four levels above. Use the .git root to share across a monorepo.')}}</p>
       <small v-if="repository">{{t('最近的仓库根目录','Nearest repository root')}} · <code>{{repository}}/{{destination}}</code></small>
-      <small v-if="clientChoice==='codex' || clientChoice==='opencode'">{{t('Codex 逐级向上查找到仓库根，OpenCode 和 DSH 也兼容仓库根的 .agents/skills/。','Codex searches up to the repository root. OpenCode and DSH also recognize .agents/skills/ at the root.')}}</small>
+      <small v-if="clientChoice==='codex'">{{t('Codex 从当前目录逐级向上查找 .agents/skills/，直到仓库根目录。','Codex looks for .agents/skills/ from the current directory up to the repository root.')}}</small>
+      <small v-else-if="clientChoice==='claude'">{{t('Claude Code 从项目的 .claude/skills/ 加载 Skill。','Claude Code loads project Skills from .claude/skills/.')}}</small>
+      <small v-else-if="clientChoice==='opencode'">{{t('OpenCode 使用 .opencode/skills/，也兼容 .agents/skills/。','OpenCode uses .opencode/skills/ and also recognizes .agents/skills/.')}}</small>
     </template>
     <div class="skill-actions">
       <UiButton v-if="clientChoice!=='manual'" data-dsh-choose :variant="clientChoice==='dsh'?undefined:'secondary'" :disabled="!!working || writing || !scoped" @click="inspect(clientChoice,false,'choose')">
