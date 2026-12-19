@@ -6,10 +6,14 @@ import { t, lang } from '../../preferences'
 import { catalog, sources } from '../../components/references'
 import { injectPlayground } from '../playground/usePlayground'
 import type { Selection } from '../showcase/BuiltinCatalog'
+import { byWidgetId } from '../../components/upstream/widgets/registry'
 
-defineProps<{ selection:Selection }>()
+defineProps<{ selection:Selection; initial:string }>()
+const emit = defineEmits<{ back:[] }>()
 const playground = injectPlayground()
-const entries = catalog.entries.filter(entry => entry.kind==='motion' || entry.timing)
+const scrollGuides = ['scrolltide-skill-scroll-checkpoints','scrolltide-skill-stall']
+const entries = catalog.entries.filter(entry => !byWidgetId.has(entry.id) &&
+  (entry.kind==='motion' || entry.timing || scrollGuides.includes(entry.id)))
 const filter = ref('')
 const origins = [...new Set(entries.map(entry => entry.sourceId))]
 const shown = computed(() => entries.filter(e => !filter.value || e.sourceId===filter.value)
@@ -18,13 +22,16 @@ const shown = computed(() => entries.filter(e => !filter.value || e.sourceId===f
 
 <template>
   <section data-motion-directory>
-    <h2>{{ t('动效目录','Motion directory') }} <UiBadge tone="brand" role="status">{{ shown.length }}</UiBadge></h2>
+    <h2 tabindex="-1">{{ t('动效目录','Motion directory') }} <UiBadge tone="brand" role="status">{{ shown.length }}</UiBadge></h2>
     <nav :aria-label="t('动效来源','Motion sources')">
       <button v-for="id in ['',...origins]" :key="id" type="button" :data-motion-filter="id"
         :aria-pressed="id===filter" @click="filter=id">{{ sources.get(id)?.name ?? t('全部','All') }}</button>
     </nav>
     <div class="matrix">
-      <article v-for="{entry,item} in shown" :key="entry.id" :data-motion-entry="entry.id">
+      <article v-for="{entry,item} in shown" :key="entry.id" :data-motion-entry="entry.id" :data-linked="entry.id===initial || undefined">
+        <UiButton v-if="entry.id===initial" data-motion-back variant="secondary" @click="emit('back')">
+          ← {{ t('返回规范详情','Back to reference') }}
+        </UiButton>
         <small>{{ item.sourceName }} · {{ item.license }}</small>
         <h3>{{ entry.title[lang] }}</h3>
         <div v-if="entry.timing" class="tags">
@@ -48,7 +55,7 @@ const shown = computed(() => entries.filter(e => !filter.value || e.sourceId===f
 </template>
 
 <style scoped>
-section { padding-block:1rem; line-height:1.55; overflow-wrap:anywhere }
+section { border-top:1px solid var(--rule); padding-block:1rem; line-height:1.55; overflow-wrap:anywhere }
 h2 { font-size:1.2rem }
 nav, footer, .tags { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem }
 nav { margin:.8rem 0 1.1rem }

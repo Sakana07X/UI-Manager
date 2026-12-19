@@ -1,0 +1,74 @@
+Local Vue adaptations of original controls. System fonts, keyboard access and motion controls.
+
+UI Moments · guanmo-ai/ui-moments @ a82d4693aa965034e676f0abf3bd4fcbdac8243c
+
+ui-moments-visible-focus (interaction-focus) · 观默 (Guanmo) · guanmo-ai · gallery/originals/interaction.css
+ui-moments-press-opacity (interaction-states) · 观默 (Guanmo) · guanmo-ai · gallery/originals/interaction.css
+ui-moments-actions-copy · 观默 (Guanmo) · guanmo-ai · gallery/originals/actions.html
+ui-moments-actions-send · 观默 (Guanmo) · guanmo-ai · gallery/originals/actions.html
+ui-moments-actions-download · 观默 (Guanmo) · guanmo-ai · gallery/originals/actions.html
+ui-moments-actions-hint (actions-retry) · 观默 (Guanmo) · guanmo-ai · gallery/originals/actions.html
+ui-moments-actions-bell (actions-notify) · 观默 (Guanmo) · guanmo-ai · gallery/originals/actions.html
+ui-moments-gestures-radial · 观默 (Guanmo) · guanmo-ai · gallery/originals/gestures.html
+ui-moments-gestures-step · 观默 (Guanmo) · guanmo-ai · gallery/originals/gestures.html
+ui-moments-interaction-release · 观默 (Guanmo) · guanmo-ai · gallery/originals/interaction.mjs
+Shared appearance and snap grid · 观默 (Guanmo) · gallery/originals/actions.html, gestures.html, interaction.css
+
+MIT License
+
+Copyright (c) 2026 guanmo-ai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Uiverse Galaxy · uiverse-io/galaxy @ adbd2adde0a299a3956ea288fb444ec01891ca41
+
+uiverse-galaxy-face-switch · AbanoubMagdy1 · Toggle-switches/AbanoubMagdy1_fluffy-octopus-90.html
+uiverse-galaxy-big-baboon · Botwe-Felix5820 · Buttons/Botwe-Felix5820_big-baboon-67.html
+uiverse-galaxy-strange-hound · BurgiSimon · Buttons/BurgiSimon_strange-hound-0.html
+uiverse-galaxy-brave-emu · Javierrocadev · Cards/Javierrocadev_brave-emu-25.html
+uiverse-galaxy-ugly-dog · AbanoubMagdy1 · Checkboxes/AbanoubMagdy1_ugly-dog-26.html
+uiverse-galaxy-white-parrot · Alaner-xs · Checkboxes/Alaner-xs_white-parrot-57.html
+uiverse-galaxy-afraid-yak · AbanoubMagdy1 · Inputs/AbanoubMagdy1_afraid-yak-99.html
+uiverse-galaxy-tame-sloth · Praashoo7 · Inputs/Praashoo7_tame-sloth-39.html
+uiverse-galaxy-mean-wolverine · SanthoshSJ-Dev · Inputs/SanthoshSJ-Dev_mean-wolverine-8.html
+uiverse-galaxy-fluffy-fox · A-nshuman · loaders/A-nshuman_fluffy-fox-90.html
+uiverse-galaxy-cold-ape · AHMED-MIT · loaders/AHMED-MIT_cold-ape-73.html
+uiverse-galaxy-warm-falcon · Adir-SL · Toggle-switches/Adir-SL_warm-falcon-58.html
+
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

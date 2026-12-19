@@ -6,7 +6,8 @@ import { sources, licenseLink } from '../../components/references'
 import { useCopy, selection } from '../kit/useDesignKit'
 import type { DesignKitApi } from '../kit/types'
 import { injectPlayground } from './usePlayground'
-import { settings, materialExport, motionExport, materialSettings, materialTokens, widgetConfig, type Spec } from './settings'
+import { byWidgetId } from '../../components/upstream/widgets/registry'
+import { widgetExport, settings, materialExport, motionExport, materialSettings, materialTokens, widgetConfig, type Spec } from './settings'
 import PlaygroundControls from './PlaygroundControls.vue'
 import MaterialStage from './MaterialStage.vue'
 import materialSource from './MaterialStage.vue?raw'
@@ -19,6 +20,7 @@ const props = defineProps<{ spec:Spec }>()
 const entry = computed(() => props.spec.entry)
 const kind = computed(() => props.spec.kind)
 const origin = computed(() => sources.get(entry.value.sourceId)!)
+const widget = computed(() => kind.value==='widget' ? byWidgetId.get(entry.value.id) : undefined)
 const dialog = ref<HTMLDialogElement>()
 const nativeDismiss = typeof HTMLDialogElement!=='undefined' && 'closedBy' in HTMLDialogElement.prototype
 function outside(event:MouseEvent) {
@@ -49,6 +51,7 @@ const duration = computed(() => frozen.value ? 0 : Math.round(motion.value.durat
 const config = computed(() => widgetConfig(motion.value,duration.value,lang.value==='en'))
 const output = computed(() => material.value
   ? materialExport(origin.value,material.value,board.value,lang.value==='en',materialSource)
+  : widget.value ? widgetExport(widget.value,config.value)
   : motionExport(origin.value,config.value,widgetSource,widgetCss))
 const kit = inject<DesignKitApi>('design-kit-api')!
 const rejected = ref(false)
@@ -86,6 +89,7 @@ watch([output,lang],reset,{ flush:'sync' })
         <div class="stage" :data-board-color="board" :data-duration-ms="duration">
           <MaterialStage v-if="material" :category="material.category" :variant="material.variant"
             :english="lang==='en'" :style="materialTokens(material)" />
+          <component v-else-if="widget" :is="widget.view" :config="config" />
           <PlayableWidget v-else :config="config" :key="motion.kind" />
         </div>
         <p v-if="kind!=='material'" role="status">
@@ -107,8 +111,11 @@ watch([output,lang],reset,{ flush:'sync' })
         <pre v-if="fallback" ref="manual" tabindex="0">{{ fallback==='css'?output.css:output.vue }}</pre>
         <details data-playground-origin>
           <summary>{{ origin.name }} · {{ origin.license }} · {{ t('署名与出处','Credits') }}</summary>
-          <p>{{ origin.author }} · {{ origin.version }}</p>
-          <code>{{ entry.url }}</code><code>{{ licenseLink(origin) }}</code>
+          <template v-if="widget"><code>{{ widget.credit }}</code></template>
+          <template v-else>
+            <p>{{ origin.author }} · {{ origin.version }}</p>
+            <code>{{ entry.url }}</code><code>{{ licenseLink(origin) }}</code>
+          </template>
           <p v-if="kind==='motion'">{{ entry.timing ? Object.values(entry.timing).join(' · ') : t('示例参数','Example settings') }}</p>
           <p v-if="kind==='motion'">{{ t('区间取中值，多段取首段。超出范围或不支持的曲线使用近似值。','Uses midpoints or first steps. Out-of-range values and unsupported curves are approximated.') }}</p>
         </details>
@@ -149,6 +156,7 @@ h2 { font-size:1.1rem }
     color-mix(in srgb,Canvas 94%,var(--ui-brand));
   border-radius:var(--ui-control-radius); border:1px solid var(--rule); overflow:clip;
 }
+.stage :deep([data-demo=brave-emu]) { padding-block:1.5rem }
 [data-board-color=dark] { color-scheme:dark }
 @media (width < 900px) {
   .split { grid-template-columns:minmax(0,1fr); overflow:auto; overscroll-behavior:contain }

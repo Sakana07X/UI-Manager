@@ -1,0 +1,45 @@
+.playable {
+  display:grid; grid-template-columns:minmax(0,1fr); place-items:center; align-content:center;
+  width:100%; min-height:184px; gap:12px; color:CanvasText; font:400 14px/1.5 system-ui,sans-serif;
+  --shift:calc((var(--amount) - 12px) * .12);
+}
+.playable *, .playable *::before, .playable *::after { box-sizing:border-box }
+:where(.playable) :where(input,button) { font:inherit; color:inherit }
+.playable button:enabled { cursor:pointer }
+.playable input[type=checkbox] {
+  position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; z-index:1;
+}
+.playable :is(button,input):focus-visible, .playable label:has(:focus-visible) {
+  outline:2px solid CanvasText !important; outline-offset:3px;
+}
+.moments {
+  --ui-moment-page:light-dark(#fafafa,#0b0b0c); --ui-moment-surface:light-dark(#f2f2f3,#161618);
+  --ui-moment-raised:light-dark(#fff,#232326); --ui-moment-ink:light-dark(#18181b,#fafafa);
+  --ui-moment-muted:light-dark(#62626a,#aaaab2); --line:color-mix(in srgb,var(--ui-moment-ink) 9%,transparent);
+  --rail:color-mix(in srgb,var(--ui-moment-ink) 12%,transparent); --accent-soft:var(--line);
+  --accent:var(--ui-moment-ink); --on-accent:var(--ui-moment-page); --ok:var(--ui-moment-ink); --warn:var(--ui-moment-ink);
+  --ui-moment-shadow:0 1px 2px light-dark(#0002,#0008),0 6px 18px light-dark(#0001,#0006);
+  color:var(--ui-moment-ink); user-select:none;
+}
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 46px; padding: 0 20px; border: 1px solid var(--line); border-radius: 23px; background: var(--ui-moment-raised); box-shadow: var(--ui-moment-shadow); font-size: 14px; font-weight: 620; transition: scale calc(var(--time) * 0.6) var(--curve), background calc(var(--time) * 0.6), color calc(var(--time) * 0.6), border-color calc(var(--time) * 0.6); }
+.pill:active { scale: calc(1 - .05 * var(--gain)); transition-duration: calc(var(--time) * 0.2); }
+.pill svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.swap { display: grid; overflow: hidden; }
+.swap > * { grid-area: 1 / 1; transition: translate calc(var(--time) * 0.8) var(--curve), opacity calc(var(--time) * 0.5); }
+.swap > :last-child { translate: 0 110%; opacity: 0; }
+[data-done=true] .swap > :first-child { translate: 0 -110%; opacity: 0; }
+[data-done=true] .swap > :last-child { translate: 0 0; opacity: 1; }
+@media (hover:hover) and (pointer:fine) {
+  .moments :where(button:not(:disabled,[aria-disabled=true])):hover { opacity:.91 }
+}
+.moments :where(button:not(:disabled,[aria-disabled=true])):active { opacity:var(--dim) }
+.playable[data-static=true] *, .playable[data-static=true] *::before, .playable[data-static=true] *::after {
+  transition:none !important; animation:none !important;
+}
+@media (forced-colors:active) {
+  .playable input[type=checkbox] { opacity:1 }
+  .playable button { border:1px solid ButtonText }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pill, .pill:active, .swap > *, .swap > :last-child, [data-done=true] .swap > :first-child, [data-done=true] .swap > :last-child { transition:none !important }
+}

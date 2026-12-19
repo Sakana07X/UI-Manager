@@ -24,7 +24,7 @@ function desktop(t) {
   })
   // Preserve relative imports for both vue-tsc and the production bundle.
   const files = manifest.filter(file => file.startsWith('apps/desktop/'))
-  files.push('packages/design-knowledge/extended.json','packages/design-knowledge/extensions/reka-ui/LICENSE.txt')
+  files.push('packages/design-knowledge/extended.json',...['reka-ui','ui-moments','uiverse-galaxy'].map(id=>'packages/design-knowledge/extensions/'+id+'/LICENSE.txt'))
   for (const file of files) cpSync(join(root,file),join(tmp.path,file))
   const workspace = join(tmp.path,'apps/desktop')
   const home = join(tmp.path,'state')

@@ -7,8 +7,76 @@ export function checkVue(code) {
   assert.deepEqual(errors,[])
   if(descriptor.scriptSetup)compileScript(descriptor,{id})
   assert.deepEqual(compileTemplate({filename,id,source:descriptor.template.content}).errors,[])
-  assert.ok(!descriptor.styles[0].src)
+  assert.equal(descriptor.styles.length,1)
+  assert.ok(descriptor.styles[0].scoped && !descriptor.styles[0].src)
   assert.deepEqual(compileStyle({filename,id,scoped:true,source:descriptor.styles[0].content}).errors,[])
+}
+
+async function authentic(page,gallery) {
+  const demo=key=>gallery.locator('[data-demo='+key+']')
+  for(const key of ['face-switch','warm-falcon','white-parrot','ugly-dog']){
+    const input=demo(key).locator('input')
+    assert.ok(await input.evaluate(el=>el.offsetWidth>=24 && el.offsetHeight>=24),key)
+    const checked=await input.isChecked()
+    await input.press('Space')
+    assert.notEqual(await input.isChecked(),checked)
+    assert.ok(await input.evaluate(el=>getComputedStyle(el.parentNode).outlineStyle!=='none'))
+  }
+  for(const key of ['afraid-yak','mean-wolverine','tame-sloth']){
+    const field=demo(key).locator('input')
+    await field.fill('Ada')
+    assert.equal(await field.inputValue(),'Ada')
+  }
+  assert.deepEqual(await demo('afraid-yak').locator('.label-char').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).transitionDelay)),
+    ['0s','0.05s','0.1s','0.15s'])
+  for(const key of ['big-baboon','strange-hound','brave-emu','cold-ape','fluffy-fox','actions-bell','visible-focus','press-opacity']){
+    const button=demo(key).locator('button').first()
+    const pressed=await button.getAttribute('aria-pressed')
+    await button.press('Enter')
+    assert.equal(await button.getAttribute('aria-pressed'),String(pressed==='false'),key)
+  }
+  const lift=demo('afraid-yak').locator('.label-char').last()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-demo=afraid-yak] .label-char:last-child')).fontSize==='14px')
+  assert.equal(await lift.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42),-20)
+  const code=demo('actions-hint')
+  await code.locator('input').first().fill('0x000')
+  await code.locator('[data-state=error]').waitFor()
+  await code.locator('input').first().fill('2468')
+  await code.locator('[data-state=ok]').waitFor()
+  const press=demo('press-opacity').locator('button').first()
+  await press.focus()
+  await page.keyboard.down('Space')
+  assert.equal(await press.getAttribute('data-held'),'true')
+  await code.locator('input').first().focus()
+  await page.keyboard.up('Space')
+  assert.equal(await press.getAttribute('data-held'),'false')
+}
+
+async function snap(page,button) {
+  await button.press('ArrowLeft')
+  await page.waitForFunction(()=>document.querySelector('.snap-tile').style.getPropertyValue('--tx')==='0px')
+  await button.hover()
+  await page.mouse.down()
+  assert.equal(await button.getAttribute('data-held'),'true')
+  const box=await button.boundingBox()
+  await page.mouse.move(box.x+72,box.y+20,{steps:5})
+  await page.mouse.up()
+  assert.equal(await button.getAttribute('data-held'),'false')
+  await page.waitForFunction(()=>['46px','92px'].includes(document.querySelector('.snap-tile').style.getPropertyValue('--tx')))
+}
+
+async function drawerCoverage(page,gallery) {
+  const drawer=page.locator('[data-live-playground][open]')
+  for(const card of await gallery.locator('[data-widget]').all()){
+    const key=await card.locator('.playable').getAttribute('data-demo')
+    await card.locator('[data-open-widget]').click()
+    await drawer.locator('[data-demo='+key+']').waitFor()
+    assert.ok(await drawer.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    await drawer.locator('[data-static-toggle]').check()
+    assert.equal(await drawer.locator('.playable').evaluate(el=>el.getAnimations({subtree:true}).length),0,key)
+    await page.keyboard.press('Escape')
+    await drawer.waitFor({state:'hidden'})
+  }
 }
 
 async function widgets(page) {
@@ -22,9 +90,12 @@ async function widgets(page) {
   await page.locator('[data-widget-search]').fill('gestures-step')
   assert.equal(await gallery.locator('[data-widget]').count(),1)
   const steps=widget('gestures-step')
+  await button('gestures-step').click()
   assert.ok(await button('gestures-step').isDisabled())
   await steps.locator('button').last().click()
-  assert.match(await steps.innerText(),/2\s*\/\s*3/)
+  assert.equal(await steps.locator('[role=progressbar]').getAttribute('aria-valuenow'),'2')
+  assert.equal(await steps.locator('[data-on=true]').count(),2)
+  assert.equal(await steps.locator('i').count(),4)
   await page.locator('[data-widget-search]').fill('')
   const radial=button('gestures-radial')
   await radial.click()
@@ -33,29 +104,40 @@ async function widgets(page) {
   await page.keyboard.press('Escape')
   assert.ok(await radial.evaluate(b=>b===document.activeElement))
   await page.locator('[data-widget-filter=""]').click()
+  await verifyActions(page,widget,button)
+  await authentic(page,gallery)
+  await reducedWidgets(page,gallery)
+  if(page.viewportSize().width>1000)await drawerCoverage(page,gallery)
+}
+
+async function verifyActions(page,widget,button) {
   const hold=button('interaction-release')
   await hold.dispatchEvent('pointerdown',{button:0,isPrimary:true,pointerId:42})
   assert.equal(await hold.getAttribute('data-held'),'true')
   await hold.dispatchEvent('pointercancel')
   assert.equal(await hold.getAttribute('data-held'),'false')
+  await snap(page,hold)
   await button('actions-copy').click()
   assert.equal(await button('actions-copy').getAttribute('data-copied'),'true')
   assert.equal(await page.evaluate(()=>window.copies.at(-1)),'UI Manager')
   await button('actions-download').click()
-  await widget('actions-download').locator('circle').waitFor()
+  await widget('actions-download').locator('[data-state=loading] circle').first().waitFor()
+  await button('actions-download').click()
+  assert.equal(await button('actions-download').getAttribute('data-state'),'idle')
+  await button('actions-download').click()
   await widget('actions-download').locator('[data-done=true]').waitFor()
   await widget('actions-copy').locator('[data-copied=false]').waitFor()
-  await reducedWidgets(page,gallery)
 }
 
 async function reducedWidgets(page,gallery) {
   await page.emulateMedia({reducedMotion:'reduce'})
   await gallery.locator('.playable[data-static=false]').first().waitFor({state:'detached'})
   assert.equal(await gallery.locator('.playable[data-static=true]').count(),22)
-  const face=gallery.locator('[data-demo=face-switch] button')
-  await face.click()
-  assert.equal(await face.getAttribute('aria-checked'),'true')
-  assert.equal(await face.evaluate(el=>el.getAnimations({subtree:true}).length),0)
+  const face=gallery.locator('[data-demo=face-switch] input')
+  const prior=await face.isChecked()
+  await face.press('Space')
+  assert.notEqual(await face.isChecked(),prior)
+  assert.equal(await gallery.locator('.playable').evaluateAll(els=>els.flatMap(el=>el.getAnimations({subtree:true})).length),0)
   await page.emulateMedia({reducedMotion:'no-preference'})
   await gallery.locator('.playable[data-static=true]').first().waitFor({state:'detached'})
 }
@@ -90,13 +172,28 @@ async function controls(page,drawer) {
   await drawer.locator('[data-amount]').press('End')
   await drawer.locator('[data-playground-origin] summary').click()
   const credits=await drawer.locator('details').innerText()
-  for(const token of ['UI Moments','MIT','Guanmo','a82d4693aa96','/blob/','LICENSE'])assert.ok(credits.includes(token),token)
+  for(const token of ['UI Moments','MIT','Guanmo','a82d4693aa96','gallery/originals/actions.html','Copyright (c) 2026 guanmo-ai'])assert.ok(credits.includes(token),token)
+}
+
+async function recipes(page,drawer) {
+  await page.locator('[data-to-motion]').click()
+  assert.ok(await page.locator('[data-motion-directory] h2').evaluate(el=>document.activeElement===el))
+  for(const card of await page.locator('[data-motion-entry]').all()){
+    const launch=card.locator('[data-load-preset]')
+    await launch.click()
+    await drawer.locator('[data-mode]').waitFor()
+    assert.equal(await drawer.locator('h2').innerText(),await card.locator('h3').innerText())
+    await page.keyboard.press('Escape')
+    await drawer.waitFor({state:'hidden'})
+    assert.ok(await launch.evaluate(el=>document.activeElement===el))
+  }
 }
 
 export async function verifyPlayground(page) {
   const drawer=page.locator('[data-live-playground][open]')
   assert.equal(await page.locator('[data-motion-entry]').count(),48)
   assert.equal(await page.locator('select[data-preset]').count(),0)
+  if(page.viewportSize().width>1000)await recipes(page,drawer)
   await page.locator('[data-motion-entry=animation-handbook-press-scale] [data-load-preset]').click()
   await drawer.waitFor()
   assert.equal(await drawer.locator('[data-duration]').inputValue(),'80')

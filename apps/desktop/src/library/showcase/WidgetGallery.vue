@@ -2,31 +2,27 @@
 import { computed, ref } from 'vue'
 import { UiButton, UiInput } from '@ui-manager/components'
 import { lang, t } from '../../preferences'
-import { byId, licenseLink, sources } from '../../components/references'
 import ToolIcon from '../../components/ToolIcon.vue'
 import { injectPlayground } from '../playground/usePlayground'
-import { settings, widgetConfig } from '../playground/settings'
-import PlayableWidget from '../playground/PlayableWidget.vue'
+import { widgetConfig } from '../playground/settings'
+import { widgets } from '../../components/upstream/widgets/registry'
 
+defineProps<{ initial:string }>()
+const emit = defineEmits<{ back:[] }>()
+function directory() {
+  document.querySelector<HTMLElement>('[data-motion-directory] h2')?.focus()
+}
 const playground = injectPlayground()
-const order = [
-  'actions-copy','gestures-step','face-switch','actions-send','gestures-radial','actions-download',
-  'actions-bell','actions-hint','ugly-dog','white-parrot','interaction-release','warm-falcon',
-  'afraid-yak','tame-sloth','mean-wolverine','big-baboon','strange-hound','brave-emu',
-  'visible-focus','press-opacity','fluffy-fox','cold-ape',
-]
 function category(key:string) {
   if (key.startsWith('actions-') || ['fluffy-fox','cold-ape'].includes(key)) return 'action'
   if (key.startsWith('gestures-') || ['interaction-release','face-switch','ugly-dog','white-parrot','warm-falcon'].includes(key)) return 'gesture'
   return 'focus'
 }
-const cards = order.flatMap(key => {
-  const entry = byId.get('ui-moments-'+key) ?? byId.get('uiverse-galaxy-'+key)
-  const origin = entry && sources.get(entry.sourceId)
-  if (!entry || origin?.license!=='MIT') return []
-  const search = [entry.id,origin.name,...entry.tags,...Object.values(entry.title),
+const cards = widgets.map(widget => {
+  const { key, entry, origin, author } = widget
+  const search = [entry.id,origin.name,author,...entry.tags,...Object.values(entry.title),
     ...Object.values(entry.recommendation)].join(' ').toLowerCase()
-  return [{ entry, origin, search, group:category(key), motion:settings(entry,true) }]
+  return { ...widget, search, group:category(key) }
 })
 const filter = ref('')
 const query = ref('')
@@ -36,6 +32,10 @@ const shown = computed(() => cards.filter(c => (!filter.value || filter.value===
 
 <template>
   <section data-widget-gallery>
+    <div class="row">
+      <h2>{{ t('原版微件','Original widgets') }} · 22</h2>
+      <UiButton variant="quiet" data-to-motion @click="directory">{{ t('动效目录','Motion directory') }} ↓</UiButton>
+    </div>
     <div class="filters">
       <nav :aria-label="t('交互品类','Interaction types')">
         <button v-for="(label,id) in {
@@ -50,9 +50,12 @@ const shown = computed(() => cards.filter(c => (!filter.value || filter.value===
     </div>
     <p v-if="!shown.length" class="empty">{{ t('没有匹配的微件，请更换关键词或品类。','Try a different search or category.') }}</p>
     <div class="wall">
-      <article v-for="{entry,origin,motion} in shown" :key="entry.id" :data-widget="entry.id">
+      <article v-for="{entry,origin,motion,view,author,path} in shown" :key="entry.id" :data-widget="entry.id" :data-linked="entry.id===initial || undefined">
+        <UiButton v-if="entry.id===initial" data-motion-back variant="secondary" @click="emit('back')">
+          ← {{ t('返回规范详情','Back to reference') }}
+        </UiButton>
         <div class="pad">
-          <PlayableWidget :config="widgetConfig(motion,playground.blocked.value?0:motion.duration,lang==='en')" />
+          <component :is="view" :config="widgetConfig(motion,playground.blocked.value?0:motion.duration,lang==='en')" />
         </div>
         <h3>{{ entry.title[lang] }}</h3>
         <div class="row">
@@ -64,8 +67,8 @@ const shown = computed(() => cards.filter(c => (!filter.value || filter.value===
         <details>
           <summary>{{ t('交互要点与出处','Notes & credits') }}</summary>
           <p>{{ entry.recommendation[lang] }}</p><p>{{ entry.counterexample[lang] }}</p>
-          <p>{{ origin.author }} · {{ origin.version }}</p>
-          <code>{{ entry.url }}</code><code>{{ licenseLink(origin) }}</code>
+          <p>{{ author }} · {{ origin.ref }}</p>
+          <code>{{ path }}</code>
         </details>
       </article>
     </div>
@@ -76,7 +79,8 @@ const shown = computed(() => cards.filter(c => (!filter.value || filter.value===
 section { border-top:1px solid var(--rule); padding-block:1rem; line-height:1.55; overflow-wrap:anywhere }
 .filters,nav,.row,.search { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem }
 .filters,.row { justify-content:space-between }
-.filters { margin-bottom:1rem }
+h2 { font-size:1.2rem }
+.filters { margin-block:.75rem 1rem }
 .search { flex-wrap:nowrap; min-width:0 }
 strong,small { color:var(--ui-text-secondary); font-size:.8rem }
 strong { white-space:nowrap; font-variant-numeric:tabular-nums }
@@ -89,13 +93,11 @@ nav [aria-pressed=true] { color:var(--ui-brand); border-color:currentColor; back
 article { display:grid; grid-template-columns:minmax(0,1fr); gap:.55rem; padding:.8rem; border:1px solid var(--rule);
   background:var(--ui-bg-surface); border-radius:1rem }
 .pad {
-  --sample-accent:var(--ui-brand); --sample-sheet:var(--ui-bg-surface); --sample-ink:var(--ui-text-primary);
-  --tint:var(--ui-brand); border-radius:.7rem; padding-block:.4rem; overflow:clip;
-  background:radial-gradient(color-mix(in srgb,var(--tint) 17%,transparent) 1px,transparent 1px) 0 0/14px 14px,
-    linear-gradient(135deg,var(--ui-bg-subtle),color-mix(in srgb,var(--tint) 12%,var(--ui-bg-surface)));
+  border-radius:.7rem; padding-block:.4rem; overflow:clip;
+  --ui-widget-board:light-dark(#f2f2f3,#161618); background:var(--ui-widget-board);
 }
-article:nth-child(3n+2) .pad { --sample-accent:var(--ui-success); --tint:var(--ui-success) }
-article:nth-child(3n) .pad { --sample-accent:var(--ui-warning); --tint:var(--ui-warning) }
+.pad:has([data-demo=brave-emu]) { padding-block:1.25rem }
+.pad:has([data-demo=strange-hound]) { background:var(--ui-widget-glow,#e8e8e8) }
 h3 { font-size:1rem; padding-top:.25rem }
 details { border-top:1px solid var(--rule); font-size:.85rem }
 summary { padding-top:.6rem; cursor:pointer; color:var(--ui-brand) }

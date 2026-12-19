@@ -1,6 +1,6 @@
 # Third-party notices: UI-Manager Core icons
 
-These notices cover the selected icon paths in the four Phase 1 indexes, not every package in the development toolchain. Keep the relevant notices with redistributed icon paths. The icon archive and license snapshot may be different packages; both are identified below and pinned in their public indexes. The four index and license digests are recorded in registry/public-icons.lock.json.
+These notices cover the selected icon paths in the four Phase 1 indexes, not every package in the development toolchain. Keep the relevant notices with redistributed icon paths. The icon archive and license snapshot may be different packages; both are identified below and pinned in their public indexes. The four index and license digests are recorded in registry/public-icons.lock.json. The desktop also includes MIT adaptations of ten original UI Moments controls by 观默 (Guanmo) and twelve Uiverse Galaxy widgets. See the [widget notices](apps/desktop/src/components/upstream/widgets/NOTICES.txt) for each author, revision, source file and both licenses.
 
 ## heroicons
 

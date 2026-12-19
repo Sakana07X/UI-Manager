@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {readFileSync} from 'node:fs'
 import {createServer} from 'vite'
+import vuePlugin from '@vitejs/plugin-vue'
+import {compileStyle} from '@vue/compiler-sfc'
 import {checkVue} from './playground.mjs'
-import {materialSettings,materialTokens,settings,widgetConfig,motionExport,materialExport}
+import {materialSettings,materialTokens,settings,widgetConfig,widgetExport,motionExport,materialExport}
   from '../../apps/desktop/src/library/playground/settings.ts'
 
 const read=file=>readFileSync(new URL('../../apps/desktop/src/library/playground/'+file,import.meta.url),'utf8')
@@ -62,6 +64,36 @@ test('motion exports compile standalone with bounded reference credits and previ
   const invalid=motionExport(hostile,config,source,styles)
   assert.doesNotMatch(invalid.css+invalid.vue,/injected|secret|<script>/)
   checkVue(invalid.vue)
+})
+
+test('all pinned MIT widgets export offline scoped Vue and CSS with individual attribution',async t=>{
+  const vite=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,watch:null},
+    optimizeDeps:{noDiscovery:true},plugins:[vuePlugin()]})
+  t.after(()=>vite.close())
+  const {widgets}=await vite.ssrLoadModule('/apps/desktop/src/components/upstream/widgets/registry.ts')
+  const notices=read('../../components/upstream/widgets/NOTICES.txt').replaceAll('\r','')
+  assert.equal(new Set(widgets.map(w=>w.entry.id)).size,22)
+  assert.equal(widgets.length,22)
+  for(const widget of widgets){
+    const {entry,motion,origin,key}=widget
+    const moments=entry.sourceId==='ui-moments'
+    const revision=moments?'a82d4693aa965034e676f0abf3bd4fcbdac8243c':'adbd2adde0a299a3956ea288fb444ec01891ca41'
+    const path=entry.url.split(revision+'/')[1].split('#')[0]
+    const author=moments?'观默 (Guanmo)':path.split('/')[1].split('_')[0]
+    const license=read('../../../../../packages/design-knowledge/extensions/'+entry.sourceId+'/LICENSE.txt').replaceAll('\r','').trim()
+    const {vue,css}=widgetExport(widget,widgetConfig(motion,motion.duration,true))
+    assert.ok(notices.split('\n').some(line=>line.startsWith(entry.id+' ') && line.includes(author) && line.endsWith(path)))
+    assert.equal(origin.license,'MIT')
+    assert.ok(motion.duration>0 && motion.duration<=600)
+    for(const token of [entry.id,path,author,revision,license]){
+      assert.ok([notices,vue,css].every(value=>value.replaceAll('\r','').includes(token)),key+' '+token)
+    }
+    assert.doesNotMatch(vue+css,/https?:|url\s*\(|@import|v-html|innerHTML|eval\s*\(|import\s*\(|defineProps|from ['"]\./i)
+    assert.ok(vue.includes('data-demo="'+key+'"') && css.includes('prefers-reduced-motion'))
+    assert.ok(css.includes('--time: '+motion.duration+'ms') && css.includes('--amount: 12px'))
+    assert.deepEqual(compileStyle({filename:'Widget.css',source:css,id:'widget'}).errors,[])
+    checkVue(vue)
+  }
 })
 
 test('material selection stores the chosen surface and tokens in the design kit',async t=>{

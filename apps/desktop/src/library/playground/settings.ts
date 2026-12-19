@@ -66,23 +66,38 @@ function objectFor(id:string) {
   return 'card'
 }
 
+const spring = 'cubic-bezier(.3,1.45,.5,1)'
+const originals:Record<string,[number,string]> = {
+  'big-baboon':[600,'ease'], 'strange-hound':[500,'ease'], 'brave-emu':[500,'ease'],
+  'ugly-dog':[500,'cubic-bezier(0,1,.33,1.2)'], 'white-parrot':[160,'ease'],
+  'face-switch':[400,'ease'], 'warm-falcon':[150,'ease-out'],
+  'afraid-yak':[200,'ease'], 'tame-sloth':[300,'ease-in-out'], 'mean-wolverine':[300,'ease-in-out'],
+  'fluffy-fox':[500,'ease'], 'cold-ape':[500,'ease'],
+  'actions-copy':[500,spring], 'actions-send':[560,'cubic-bezier(.5,0,.75,0)'],
+  'actions-download':[500,'linear'], 'actions-bell':[500,'ease-out'], 'actions-hint':[420,'ease-out'],
+  'gestures-radial':[500,spring], 'gestures-step':[500,'cubic-bezier(.16,1,.3,1)'],
+  'interaction-release':[480,bounce], 'visible-focus':[300,spring], 'press-opacity':[45,'cubic-bezier(.2,.8,.2,1)'],
+}
+
 export function settings(entry:Entry, widget:boolean) {
   const timing = entry.timing
   const range = timing?.duration.match(/^(\d+)(?:[-–](\d+))?\s*ms/)
   const ms = range?.[2] ? (Number(range[1])+Number(range[2]))/2 : Number(range?.[1] ?? 320)
   const kind = widget ? entry.id.slice(entry.sourceId.length+1) : objectFor(entry.id+' '+timing?.trigger)
-  const easing = curve(timing?.easing ?? (kind==='interaction-release'?'springy':''))
+  const original = widget && originals[kind]
+  if (original) return { kind, duration:original[0], easing:original[1], amount:12 }
+  const easing = curve(timing?.easing ?? '')
   return { kind, duration:Math.max(40,Math.min(600,ms)), easing, amount:kind==='press'?5:12 }
 }
 export type Settings = ReturnType<typeof settings>
 
 export function widgetConfig({kind,amount,easing}:Settings, duration:number, english:boolean) {
   const variables = {
-    '--scale':1+amount/200, '--dim':.9-amount/100,
+    '--gain':amount/12, '--scale':1+amount/200, '--dim':.9-amount/100,
     '--time':duration+'ms', '--amount':amount+'px',
     '--curve':easing==='none'?'linear':easing,
   }
-  return { kind, duration, english, variables }
+  return { kind, duration, english, blocked:duration===0, easing, amount, variables }
 }
 
 type Origin = { name:string; version:string; license:string }
@@ -99,6 +114,19 @@ export function motionExport(origin:Origin, config:ReturnType<typeof widgetConfi
   const vue = source.replace('defineProps<{ config:Config }>()',() => `{ config: ${data} as Config }`)
     .replace('<style scoped src="./index.css"></style>',() => `<style scoped>\n${styles}\n</style>`)
   return exportsFor(origin,tokens,tokens+'\n'+styles,vue)
+}
+
+export function widgetExport(widget:{ credit:string; source:string; base:string },config:ReturnType<typeof widgetConfig>) {
+  const { source, base, credit } = widget
+  const tokens = '.playable[data-demo="'+config.kind+'"] { '+declarations(config.variables)+' }'
+  const styles = source.slice(source.indexOf('<style scoped>')+'<style scoped>'.length,source.lastIndexOf('</style>'))
+  const css = tokens+'\n@scope (.playable[data-demo="'+config.kind+'"]) {\n'+base+styles+'}'
+  const data = JSON.stringify(config).replaceAll('<','\\u003c')
+  const vue = source.replace("import type { Config } from './registry'",'')
+    .replace('defineProps<{ config:Config }>()',() => '{ config: '+data+' }')
+    .replace('<style scoped src="./index.css"></style>','')
+    .replace('<style scoped>',() => '<style scoped>\n'+base)
+  return { tokens, css:'/* '+credit+' */\n'+css, vue:'<!-- '+credit+' -->\n'+vue }
 }
 
 export function materialExport(origin:Origin, material:Material, board:string, english:boolean, source:string) {

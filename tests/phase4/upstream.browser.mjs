@@ -5,7 +5,6 @@ import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { parse,compileScript,compileTemplate } from '@vue/compiler-sfc'
-
 const root=resolve(import.meta.dirname,'../..')
 const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFiles??'','Google/Chrome/Application/chrome.exe'),
   join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe'),'/opt/google/chrome/chrome'].find(p=>p&&existsSync(p))
@@ -54,8 +53,8 @@ const errors=[]
       if(action)await action()
     }
     await click('[data-library-panel=components]')
-    await click('[data-hub-section=reka]')
-    assert.equal(await page.locator('[data-hub-section]').count(),3)
+    assert.equal(await page.locator('[data-hub-section=reka]').getAttribute('aria-pressed'),'true')
+    assert.equal(await page.locator('[data-hub-section]').count(),2)
     assert.equal(await page.locator('[data-pattern-gallery],[data-pattern]').count(),0)
     const builtin=page.locator('[data-compiler-reference]')
     assert.equal(await builtin.evaluate(el=>el.open),false)
