@@ -46,11 +46,11 @@ async function staticExamples(page) {
   await drawer.locator('.playable button').click()
   assert.equal(await drawer.locator('.playable').evaluate(el=>el.getAnimations({subtree:true}).length),0)
   await page.keyboard.press('Escape')
-  await click('[data-hub-section=templates]')
-  await click('[data-pilot=number]')
-  assert.ok(await page.locator('[data-pilot-reduce]').isDisabled())
-  await click('[data-target="100"]')
-  assert.equal(await page.locator('[data-pilot-value]').innerText(),'100%')
+  await click('[data-hub-section=reka]')
+  await click('[data-upstream-group=patterns]')
+  await click('[data-pilot-row=library]')
+  await page.locator('[data-pilot-detail=library]').waitFor()
+  assert.equal(await page.locator('[data-component-preview]').evaluate(el=>el.getAnimations({subtree:true}).length),0)
   await click('[data-hub-section=motion]')
   assert.ok(await toggle.isDisabled())
 }
@@ -90,11 +90,13 @@ async function projectPolicy(page) {
   await staticExamples(page)
 }
 
-let server, browser
-try {
-  server=await preview({configFile:false,build:{outDir:join(root,'apps/desktop/dist')},preview:{host:'127.0.0.1',port:0,open:false}})
+{
+  await using cleanup=new AsyncDisposableStack()
+  const server=await preview({configFile:false,build:{outDir:join(root,'apps/desktop/dist')},preview:{host:'127.0.0.1',port:0,open:false}})
+  cleanup.defer(()=>new Promise(resolve=>server.httpServer.close(resolve)))
   const origin='http://127.0.0.1:'+server.httpServer.address().port
-  browser=await chromium.launch({headless:true,executablePath})
+  const browser=await chromium.launch({headless:true,executablePath})
+  cleanup.defer(()=>browser.close())
   for(const [lang,ink,appearance,width] of [['zh','february-ink','light',1160],['en','swiss-ink','dark',375],
      ['zh','february-ink','dark',375],['en','swiss-ink','light',1160]]) {
     console.log('Checking',lang,ink,appearance,width)
@@ -123,8 +125,8 @@ try {
     const thumb=flip.locator('.thumb')
     const duration=target=>target.evaluate(el=>getComputedStyle(el).transitionDuration)
     await click('[data-library-panel=components]')
-    await page.locator('[data-widget-gallery]').waitFor()
-    assert.equal(await page.locator('[data-hub-section=widgets]').getAttribute('aria-pressed'),'true')
+    await page.locator('[data-upstream]').waitFor()
+    assert.equal(await page.locator('[data-hub-section=reka]').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('[data-library-panel=pilots],[data-library-panel=motion]').count(),0)
     await click('[data-hub-section=motion]')
     await compare.waitFor()
@@ -247,7 +249,7 @@ try {
     assert.equal(await search.inputValue(),grid)
     await page.keyboard.press('Escape')
     assert.ok(await focused(entry(grid)))
-    for(const [id,kind] of [['ui-moments-press-opacity','opacity'],['animation-handbook-press-scale','scale'],['uiverse-galaxy-face-switch','flip']]){
+    async function linkedMotion(id,kind){
       await search.fill(id)
       await entry(id).click()
       const launch=page.locator('[data-open-motion]')
@@ -279,7 +281,7 @@ try {
       await page.keyboard.press('Escape')
       assert.ok(await focused(entry(id)))
     }
-    // The regular tab must not inherit the previous deep link.
+    for(const pair of [['ui-moments-press-opacity','opacity'],['animation-handbook-press-scale','scale'],['uiverse-galaxy-face-switch','flip']])await linkedMotion(...pair)
     await click('[data-library-panel=components]')
     await click('[data-hub-section=motion]')
     assert.equal(await compare.locator('[data-motion-source]').first().getAttribute('data-motion-example'),'opacity')
@@ -294,7 +296,4 @@ try {
   }
   assert.deepEqual(errors,[])
   console.log('PASS: upstream interaction previews, motion defaults, widgets and playground, keyboard, pointer, reduced motion, handoff, mobile, offline.')
-} finally {
-  await browser?.close()
-  if(server) await new Promise(resolve=>server.httpServer.close(resolve))
 }

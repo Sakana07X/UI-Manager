@@ -189,8 +189,8 @@ async function library(page) {
   const summary = await page.locator('.library .summary [role=status]').innerText()
   assert.deepEqual(summary.match(/\d+/g),[String(entries.length),String(sources.length)])
   await page.locator('[data-library-panel=components]').click()
-  await page.locator('[data-hub-section=templates]').click()
-  await page.locator('[data-pilot=table]').click()
+  await page.locator('[data-upstream-group=patterns]').click()
+  await page.locator('[data-upstream-select=SortableTable]').click()
   await page.locator('.library th[aria-sort=ascending] button').click()
   await page.locator('.library th[aria-sort=descending]').waitFor()
 }
@@ -258,8 +258,7 @@ async function render(project,doc) {
 }
 
 test('desktop rebuild, Studio reorder, review, seven production routes, CLI/stdio parity and undo',async t => {
-  const project = desktop(t)
-  const {cli,studio,workspace} = project
+  const project = desktop(t), {cli,studio,workspace} = project
   const before = digest(workspace)
   assert.equal(cli('build').build,'ok')
   assert.deepEqual(digest(workspace),before)
@@ -282,8 +281,7 @@ test('desktop rebuild, Studio reorder, review, seven production routes, CLI/stdi
   const [connect,studioPage,,libraryPage,,,reviewPage] = doc.pages.map(p => p.regions.main)
   assert.deepEqual(connect.slice(0,2).map(row => row.blocks[0].id),['clients','diagnostics'])
   assert.deepEqual(studioPage[0].blocks.map(block => block.id),['tree','stage','properties'])
-  assert.equal(studioPage[0].grid,'3+6+3')
-  assert.equal(studioPage[0].columns.length,3)
+  assert.deepEqual([studioPage[0].grid,studioPage[0].columns.length],['3+6+3',3])
   assert.deepEqual(libraryPage.map(row => row.grid),['12','12'])
   assert.deepEqual(libraryPage.map(row => row.blocks[0].id),['library-header','knowledge-library'])
   assert.deepEqual(doc.pages.filter(p=>p.id==='studio' || p.id==='review').map(p=>p.layoutMode),['workbench','workbench'])

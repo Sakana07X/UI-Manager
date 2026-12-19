@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionContent } from 'reka-ui'
 
-const props = defineProps<{ english?: boolean }>()
+const props = defineProps<{ english?: boolean; disabled?: boolean }>()
 const questions = computed(() => props.english
   ? [
       ['Is it accessible?', 'The accordion follows the WAI-ARIA pattern and supports keyboard navigation.'],
@@ -18,7 +18,7 @@ const questions = computed(() => props.english
 </script>
 
 <template>
-  <AccordionRoot type="single" collapsible default-value="item-1" class="questions">
+  <AccordionRoot type="single" collapsible default-value="item-1" class="questions" :class="{ static:disabled }">
     <AccordionItem v-for="([label, text], i) in questions" :key="i" :value="'item-' + (i+1)" class="item">
       <AccordionHeader class="heading">
         <AccordionTrigger class="trigger">
@@ -43,8 +43,8 @@ const questions = computed(() => props.english
 .answer { overflow:hidden }
 .answer div { padding:0 1rem 1rem; line-height:1.65; color:var(--ui-text-secondary,CanvasText) }
 @media (prefers-reduced-motion:no-preference) {
-  .answer[data-state=open] { animation:expand .3s cubic-bezier(.87,0,.13,1) }
-  .answer[data-state=closed] { animation:expand .3s cubic-bezier(.87,0,.13,1) reverse }
+  .questions:not(.static) .answer[data-state=open] { animation:expand .3s cubic-bezier(.87,0,.13,1) }
+  .questions:not(.static) .answer[data-state=closed] { animation:expand .3s cubic-bezier(.87,0,.13,1) reverse }
 }
 @keyframes expand { from { height:0 } to { height:var(--reka-accordion-content-height) } }
 </style>

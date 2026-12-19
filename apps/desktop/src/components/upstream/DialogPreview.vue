@@ -6,7 +6,7 @@ import {
   DialogContent, DialogTitle, DialogDescription, DialogClose,
 } from 'reka-ui'
 
-defineProps<{ english?: boolean }>()
+defineProps<{ english?: boolean; disabled?: boolean }>()
 const id = useId()
 const name = ref('Pedro Duarte')
 const draft = ref('')
@@ -22,8 +22,8 @@ function save() {
       <DialogTrigger class="action">{{ english ? 'Edit profile' : '编辑个人资料' }}</DialogTrigger>
     </div>
     <DialogPortal>
-      <DialogOverlay class="veil" />
-      <DialogContent class="profile" :aria-label="english ? 'Edit profile' : '编辑个人资料'">
+      <DialogOverlay class="veil" :class="{ static:disabled }" />
+      <DialogContent class="profile" :class="{ static:disabled }" :aria-label="english ? 'Edit profile' : '编辑个人资料'">
         <DialogTitle class="title">{{ english ? 'Edit profile' : '编辑个人资料' }}</DialogTitle>
         <DialogDescription class="description">
           {{ english ? 'Changes stay in this preview only.' : '只在当前预览中生效，不会写入项目。' }}
@@ -61,8 +61,8 @@ input { box-sizing:border-box; width:100%; margin-top:.4rem; border-radius:.5rem
 .action:disabled { opacity:.5; cursor:not-allowed }
 .cancel { color:inherit; background:var(--ui-bg-subtle,ButtonFace) }
 @media (prefers-reduced-motion:no-preference) {
-  .veil { animation:reveal .15s cubic-bezier(.16,1,.3,1) }
-  .profile { animation:present .15s cubic-bezier(.16,1,.3,1) }
+  .veil:not(.static) { animation:reveal .15s cubic-bezier(.16,1,.3,1) }
+  .profile:not(.static) { animation:present .15s cubic-bezier(.16,1,.3,1) }
   @keyframes reveal { from { opacity:0 } }
   @keyframes present { from { opacity:0; transform:translateY(2%) scale(.96) } }
 }

@@ -100,6 +100,3 @@ export const builtins = [
   example('feedback','Table','表格 · 点击列头排序','Table · Sort by column',
     `<UiTable caption="Sizes" :columns="[{key:'px',label:'px',sortable:true}]" :rows="[{px:16},{px:8}]" />`),
 ]
-
-export const patternSources = ['reka-ui','kubai-icons-vue']
-export const patterns = patternSources.flatMap(id => catalog.entries.filter(entry => entry.sourceId === id))
