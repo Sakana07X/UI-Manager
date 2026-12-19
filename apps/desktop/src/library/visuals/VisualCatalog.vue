@@ -18,7 +18,6 @@ const tabs = [
   { id:'materials', zh:'材质与风格', en:'Surfaces & styles', view:defineAsyncComponent(() => import('./MaterialWall.vue')),
     entries:catalog.entries.filter(item => item.kind==='material' || item.kind==='style') },
 ] as const
-const SourcePanorama = defineAsyncComponent(() => import('./SourcePanorama.vue'))
 const active = ref(0)
 watch([active, () => project.value?.id], reset, { flush:'sync' })
 </script>
@@ -28,12 +27,8 @@ watch([active, () => project.value?.id], reset, { flush:'sync' })
     <UiToolbar :label="t('视觉分类','Visual collections')">
       <button v-for="(tab,index) in tabs" :key="tab.id" type="button" :data-visual-tab="tab.id"
         :aria-pressed="active===index" @click="active=index">{{ tab[lang] }} · {{ tab.entries.length }}</button>
-      <button type="button" data-visual-tab="sources" :aria-pressed="active===tabs.length" @click="active=tabs.length">
-        {{ t('来源全景','Sources') }} · {{ catalog.sources.length }}
-      </button>
     </UiToolbar>
-    <SourcePanorama v-if="active===tabs.length" @browse="emit('browse',$event)" />
-    <component v-else :is="tabs[active]!.view" :entries="tabs[active]!.entries" v-slot="sample">
+    <component :is="tabs[active]!.view" :entries="tabs[active]!.entries" v-slot="sample">
       <div class="meta">{{ sources.get(sample.entry.sourceId)?.name }} · {{ sources.get(sample.entry.sourceId)?.license }}</div>
       <div class="tools">
         <UiButton v-if="'tune' in sample && sample.tune" variant="quiet" :data-material-playground="sample.entry.id" @click="sample.tune">{{ t('体验台调参','Tune in playground') }}</UiButton>

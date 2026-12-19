@@ -1,33 +1,50 @@
 import type { Entry } from '../showcase/BuiltinCatalog'
 
-export type Material = { blur:number; radius:number; opacity:number }
-export type Spec = { entry:Entry } & (
-  { kind:'widget'|'motion' } | ({ kind:'material' } & Partial<Material>)
-)
+type Category = 'liquid'|'frost'|'swiss'|'flat'|'oled'|'bold'|'data'
+type Palette = [string,string,string]
+type Preset = {category:Category; palette:Palette; radius:number; border:number; shadow:number; density:string}
+const presets:Record<string,Preset> = {
+  'minimalism-and-swiss-style':{category:'swiss',palette:['#fff','#171717','#dc2626'],radius:0,border:1,shadow:0,density:'airy'},
+  'accessible-and-ethical':{category:'swiss',palette:['#fff','#0f172a','#1743af'],radius:8,border:3,shadow:0,density:'airy'},
+  'flat-design':{category:'flat',palette:['#ddf8f5','#134e4a','#08766c'],radius:12,border:0,shadow:0,density:'balanced'},
+  'dark-mode-oled':{category:'oled',palette:['#000','#fff','#22f3ee'],radius:20,border:1,shadow:10,density:'airy'},
+  brutalism:{category:'bold',palette:['#ffec38','#111','#111'],radius:0,border:4,shadow:8,density:'balanced'},
+  'vibrant-and-block-based':{category:'bold',palette:['#feebfa','#371759','#ca1643'],radius:24,border:0,shadow:6,density:'airy'},
+  'motion-driven':{category:'data',palette:['#251653','#fff','#c4b5fd'],radius:18,border:1,shadow:12,density:'balanced'},
+  'micro-interactions':{category:'data',palette:['#fff7ed','#7c2d12','#c2410c'],radius:16,border:1,shadow:6,density:'balanced'},
+  'ai-native-ui':{category:'data',palette:['#f5f3ff','#312e81','#7c3aed'],radius:24,border:1,shadow:12,density:'airy'},
+  'data-dense-dashboard':{category:'data',palette:['#15233c','#f8fafc','#38bdf8'],radius:6,border:1,shadow:4,density:'compact'},
+}
+type Glass = {category:'liquid'|'frost'; palette:Palette; blur:number; radius:number; opacity:number; highlight:number}
+export type Material = {variant:string} & (Glass|Preset)
+export type Spec = {entry:Entry} & ({kind:'widget'|'motion'}|{kind:'material'; material?:Material})
 
-export function materialSettings(spec:Partial<Material>):Material {
-  const clamp = (v:number, min:number, max:number) => Math.min(max,Math.max(min,Math.round(v)))
-  return { blur:clamp(spec.blur ?? 16,0,32), radius:clamp(spec.radius ?? 16,0,32), opacity:clamp(spec.opacity ?? 70,20,100) }
+export function materialSettings(entry:Entry):Material {
+  const variant = entry.id.replace('uupm-style-','')
+  const preset = presets[variant]
+  if (preset) return { variant, ...preset }
+  const liquid = entry.sourceId==='bilal-liquid-glass'
+  return {
+    variant, category:liquid?'liquid':'frost', palette:['#fff','#142444',liquid?'#2249bf':'#5147ce'],
+    blur:liquid?6:20, radius:entry.id.endsWith('radius')?30:liquid?24:14,
+    opacity:entry.id.endsWith('tint')?85:liquid?38:68, highlight:liquid?95:40,
+  }
 }
 
-export function materialTokens({blur,radius,opacity}:Material) {
-  return { '--blur':blur+'px', '--radius':radius+'px', '--opacity':opacity+'%' }
+export function materialTokens(material:Material) {
+  const [base,ink,accent] = material.palette
+  const clamp = (v:number, max:number, min=0) => Math.min(max,Math.max(min,Math.round(v)))
+  const common = { '--surface-solid':base, '--surface-text':ink, '--surface-accent':accent }
+  const radius = clamp(material.radius,32)+'px'
+  if ('blur' in material) return { ...common, '--blur':clamp(material.blur,32)+'px', '--radius':radius,
+    '--opacity':clamp(material.opacity,100,20)+'%', '--highlight':clamp(material.highlight,100)+'%' }
+  return { ...common, '--radius':radius, '--border':clamp(material.border,8)+'px',
+    '--shadow':clamp(material.shadow,20)+'px',
+    '--density':material.density==='compact'?'12px':material.density==='airy'?'32px':'22px' }
 }
 
 function declarations(tokens:Record<string,string|number>) {
   return Object.entries(tokens).map(([key,value]) => key+': '+value+';').join(' ')
-}
-
-export function materialCss(settings:Material, board='light') {
-  return `.material { ${declarations(materialTokens(settings))}
-  color-scheme: ${board==='dark'?'dark':'light'};
-  border-radius: var(--radius); background: Canvas; color: CanvasText;
-}
-@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
-@supports (backdrop-filter: blur(1px)) {
-  .material.glass { backdrop-filter: blur(var(--blur)); background: color-mix(in srgb,Canvas var(--opacity),transparent); }
-}
-}`
 }
 
 export const bounce = 'cubic-bezier(.34,1.56,.64,1)'
@@ -84,13 +101,15 @@ export function motionExport(origin:Origin, config:ReturnType<typeof widgetConfi
   return exportsFor(origin,tokens,tokens+'\n'+styles,vue)
 }
 
-export function materialExport(origin:Origin, material:Material, board:string) {
-  const css = materialCss(material,board)
-  return exportsFor(origin,css,css,`<template>
-  <div class="material glass"><slot>Glass</slot></div>
-  <div class="material">Solid</div>
-</template>
-<style scoped>
-${css}
-</style>`)
+export function materialExport(origin:Origin, material:Material, board:string, english:boolean, source:string) {
+  const {category,variant} = material
+  const tokens = `.materials { ${declarations(materialTokens(material))}
+  color-scheme: ${board==='dark'?'dark':'light'};
+}`
+  const styles = source.slice(source.indexOf('<style scoped>')+'<style scoped>'.length,source.lastIndexOf('</style>'))
+  const css = tokens+styles
+  const data = JSON.stringify({category,variant,english}).replaceAll('<','\\u003c')
+  const vue = source.replace('defineProps<Sample>()',() => data)
+    .replace('<style scoped>',() => '<style scoped>\n'+tokens)
+  return exportsFor(origin,tokens,css,vue)
 }

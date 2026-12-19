@@ -4,7 +4,7 @@ import { UiButtonGroup, UiRange, UiRadioGroup } from '@ui-manager/components'
 import { t } from '../../preferences'
 import { bounce, type Material, type Settings, type Spec } from './settings'
 
-const props = defineProps<{ kind:Spec['kind']; motion:Settings; material:Material }>()
+const props = defineProps<{ kind:Spec['kind']; motion:Settings; material?:Material }>()
 const initial = props.motion.easing
 const options = computed(() => {
   const choices = [
@@ -18,10 +18,20 @@ const options = computed(() => {
 
 <template>
   <div class="controls">
-    <template v-if="kind==='material'">
+    <template v-if="material && 'blur' in material">
       <UiRange v-model="material.blur" :max="32" data-blur :label="t('模糊半径','Blur')+' (px)'" />
       <UiRange v-model="material.radius" :max="32" data-radius :label="t('圆角','Radius')+' (px)'" />
       <UiRange v-model="material.opacity" :min="20" data-opacity :label="t('透明度','Opacity')+' (%)'" />
+      <UiRange v-model="material.highlight" data-highlight :label="t('边框高光','Highlight')+' (%)'" />
+    </template>
+    <template v-else-if="material">
+      <UiRange v-model="material.radius" :max="32" data-radius :label="t('圆角','Radius')+' (px)'" />
+      <UiRange v-model="material.border" :max="8" data-border :label="t('边框粗细','Border')+' (px)'" />
+      <UiRange v-model="material.shadow" :max="20" data-shadow :label="t('投影强度','Shadow')+' (px)'" />
+      <span>{{ t('留白密度','Density') }}</span>
+      <UiButtonGroup v-model="material.density" data-density :label="t('留白密度','Density')" :options="[
+        {value:'compact',label:t('紧凑','Compact')},{value:'balanced',label:t('均衡','Balanced')},
+        {value:'airy',label:t('宽松','Airy')}]" />
     </template>
     <template v-else>
       <UiButtonGroup v-if="kind==='motion'" v-model="motion.kind" :label="t('演示对象','Object')" data-mode

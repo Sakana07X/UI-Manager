@@ -9,7 +9,6 @@ import {chromium} from 'playwright-core'
 import {desktop} from '../../tools/sync/private.mjs'
 import {root,fixture,attachProject,rendererBuild} from './workbench.fixture.mjs'
 import {mockAuthorReplies,checkPreview,checkDestinations,checkBatch,checkProjectScope,checkKit} from './intake.checks.mjs'
-
 let cleanup,server,browser
 const isolated=fixture({after(fn){cleanup=fn}})
 const {workspace,home,digest}=isolated
@@ -38,6 +37,17 @@ try{
   const go=route=>page.goto(origin+'/#/'+route)
   const open=()=>page.locator('#primary-rail a[href$="/sources"]').click()
   const icons=()=>page.locator('[data-library-panel=icons]').click()
+  await go('library?source=glisse&source=unknown')
+  assert.equal(await el('library-panel=components').getAttribute('aria-pressed'),'true')
+  await go('sources')
+  await el('browse-source').first().waitFor()
+  assert.equal(await el('browse-source').count(),20)
+  assert.match(await el('reference-source=glisse').innerText(),/7 条/)
+  await el('browse-source=glisse').click()
+  await page.waitForURL('**/#/library?source=glisse')
+  assert.equal(await el('library-panel=design').getAttribute('aria-pressed'),'true')
+  assert.equal(await el('design-source').inputValue(),'glisse')
+  assert.equal(await el('design-entry').count(),7)
   await checkPreview(page,el,go,icons,open)
   const {project}=await attachProject(page,isolated)
   // Synthetic native display metadata only. IDs, slots and CLI commands stay real.
@@ -255,7 +265,6 @@ try{
   await server?.close()
   cleanup()
 }
-
 async function checkAuthors(page,el){
   const paths=['Lin (/Users/demo/work)','Lin (//server/share/document)']
   await mockAuthorReplies(page)
@@ -274,7 +283,6 @@ async function checkAuthors(page,el){
   }
   await page.evaluate(()=>{window.__TAURI__.core.invoke=window.restoreInvoke})
 }
-
 async function checkAuthorInput(page,el,paths){
   await el('intake-name').fill('ink')
   assert.equal(await el('intake-scope').inputValue(),'project')

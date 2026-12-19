@@ -4,15 +4,12 @@ import {join} from 'node:path'
 import {chromium} from 'playwright-core'
 import {preview} from 'vite'
 import {root,fixture,attachProject,read} from './workbench.fixture.mjs'
-
-const executablePath=[process.env.UI_MANAGER_BROWSER,
-  join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')].find(path=>path&&existsSync(path))
+const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe')].find(path=>path&&existsSync(path))
 assert(executablePath,'Use an installed browser')
 const entries=read(join(root,'packages/design-knowledge/extended.json')).entries.filter(entry=>entry.palette)
 let cleanup,server,browser
 const isolated=fixture({after(fn){cleanup=fn}})
-const errors=[]
-const previews=[]
+const errors=[],previews=[]
 async function attach(page) {
   page.setDefaultTimeout(12000)
   page.on('pageerror',error=>errors.push(error.message))
@@ -37,7 +34,6 @@ async function attach(page) {
   })
   return events
 }
-
 async function offline(browser,origin) {
   const page=await browser.newPage({viewport:{width:375,height:812}})
   page.setDefaultTimeout(7000)
@@ -68,7 +64,6 @@ async function offline(browser,origin) {
   await fullKit(page,url)
   await page.close()
 }
-
 async function fullKit(page,url) {
   const trigger=page.locator('[data-kit-trigger]')
   assert.match(await trigger.innerText(),/24/)
@@ -86,6 +81,7 @@ async function fullKit(page,url) {
   await card.locator('[data-material-playground]').click()
   const drawer=page.locator('[data-live-playground][open]')
   await drawer.locator('.notice').waitFor()
+  assert.ok(await drawer.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   await drawer.locator('[data-toggle-kit]').click()
   assert.match(await drawer.locator('.notice').innerText(),/Kit full/)
   assert.equal(await first.evaluate(el=>el.isConnected),false)
@@ -93,14 +89,12 @@ async function fullKit(page,url) {
   await notice.waitFor({state:'detached'})
   await page.setViewportSize({width:1280,height:800})
   await drawer.locator('[data-toggle-kit]').click()
-  const box=await drawer.boundingBox()
-  const hint=await notice.boundingBox()
+  const box=await drawer.boundingBox(),hint=await notice.boundingBox()
   assert.ok(hint.x>=box.x && hint.x+hint.width<=box.x+box.width)
   await page.keyboard.press('Escape')
   await page.locator('body > .notice button').click()
   assert.match(await trigger.innerText(),/24/)
 }
-
 async function galleries(page) {
   const modes=page.locator('[data-library-panel]')
   await modes.first().waitFor()
@@ -108,6 +102,7 @@ async function galleries(page) {
   assert.equal(await modes.first().getAttribute('aria-pressed'),'true')
   await page.locator('[data-library-panel=visuals]').click()
   await page.locator('[data-visual-tab=materials]').click()
+  assert.deepEqual(await page.locator('[data-visual-tab]').allInnerTexts(),['配色与风格 · 25','页面骨架 · 47','材质与风格 · 24'])
   const groups=page.locator('[data-material-group]')
   await groups.first().waitFor()
   assert.deepEqual(await groups.evaluateAll(list=>list.map(el=>el.dataset.materialGroup)),['liquid','frost','swiss','flat','oled','bold','data'])
@@ -119,26 +114,49 @@ async function galleries(page) {
     assert.equal(await group.locator('[data-material^="'+source+'-"]').count(),count)
     assert.equal(await group.locator('.scene .surface').count(),2)
     await group.locator('.sample [data-material-playground]').click()
-    await page.locator('[data-live-playground][data-kind=material] [data-blur]').waitFor()
+    const modal=page.locator('dialog:modal[data-kind=material]')
+    await modal.locator('[data-blur]').waitFor()
+    assert.ok(await modal.locator('.poster svg').isVisible())
+    const {x,width}=await modal.boundingBox()
+    assert.ok(width>=720 && Math.abs(2*x+width-page.viewportSize().width)<2)
     await page.keyboard.press('Escape')
   }
-  await tuneGlass(page,groups)
+  await tuneStyles(page,groups)
   await page.locator('[data-visual-tab=wireframes]').click()
   await wireframes(page)
 }
+async function tuneStyles(page,groups) {
+  const modal=page.locator('dialog:modal[data-kind=material]')
+  for(const id of ['brutalism','minimalism-and-swiss-style','dark-mode-oled','flat-design','data-dense-dashboard','ai-native-ui',
+    'vibrant-and-block-based','micro-interactions','motion-driven','accessible-and-ethical']){
+    const trigger=page.locator('[data-material-playground=uupm-style-'+id+']')
+    await trigger.click()
+    await modal.locator('[data-variant='+id+']').waitFor()
+    assert.doesNotMatch(await modal.innerText(),/玻璃|模糊|实色/)
+    assert.equal(await modal.locator('[data-blur]').count(),0)
+    for(const key of ['border','shadow'])await modal.locator('[data-'+key+']').press('End')
+    await modal.locator('[data-density] button').first().click()
+    await modal.locator('[data-copy-css]').click()
+    assert.match(await page.evaluate(()=>window.copied),/--border: 8px; --shadow: 20px; --density: 12px/)
+    assert.deepEqual(await modal.locator('.specimen').evaluate(el=>{
+      const s=getComputedStyle(el)
+      return [s.borderWidth,s.padding,s.getPropertyValue('--shadow')]
+    }),['8px','12px','20px'])
+    await page.mouse.click(2,2)
+    await modal.waitFor({state:'hidden'})
+    assert.ok(await trigger.evaluate(el=>el===document.activeElement))
+  }
 
-async function tuneGlass(page,groups) {
   await groups.first().locator('summary').click()
   await groups.first().locator('details [data-material-playground]').first().click()
-  const drawer=page.locator('[data-live-playground][data-kind=material]')
-  for(const key of ['blur','radius','opacity']) {
-    const input=drawer.locator('[data-'+key+']')
+  for(const key of ['blur','radius','opacity','highlight']) {
+    const input=modal.locator('[data-'+key+']')
     await input.press('End')
-    assert.equal(await input.inputValue(),key==='opacity'?'100':'32')
+    assert.equal(await input.inputValue(),['opacity','highlight'].includes(key)?'100':'32')
   }
-  const toggle=drawer.locator('[data-toggle-kit]')
+  const toggle=modal.locator('[data-toggle-kit]')
   await toggle.click()
-  const toast=drawer.locator('[data-kit-toast] li')
+  const toast=modal.locator('[data-kit-toast] li')
   assert.match(await toast.innerText(),/已加入项目灵感清单/)
   assert.equal(await toast.evaluate(el=>el.getAnimations().length),0)
   await toggle.click()
@@ -146,7 +164,6 @@ async function tuneGlass(page,groups) {
   await page.keyboard.press('Escape')
   assert.match(await page.locator('[data-kit-trigger]').innerText(),/0/)
 }
-
 async function wireframes(page) {
   const cards=page.locator('[data-wireframe]')
   await cards.first().waitFor()
@@ -156,13 +173,9 @@ async function wireframes(page) {
   assert.deepEqual(grids,[...grids].sort().reverse())
   await page.locator('[data-wire-kind=flow]').click()
   assert.equal(await cards.locator('[data-grid]').count(),0)
-  const patterns=await cards.evaluateAll(list=>list.map(card=>
-    new Set([...card.querySelectorAll('svg path')].map(p=>p.getAttribute('d'))).size))
+  const patterns=await cards.evaluateAll(list=>list.map(card=>new Set([...card.querySelectorAll('svg path')].map(p=>p.getAttribute('d'))).size))
   assert.ok(patterns.length && patterns.every(count=>count>=2))
-  await browseGrid(page,cards)
-}
 
-async function browseGrid(page,cards) {
   await page.locator('[data-wire-source=meta-astryx]').click()
   await page.locator('[data-wire-search]').fill('周趋势')
   assert.equal(await cards.count(),1)
@@ -171,10 +184,8 @@ async function browseGrid(page,cards) {
   assert.equal(await page.locator('[data-design-detail]').getAttribute('data-design-detail'),'meta-astryx-dashboard')
   await page.locator('[data-library-panel=visuals]').click()
 }
-
 async function kit(page) {
-  const toggle=page.locator('[data-palette] [data-kit-toggle]').first()
-  const toast=page.locator('[data-kit-toast] li')
+  const toggle=page.locator('[data-palette] [data-kit-toggle]').first(),toast=page.locator('[data-kit-toast] li')
   await toggle.click()
   assert.match(await toast.innerText(),/已加入项目灵感清单（当前 1 项）/)
   await toast.locator('button').click()
@@ -205,7 +216,6 @@ async function kit(page) {
   assert.equal(await page.locator('[data-kit-drawer] pre').count(),0)
   await page.keyboard.press('Escape')
 }
-
 async function edit(page) {
   const dialog=page.locator('.workshop[open]')
   await page.locator('.synthesize').first().click()
@@ -240,10 +250,8 @@ async function edit(page) {
   for(const mode of ['light','dark'])assert.equal(Object.keys(palette.modes[mode]).length,22)
   return palette
 }
-
 async function sync(page,palette,events) {
-  const save=page.locator('.workshop footer button')
-  const before=isolated.digest()
+  const save=page.locator('.workshop footer button'),before=isolated.digest()
   await page.evaluate(()=>window.cancelSave=true)
   await save.click()
   await page.locator('.workshop [role=alert]').getByText(/取消/).waitFor()
@@ -268,7 +276,6 @@ async function sync(page,palette,events) {
     assert(css.includes('--ui-brand: '+palette.modes[mode].brand+';'))
   }
 }
-
 try {
   server=await preview({configFile:false,build:{outDir:join(root,'apps/desktop/dist')},preview:{host:'127.0.0.1',port:0,open:false,cors:false}})
   const origin='http://127.0.0.1:'+server.httpServer.address().port
@@ -279,13 +286,11 @@ try {
   await galleries(page)
   await page.locator('.synthesize').first().waitFor()
   assert.equal(await page.locator('.synthesize').count(),25)
-  const card=page.locator('[data-palette]').first()
-  assert.match(await card.innerText(),/正文 \/ 背景 13\.98:1/)
+  assert.match(await page.locator('[data-palette]').first().innerText(),/正文 \/ 背景 13\.98:1/)
   assert.equal(await page.locator('[data-palette] a:not(.synthesize)').count(),0)
   await offline(browser,origin)
   await kit(page)
-  const palette=await edit(page)
-  await sync(page,palette,events)
+  await sync(page,await edit(page),events)
   assert.deepEqual(errors,[])
   console.log('PASS offline commands, kit targets, seed editing, approval cancellation, palette sync and paired tokens')
 } finally {

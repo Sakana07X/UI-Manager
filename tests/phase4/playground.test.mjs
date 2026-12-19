@@ -3,16 +3,40 @@ import test from 'node:test'
 import {readFileSync} from 'node:fs'
 import {createServer} from 'vite'
 import {checkVue} from './playground.mjs'
-import {materialCss,materialSettings,materialTokens,settings,widgetConfig,motionExport,materialExport}
+import {materialSettings,materialTokens,settings,widgetConfig,motionExport,materialExport}
   from '../../apps/desktop/src/library/playground/settings.ts'
 
-test('material controls share bounded tokens with the CSS export and solid fallback',()=>{
-  const material=materialSettings({blur:44,radius:-1,opacity:5})
-  assert.deepEqual(materialTokens(material),{'--blur':'32px','--radius':'0px','--opacity':'20%'})
-  assert.deepEqual(materialSettings({blur:0,radius:40,opacity:110}),{blur:0,radius:32,opacity:100})
-  const css=materialCss(material)
+const read=file=>readFileSync(new URL('../../apps/desktop/src/library/playground/'+file,import.meta.url),'utf8')
+const exportSurface=(origin,material)=>materialExport(origin,material,'dark',true,read('MaterialStage.vue'))
+test('glass controls share bounded tokens with the CSS export and solid fallback',()=>{
+  const material={...materialSettings({id:'glisse-backdrop'}),blur:44,radius:-1,opacity:5,highlight:160}
+  const tokens=materialTokens(material)
+  assert.equal(tokens['--highlight'],'100%')
+  const {css}=exportSurface({name:'Glass',version:'1',license:'MIT'},material)
   assert.match(css,/--blur: 32px; --radius: 0px; --opacity: 20%/)
   assert.match(css,/@supports .*backdrop-filter/)
+  const adjusted=materialTokens({...material,blur:0,radius:40,opacity:110,highlight:-1})
+  assert.deepEqual(Object.values(adjusted).slice(-4),['0px','32px','100%','0%'])
+})
+
+test('all material presets export standalone specimens with their own palette and controls',()=>{
+  const catalog=JSON.parse(read('../../../../../packages/design-knowledge/extended.json'))
+  const entries=catalog.entries.filter(e=>['material','style'].includes(e.kind))
+  assert.equal(entries.length,24)
+  const categories=new Set()
+  for(const entry of entries){
+    const material=materialSettings(entry)
+    categories.add(material.category)
+    const {tokens,vue,css}=exportSurface(catalog.sources.find(s=>s.id===entry.sourceId),material)
+    checkVue(vue)
+    assert.ok(!vue.includes('defineProps') && vue.includes(JSON.stringify(material.variant)))
+    assert.ok(css.includes(tokens) && vue.includes(tokens))
+    for(const color of material.palette)assert.ok(tokens.includes(color))
+    const glass=entry.kind==='material'||entry.id==='uupm-style-glassmorphism'
+    for(const key of ['blur','opacity','highlight'])assert.equal(tokens.includes('--'+key+':'),glass)
+    for(const key of ['border','shadow','density'])assert.equal(tokens.includes('--'+key+':'),!glass)
+  }
+  assert.deepEqual([...categories].sort(),['bold','data','flat','frost','liquid','oled','swiss'])
 })
 
 test('motion presets keep source timing within preview bounds and accept only known curves',()=>{
@@ -25,7 +49,6 @@ test('motion presets keep source timing within preview bounds and accept only kn
 })
 
 test('motion exports compile standalone with bounded reference credits and preview variables',()=>{
-  const read=file=>readFileSync(new URL('../../apps/desktop/src/library/playground/'+file,import.meta.url),'utf8')
   const source=read('PlayableWidget.vue'), styles=read('index.css')
   const config=widgetConfig(settings({id:'drawer'},false),1067,true)
   const origin={name:'Motion for Vue',version:'2.14.0',license:'MIT'}
@@ -58,13 +81,20 @@ test('material selection stores the chosen surface and tokens in the design kit'
   const {useDesignKit,selection}=await vite.ssrLoadModule('/apps/desktop/src/library/kit/useDesignKit.ts')
   const {byId,sources}=await vite.ssrLoadModule('/apps/desktop/src/components/references.ts')
   const entry=byId.get('glisse-backdrop'),kit=useDesignKit()
-  const {tokens,vue,css}=materialExport(sources.get(entry.sourceId),{blur:28,radius:5,opacity:42},'dark')
+  const {tokens,vue,css}=exportSurface(sources.get(entry.sourceId),{...materialSettings(entry),blur:28,radius:5,opacity:42})
   checkVue(vue)
   assert.match(css,/^\/\* Local demo .*Glisse .*MIT \*\//)
   kit.toggle(selection(entry,tokens))
   assert.ok(kit.has(entry.id))
   assert.equal(kit.items.value[0].kind,'style')
-  assert.match(kit.exportBrief('en'),/--blur: 28px; --radius: 5px; --opacity: 42%;\s+color-scheme: dark/)
+  assert.match(kit.exportBrief('en'),/--blur: 28px; --radius: 5px; --opacity: 42%; --highlight: 40%;\s+color-scheme: dark/)
   kit.toggle(selection(entry,tokens))
   assert.equal(kit.count.value,0)
+  const bold=byId.get('uupm-style-brutalism')
+  const tuned={...materialSettings(bold),density:'compact',shadow:17,border:6}
+  const style=exportSurface(sources.get(bold.sourceId),tuned)
+  kit.toggle(selection(bold,style.tokens))
+  assert.ok(kit.has(bold.id))
+  assert.match(kit.exportBrief('en'),/--border: 6px; --shadow: 17px; --density: 12px/)
+  assert.doesNotMatch(kit.exportBrief('en'),/--blur:/)
 })

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent, inject, nextTick, provide, ref } from 'vue'
+import { defineAsyncComponent, inject, nextTick, provide, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { UiButton, UiToolbar } from '@ui-manager/components'
 import { project } from '../host'
 import { t, lang } from '../preferences'
@@ -9,7 +10,7 @@ const LivePlaygroundDrawer = defineAsyncComponent(() => import('../library/playg
 const ComponentHub = defineAsyncComponent(() => import('../library/showcase/ComponentHub.vue'))
 import IconLab from '../components/IconLab.vue'
 import ToolIcon from '../components/ToolIcon.vue'
-import { catalog } from '../components/references'
+import { catalog, sources } from '../components/references'
 import { useLibraryBrowser } from '../library/useLibraryBrowser'
 import ReferenceFilters from '../library/ReferenceFilters.vue'
 import ReferenceList from '../library/ReferenceList.vue'
@@ -57,6 +58,11 @@ async function browse(source: string, entry?: string) {
   const current = list?.querySelector<HTMLElement>('[aria-current=true]')
   if (list && current) list.scrollTop = current.offsetTop - list.clientHeight/2
 }
+
+const route = useRoute()
+watch(() => route.query.source, id => {
+  if (typeof id==='string' && sources.has(id)) void browse(id)
+}, { immediate:true })
 
 async function returnToReference() {
   const trigger = initial.value !== 'Combobox' ? '[data-open-motion]' : '[data-open-combobox]'

@@ -8,7 +8,8 @@ import snapshot from '../assets/source-index.json'
 const licenses = import.meta.glob<string>('../../../../packages/design-knowledge/extensions/*/LICENSE.txt',
   {query:'?raw',import:'default',eager:true})
 const sources = catalog.sources.map(source => ({
-  ...source, text:licenses['../../../../packages/design-knowledge/extensions/'+source.id+'/LICENSE.txt'],
+  ...source, count:catalog.entries.filter(entry=>entry.sourceId===source.id).length,
+  text:licenses['../../../../packages/design-knowledge/extensions/'+source.id+'/LICENSE.txt'],
 }))
 const types = [...new Set([...sources,...snapshot.sources].flatMap(row=>row.license.split(' AND ')))]
 const search = ref('')
@@ -39,9 +40,13 @@ const icons = computed(()=>snapshot.sources.filter(row=>matches(row,[row.name,ro
         <article v-for="source in references" :key="source.id" :data-reference-source="source.id">
           <div class="bar">
             <h3>{{source.name}}</h3>
+            <UiBadge>{{source.count}} {{t('条','items')}}</UiBadge>
             <UiBadge tone="brand">{{source.license}}</UiBadge>
           </div>
           <p>{{source.coverage[lang]}}</p>
+          <RouterLink :to="{path:'/library',query:{source:source.id}}" :data-browse-source="source.id">
+            {{t('浏览该来源全部条目','Browse all entries')}} →
+          </RouterLink>
           <details>
             <summary>{{t('查看本地许可','View local license')}} · {{source.version}}</summary>
             <p>{{source.author}}</p>
@@ -81,7 +86,8 @@ p,code { margin:0; color:var(--ui-text-secondary) }
 .register > p { padding-block:1rem }
 article, .register section { display:grid; gap:.5rem; padding-block:.875rem }
 article + article, [data-knowledge-sources]:not(:empty) + section { border-block-start:1px solid var(--ui-border-subtle) }
-.bar { gap:.5rem }
+.bar { gap:.5rem; flex-wrap:wrap }
+article a { justify-self:start; padding-block:.25rem; color:var(--ui-brand); font-weight:600 }
 h3 { font-size:var(--ui-body) }
 summary { color:var(--ui-brand); font-weight:550 }
 summary:focus-visible { outline-offset:-2px }

@@ -18,52 +18,22 @@ const categories = {
   bold:{ zh:'活力与粗野主义', en:'Vibrant & Brutalism' },
   data:{ zh:'数据密集与交互表面', en:'Data-dense & Interactive' },
 }
-type Category = keyof typeof categories
-const styles:Record<string,Category> = {
-  glassmorphism:'frost', 'minimalism-and-swiss-style':'swiss', 'accessible-and-ethical':'swiss',
-  'flat-design':'flat', 'dark-mode-oled':'oled', brutalism:'bold', 'vibrant-and-block-based':'bold',
-}
-const themes = {
-  liquid:['#fff','#142444','#2249bf'], frost:['#fff','#142444','#5147ce'],
-  swiss:['#fff','#171717','#dc2626'], flat:['#ddf8f5','#134e4a','#0d9488'],
-  oled:['#000','#fff','#22f3ee'], bold:['#ffec38','#111','#111'], data:['#15233c','#f8fafc','#38bdf8'],
-}
-const variants:Record<string,string[]> = {
-  'accessible-and-ethical':['#fff','#0f172a','#1743af'],
-  'vibrant-and-block-based':['#feebfa','#371759','#e11d48'],
-  'motion-driven':['#251653','#fff','#c4b5fd'],
-  'micro-interactions':['#fff7ed','#7c2d12','#c2410c'],
-  'ai-native-ui':['#f5f3ff','#312e81','#7c3aed'],
-}
 const marks:Record<string,string> = {
   'minimalism-and-swiss-style':'Aa.', 'accessible-and-ethical':'Aa ✓', 'dark-mode-oled':'00:42',
   brutalism:'BOLD', 'vibrant-and-block-based':'POP',
 }
-function category(entry:Entry):Category {
-  if (entry.sourceId==='bilal-liquid-glass') return 'liquid'
-  if (entry.sourceId==='glisse') return 'frost'
-  return styles[entry.id.replace('uupm-style-','')] ?? 'data'
-}
 function sample(entry:Entry) {
-  const kind = category(entry)
-  const glass = kind==='liquid'||kind==='frost'
-  const variant = entry.id.replace('uupm-style-','')
-  const [base,ink,accent] = variants[variant] ?? themes[kind]
-  const settings = materialSettings({
-    blur:kind==='liquid'?8:20, radius:entry.id.endsWith('radius')?30:kind==='liquid'?24:glass?14:4,
-    opacity:entry.id.endsWith('tint')?85:kind==='liquid'?54:72,
-  })
-  const tokens = {
-    '--surface-solid':base, '--surface-text':ink, '--surface-accent':accent,
-    '--surface-radius':settings.radius+'px', ...(glass && materialTokens(settings)),
-  }
+  const material = materialSettings(entry)
+  const {category:kind,variant} = material
+  const glass = 'blur' in material
+  const tokens = materialTokens(material)
   const snippet = Object.entries(tokens).map(([key,value]) => key+': '+value+';').join('\n')
-  const tune = () => playground.open({ kind:'material', entry, ...settings })
+  const tune = () => playground.open({ kind:'material', entry, material })
   return { entry, kind, variant, tokens, snippet, glass, tune }
 }
 const groups = computed(() => {
   const samples = props.entries.map(sample)
-  return (Object.keys(categories) as Category[]).map(kind => {
+  return (Object.keys(categories) as (keyof typeof categories)[]).map(kind => {
     const rows = samples.filter(row=>row.kind===kind)
     const lead = rows.find(row=>row.glass && row.entry.kind==='material')
     return {kind, cards:lead?[lead]:rows, notes:lead?rows.filter(row=>row!==lead):[]}
