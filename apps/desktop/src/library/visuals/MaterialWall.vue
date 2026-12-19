@@ -4,7 +4,7 @@ import { UiButton } from '@ui-manager/components'
 import { t, lang } from '../../preferences'
 import type { Entry } from '../showcase/BuiltinCatalog'
 import { injectPlayground } from '../playground/usePlayground'
-import { materialSettings, materialTokens } from '../playground/settings'
+import { declarations, materialSettings, materialTokens } from '../playground/settings'
 
 const props = defineProps<{ entries:Entry[] }>()
 defineSlots<{ default(props:{entry:Entry; snippet:string; tune?:()=>void}):unknown }>()
@@ -27,7 +27,7 @@ function sample(entry:Entry) {
   const {category:kind,variant} = material
   const glass = 'blur' in material
   const tokens = materialTokens(material)
-  const snippet = Object.entries(tokens).map(([key,value]) => key+': '+value+';').join('\n')
+  const snippet = declarations(tokens,'\n')
   const tune = () => playground.open({ kind:'material', entry, material })
   return { entry, kind, variant, tokens, snippet, glass, tune }
 }

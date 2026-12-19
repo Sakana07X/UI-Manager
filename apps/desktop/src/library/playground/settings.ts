@@ -43,8 +43,8 @@ export function materialTokens(material:Material) {
     '--density':material.density==='compact'?'12px':material.density==='airy'?'32px':'22px' }
 }
 
-function declarations(tokens:Record<string,string|number>) {
-  return Object.entries(tokens).map(([key,value]) => key+': '+value+';').join(' ')
+export function declarations(tokens:Record<string,string|number>, separator=' ') {
+  return Object.entries(tokens).map(([key,value]) => key+': '+value+';').join(separator)
 }
 
 export const bounce = 'cubic-bezier(.34,1.56,.64,1)'

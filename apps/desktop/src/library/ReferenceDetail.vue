@@ -31,7 +31,7 @@ const emit = defineEmits<{ motion: [id: string]; combobox: [] }>()
       <h2 id="reference-title">{{ active.title[lang] }}</h2>
       <UiButton variant="secondary" :data-kit-toggle="active.id" :aria-pressed="kit.has(active.id)"
         @click="kit.toggle(selection(active))">{{ kit.has(active.id) ? t('已在清单','In kit') : t('加入灵感清单','Add to kit') }}</UiButton>
-      <UiButton v-if="active.kind==='material'" data-open-material @click="playground.open({kind:'material',entry:active})">
+      <UiButton v-if="active.kind==='material' || active.kind==='style'" data-open-material @click="playground.open({kind:'material',entry:active})">
         {{ t('体验台调参','Tune in playground') }}
       </UiButton>
     </div>

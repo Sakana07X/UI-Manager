@@ -20,6 +20,22 @@ const entry = computed(() => props.spec.entry)
 const kind = computed(() => props.spec.kind)
 const origin = computed(() => sources.get(entry.value.sourceId)!)
 const dialog = ref<HTMLDialogElement>()
+const nativeDismiss = typeof HTMLDialogElement!=='undefined' && 'closedBy' in HTMLDialogElement.prototype
+function outside(event:MouseEvent) {
+  const node = dialog.value
+  if (!node || event.target!==node) return false
+  const {left,right,top,bottom} = node.getBoundingClientRect()
+  return event.clientX<left || event.clientX>=right || event.clientY<top || event.clientY>=bottom
+}
+let pressedOutside = false
+const backdrop = nativeDismiss ? {} : {
+  pointerdown(event:PointerEvent) { pressedOutside = outside(event) },
+  pointercancel() { pressedOutside = false },
+  click(event:MouseEvent) {
+    if (pressedOutside && outside(event)) dialog.value?.close()
+    pressedOutside = false
+  },
+}
 onMounted(() => dialog.value?.showModal())
 onBeforeUnmount(() => dialog.value?.close())
 const board = ref('light')
@@ -48,7 +64,8 @@ watch([output,lang],reset,{ flush:'sync' })
 </script>
 
 <template>
-  <dialog ref="dialog" data-live-playground :data-kind="kind" aria-labelledby="lab-title" @close="close" closedby="any">
+  <dialog ref="dialog" data-live-playground :data-kind="kind" aria-labelledby="lab-title"
+    :closedby="nativeDismiss?'any':undefined" v-on="backdrop" @close="close">
     <header class="row">
       <div>
         <small>{{ t('交互体验台','Live playground') }}</small>

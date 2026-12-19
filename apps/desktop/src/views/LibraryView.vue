@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, inject, nextTick, provide, ref, watch } from 'vue'
+import { defineAsyncComponent, inject, nextTick, onDeactivated, provide, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { UiButton, UiToolbar } from '@ui-manager/components'
 import { project } from '../host'
@@ -23,6 +23,7 @@ const PrivateLibraryPanel = defineAsyncComponent(() => import('../library/kit/Pr
 const kit = useDesignKit()
 provide('design-kit-api', kit)
 const playground = usePlayground()
+onDeactivated(playground.close)
 provide('live-playground', playground)
 const openPrivate = inject<() => void>('open-private-library')
 const browser = useLibraryBrowser()
