@@ -44,7 +44,10 @@
 }
 .playable[data-static=true] * { transition:none; animation:none }
 @media (prefers-reduced-motion:reduce) {
-  .playable * { transition:none; animation:none }
+  .playable { --ease:0s }
+  .playable, .playable *, .playable *::before, .playable *::after {
+    transition:none !important; animation:none !important;
+  }
 }
 @media (forced-colors:active) {
   .playable button { border-color:ButtonText }

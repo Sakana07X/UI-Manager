@@ -48,11 +48,11 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
 }
 .uic-badge { font-variant-numeric: tabular-nums; box-shadow: var(--surface-rim) }
 .ui-shell :is(.uic-modal, .studio-dialog, .batch-window, [role=tooltip]) { box-shadow: var(--shadow-float) }
-.ui-shell :where(.uic-button, .intro button, .studio button):enabled:not(:where([data-motion-compare] *)):focus-visible {
+.ui-shell :where(.uic-button, .intro button, .studio button):enabled:focus-visible {
   outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  .ui-shell :where(.uic-button, .project-home .intro > button, .project-starter a):not(:where(:disabled, [aria-disabled=true], [data-motion-compare] *)):hover {
+  .ui-shell :where(.uic-button, .project-home .intro > button, .project-starter a):not(:where(:disabled, [aria-disabled=true])):hover {
     box-shadow: var(--shadow-sm);
   }
   .uic-card:has(:enabled:hover, a:hover, summary:hover) {
@@ -117,7 +117,7 @@ dd { font-weight: 600; display: flex; align-items: center; gap: .375rem }
   .ui-shell .uic-drawer[open] { animation: uic-reveal var(--motion-slow) var(--ease-out-expo) }
   .ui-shell :where(.uic-button, .workspace-bar button, .rail-tools button, .uic-toolbar button,
     .intro button, .actions button, .options button, .studio button, .queue button,
-    .uic-modal button, .results .entry, [data-design-detail] button):enabled:not(:where([aria-disabled=true], [data-motion-compare] *, .studio-handle)) {
+    .uic-modal button, .results .entry, [data-design-detail] button):enabled:not(:where([aria-disabled=true], .studio-handle)) {
     transition: transform var(--motion-fast) var(--ease-spring), background-color var(--ease),
       color var(--ease), border-color var(--ease), box-shadow var(--ease);
     &:active {

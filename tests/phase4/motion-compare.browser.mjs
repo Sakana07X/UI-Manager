@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { existsSync, lstatSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
-import { preview } from 'vite'
+import { build, preview } from 'vite'
+import vue from '@vitejs/plugin-vue'
 import { verifyPlayground, verifyMaterial } from './playground.mjs'
 
 const root=resolve(import.meta.dirname,'../..')
@@ -11,6 +12,37 @@ const executablePath=[process.env.UI_MANAGER_BROWSER,join(process.env.ProgramFil
   join(process.env['ProgramFiles(x86)']??'','Microsoft/Edge/Application/msedge.exe'),'/opt/google/chrome/chrome'].find(p=>p&&existsSync(p))
 assert(executablePath,'Use an installed browser; no download')
 const errors=[]
+
+async function exportedSwitch(page,browser) {
+  await page.locator('[data-motion-entry=animation-handbook-toggle-switch] [data-load-preset]').click()
+  await page.locator('[data-copy-vue]').click()
+  const source=await page.evaluate(()=>window.copies.at(-1))
+  await page.keyboard.press('Escape')
+  const files=new Map([
+    ['Switch.vue',source],
+    ['consumer.js',"import {createApp} from 'vue'; import Switch from 'Switch.vue'; createApp(Switch).mount('main')"],
+  ])
+  const {output}=await build({configFile:false,logLevel:'error',plugins:[vue(),{
+    name:'exported-switch',
+    resolveId(id){if(files.has(id))return id},
+    load:id=>files.get(id),
+  }],build:{write:false,cssCodeSplit:false,rolldownOptions:{input:'consumer.js',output:{format:'iife'}}}})
+  const consumer=await browser.newPage({offline:true,reducedMotion:'no-preference'})
+  consumer.on('pageerror',e=>errors.push(e.message))
+  consumer.setDefaultTimeout(5000)
+  await consumer.setContent('<main></main>')
+  await consumer.addStyleTag({content:output.find(file=>file.fileName.endsWith('.css')).source})
+  await consumer.addScriptTag({content:output.find(file=>file.type==='chunk').code})
+  const demo=consumer.locator('[data-demo=switch][data-static=false]')
+  const duration=()=>demo.locator('.track').evaluate(el=>getComputedStyle(el).transitionDuration)
+  assert.equal(await duration(),'0.2s')
+  await consumer.emulateMedia({reducedMotion:'reduce'})
+  assert.equal(await duration(),'0s')
+  await demo.getByRole('switch').click()
+  assert.equal(await demo.getByRole('switch').getAttribute('aria-checked'),'true')
+  assert.equal(await demo.evaluate(el=>el.getAnimations({subtree:true}).length),0)
+  await consumer.close()
+}
 
 function projectHost() {
   let index=0
@@ -131,6 +163,7 @@ async function projectPolicy(page) {
     assert.equal(await page.locator('[data-hub-section=reka]').getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('[data-library-panel=pilots],[data-library-panel=motion]').count(),0)
     await click('[data-hub-section=widgets]')
+    if(lang==='zh' && width===1160)await exportedSwitch(page,browser)
     const samples=page.locator('[data-widget] .playable')
     assert.equal(await samples.count(),22)
     assert.equal(await page.locator('[data-motion-entry]').count(),48)
