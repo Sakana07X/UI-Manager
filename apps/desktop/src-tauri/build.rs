@@ -28,6 +28,9 @@ fn build_app() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "workspace_doctor",
         "desktop_status",
+        "desktop_set_locale",
+        "project_reopen",
+        "project_forget",
         "desktop_update_inspect_offline",
         "studio",
         "project_choose",

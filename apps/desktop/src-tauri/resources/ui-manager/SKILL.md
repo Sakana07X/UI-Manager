@@ -3,7 +3,13 @@ name: ui-manager
 description: 在已接入 UI-Manager 的项目中检查 Vue/Nuxt 页面布局绑定、设计或评审前端。纯后端任务跳过。
 ---
 
-先确认本机受管应用根目录（含 `.ui-manager.json`）和页面 ID，不从路由或仓库名猜。用「连接 Agent」显示的 CLI 绝对路径，或已核实的 UI-Manager 安装目录中与 `ui-manager-desktop.exe` 同级的 `ui-manager.exe`。不要用项目同名程序、自动安装或改全局配置。路径不明时看[定位与验收](references/browser-verification.md)。
+先确认本机受管应用根目录（含 `.ui-manager.json`）。单页任务还需确认页面 ID，不从路由或仓库名猜。用「连接 Agent」显示的 CLI 绝对路径，或已核实的 UI-Manager 安装目录中与 `ui-manager-desktop.exe` 同级的 `ui-manager.exe`。不要用项目同名程序、自动安装或改全局配置。路径不明时看[定位与验收](references/browser-verification.md)。
+
+接入时默认只读核对整个项目。使用已核实的程序和应用根运行以下命令，报告门禁结果、阻断项和警告，不构建、不修复、不修改文件。
+
+```powershell
+& '<安装目录>\ui-manager.exe' check --workspace-dir '<应用根目录>' --all --json
+```
 
 只读核对绑定时，仅运行以下命令（PowerShell，替换为已核实的程序、应用根和页面 ID）：
 

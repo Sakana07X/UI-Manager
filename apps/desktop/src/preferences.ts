@@ -1,5 +1,7 @@
 import { computed, ref, watch } from 'vue'
 
+import { native } from './host'
+
 export type Language = 'zh' | 'en'
 type Ink = 'february-ink' | 'swiss-ink'
 type Appearance = 'light' | 'dark' | 'system'
@@ -20,6 +22,9 @@ function savedAppearance(): Appearance {
   return 'system'
 }
 export const lang = ref<Language>(initial.lang === 'en' ? 'en' : 'zh')
+watch(lang, locale => {
+  void native?.invoke('desktop_set_locale', { locale }).catch(() => {})
+}, { immediate: true, flush: 'sync' })
 export const expert = ref(initial.expert === true)
 export const collapsed = ref(initial.collapsed === true)
 // Workbench chrome only; no project palette is selected or loaded here.

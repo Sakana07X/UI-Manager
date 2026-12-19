@@ -4,12 +4,32 @@ import { UiButton, UiRadioGroup } from '@ui-manager/components'
 import { t } from '../preferences'
 import AgentReadiness from './agent/AgentReadiness.vue'
 import ProjectSkill from './ProjectSkill.vue'
-import { bound, choosing, diagnostics, project, selectedPage, skillClient, recoveryNeeded, type SkillState, useHandoffCopy } from '../host'
+import { bound, choosing, diagnostics, project, type Client, skillClient, recoveryNeeded, type SkillState, useHandoffCopy } from '../host'
 
+const props=defineProps<{scope:string}>()
+const all=computed(()=>props.scope==='all')
+const page=computed(()=>project.value?.pages.find(p=>p.id===props.scope.replace(/^page:/,'')))
+const checking=ref(false)
+let inspection=0
+async function inspect(){
+  if(!project.value?.ready || project.value.readOnly || recoveryNeeded.value)return
+  const run=++inspection
+  const {id,revision}=project.value
+  const current=()=>run===inspection && project.value?.id===id && project.value.revision===revision
+  checking.value=true
+  diagnostics.value=undefined
+  try{
+    const result=await bound<NonNullable<(typeof diagnostics)['value']> & {kind:string}>('workspace_doctor')
+    if(current() && result.kind==='doctor' && result.checks)
+      diagnostics.value={...result,checkedAt:new Date().toLocaleTimeString()}
+  }catch{if(current())diagnostics.value=undefined}
+  finally{if(run===inspection)checking.value=false}
+}
+watch([()=>project.value?.id,()=>project.value?.revision],()=>{if(!diagnostics.value)void inspect()},{immediate:true})
 defineEmits<{close:[]}>()
 const mode = ref<'cli'|'mcp'>('cli')
 const installer = ref<InstanceType<typeof ProjectSkill>>()
-const client = ref<'codex'|'dsh'|'manual'>(skillClient.value)
+const client = ref<Client>(skillClient.value)
 watch(client,value=>{
   clear()
   if(value!=='manual')skillClient.value=value
@@ -38,7 +58,7 @@ const failureText = computed(()=>{
 })
 const showCli = ref(false)
 const found = computed(() => diagnostics.value?.checks[mode.value])
-const active = computed(() => project.value?.ready && !project.value.readOnly && !recoveryNeeded.value && selectedPage.value)
+const active = computed(() => project.value?.ready && !project.value.readOnly && !recoveryNeeded.value && (all.value || page.value))
 const copied = ref<'settings'|'workflow'|'manual'|'cli'|'probe'>()
 let generation = 0
 const config = computed(() => {
@@ -56,9 +76,9 @@ function clear() {
   showCli.value = false
   copied.value = undefined
 }
-onUnmounted(clear)
+onUnmounted(()=>{inspection++;clear()})
 watch([recoveryNeeded,choosing,mode,()=>project.value?.id,()=>project.value?.revision,
-  ()=>project.value?.ready,()=>project.value?.readOnly,()=>selectedPage.value?.id],clear,{flush:'sync'})
+  ()=>project.value?.ready,()=>project.value?.readOnly,()=>props.scope],clear,{flush:'sync'})
 // A failed recheck revokes only the current method. Pending diagnostics grant nothing.
 watch(found,verified=>{
   if (verified===false && (pending.value || grant.value)) clear()
@@ -100,34 +120,39 @@ async function reveal() {
     if (run === generation) {pending.value=false;restoreControl(run)}
   }
 }
-const workflow = computed(() => !approved.value?'':[
+const workflow = computed(() => !approved.value?'':all.value?[
+  t('先用 tools/list 确认 check 可用，再以只读模式核对整个项目。','Use tools/list to confirm check is available, then run this read-only project check.'),
+  JSON.stringify({workspaceDir:approved.value.args[1],all:true,fix:false}),
+  t('报告门禁结果、阻断项和警告，不要修改文件。','Report the gate result, blockers and warnings without editing files.'),
+].join('\n'):[
   t('请只在当前项目核对连接。先用 tools/list 确认有 context，再调用 context，参数如下：','Verify this project only. Confirm context appears in tools/list, then call context with:'),
-  JSON.stringify({workspaceDir:approved.value?.args[1],pageId:selectedPage.value?.id}),
+  JSON.stringify({workspaceDir:approved.value?.args[1],pageId:page.value?.id}),
   t('请返回 page、view 和 rows 供我核对。不要生成、修复或修改文件。','Return page, view and rows for comparison. Do not generate, fix or edit files.'),
 ].join('\n'))
 // The native approval is the only source of paths. Check CLI presence separately.
 // PowerShell treats typographic single quotation marks as string delimiters too.
 function command(op:'context'|'review pull'|'binding status'|'check') {
   const config = cliGrant.value
-  const id = selectedPage.value?.id
-  if (!config || !id || !/^[a-z][a-z0-9-]*$/.test(id)) return ''
+  const id = page.value?.id
+  if (!config || (all.value ? op!=='check' : !id || !/^[a-z][a-z0-9-]*$/.test(id))) return ''
   const binary = config.command
   const folder = config.args[1]
   if (/[\u2018-\u201b]/.test(binary+folder)) return ''
   const quote = (s:string) => "'" + s.replaceAll("'","''") + "'"
   const cliPath = quote(binary)
-  return '& ' + cliPath + ' ' + op + ' --workspace-dir ' + quote(folder) + ' --page ' + id + ' --json'
+  return '& ' + cliPath + ' ' + op + ' --workspace-dir ' + quote(folder) + (all.value?' --all':' --page ' + id) + ' --json'
 }
 const bindingCommand=computed(()=>command('binding status'))
-const commands=computed(()=>bindingCommand.value
+const commands=computed(()=>all.value?command('check'):bindingCommand.value
   ? [command('context'),command('review pull'),bindingCommand.value,command('check')].join('\n') : '')
-const probe = computed(() => command('context') || 'ui-manager context --page ' + selectedPage.value?.id + ' --json')
+const probe = computed(() => all.value ? command('check') || 'ui-manager check --all --json' : command('context') || 'ui-manager context --page ' + page.value?.id + ' --json')
 const handshake = computed(()=>{
   if(mode.value!=='cli' || !active.value || failure.value || pending.value)return ''
   const prefix = commands.value && client.value==='dsh' ? '/ui-manager ' : ''
   const intro = commands.value
     ? t('请在 PowerShell 中只运行这一条命令。','Run only this command in PowerShell. ')
     : t('请先确认项目根目录与 CLI 路径，再从根目录运行。无法确认时请先询问。','Confirm the project root and CLI path before running from that root. Ask if unsure. ')
+  if(all.value)return prefix+intro+t('只读核对整个项目，报告门禁结果、阻断项和警告，不要修改文件。 ','Check the whole project. Report the gate result, blockers and warnings without editing files. ')
   return prefix + intro + t('只读核对并返回 page、view 和 rows，不要修改文件。 ','Return page, view and rows without editing files. ')
 })
 const {target:firstLine,feedback:firstFeedback,copy:copyFirst}=useHandoffCopy(()=>handshake.value?handshake.value+probe.value:'')
@@ -149,13 +174,15 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
 <template>
   <section id="agent-setup" class="copy-sample" aria-labelledby="agent-heading" @keydown.esc.stop="$emit('close')">
     <AgentReadiness v-model="mode" v-model:client="client" :active="!!active" :found="found" :failed="failure==='dependency'"
-      :verified="!!grant" :ready="mode==='cli'?!!commands:!!workflow" :skill="skill?.state" :parent="skill?.parent" :busy="!!installer?.working" />
+      :verified="!!grant" :ready="mode==='cli'?!!commands:!!workflow" :skill="skill?.state" :parent="skill?.parent" :busy="!!installer?.working">
+      <UiButton variant="quiet" :disabled="checking" data-agent-recheck @click="inspect">{{t('重新诊断','Run again')}}</UiButton>
+    </AgentReadiness>
     <p v-if="!active" data-agent-inactive>
       {{ project?.readOnly || recoveryNeeded ? t('请先恢复可编辑的项目。当前不能生成接入配置。','Recover an editable project before generating a configuration.')
         : t('请先在项目工作区打开本地项目并完成接入，再选择编码助手。','Open and set up a local project in Workspace before choosing an assistant.') }}
     </p>
     <template v-else>
-      <ProjectSkill v-if="mode==='cli'" class="step-card" ref="installer" :client="client" @state="skill=$event" />
+      <ProjectSkill :scope-id="scope" v-if="mode==='cli'" class="step-card" ref="installer" :client="client" @state="skill=$event" />
       <section v-else class="step-card">
         <h2>{{t('2 · 选择客户端配置格式','2 · Choose your client format')}}</h2>
         <UiRadioGroup v-model="format" :options="formats" :label="t('配置格式','Format')" />
@@ -195,7 +222,7 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
             <small role="status">{{bindingFeedback==='copied'?t('已复制命令，未执行。','Copied command. Nothing executed.'):bindingFeedback==='manual'?t('请选中命令后按 Ctrl+C。','Select the command and press Ctrl+C.'):''}}</small>
           </div>
           <template v-if="commands && showCli">
-            <p>{{ t('先读取页面和批注。binding status 只核对此页已保存的源码绑定；最后的 check 还可能报告项目级问题。两者均不验证运行画面。','Read the page and notes first. Binding status checks only the saved source for this page. The final check may report project-wide issues. Neither verifies the running app.') }}</p>
+            <p v-if="!all">{{ t('先读取页面和批注。binding status 只核对此页已保存的源码绑定；最后的 check 还可能报告项目级问题。两者均不验证运行画面。','Read the page and notes first. Binding status checks only the saved source for this page. The final check may report project-wide issues. Neither verifies the running app.') }}</p>
             <pre data-project-cli>{{ commands }}</pre>
             <UiButton variant="secondary" @click="copy('cli')">{{t('复制含本机路径的命令','Copy commands with local paths')}}</UiButton>
           </template>
@@ -223,7 +250,7 @@ async function copy(kind:'settings'|'workflow'|'cli'|'probe') {
       <p><span data-agent-external="unverified">{{t('外部客户端未验证','External client unverified')}}</span> · {{t('请在客户端核对 Skill 或服务是否已加载。不会自动发送消息或修改客户端配置。','Check Skill or service activation in the client. No messages or client settings are sent or changed automatically.')}}</p>
       <p>{{t('仅为当前项目选择一种方式。切换方式、助手、页面或项目后需重新确认路径。安装版不会修改 PATH。','Use one method per project. Changing method, assistant, page or project requires fresh approval. Setup leaves PATH unchanged.')}}</p>
       <p>{{t('UI-Manager CLI + Skill 通过终端运行。安装 Skill 只在确认的目录新增文件，不改业务页面或全局设置。Playwright CLI 只用于浏览器验收。','UI-Manager CLI + Skill runs in a terminal. Skill installation adds files only in the approved folder, leaving source pages and global settings intact. Playwright CLI is for browser testing only.')}}</p>
-      <p>{{t('仅在没有终端时使用 MCP stdio。注册后，build 会写入生成文件，刷新时还会更新锁，check(fix=true) 可修复源码，review_resolve 可关闭批注。桌面端不会逐次弹窗，请在客户端设置写入确认。用 tools/list 查找 context，仅调用 context 只读核对页面。','Use MCP stdio only without a terminal. After registration, build writes generated files and can refresh the lock, check(fix=true) can edit sources, and review_resolve can close notes. Require confirmation in your client. The desktop app will not prompt for each call. Find context in tools/list and call only context for a read-only check.')}}</p>
+      <p>{{t('仅在没有终端时使用 MCP stdio。注册后，build 会写入生成文件，刷新时还会更新锁，check(fix=true) 可修复源码，review_resolve 可关闭批注。桌面端不会逐次弹窗，请在客户端设置写入确认。按范围只读调用 check 或 context。','Use MCP stdio only without a terminal. After registration, build writes generated files and can refresh the lock, check(fix=true) can edit sources, and review_resolve can close notes. Require confirmation in your client. The desktop app will not prompt for each call. Use check or context for read-only verification.')}}</p>
     </details>
   </section>
 </template>

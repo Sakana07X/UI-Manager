@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { nextTick } from 'vue'
+import { nextTick,ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AgentLayout from '../ui-gen/agent.layout.vue'
 import McpHelp from '../components/McpHelp.vue'
-import Diagnostics from '../components/Diagnostics.vue'
-import { pageId, project, recoveryNeeded } from '../host'
+import { project, recoveryNeeded } from '../host'
 import { t } from '../preferences'
 
+const scope=ref('all')
 const router = useRouter()
 async function close() {
   await router.push('/connect')
@@ -18,17 +18,15 @@ async function close() {
 <template>
   <AgentLayout>
     <template #agent-guide>
-      <McpHelp @close="close">
-        <label class="agent-page">{{ t('核对页面','Page to check') }}
-          <select v-model="pageId" data-agent-page>
-            <option v-for="page in project?.pages" :key="page.id" :value="page.id">{{ page.title }} · {{ page.route }}</option>
+      <McpHelp :scope="scope" @close="close">
+        <label class="agent-page">{{ t('核对范围','Scope') }}
+          <select v-model="scope" data-agent-page>
+            <option value="all">{{t('全部页面（整个项目）','All pages (whole project)')}}</option>
+            <option v-for="page in project?.pages" :key="page.id" :value="page.id==='all'?'page:all':page.id">{{ page.title }} · {{ page.route }}</option>
           </select>
         </label>
       </McpHelp>
-      <template v-if="project?.ready && !project.readOnly && !recoveryNeeded">
-        <Diagnostics />
-      </template>
-      <RouterLink v-else to="/connect">{{ t('前往项目工作区','Go to workspace') }}</RouterLink>
+      <RouterLink v-if="!project?.ready || project.readOnly || recoveryNeeded" to="/connect">{{ t('前往项目工作区','Go to workspace') }}</RouterLink>
     </template>
   </AgentLayout>
 </template>
