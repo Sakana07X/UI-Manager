@@ -44,11 +44,11 @@
     "typescript": "6.0.3"
   },
   "devDependencies": {
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "@vitejs/plugin-vue": "6.1.1",
     "vue": "3.5.47",
     "vue-router": "4.6.5",
-    "vue-tsc": "3.4.1",
-    "playwright-core": "1.66.0"
+    "vue-tsc": "3.4.3",
+    "playwright-core": "1.66.1"
   }
 }
