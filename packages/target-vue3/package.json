@@ -37,18 +37,18 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@vue/compiler-sfc": "3.5.47",
-    "@vue/compiler-dom": "3.5.47",
+    "@vue/compiler-sfc": "3.5.48",
+    "@vue/compiler-dom": "3.5.48",
     "lightningcss": "1.33.0",
     "saxes": "6.0.0",
     "typescript": "6.0.3"
   },
   "devDependencies": {
-    "vite": "8.4.2",
-    "@vitejs/plugin-vue": "6.1.1",
-    "vue": "3.5.47",
+    "vite": "8.4.6",
+    "@vitejs/plugin-vue": "6.1.2",
+    "vue": "3.5.48",
     "vue-router": "4.6.5",
-    "vue-tsc": "3.4.1",
-    "playwright-core": "1.66.0"
+    "vue-tsc": "3.4.4",
+    "playwright-core": "1.66.1"
   }
 }
